@@ -1,0 +1,715 @@
+[
+  {
+    "id": "kr-unterarmstuetz-knie",
+    "name": "Unterarmstütz auf den Knien",
+    "alias": "Kneeling Forearm Plank",
+    "family": "kr-unterarmstuetz-knie",
+    "variant": null,
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "rumpf",
+      "schulter_lat"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "einsteiger"
+    ],
+    "intro": "Der Einstieg in den Unterarmstütz: Du stützt dich auf Unterarme und Knie und hältst den Rumpf lang und fest, so lernt die tiefe Bauchmuskulatur, die Wirbelsäule ruhig zu halten.",
+    "steps": [
+      "Knie dich hin und leg die Unterarme so auf den Boden, dass die Ellbogen unter den Schultern stehen.",
+      "Wandere mit den Knien nach hinten, bis Kopf, Rücken und Oberschenkel eine gerade Linie bilden.",
+      "Zieh den Bauchnabel leicht nach innen, spann das Gesäss an und atme ruhig weiter."
+    ],
+    "cues": [
+      "Ellbogen unter den Schultern",
+      "Linie von Kopf bis Knie",
+      "Ruhig weiteratmen"
+    ],
+    "avoid": "Das Gesäss bleibt hoch oben oder der untere Rücken hängt durch, dann arbeitet der Bauch kaum.",
+    "feel": "Im ganzen Bauch, vorne an den Schultern und im Gesäss",
+    "slalom": "Ein Rumpf, der ruhig bleibt, überträgt die Kraft vom Paddel ins Boot, statt sie in einem weichen Hohlkreuz zu verlieren.",
+    "motion": "START: kneeling upright on the mat, then the forearms go down: forearms flat on the mat and parallel, elbows directly under the shoulders, knees on the mat. END (hold): the knees have walked back so that head, back and thighs form one straight line sloping down from the shoulders to the knees (about 20 degrees to the floor), lower legs resting on the mat, feet relaxed, hips neither piked up nor sagging, head in line with the spine looking at the floor. In between: the knees shift back in two small steps, then the body settles into the line. Static hold, only calm breathing movement of the belly."
+  },
+  {
+    "id": "kr-unterarmstuetz",
+    "name": "Unterarmstütz",
+    "alias": "Forearm Plank",
+    "family": "kr-unterarmstuetz-knie",
+    "variant": "gestreckt",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "rumpf",
+      "schulter_lat",
+      "gesaess_rotatoren"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "einsteiger",
+      "k1",
+      "c1"
+    ],
+    "intro": "Der klassische Unterarmstütz auf Unterarmen und Zehen: Er kräftigt die gesamte vordere Rumpfmuskulatur und lehrt dich, Spannung von den Schultern bis zu den Füssen zu halten.",
+    "steps": [
+      "Leg dich auf den Bauch, die Ellbogen unter den Schultern, die Unterarme parallel am Boden.",
+      "Stell die Zehen auf und hebe den Körper an, bis er von Kopf bis Fersen eine gerade Linie bildet.",
+      "Drück die Unterarme in den Boden, spann Bauch und Gesäss an und halte die Linie ruhig."
+    ],
+    "cues": [
+      "Körper bleibt ein Brett",
+      "Gesäss leicht anspannen",
+      "Ruhig weiteratmen"
+    ],
+    "avoid": "Das Becken sinkt mit der Zeit ab und der untere Rücken fällt ins Hohlkreuz.",
+    "feel": "Im ganzen Bauch, vorne an den Schultern, im Gesäss und vorne an den Oberschenkeln",
+    "slalom": "Beim kräftigen Vorwärtsschlag stemmt sich der Rumpf gegen das Boot, je stabiler er ist, desto mehr Zug kommt im Boot an.",
+    "motion": "START: lying prone on the mat, forearms flat and parallel, elbows directly under the shoulders, toes tucked under. END (hold): the body is lifted so that only the forearms and toes touch the mat; head, shoulders, hips, knees and heels form one straight line roughly parallel to the floor (shoulders slightly higher than the heels), legs straight, feet hip-width, head in line looking at the floor. In between: the body rises in one piece in about 2 s, no piking. Static hold, only calm breathing."
+  },
+  {
+    "id": "kr-unterarmstuetz-beinheben",
+    "name": "Unterarmstütz mit Beinheben",
+    "alias": "Forearm Plank Leg Lift",
+    "family": "kr-unterarmstuetz-knie",
+    "variant": "mit Beinheben",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "rumpf",
+      "gesaess_rotatoren",
+      "schulter_lat"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [],
+    "intro": "Im Unterarmstütz hebst du abwechselnd ein gestrecktes Bein an: Der Rumpf muss sich dabei gegen das Kippen und Drehen stemmen, und das Gesäss arbeitet mit.",
+    "steps": [
+      "Geh in den Unterarmstütz, die Füsse etwa hüftbreit, der Körper bildet eine gerade Linie.",
+      "Hebe das linke Bein gestreckt eine Handbreit an, halte kurz und stell es wieder ab.",
+      "Hebe dann das rechte Bein ebenso, das Becken bleibt dabei waagrecht und ruhig."
+    ],
+    "cues": [
+      "Becken bleibt waagrecht",
+      "Bein nur eine Handbreit heben",
+      "Gesäss drückt das Bein hoch"
+    ],
+    "avoid": "Du hebst das Bein zu hoch, dann kippt das Becken auf und der untere Rücken fällt ins Hohlkreuz.",
+    "feel": "Im Bauch, im Gesäss des gehobenen Beins und vorne an den Schultern",
+    "slalom": "Wenn im Boot der Druck von einem Bein aufs andere wechselt, muss der Rumpf das Becken trotzdem ruhig halten, genau das übt dieser Wechsel.",
+    "motion": "START: forearm plank (forearms flat and parallel, elbows under the shoulders, toes on the mat, feet hip-width, body one straight line from head to heels). CYCLE of 8 s for both legs, 4 s per leg: 0 to 1 s the straight left leg lifts so the left foot rises about 15 cm off the mat (the hip extends only to the line of the body, not above); 1 to 3 s hold; 3 to 4 s the toes lower back to the mat. Then the same with the right leg. Pelvis stays level and square to the floor, no rotation, no sagging; arms, shoulders and head do not move."
+  },
+  {
+    "id": "kr-stuetz-schulter-tippen",
+    "name": "Hoher Stütz mit Schulter tippen",
+    "alias": "Plank Shoulder Taps",
+    "family": "kr-unterarmstuetz-knie",
+    "variant": "Schulter tippen",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "rumpf",
+      "schulter_lat",
+      "brust"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [],
+    "intro": "Im hohen Stütz auf gestreckten Armen tippst du langsam abwechselnd mit einer Hand an die Gegenschulter: Der Rumpf muss das Wegdrehen verhindern, und die Stützschulter trägt allein.",
+    "steps": [
+      "Geh in den hohen Stütz, die Hände unter den Schultern, die Arme gestreckt, die Füsse etwas breiter als hüftbreit.",
+      "Verlagere das Gewicht ganz leicht auf die rechte Hand und tippe mit der linken Hand an die rechte Schulter.",
+      "Setz die Hand ruhig zurück und tippe dann mit der rechten Hand an die linke Schulter."
+    ],
+    "cues": [
+      "Becken bleibt ruhig, kein Pendeln",
+      "Langsam tippen",
+      "Füsse breiter macht es leichter"
+    ],
+    "avoid": "Das Becken pendelt bei jedem Tippen hin und her, statt ruhig zu bleiben.",
+    "feel": "Im Bauch und seitlich am Rumpf, in der Stützschulter und in der Brust",
+    "slalom": "Bei einer einarmigen Stütze oder einem Ziehschlag hält eine Schulter allein, und der Rumpf darf trotzdem nicht wegdrehen.",
+    "caution": "Bei empfindlichen Handgelenken stützt du die Hände auf eine stabile Bank, das entlastet sie deutlich.",
+    "motion": "START: high plank (push-up position): hands under the shoulders, arms straight, legs straight, feet about 1.5 times hip-width apart, toes on the mat, body one straight line from head to heels. CYCLE of 4 s for both hands: 0 to 1 s the left hand lifts and touches the front of the right shoulder; 1 to 2 s it returns to the mat under the left shoulder; 2 to 4 s the same with the right hand to the left shoulder. The supporting arm stays straight and vertical; hips stay at the same height and do not shift or rotate more than a few degrees; head in line."
+  },
+  {
+    "id": "kr-seitstuetz-knie",
+    "name": "Seitstütz auf den Knien",
+    "alias": "Kneeling Side Plank",
+    "family": "kr-seitstuetz-knie",
+    "variant": null,
+    "kind": "kraft",
+    "position": "seitlage",
+    "regions": [
+      "rumpf",
+      "huefte_seitlich",
+      "lws_ql"
+    ],
+    "equipment": [],
+    "unilateral": true,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "einsteiger",
+      "praevention",
+      "k1",
+      "c1"
+    ],
+    "intro": "Der Einstieg in den Seitstütz: Auf Unterarm und Knien hältst du das Becken angehoben, das kräftigt die seitliche Bauchmuskulatur und die seitliche Hüfte der unteren Seite.",
+    "steps": [
+      "Leg dich auf die linke Seite, der linke Ellbogen steht unter der Schulter, die Knie sind gebeugt, sodass die Füsse hinter dir liegen.",
+      "Drück Unterarm und linkes Knie in den Boden und hebe das Becken an, bis Kopf, Rumpf und Oberschenkel eine Linie bilden.",
+      "Leg die rechte Hand auf die Hüfte und halte ruhig, ohne nach vorne oder hinten zu kippen."
+    ],
+    "cues": [
+      "Becken hoch, Hüfte nach vorne",
+      "Ellbogen unter der Schulter",
+      "Ruhig weiteratmen"
+    ],
+    "avoid": "Das Becken sinkt ab oder schiebt nach hinten, sodass der Körper einen Knick statt einer Linie bildet.",
+    "feel": "Seitlich am linken Rumpf, aussen an der linken Hüfte und in der linken Schulter",
+    "slalom": "Beim Kanten und bei jeder Stütze hält die seitliche Rumpf- und Hüftmuskulatur das Boot auf der Kante, hier bekommt sie genau diese Haltekraft.",
+    "motion": "START: lying on the LEFT side, left elbow directly under the left shoulder, left forearm flat on the mat pointing forward, knees bent about 90 degrees so the feet are behind the body, knees stacked, hips on the mat, right hand on the right hip. END (hold): the pelvis lifts off the mat until head, torso and thighs form one straight line (sloping down from the shoulder to the knees); support on the left forearm and the left knee only; hips pushed forward, not piked back; chest faces straight forward, no rotation. In between: the hips rise in about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "kr-seitstuetz",
+    "name": "Seitstütz gestreckt",
+    "alias": "Side Plank",
+    "family": "kr-seitstuetz-knie",
+    "variant": "gestreckt",
+    "kind": "kraft",
+    "position": "seitlage",
+    "regions": [
+      "rumpf",
+      "huefte_seitlich",
+      "lws_ql"
+    ],
+    "equipment": [],
+    "unilateral": true,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "praevention",
+      "k1",
+      "c1"
+    ],
+    "intro": "Der volle Seitstütz auf Unterarm und Füssen: Er fordert die schrägen Bauchmuskeln, den quadratischen Lendenmuskel und die seitliche Hüfte der unteren Seite.",
+    "steps": [
+      "Leg dich auf die linke Seite, der linke Ellbogen unter der Schulter, die Beine gestreckt, der rechte Fuss liegt auf dem linken oder knapp davor.",
+      "Hebe das Becken an, bis der Körper von Kopf bis Fuss eine gerade Linie bildet.",
+      "Halte ruhig, die rechte Hand an der Hüfte oder gestreckt zur Decke."
+    ],
+    "cues": [
+      "Becken hoch, nicht durchhängen",
+      "Körper bleibt in einer Ebene",
+      "Ruhig weiteratmen"
+    ],
+    "avoid": "Das Becken sinkt Richtung Boden oder der Oberkörper dreht nach vorne zum Boden.",
+    "feel": "Seitlich am linken Rumpf, aussen an der linken Hüfte und in der linken Schulter",
+    "slalom": "Wer das Boot lange auf einer Kante hält, braucht genau diese seitliche Ausdauer in Rumpf und Hüfte.",
+    "motion": "START: lying on the LEFT side, legs straight, right foot resting on top of the left foot (or just in front of it), left elbow directly under the left shoulder, left forearm flat pointing forward, right hand on the right hip. END (hold): the pelvis lifts until head, torso, hips and feet form one straight line; support only on the left forearm and the outer edge of the left foot; the body stays in one frontal plane, chest facing forward, no rotation and no piking; head in line with the spine. In between: the hips rise in about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "kr-seitstuetz-beinheben",
+    "name": "Seitstütz mit Beinheben",
+    "alias": "Side Plank Hip Abduction",
+    "family": "kr-seitstuetz-knie",
+    "variant": "mit Beinheben",
+    "kind": "kraft",
+    "position": "seitlage",
+    "regions": [
+      "huefte_seitlich",
+      "rumpf",
+      "gesaess_rotatoren"
+    ],
+    "equipment": [],
+    "unilateral": true,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "praevention",
+      "k1",
+      "c1"
+    ],
+    "intro": "Im gestreckten Seitstütz hebst du das obere Bein langsam an: Die seitliche Hüfte arbeitet auf beiden Seiten, unten hält sie das Becken oben, oben hebt sie das Bein, eine der wirksamsten Übungen für den mittleren Gesässmuskel.",
+    "steps": [
+      "Geh auf der linken Seite in den gestreckten Seitstütz, der Körper bildet eine gerade Linie.",
+      "Hebe das rechte Bein gestreckt etwa eine Fusslänge an, die Zehen zeigen nach vorne.",
+      "Senke es langsam wieder auf den linken Fuss, ohne dass das Becken absinkt."
+    ],
+    "cues": [
+      "Becken bleibt oben",
+      "Zehen zeigen nach vorne",
+      "Langsam heben und senken"
+    ],
+    "avoid": "Das Becken sackt beim Beinheben ab oder das obere Bein wandert nach vorne.",
+    "feel": "Aussen an der linken Hüfte und am Gesäss unten, aussen an der rechten Hüfte oben und seitlich am Rumpf",
+    "slalom": "Die seitliche Hüfte hält beim Kanten und beim Druck der Knie gegen das Boot das Becken stabil, hier bekommt sie Kraft unter echter Last.",
+    "caution": "Bleibt das Becken nicht oben, machst du das Beinheben zuerst im Seitstütz auf den Knien.",
+    "motion": "START: side plank on the LEFT side (left forearm flat, elbow under the shoulder, legs straight and stacked, body one straight line from head to feet, right hand on the right hip). CYCLE of 4 s: 0 to 1.5 s the straight right leg lifts sideways about 30 degrees (right foot about 30 to 40 cm above the left foot), toes pointing forward, leg in line with the body and not forward; 1.5 to 2 s hold; 2 to 4 s lower slowly onto the left foot. The pelvis stays lifted at the same height throughout; the torso does not rotate."
+  },
+  {
+    "id": "kr-copenhagen-kurz",
+    "name": "Copenhagen Seitstütz, Knie auf Bank",
+    "alias": "Copenhagen Plank, short lever",
+    "family": "kr-seitstuetz-knie",
+    "variant": "Copenhagen kurz",
+    "kind": "kraft",
+    "position": "seitlage",
+    "regions": [
+      "adduktoren",
+      "rumpf",
+      "huefte_seitlich"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": true,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "praevention",
+      "k1",
+      "c1"
+    ],
+    "intro": "Im Seitstütz liegt das obere Knie auf einer Bank und trägt den Körper mit: Das kräftigt die Adduktoren an der Innenseite des Oberschenkels und gilt als bewährte Vorbeugung gegen Leistenprobleme.",
+    "steps": [
+      "Leg dich auf die rechte Seite neben eine stabile Bank und leg das linke Bein so darauf, dass die Kante unter der Innenseite des Knies liegt.",
+      "Stütze dich auf den rechten Unterarm, der Ellbogen unter der Schulter, das rechte Bein liegt gebeugt unter der Bank.",
+      "Drück das linke Knie in die Bank und hebe das Becken an, bis der Körper von Kopf bis Knie eine Linie bildet, das rechte Bein darf anfangs leicht mithelfen."
+    ],
+    "cues": [
+      "Linkes Knie drückt in die Bank",
+      "Becken bleibt oben",
+      "Ruhig weiteratmen"
+    ],
+    "avoid": "Das Becken hängt durch und der Druck landet im Knie statt in der Innenseite des Oberschenkels.",
+    "feel": "Innen am linken Oberschenkel bis zur Leiste und seitlich am rechten Rumpf",
+    "slalom": "Im Boot halten die Beine über Knie und Oberschenkel das Boot fest, kräftige Adduktoren schützen dabei die Leiste bei schnellen Kantenwechseln.",
+    "caution": "Leg ein Polster unter das Knie, und bei Schmerzen im Knie rückst du die Auflage weiter zum Oberschenkel hin.",
+    "motion": "Box (bench, about the height of the hip when lying) beside the mannequin. START: lying on the RIGHT side next to the box, right forearm flat on the mat with the elbow under the right shoulder; the left (top) leg rests on the box with the inside of the left knee on the box edge, left knee bent about 90 degrees so the lower leg lies on the box; the right (bottom) leg bent under the box, knee on the mat. END (hold): the pelvis lifts until head, torso and left thigh form one straight line; the right leg hangs bent below the box, foot lightly touching the mat or just off it; chest faces forward, no rotation. In between: the hips rise in about 2 s as the left knee presses down into the box. Static hold, calm breathing."
+  },
+  {
+    "id": "kr-copenhagen-lang",
+    "name": "Copenhagen Seitstütz, Fuss auf Bank",
+    "alias": "Copenhagen Plank, long lever",
+    "family": "kr-seitstuetz-knie",
+    "variant": "Copenhagen lang",
+    "kind": "kraft",
+    "position": "seitlage",
+    "regions": [
+      "adduktoren",
+      "rumpf",
+      "huefte_seitlich"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": true,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "praevention",
+      "k1",
+      "c1"
+    ],
+    "intro": "Der lange Hebel des Copenhagen Seitstütz: Das obere Bein liegt gestreckt mit dem Knöchel auf der Bank, das verlangt den Adduktoren und der Rumpfseite deutlich mehr ab.",
+    "steps": [
+      "Leg dich auf die rechte Seite neben die Bank und leg das gestreckte linke Bein mit der Innenseite von Knöchel und Fuss auf die Sitzfläche.",
+      "Stütze dich auf den rechten Unterarm, der Ellbogen unter der Schulter.",
+      "Drück den linken Fuss in die Bank, hebe das Becken an, bis der Körper eine gerade Linie bildet, und zieh das rechte Bein unter der Bank zum linken heran."
+    ],
+    "cues": [
+      "Linker Fuss drückt in die Bank",
+      "Körper bleibt eine Linie",
+      "Unteres Bein zur Bank ziehen"
+    ],
+    "avoid": "Du drehst den Oberkörper zum Boden und lässt das Becken nach hinten sinken.",
+    "feel": "Kräftig innen am ganzen linken Oberschenkel und seitlich am rechten Rumpf",
+    "slalom": "Sie gibt den Adduktoren Reserve für explosive Kantenwechsel und schweres Wasser, in dem die Beine das Boot hart halten müssen.",
+    "caution": "Steig erst ein, wenn du die kurze Version ruhig 30 Sekunden pro Seite hältst, und hör bei einem Ziehen in der Leiste auf.",
+    "motion": "Box (bench, about the height of the hip when lying) beside the mannequin. START: lying on the RIGHT side, right forearm flat on the mat with the elbow under the right shoulder; the left (top) leg straight, the inside of the left ankle and foot resting on the box; the right (bottom) leg straight on the mat below the box. END (hold): the pelvis lifts until head, torso, pelvis and the straight left leg form one straight line; the right leg lifts and is drawn up under the box until the right foot touches the underside of the box or hovers just below it; chest faces forward, no rotation. In between: the hips rise in about 2 s, then the bottom leg comes up. Static hold, calm breathing."
+  },
+  {
+    "id": "kr-dead-bug-arme",
+    "name": "Dead Bug, nur die Arme",
+    "alias": "Dead Bug (arms only)",
+    "family": "kr-dead-bug-arme",
+    "variant": null,
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "einsteiger",
+      "aufwaermen"
+    ],
+    "intro": "In Rückenlage hältst du die Beine angewinkelt in der Luft und senkst abwechselnd einen Arm nach hinten: So lernt die tiefe Bauchmuskulatur, den unteren Rücken ruhig am Boden zu halten.",
+    "steps": [
+      "Leg dich auf den Rücken, hebe die Beine an, sodass Hüfte und Knie etwa im rechten Winkel gebeugt sind, und strecke beide Arme zur Decke.",
+      "Drück den unteren Rücken sanft in den Boden und atme aus.",
+      "Senke den linken Arm langsam nach hinten neben den Kopf, führe ihn zurück und nimm dann den rechten Arm."
+    ],
+    "cues": [
+      "Unterer Rücken bleibt am Boden",
+      "Ausatmen beim Absenken",
+      "Knie bleiben ruhig über der Hüfte"
+    ],
+    "avoid": "Der untere Rücken hebt sich vom Boden ab, sobald der Arm nach hinten geht.",
+    "feel": "Tief im Bauch, vor allem unterhalb des Bauchnabels",
+    "slalom": "Der Arm arbeitet weit vor und über dem Körper, während der Rumpf fest bleibt, wie beim weiten Vorsetzen des Paddels.",
+    "motion": "START: lying supine, hips and knees bent about 90 degrees (tabletop: thighs vertical, shins horizontal), both arms straight pointing to the ceiling above the shoulders, lower back flat on the mat, head on the mat. CYCLE of 4 s per arm: 0 to 2 s the straight left arm lowers backward overhead until it is just above the mat beside the head (about 170 degrees of shoulder flexion); 2 to 4 s it returns to vertical. Then the right arm. Legs and pelvis stay still in tabletop; the lower back stays on the mat."
+  },
+  {
+    "id": "kr-dead-bug",
+    "name": "Dead Bug gegengleich",
+    "alias": "Dead Bug",
+    "family": "kr-dead-bug-arme",
+    "variant": "gegengleich",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "rumpf",
+      "hueftbeuger"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 5,
+    "tags": [
+      "aufwaermen"
+    ],
+    "intro": "Der ganze Dead Bug: Gegengleich streckst du einen Arm nach hinten und das andere Bein nach vorne, der Rumpf bleibt dabei fest am Boden.",
+    "steps": [
+      "Leg dich auf den Rücken, die Beine angewinkelt in der Luft, Hüfte und Knie im rechten Winkel, die Arme zur Decke gestreckt.",
+      "Drück den unteren Rücken sanft in den Boden und atme aus, während du den rechten Arm nach hinten und das linke Bein nach vorne streckst.",
+      "Führe beide zurück und strecke dann den linken Arm mit dem rechten Bein."
+    ],
+    "cues": [
+      "Unterer Rücken bleibt am Boden",
+      "Ausatmen beim Strecken",
+      "Ferse knapp über dem Boden"
+    ],
+    "avoid": "Du streckst das Bein zu tief und der untere Rücken hebt sich ins Hohlkreuz.",
+    "feel": "Tief im Bauch und seitlich an den Rippen",
+    "slalom": "Arme und Beine arbeiten gegengleich, während die Körpermitte ruhig bleibt, so wie die Beine im Boot gegen den Paddelzug halten.",
+    "motion": "START: supine tabletop (hips and knees bent 90 degrees, thighs vertical, shins horizontal), both arms straight pointing to the ceiling, lower back flat on the mat. CYCLE of 5 s per diagonal: 0 to 2.5 s the right arm lowers back overhead to just above the mat while the left leg extends forward until the left knee is straight and the heel is about 10 cm above the mat; 2.5 to 5 s both return to the start. Then the left arm with the right leg. The other arm and leg stay still; pelvis and lower back do not move."
+  },
+  {
+    "id": "kr-bird-dog",
+    "name": "Bird Dog im Vierfüssler",
+    "alias": "Bird Dog",
+    "family": "kr-bird-dog",
+    "variant": null,
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "rumpf",
+      "gesaess_rotatoren",
+      "lws_ql"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "einsteiger",
+      "aufwaermen"
+    ],
+    "intro": "Im Vierfüssler streckst du gegengleich einen Arm und ein Bein aus: Die Übung kräftigt Rückenstrecker und Gesäss und schult einen ruhigen, stabilen Rumpf.",
+    "steps": [
+      "Geh in den Vierfüssler, die Hände unter den Schultern, die Knie unter der Hüfte, der Rücken lang.",
+      "Strecke den rechten Arm nach vorne und das linke Bein nach hinten, bis beide etwa waagrecht sind.",
+      "Führe Arm und Bein langsam zurück und strecke dann den linken Arm mit dem rechten Bein."
+    ],
+    "cues": [
+      "Becken bleibt waagrecht",
+      "Lang machen, nicht hoch heben",
+      "Rücken bleibt flach"
+    ],
+    "avoid": "Du hebst das Bein zu hoch, das Becken dreht auf und der untere Rücken fällt ins Hohlkreuz.",
+    "feel": "Im Gesäss des gestreckten Beins, entlang des Rückens und tief im Bauch",
+    "slalom": "Die Diagonale von der Schulter zur gegenüberliegenden Hüfte trägt jeden Paddelschlag, hier lernt sie, in Bewegung stabil zu bleiben.",
+    "motion": "START: quadruped, hands under the shoulders, knees under the hips, back flat and horizontal, head in line. CYCLE of 4 s per diagonal: 0 to 1.5 s the right arm reaches forward to horizontal (thumb up, in line with the shoulder) while the left leg extends back to horizontal (knee straight, foot at hip height); 1.5 to 2.5 s hold; 2.5 to 4 s both return to the start. Then the left arm with the right leg. Pelvis stays level and does not rotate; back stays flat."
+  },
+  {
+    "id": "kr-bird-dog-halten",
+    "name": "Bird Dog langsam mit Halten",
+    "alias": "Slow Bird Dog Hold",
+    "family": "kr-bird-dog",
+    "variant": "langsam gehalten",
+    "kind": "aktiv",
+    "position": "vierfuessler",
+    "regions": [
+      "rumpf",
+      "gesaess_rotatoren",
+      "lws_ql"
+    ],
+    "equipment": [],
+    "unilateral": true,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 8,
+    "tags": [
+      "aufwaermen",
+      "praevention"
+    ],
+    "intro": "Die langsame Form des Bird Dog: Immer die gleiche Diagonale, linkes Bein und rechter Arm, ganz langsam gestreckt und vier Sekunden gehalten, das verlangt viel Kontrolle in Rumpf und Gesäss.",
+    "steps": [
+      "Geh in den Vierfüssler, die Hände unter den Schultern, die Knie unter der Hüfte.",
+      "Strecke in zwei Sekunden den rechten Arm nach vorne und das linke Bein nach hinten, bis beide waagrecht sind.",
+      "Halte vier Sekunden ganz ruhig, mach dich dabei lang und führe beide in zwei Sekunden zurück."
+    ],
+    "cues": [
+      "Becken bleibt waagrecht",
+      "Linkes Gesäss anspannen",
+      "Im Halten ruhig ausatmen"
+    ],
+    "avoid": "Das Gewicht kippt auf das rechte Knie und das Becken dreht auf, statt waagrecht zu bleiben.",
+    "feel": "Im linken Gesäss, entlang des Rückens und tief im Bauch, oft auch aussen an der rechten Hüfte",
+    "slalom": "Langsames Halten in der Diagonale baut die feine Rumpfkontrolle auf, die das Boot beim Kanten und Steuern ruhig hält.",
+    "motion": "START: quadruped, hands under the shoulders, knees under the hips, back flat, head in line. CYCLE of 8 s, always the same diagonal: 0 to 2 s the right arm reaches forward to horizontal and the left leg extends back to horizontal (knee straight, foot at hip height); 2 to 6 s hold completely still; 6 to 8 s both return slowly to the start. Pelvis stays level, no rotation and no shift onto the right knee; back stays flat."
+  },
+  {
+    "id": "kr-hollow-knie",
+    "name": "Hollow Hold mit gebeugten Knien",
+    "alias": "Tuck Hollow Hold",
+    "family": "kr-hollow-knie",
+    "variant": null,
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [],
+    "intro": "Die Einstiegsform des Hollow Hold: In Rückenlage hebst du Schultern und angewinkelte Beine leicht an und hältst den unteren Rücken am Boden, das kräftigt die ganze Bauchwand.",
+    "steps": [
+      "Leg dich auf den Rücken, zieh die Knie an, bis die Oberschenkel senkrecht stehen, und strecke die Arme neben den Oberschenkeln nach vorne.",
+      "Drück den unteren Rücken in den Boden und rolle Kopf und Schultern leicht vom Boden ab.",
+      "Halte die Spannung und atme ruhig in die Flanken."
+    ],
+    "cues": [
+      "Unterer Rücken bleibt am Boden",
+      "Kinn leicht zur Brust",
+      "Ruhig in die Flanken atmen"
+    ],
+    "avoid": "Der untere Rücken hebt sich ab, oder du ziehst mit dem Nacken statt mit dem Bauch.",
+    "feel": "In der ganzen Bauchwand, vor allem im unteren Bauch",
+    "slalom": "Eine feste Bauchwand verbindet Oberkörper und Beine, so kommt die Kraft des Schlags über die Fussstütze ins Boot.",
+    "motion": "START: lying supine, knees pulled up so the thighs are vertical and the knees bent about 90 degrees (shins horizontal), arms by the sides. END (hold): the head and shoulder blades curl about 10 cm off the mat (upper back rounded, chin slightly toward the chest), arms straight reaching forward alongside the thighs, hands about at hip height just off the mat; lower back pressed flat into the mat; legs stay in the tucked position. In between: the upper body curls up in about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "kr-hollow",
+    "name": "Hollow Hold gestreckt",
+    "alias": "Hollow Body Hold",
+    "family": "kr-hollow-knie",
+    "variant": "gestreckt",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "rumpf",
+      "hueftbeuger"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [],
+    "intro": "Der volle Hollow Hold: Arme und Beine sind gestreckt und schweben knapp über dem Boden, der Körper bildet eine flache Schale, die allein der Bauch hält.",
+    "steps": [
+      "Beginne in der Form mit gebeugten Knien, der untere Rücken am Boden, die Schultern abgehoben.",
+      "Strecke die Beine schräg nach vorne und die Arme neben den Kopf nach hinten, so weit, wie der untere Rücken am Boden bleibt.",
+      "Halte die Schale ruhig und atme flach weiter."
+    ],
+    "cues": [
+      "Unterer Rücken bleibt am Boden",
+      "Beine höher macht es leichter",
+      "Flach weiteratmen"
+    ],
+    "avoid": "Du senkst Beine und Arme so tief, dass sich der untere Rücken ins Hohlkreuz hebt.",
+    "feel": "Kräftig in der ganzen Bauchwand und vorne an den Hüften",
+    "slalom": "Volle Körperspannung brauchst du bei Sprints und beim Durchziehen durch starke Walzen, wo der Rumpf als Ganzes arbeiten muss.",
+    "caution": "Spürst du den unteren Rücken, gehst du sofort zurück zur Form mit gebeugten Knien.",
+    "motion": "START: the tucked hollow hold (lower back flat, head and shoulder blades off the mat, knees bent with thighs vertical). END (hold): the legs extend forward until straight, feet together and about 30 cm above the mat (legs about 20 degrees to the floor), the arms reach back alongside the ears, straight, hands about 20 cm above the mat; the body forms a shallow banana shape with only the lower back and pelvis touching the mat; chin slightly toward the chest. In between: legs and arms extend together in about 3 s. Static hold, shallow calm breathing."
+  },
+  {
+    "id": "kr-rueckenstrecker",
+    "name": "Rückenstrecker in Bauchlage",
+    "alias": "Superman",
+    "family": "kr-rueckenstrecker",
+    "variant": null,
+    "kind": "kraft",
+    "position": "bauchlage",
+    "regions": [
+      "lws_ql",
+      "gesaess_rotatoren",
+      "schulter_lat"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "einsteiger"
+    ],
+    "intro": "In Bauchlage hebst du Arme, Brust und Beine eine Handbreit an: Das kräftigt die Rückenstrecker, das Gesäss und die Muskeln zwischen den Schulterblättern.",
+    "steps": [
+      "Leg dich auf den Bauch, die Arme nach vorne gestreckt, die Stirn knapp über dem Boden, der Blick zum Boden.",
+      "Spann das Gesäss an und hebe Arme, Brust und Beine gleichzeitig eine Handbreit an.",
+      "Halte kurz und senke langsam wieder ab."
+    ],
+    "cues": [
+      "Blick bleibt zum Boden",
+      "Lang machen statt hoch",
+      "Gesäss anspannen"
+    ],
+    "avoid": "Du reisst den Kopf in den Nacken und hebst so hoch, dass der untere Rücken gestaucht wird.",
+    "feel": "Entlang des ganzen Rückens, im Gesäss und zwischen den Schulterblättern",
+    "slalom": "Kräftige Rückenstrecker halten dich über einen ganzen Lauf in aktiver Vorlage, statt dass du im Sitz zusammensinkst.",
+    "motion": "START: lying prone, arms straight forward beside the ears, palms down, legs straight and hip-width, forehead just above the mat. CYCLE of 4 s: 0 to 1.5 s arms, head and chest lift about 10 cm and both straight legs lift about 10 cm off the mat at the same time (head in line with the spine, looking at the floor); 1.5 to 2.5 s hold; 2.5 to 4 s lower slowly. Only a gentle arch; belly and pelvis stay on the mat."
+  },
+  {
+    "id": "kr-umgekehrter-tisch",
+    "name": "Umgekehrter Tisch",
+    "alias": "Reverse Tabletop",
+    "family": "kr-umgekehrter-tisch",
+    "variant": null,
+    "kind": "kraft",
+    "position": "sitzend",
+    "regions": [
+      "gesaess_rotatoren",
+      "schulter_lat",
+      "hamstrings"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 5,
+    "tags": [
+      "einsteiger"
+    ],
+    "intro": "Aus dem Sitz hebst du das Becken, bis der Körper von den Knien bis zu den Schultern waagrecht ist wie eine Tischplatte: Das kräftigt Gesäss und Schulterrückseite und öffnet die Brust.",
+    "steps": [
+      "Setz dich mit gebeugten Knien auf den Boden, die Füsse hüftbreit flach aufgestellt, die Hände hinter dem Gesäss, die Finger zeigen zu den Füssen.",
+      "Drück Hände und Fersen in den Boden und hebe das Becken, bis Knie, Hüfte und Schultern eine waagrechte Linie bilden.",
+      "Halte kurz und setz dich langsam wieder ab."
+    ],
+    "cues": [
+      "Becken ganz hoch, Gesäss anspannen",
+      "Schultern weg von den Ohren",
+      "Knie über den Fersen"
+    ],
+    "avoid": "Die Schultern sacken zu den Ohren und das Becken bleibt unten hängen.",
+    "feel": "Im Gesäss, hinten an den Oberschenkeln, hinten an den Schultern und an den Oberarmen",
+    "slalom": "Du stärkst die Rückseite von Hüfte und Schulter, die im Boot gegenüber der stark beanspruchten Vorderseite oft zu kurz kommt.",
+    "caution": "Spürst du vorne in der Schulter Druck, setzt du die Hände etwas breiter oder lässt die Übung weg.",
+    "motion": "START: sitting on the mat, knees bent about 90 degrees, feet flat and hip-width, hands on the mat about 20 cm behind the buttocks, shoulder-width, arms straight, torso leaning back about 30 degrees. CYCLE of 5 s: 0 to 2 s the hips lift until knees, hips and shoulders form a horizontal line (tabletop), shins vertical, arms vertical under the shoulders, head in line with the torso looking up at the ceiling; 2 to 3 s hold; 3 to 5 s lower the buttocks back to just above the mat."
+  },
+  {
+    "id": "kr-baerenstand",
+    "name": "Bärenstand",
+    "alias": "Bear Hold",
+    "family": "kr-baerenstand",
+    "variant": null,
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "rumpf",
+      "schulter_lat",
+      "quadrizeps"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [],
+    "intro": "Aus dem Vierfüssler hebst du die Knie knapp vom Boden und hältst: Der Bärenstand fordert Bauch, Schultern und Oberschenkel gleichzeitig, ohne den Rücken zu belasten.",
+    "steps": [
+      "Geh in den Vierfüssler, die Hände unter den Schultern, die Knie unter der Hüfte, die Zehen aufgestellt.",
+      "Drück die Hände in den Boden und hebe die Knie zwei bis drei Zentimeter an.",
+      "Halte den Rücken flach und ruhig, als stünde ein Glas Wasser darauf, und atme weiter."
+    ],
+    "cues": [
+      "Knie schweben knapp über dem Boden",
+      "Rücken flach wie ein Tisch",
+      "Boden wegschieben"
+    ],
+    "avoid": "Du schiebst das Gesäss nach oben oder nach hinten und die Knie wandern hoch.",
+    "feel": "Im ganzen Bauch, vorne an den Schultern und vorne an den Oberschenkeln",
+    "slalom": "Schultern und Rumpf lernen, Druck als Einheit aufzunehmen, wie bei einer kräftigen Stütze oder einem harten Ziehschlag.",
+    "motion": "START: quadruped, hands under the shoulders, knees under the hips (hips and knees bent 90 degrees), toes tucked under, back flat and horizontal. END (hold): the knees lift about 3 cm off the mat; only hands and toes touch the floor; the back stays flat and horizontal, hips at the same height as the shoulders, knees still directly under the hips, head in line. In between: the knees hover up in about 1 s. Static hold, calm breathing."
+  },
+  {
+    "id": "kr-rumpfrotation-sitz",
+    "name": "Rumpfrotation zurückgelehnt",
+    "alias": "Russian Twist (slow)",
+    "family": "kr-rumpfrotation-sitz",
+    "variant": null,
+    "kind": "kraft",
+    "position": "sitzend",
+    "regions": [
+      "rumpf",
+      "bws_rotation"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "k1",
+      "c1"
+    ],
+    "intro": "Zurückgelehnt im Sitz drehst du den Oberkörper langsam von einer Seite zur anderen: Die schrägen Bauchmuskeln arbeiten, ohne Schwung und ohne Zusatzgewicht.",
+    "steps": [
+      "Setz dich mit gebeugten Knien hin, die Fersen bleiben am Boden, und lehne den geraden Oberkörper etwa 45 Grad zurück.",
+      "Leg die Hände vor der Brust zusammen und dreh Brust und Hände langsam nach links, bis die Hände neben der linken Hüfte sind.",
+      "Dreh über die Mitte langsam nach rechts, die Knie bleiben dabei ruhig nach vorne gerichtet."
+    ],
+    "cues": [
+      "Langsam drehen, kein Schwung",
+      "Brustbein dreht mit",
+      "Füsse bleiben am Boden"
+    ],
+    "avoid": "Du schwingst nur die Arme hin und her und der Rücken wird rund.",
+    "feel": "Seitlich am Bauch und an den Rippen, im Wechsel links und rechts",
+    "slalom": "Die Drehung des Oberkörpers gegen ein ruhiges Becken ist der Motor für den Vorwärtsschlag und für kräftige Bogenschläge.",
+    "caution": "Bei Schmerzen im unteren Rücken lehnst du dich weniger weit zurück.",
+    "motion": "START: sitting on the mat, knees bent about 90 degrees, heels on the mat, feet hip-width; torso straight (not rounded) leaning back about 45 degrees from vertical; hands together in front of the sternum, elbows bent and slightly out. CYCLE of 4 s per side (8 s left and right): 0 to 2 s the torso rotates about 45 degrees to the left so the hands come beside the left hip, about 15 cm above the mat; 2 to 4 s back through the middle. Then the same to the right. Pelvis and knees stay still, facing forward; the torso keeps its 45 degree lean; feet stay on the mat."
+  }
+]

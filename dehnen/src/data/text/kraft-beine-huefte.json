@@ -1,0 +1,757 @@
+[
+  {
+    "id": "kb-beckenheben",
+    "name": "Beckenheben",
+    "alias": "Glute Bridge",
+    "family": "kb-beckenheben",
+    "variant": null,
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "gesaess_rotatoren",
+      "hamstrings",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "einsteiger",
+      "aufwaermen"
+    ],
+    "intro": "In Rückenlage hebst du das Becken, bis Schultern, Hüfte und Knie eine Linie bilden: Die Grundübung für den grossen Gesässmuskel und eine aktive Hüftstreckung.",
+    "steps": [
+      "Leg dich auf den Rücken und stell die Füsse hüftbreit auf, etwa eine Unterschenkellänge vom Gesäss entfernt, die Arme liegen neben dem Körper.",
+      "Drück die Fersen in den Boden, spann das Gesäss an und hebe das Becken, bis Schultern, Hüfte und Knie eine Linie bilden.",
+      "Halte kurz oben und senke das Becken langsam wieder ab."
+    ],
+    "cues": [
+      "Durch die Fersen drücken",
+      "Oben das Gesäss fest anspannen",
+      "Rippen bleiben unten"
+    ],
+    "avoid": "Du drückst oben ins Hohlkreuz und spürst es im unteren Rücken statt im Gesäss.",
+    "feel": "Im Gesäss und hinten an den Oberschenkeln",
+    "slalom": "Ein wacher Gesässmuskel bringt beim Schlag die Kraft der Beine über die Hüfte in den Rumpf und entlastet den unteren Rücken.",
+    "motion": "START: lying supine, knees bent about 90 degrees, feet flat and hip-width on the mat about 30 cm from the buttocks, arms on the mat beside the body. CYCLE of 4 s: 0 to 1.5 s the pelvis lifts until shoulders, hips and knees form one straight line (shins about vertical); 1.5 to 2.5 s hold at the top; 2.5 to 4 s lower slowly until the buttocks just touch the mat. Upper back and shoulders stay on the mat; knees stay hip-width, no caving in."
+  },
+  {
+    "id": "kb-beckenheben-einbeinig",
+    "name": "Beckenheben einbeinig",
+    "alias": "Single-Leg Glute Bridge",
+    "family": "kb-beckenheben",
+    "variant": "einbeinig",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "gesaess_rotatoren",
+      "huefte_seitlich",
+      "hamstrings"
+    ],
+    "equipment": [],
+    "unilateral": true,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "praevention"
+    ],
+    "intro": "Beckenheben auf nur einem Bein: Das linke Gesäss trägt allein, und die seitliche Hüfte muss das Becken waagrecht halten.",
+    "steps": [
+      "Leg dich auf den Rücken, stell den linken Fuss mittig vor dem Gesäss auf und strecke das rechte Bein, sodass die Oberschenkel parallel sind.",
+      "Drück die linke Ferse in den Boden und hebe das Becken, bis Schultern, Hüfte und linkes Knie eine Linie bilden.",
+      "Halte kurz, ohne dass die rechte Beckenseite absinkt, und senke langsam ab."
+    ],
+    "cues": [
+      "Becken bleibt waagrecht",
+      "Durch die linke Ferse drücken",
+      "Oberschenkel bleiben parallel"
+    ],
+    "avoid": "Die rechte Beckenseite sinkt ab oder das Becken dreht, weil die seitliche Hüfte nicht mithält.",
+    "feel": "Im linken Gesäss, hinten am linken Oberschenkel und aussen an der linken Hüfte",
+    "slalom": "Im Boot drückt oft ein Bein stärker gegen die Fussstütze, eine einseitig kräftige und stabile Hüfte hält das Becken dabei gerade.",
+    "motion": "START: lying supine, left knee bent about 90 degrees with the left foot flat on the mat about 30 cm in front of the buttocks, centered; right leg straight and lifted so the right thigh is parallel to the left thigh (right foot about 40 cm above the mat); arms on the mat beside the body. CYCLE of 4 s: 0 to 1.5 s the pelvis lifts until shoulders, hips and left knee form a straight line, the straight right leg stays in line with its thigh, parallel to the left thigh; 1.5 to 2.5 s hold; 2.5 to 4 s lower slowly. Pelvis stays level left to right, no rotation; the right leg keeps its angle to the pelvis."
+  },
+  {
+    "id": "kb-hip-thrust-einbeinig",
+    "name": "Hip Thrust einbeinig an der Bank",
+    "alias": "Single-Leg Hip Thrust",
+    "family": "kb-beckenheben",
+    "variant": "Schultern auf der Bank",
+    "kind": "kraft",
+    "position": "sitzend",
+    "regions": [
+      "gesaess_rotatoren",
+      "huefte_seitlich",
+      "hamstrings"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": true,
+    "level": 3,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [],
+    "intro": "Mit den Schultern auf einer Bank wird der Weg des Beckens länger: Der einbeinige Hip Thrust fordert das Gesäss über die ganze Hüftstreckung, ganz ohne Gewicht.",
+    "steps": [
+      "Setz dich vor eine stabile Bank und lehn den oberen Rücken so an die Kante, dass sie knapp unter den Schulterblättern liegt, der linke Fuss steht vor dir flach am Boden.",
+      "Heb den rechten Fuss vom Boden und drück dich mit der linken Ferse hoch, bis Schultern, Hüfte und linkes Knie eine waagrechte Linie bilden.",
+      "Halte kurz oben mit festem Gesäss und senke das Becken langsam Richtung Boden."
+    ],
+    "cues": [
+      "Kinn bleibt leicht zur Brust",
+      "Becken bleibt waagrecht",
+      "Oben Gesäss fest, Rippen unten"
+    ],
+    "avoid": "Du streckst oben ins Hohlkreuz und kippst den Kopf nach hinten, statt die Hüfte zu strecken.",
+    "feel": "Kräftig im linken Gesäss, hinten am linken Oberschenkel und aussen an der linken Hüfte",
+    "slalom": "Kräftige Hüftstrecker machen die Beinarbeit im Boot wirkungsvoller, vor allem bei Antritten und Sprints zwischen den Toren.",
+    "caution": "Die Bank muss fest stehen, stell sie am besten mit der Rückseite an eine Wand.",
+    "motion": "Box (bench, about knee height) behind the mannequin. START: sitting on the mat with the upper back (just below the shoulder blades) against the box edge, left foot flat on the mat about 40 cm in front of the hips, left knee bent about 70 degrees; right foot lifted, right knee bent about 90 degrees with the right thigh angled up; arms resting along the box edge; buttocks just above the mat. CYCLE of 4 s: 0 to 1.5 s the hips drive up while the upper back pivots on the box edge until shoulders, hips and left knee form a horizontal line, left shin vertical; 1.5 to 2.5 s hold; 2.5 to 4 s lower the hips back toward the mat. Chin stays slightly tucked, torso and pelvis move as one; pelvis stays level."
+  },
+  {
+    "id": "kb-muschel",
+    "name": "Muschel in Seitlage",
+    "alias": "Clamshell",
+    "family": "kb-muschel",
+    "variant": null,
+    "kind": "aktiv",
+    "position": "seitlage",
+    "regions": [
+      "huefte_seitlich",
+      "gesaess_rotatoren"
+    ],
+    "equipment": [],
+    "unilateral": true,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "einsteiger",
+      "aufwaermen",
+      "praevention"
+    ],
+    "intro": "In Seitlage öffnest du das obere Knie wie eine Muschel, die Füsse bleiben zusammen: Das weckt den mittleren und kleinen Gesässmuskel und die Aussenrotatoren der Hüfte.",
+    "steps": [
+      "Leg dich auf die rechte Seite, die Hüfte etwa 45 Grad und die Knie etwa 90 Grad gebeugt, die Füsse in einer Linie mit dem Rücken, der Kopf ruht auf dem rechten Arm.",
+      "Leg die linke Hand auf die linke Beckenseite, um zu spüren, dass das Becken still bleibt.",
+      "Öffne das linke Knie langsam, die Füsse bleiben zusammen, halte kurz und schliesse ebenso langsam."
+    ],
+    "cues": [
+      "Füsse bleiben zusammen",
+      "Becken rollt nicht nach hinten",
+      "Nur so weit öffnen, wie es ruhig geht"
+    ],
+    "avoid": "Das Becken rollt beim Öffnen nach hinten mit, dann arbeitet die Hüfte kaum.",
+    "feel": "Aussen hinten an der linken Hüfte, tief im Gesäss",
+    "slalom": "Die kleinen Hüftmuskeln zentrieren den Hüftkopf, das schützt die Hüfte beim langen Sitzen mit gebeugter Hüfte und beim Kanten im Boot.",
+    "motion": "START: lying on the RIGHT side, hips bent about 45 degrees, knees bent about 90 degrees, knees and feet stacked, feet in line with the spine behind the body, head resting on the extended right arm, left hand on the left side of the pelvis. CYCLE of 4 s: 0 to 1.5 s the left knee rotates open toward the ceiling (about 35 degrees, the thigh opens like a clamshell) while the feet stay touching; 1.5 to 2.5 s hold; 2.5 to 4 s close slowly. The pelvis stays stacked vertically and does not roll back; only the left thigh moves."
+  },
+  {
+    "id": "kb-muschel-seitstuetz",
+    "name": "Muschel im Seitstütz",
+    "alias": "Side Plank Clamshell",
+    "family": "kb-muschel",
+    "variant": "im Seitstütz",
+    "kind": "kraft",
+    "position": "seitlage",
+    "regions": [
+      "huefte_seitlich",
+      "gesaess_rotatoren",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": true,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "praevention",
+      "k1",
+      "c1"
+    ],
+    "intro": "Die Muschel im Seitstütz auf den Knien: Das Becken bleibt angehoben, während das obere Knie öffnet, so arbeiten die seitliche Hüfte unten und die Aussenrotatoren oben gleichzeitig.",
+    "steps": [
+      "Leg dich auf die linke Seite, der linke Ellbogen unter der Schulter, Hüfte und Knie gebeugt, Knie und Füsse liegen aufeinander.",
+      "Drück Unterarm und linkes Knie in den Boden und hebe das Becken an, bis Kopf, Rumpf und Oberschenkel eine Linie bilden.",
+      "Öffne das rechte Knie langsam, die Füsse bleiben zusammen, und schliesse es wieder, ohne dass das Becken absinkt."
+    ],
+    "cues": [
+      "Becken bleibt oben",
+      "Füsse bleiben zusammen",
+      "Langsam öffnen und schliessen"
+    ],
+    "avoid": "Das Becken sinkt bei jedem Öffnen ab oder rollt nach hinten.",
+    "feel": "Aussen an der linken Hüfte, die das Becken trägt, aussen hinten an der rechten Hüfte und seitlich am Rumpf",
+    "slalom": "Beim Kanten hält die eine Hüfte Last, während die andere fein steuert, genau diese Verbindung übt die Muschel im Seitstütz.",
+    "motion": "START: lying on the LEFT side, left elbow under the left shoulder, left forearm flat pointing forward, hips bent about 30 degrees and knees bent about 90 degrees, knees and feet stacked, feet behind the body, right hand on the right hip. First the pelvis lifts until head, torso and thighs form one straight line, support on the left forearm, left knee and left lower leg. CYCLE of 4 s while the pelvis stays up: 0 to 1.5 s the right (top) knee rotates open toward the ceiling about 35 degrees, feet stay together; 1.5 to 2.5 s hold; 2.5 to 4 s close. The pelvis keeps its height and does not roll back; the torso faces forward."
+  },
+  {
+    "id": "kb-kniebeuge-stuhl",
+    "name": "Kniebeuge zum Stuhl",
+    "alias": "Box Squat",
+    "family": "kb-kniebeuge-stuhl",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "quadrizeps",
+      "gesaess_rotatoren"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "einsteiger"
+    ],
+    "intro": "Du setzt dich kontrolliert zum Stuhl hinunter und stehst wieder auf: Die einfachste Form der Kniebeuge, sie baut das Bewegungsmuster und Kraft für Beine und Gesäss auf.",
+    "steps": [
+      "Stell dich mit dem Rücken zum Stuhl, die Füsse etwa schulterbreit, die Fussspitzen leicht nach aussen.",
+      "Schieb das Gesäss nach hinten und beuge die Knie, bis das Gesäss die Sitzfläche gerade berührt, die Arme gehen dabei nach vorne.",
+      "Drück dich ohne Schwung über die ganzen Füsse wieder in den Stand."
+    ],
+    "cues": [
+      "Knie zeigen über die Fussspitzen",
+      "Gesäss nur antippen, nicht absitzen",
+      "Ganzer Fuss bleibt am Boden"
+    ],
+    "avoid": "Die Knie fallen beim Aufstehen nach innen zusammen.",
+    "feel": "Vorne an den Oberschenkeln und im Gesäss",
+    "slalom": "Kräftige, gut geführte Beine sind die Basis für den Druck auf die Fussstütze, der jeden Schlag ins Boot überträgt.",
+    "motion": "Box (chair) behind the mannequin. START: standing upright about 10 cm in front of the box, feet about shoulder-width, toes turned out about 10 degrees, arms hanging. CYCLE of 4 s: 0 to 2 s the hips move back and the knees bend until the buttocks touch the box seat (thighs about horizontal, knees about 90 degrees), the torso leans forward about 35 degrees with a straight back, arms reach forward to shoulder height; 2 to 4 s stand back up to the start, arms lower. Knees track over the toes; heels stay on the floor; the buttocks only touch, no sitting down with weight."
+  },
+  {
+    "id": "kb-kniebeuge",
+    "name": "Freie Kniebeuge",
+    "alias": "Bodyweight Squat",
+    "family": "kb-kniebeuge-stuhl",
+    "variant": "frei",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "quadrizeps",
+      "gesaess_rotatoren",
+      "adduktoren"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "einsteiger",
+      "aufwaermen"
+    ],
+    "intro": "Die Kniebeuge ohne Stuhl: Du gehst so tief, wie du mit geradem Rücken und ganzer Fusssohle am Boden kommst, und stehst kontrolliert wieder auf.",
+    "steps": [
+      "Stell dich mit schulterbreiten Füssen hin, die Fussspitzen leicht nach aussen.",
+      "Beuge Hüfte und Knie gleichzeitig, bis die Oberschenkel etwa waagrecht sind, die Arme gehen zum Ausgleich nach vorne.",
+      "Drück dich über die ganzen Füsse wieder hoch und strecke oben die Hüfte ganz."
+    ],
+    "cues": [
+      "Knie zeigen über die Fussspitzen",
+      "Rücken bleibt lang",
+      "Fersen bleiben am Boden"
+    ],
+    "avoid": "Die Fersen heben ab oder der Rücken wird unten rund.",
+    "feel": "Vorne an den Oberschenkeln, im Gesäss und innen an den Oberschenkeln",
+    "slalom": "Saubere Kniebeugen kräftigen die Beine für den Druck auf die Fussstütze und halten Knie und Hüfte für das enge Sitzen im Boot belastbar.",
+    "motion": "START: standing upright, feet shoulder-width, toes turned out about 10 degrees, arms hanging. CYCLE of 4 s: 0 to 2 s hips and knees bend together until the thighs are about horizontal (knees about 90 to 100 degrees), the torso leans forward about 35 degrees with a straight back, arms reach forward to shoulder height; 2 to 4 s stand back up, arms lower, hips fully extended at the top. Knees track over the toes; heels stay down."
+  },
+  {
+    "id": "kb-kniebeuge-halten",
+    "name": "Kniebeuge mit Halten unten",
+    "alias": "Pause Squat",
+    "family": "kb-kniebeuge-stuhl",
+    "variant": "mit Halten",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "quadrizeps",
+      "gesaess_rotatoren",
+      "adduktoren"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 7,
+    "tags": [],
+    "intro": "Die freie Kniebeuge mit drei Sekunden Pause in der tiefsten Stellung: Ohne Schwung musst du allein aus Kraft wieder hochkommen, und du lernst, unten stabil zu bleiben.",
+    "steps": [
+      "Stell dich mit schulterbreiten Füssen hin, die Fussspitzen leicht nach aussen.",
+      "Geh in zwei Sekunden in die Kniebeuge, bis die Oberschenkel etwa waagrecht sind.",
+      "Halte unten drei Sekunden ruhig, die Knie über den Fussspitzen, und drück dich dann gleichmässig hoch."
+    ],
+    "cues": [
+      "Unten ruhig halten, nicht wippen",
+      "Knie zeigen über die Fussspitzen",
+      "Ausatmen beim Hochdrücken"
+    ],
+    "avoid": "Du sinkst unten in einen runden Rücken oder federst aus der Pause heraus.",
+    "feel": "Vorne an den Oberschenkeln und im Gesäss, mit jeder Wiederholung deutlicher",
+    "slalom": "Haltekraft in gebeugter Stellung stärkt die Muskeln um Knie und Hüfte, die im Boot über einen ganzen Lauf gegen die Fussstütze arbeiten.",
+    "motion": "START: standing upright, feet shoulder-width, toes turned out about 10 degrees, arms hanging. CYCLE of 7 s: 0 to 2 s squat down until the thighs are about horizontal, torso leaning forward about 35 degrees with a straight back, arms reaching forward to shoulder height; 2 to 5 s hold the bottom position completely still; 5 to 7 s stand up to the start, arms lower. No bounce at the bottom; knees track over the toes; heels stay down."
+  },
+  {
+    "id": "kb-pistol-stuhl",
+    "name": "Einbeinig zum Stuhl absitzen",
+    "alias": "Box Pistol Squat",
+    "family": "kb-kniebeuge-stuhl",
+    "variant": "einbeinig",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "quadrizeps",
+      "gesaess_rotatoren",
+      "huefte_seitlich"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": true,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [],
+    "intro": "Auf dem linken Bein setzt du dich langsam auf einen Stuhl und stehst einbeinig wieder auf: Eine anspruchsvolle Vorstufe der Pistol-Kniebeuge, bei der die seitliche Hüfte das Knie in der Spur hält.",
+    "steps": [
+      "Stell dich mit dem Rücken zum Stuhl, das Gewicht auf dem linken Bein, das rechte Bein gestreckt leicht vor dir angehoben.",
+      "Setz dich in drei Sekunden auf dem linken Bein langsam auf die Stuhlkante, die Arme gehen nach vorne.",
+      "Lehn dich leicht vor und drück dich nur mit dem linken Bein wieder in den Stand."
+    ],
+    "cues": [
+      "Linkes Knie bleibt über dem Fuss",
+      "Langsam absitzen, nicht fallen",
+      "Becken bleibt waagrecht"
+    ],
+    "avoid": "Das linke Knie kippt nach innen oder du lässt dich die letzten Zentimeter auf den Stuhl fallen.",
+    "feel": "Vorne am linken Oberschenkel, im linken Gesäss und aussen an der linken Hüfte",
+    "slalom": "Die seitliche Hüfte, die hier das Knie in der Spur hält, stabilisiert im Boot das Becken beim Kanten und bei kraftvollen Bogenschlägen.",
+    "caution": "Beginne mit einem hohen Stuhl oder einem Kissen auf der Sitzfläche und geh erst tiefer, wenn das Absitzen langsam gelingt.",
+    "motion": "Box (chair) behind the mannequin. START: standing on the LEFT leg about 10 cm in front of the box, the right leg straight and lifted forward with the right foot about 20 cm off the floor, arms forward at shoulder height. CYCLE of 5 s: 0 to 3 s the left hip and knee bend slowly until the buttocks touch the box seat (left thigh about horizontal), torso leaning forward about 40 degrees, the right leg stays straight and off the floor; 3 to 5 s lean slightly forward and stand back up on the left leg only. The left knee tracks over the left foot, no caving in; pelvis stays level."
+  },
+  {
+    "id": "kb-split-squat",
+    "name": "Ausfallschritt am Platz",
+    "alias": "Split Squat",
+    "family": "kb-split-squat",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "quadrizeps",
+      "gesaess_rotatoren",
+      "hueftbeuger"
+    ],
+    "equipment": [],
+    "unilateral": true,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "einsteiger"
+    ],
+    "intro": "Im Schrittstand senkst du das hintere Knie gerade Richtung Boden und drückst dich wieder hoch: Die Füsse bleiben stehen, so kannst du dich ganz auf Kraft und Kniekontrolle konzentrieren.",
+    "steps": [
+      "Mach mit dem rechten Fuss einen grossen Schritt zurück, die Füsse hüftbreit wie auf Schienen, die rechte Ferse angehoben.",
+      "Senke das rechte Knie gerade nach unten, bis es knapp über dem Boden ist, der Oberkörper bleibt aufrecht.",
+      "Drück dich über die linke Ferse wieder hoch, die Füsse bleiben stehen."
+    ],
+    "cues": [
+      "Linkes Knie über dem Fuss",
+      "Senkrecht nach unten, nicht nach vorne",
+      "Becken bleibt waagrecht"
+    ],
+    "avoid": "Das vordere Knie fällt nach innen oder schiebt weit über die Zehen, weil der Schritt zu kurz ist.",
+    "feel": "Vorne am linken Oberschenkel, im linken Gesäss und vorne an der rechten Hüfte",
+    "slalom": "Sie kräftigt jedes Bein einzeln und deckt so Seitenunterschiede auf, die sich im Boot als ungleicher Beindruck und schiefes Kanten zeigen.",
+    "motion": "START: split stance: left foot flat in front, right foot about 90 cm behind on the ball of the foot (heel up), feet hip-width apart side to side, torso upright, hands on hips. CYCLE of 4 s: 0 to 2 s both knees bend and the body lowers straight down until the right knee is about 5 cm above the floor; left thigh about horizontal, left shin about vertical, right thigh about vertical; 2 to 4 s push back up until both knees are nearly straight. Feet do not move; torso stays upright; left knee tracks over the left foot."
+  },
+  {
+    "id": "kb-ausfallschritt-rueck",
+    "name": "Ausfallschritt rückwärts",
+    "alias": "Reverse Lunge",
+    "family": "kb-split-squat",
+    "variant": "Schritt zurück",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "quadrizeps",
+      "gesaess_rotatoren",
+      "huefte_seitlich"
+    ],
+    "equipment": [],
+    "unilateral": true,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 5,
+    "tags": [],
+    "intro": "Aus dem Stand machst du einen Schritt zurück in den Ausfallschritt und kommst wieder in den Stand: Das vordere Bein muss bremsen, tragen und zurückdrücken, und das Gleichgewicht arbeitet mit.",
+    "steps": [
+      "Stell dich aufrecht hin, die Hände in den Hüften.",
+      "Mach mit dem rechten Fuss einen grossen Schritt zurück und senke das rechte Knie bis knapp über den Boden.",
+      "Drück dich über die linke Ferse hoch und stell den rechten Fuss wieder neben den linken."
+    ],
+    "cues": [
+      "Gewicht bleibt auf dem vorderen Bein",
+      "Linkes Knie über dem Fuss",
+      "Oberkörper bleibt aufrecht"
+    ],
+    "avoid": "Du stösst dich vom hinteren Fuss ab, statt mit dem vorderen Bein zurück in den Stand zu drücken.",
+    "feel": "Vorne am linken Oberschenkel, im linken Gesäss und aussen an der linken Hüfte",
+    "slalom": "Das Abbremsen und Halten auf einem Bein trainiert die Hüftkontrolle, die das Becken im Boot beim Wechsel von Kante zu Kante stabil hält.",
+    "motion": "START: standing upright, feet hip-width, hands on hips. CYCLE of 5 s: 0 to 1 s the right foot steps back about 90 cm and lands on the ball of the foot; 1 to 2.5 s both knees bend until the right knee is about 5 cm above the floor (left thigh about horizontal, left shin about vertical, torso upright); 2.5 to 4 s push up through the left heel; 4 to 5 s the right foot returns beside the left. The left foot does not move; pelvis stays level; left knee tracks over the left foot."
+  },
+  {
+    "id": "kb-split-squat-bulgarisch",
+    "name": "Bulgarischer Split Squat",
+    "alias": "Bulgarian Split Squat",
+    "family": "kb-split-squat",
+    "variant": "hinterer Fuss erhöht",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "quadrizeps",
+      "gesaess_rotatoren",
+      "hueftbeuger"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": true,
+    "level": 3,
+    "seconds": 40,
+    "tempo": 5,
+    "tags": [],
+    "intro": "Der hintere Fuss liegt auf einem Stuhl: So trägt das vordere Bein fast das ganze Gewicht, das kräftigt Oberschenkel und Gesäss stark und dehnt zugleich vorne die hintere Hüfte.",
+    "steps": [
+      "Stell dich mit dem Rücken zum Stuhl, etwa eine grosse Schrittlänge davor, und leg den rechten Fussrücken auf die Sitzfläche.",
+      "Senke dich langsam ab, bis der linke Oberschenkel etwa waagrecht ist, der Oberkörper leicht nach vorne geneigt.",
+      "Drück dich über die linke Ferse wieder hoch, ohne dich mit dem hinteren Fuss abzustossen."
+    ],
+    "cues": [
+      "Linkes Knie über dem Fuss",
+      "Langsam absenken",
+      "Becken bleibt waagrecht"
+    ],
+    "avoid": "Der vordere Fuss steht zu nah am Stuhl, dann schiebt das Knie weit nach vorne und die Ferse hebt ab.",
+    "feel": "Kräftig vorne am linken Oberschenkel und im linken Gesäss, eine Dehnung vorne an der rechten Hüfte",
+    "slalom": "Einseitige Beinkraft mit gleichzeitiger Öffnung der hinteren Hüfte gleicht aus, was das lange Sitzen mit gebeugter Hüfte im Boot verkürzt.",
+    "caution": "Stell den Stuhl an eine Wand, damit er nicht wegrutscht, und halte dich anfangs mit einer Hand an der Wand.",
+    "motion": "Box (chair, seat about knee height) behind the mannequin. START: standing on the LEFT leg about 70 to 80 cm in front of the box, the top of the right foot resting on the box seat behind, torso upright, hands on hips. CYCLE of 5 s: 0 to 2.5 s the left hip and knee bend and the body lowers until the left thigh is about horizontal and the right knee is about 10 cm above the floor; torso leans forward about 15 degrees; left shin roughly vertical; 2.5 to 5 s push back up through the left heel until the left knee is nearly straight. The left foot stays flat; pelvis stays level; left knee tracks over the left foot."
+  },
+  {
+    "id": "kb-step-up",
+    "name": "Step-up auf die Stufe",
+    "alias": "Step-up",
+    "family": "kb-step-up",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "gesaess_rotatoren",
+      "quadrizeps",
+      "huefte_seitlich"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": true,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 5,
+    "tags": [],
+    "intro": "Du steigst mit dem linken Bein auf eine Stufe, ohne dich mit dem unteren Fuss abzustossen, und kommst langsam wieder herunter: Kraft und Kniekontrolle für jedes Bein einzeln.",
+    "steps": [
+      "Stell den linken Fuss ganz auf eine stabile Stufe oder Bank, etwa kniehoch oder etwas tiefer.",
+      "Lehn dich leicht vor und drück dich nur mit dem linken Bein hoch, bis du aufrecht auf der Stufe stehst, der rechte Fuss kommt neben den linken.",
+      "Senke den rechten Fuss langsam wieder zum Boden, das linke Bein bremst die ganze Bewegung."
+    ],
+    "cues": [
+      "Rechter Fuss stösst nicht ab",
+      "Linkes Knie bleibt über dem Fuss",
+      "Langsam hinunter"
+    ],
+    "avoid": "Du federst mit dem unteren Fuss vom Boden ab und das obere Bein muss kaum arbeiten.",
+    "feel": "Im linken Gesäss, vorne am linken Oberschenkel und aussen an der linken Hüfte",
+    "slalom": "Das linke Bein lernt, Kraft über eine stabile Hüfte zu bringen, wie beim kräftigen Druck auf die Fussstütze im Antritt.",
+    "caution": "Die Stufe muss rutschfest und stabil stehen, beginne lieber zu tief als zu hoch.",
+    "motion": "Box (step, about 40 cm high) in front of the mannequin. START: standing in front of the box with the whole left foot on top of the box, left knee bent about 90 degrees, right foot on the floor, torso slightly forward. CYCLE of 5 s: 0 to 2 s the left leg pushes the body up until standing straight on the box, the right foot comes up beside the left on the box; 2 to 5 s the right foot lowers slowly back to the floor while the left leg bends and brakes, back to the start. The right foot does not push off; the left knee tracks over the left foot; pelvis stays level."
+  },
+  {
+    "id": "kb-kreuzheben-einbeinig-wand",
+    "name": "Einbeiniges Kreuzheben mit Wand",
+    "alias": "Supported Single-Leg RDL",
+    "family": "kb-kreuzheben-einbeinig-wand",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "hamstrings",
+      "gesaess_rotatoren",
+      "huefte_seitlich"
+    ],
+    "equipment": [
+      "wand"
+    ],
+    "unilateral": true,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 5,
+    "tags": [
+      "einsteiger",
+      "praevention"
+    ],
+    "intro": "Auf dem linken Bein kippst du den Oberkörper mit geradem Rücken nach vorne, während das rechte Bein nach hinten steigt, die Hand an der Wand gibt Sicherheit: Das kräftigt Gesäss, Beinrückseite und die Hüftkontrolle auf einem Bein.",
+    "steps": [
+      "Stell dich seitlich neben eine Wand, die Wand rechts von dir, die rechte Hand auf Hüfthöhe an der Wand, das Gewicht auf dem leicht gebeugten linken Bein.",
+      "Kipp den Oberkörper mit geradem Rücken nach vorne, während das rechte Bein gestreckt nach hinten steigt, bis Oberkörper und Bein fast waagrecht sind.",
+      "Komm über das linke Gesäss wieder in den Stand, die Hand gleitet an der Wand mit."
+    ],
+    "cues": [
+      "Becken bleibt waagrecht, nicht aufdrehen",
+      "Rücken bleibt gerade",
+      "Hand stützt nur leicht"
+    ],
+    "avoid": "Das Becken dreht auf der rechten Seite auf und die rechte Hüfte zeigt zur Decke.",
+    "feel": "Hinten am linken Oberschenkel, im linken Gesäss und aussen an der linken Hüfte",
+    "slalom": "Die Hüfte lernt, das Becken in Vorneigung stabil zu halten, genau die Haltung, in der du im Boot paddelst und kantest.",
+    "motion": "Wall on the mannequin's right side. START: standing on the LEFT leg side-on to the wall, about half an arm's length away, right fingertips on the wall at hip height, left knee slightly bent (about 15 degrees), right foot just off the floor, left hand on the hip. CYCLE of 5 s: 0 to 2.5 s the torso hinges forward at the hip with a straight back while the straight right leg lifts backward, until torso and right leg are close to horizontal, forming a T with the left leg; the right hand slides forward along the wall at the same height; 2.5 to 5 s return to upright. Pelvis stays level and square to the floor (the right hip does not open up); the left knee keeps its slight bend."
+  },
+  {
+    "id": "kb-kreuzheben-einbeinig",
+    "name": "Einbeiniges Kreuzheben frei",
+    "alias": "Single-Leg Romanian Deadlift",
+    "family": "kb-kreuzheben-einbeinig-wand",
+    "variant": "frei",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "hamstrings",
+      "gesaess_rotatoren",
+      "huefte_seitlich",
+      "waden_sprunggelenk"
+    ],
+    "equipment": [],
+    "unilateral": true,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 5,
+    "tags": [
+      "praevention"
+    ],
+    "intro": "Das einbeinige Kreuzheben ohne Halt: Jetzt halten Fuss, Hüfte und Rumpf das Gleichgewicht allein, während Gesäss und Beinrückseite arbeiten.",
+    "steps": [
+      "Stell dich auf das linke Bein, das Knie leicht gebeugt, die Arme hängen locker.",
+      "Kipp den Oberkörper mit geradem Rücken nach vorne, das rechte Bein steigt gestreckt nach hinten, die Hände sinken Richtung Boden.",
+      "Komm langsam über das linke Gesäss in den Stand, den rechten Fuss stellst du nur ab, wenn du das Gleichgewicht verlierst."
+    ],
+    "cues": [
+      "Becken bleibt waagrecht",
+      "Rücken bleibt gerade",
+      "Langsam, das Gleichgewicht führt"
+    ],
+    "avoid": "Das Becken dreht rechts auf, oder du machst den Rücken rund, um tiefer zu kommen.",
+    "feel": "Hinten am linken Oberschenkel, im linken Gesäss, aussen an der linken Hüfte und im Fussgewölbe",
+    "slalom": "Gleichgewicht und Hüftkontrolle auf einem Bein übertragen sich direkt auf das feine Steuern des Beckens beim Kanten.",
+    "motion": "START: standing on the LEFT leg, left knee slightly bent (about 15 degrees), right foot just off the floor beside the left, arms hanging. CYCLE of 5 s: 0 to 2.5 s the torso hinges forward with a straight back while the straight right leg lifts backward, until torso and right leg are close to horizontal; the arms hang vertically from the shoulders, hands about 30 cm above the floor; 2.5 to 5 s return to upright without putting the right foot down. Pelvis stays level and square to the floor; the left knee keeps its slight bend; slow and balanced."
+  },
+  {
+    "id": "kb-einbeinstand",
+    "name": "Einbeinstand mit Hüftkontrolle",
+    "alias": "Single-Leg Balance",
+    "family": "kb-einbeinstand",
+    "variant": null,
+    "kind": "aktiv",
+    "position": "stehend",
+    "regions": [
+      "huefte_seitlich",
+      "waden_sprunggelenk",
+      "gesaess_rotatoren"
+    ],
+    "equipment": [],
+    "unilateral": true,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 6,
+    "tags": [
+      "einsteiger",
+      "aufwaermen",
+      "praevention"
+    ],
+    "intro": "Du stehst auf dem linken Bein und hältst das Becken bewusst waagrecht: Die seitliche Hüfte übt ihre wichtigste Aufgabe, das Becken über einem Bein stabil zu tragen.",
+    "steps": [
+      "Stell dich aufrecht hin, die Hände in den Hüften, und verlagere das Gewicht auf das linke Bein.",
+      "Heb das rechte Knie langsam bis etwa auf Hüfthöhe und halte das Becken dabei waagrecht, die rechte Beckenseite sinkt nicht ab.",
+      "Halte einen ruhigen Atemzug lang, das linke Knie über dem Fuss, und stell den rechten Fuss langsam wieder ab."
+    ],
+    "cues": [
+      "Becken bleibt waagrecht",
+      "Linkes Knie leicht gebeugt",
+      "Fussgewölbe bleibt aufgerichtet"
+    ],
+    "avoid": "Die linke Hüfte weicht seitlich aus und das Becken sinkt auf der rechten Seite ab.",
+    "feel": "Aussen an der linken Hüfte und im Gesäss, im linken Fuss und Unterschenkel",
+    "slalom": "Diese Hüftkontrolle hält im Boot das Becken auch dann ruhig, wenn das Gewicht beim Kanten auf eine Seite wandert.",
+    "motion": "START: standing upright, feet hip-width, hands on hips. CYCLE of 6 s: 0 to 1.5 s the weight shifts onto the left leg and the right knee lifts until the right thigh is about horizontal (hip and knee bent 90 degrees); 1.5 to 4.5 s hold, left knee slightly bent (about 10 degrees), pelvis level, torso upright, no lean to the left; 4.5 to 6 s the right foot lowers back to the floor. The pelvis stays horizontal (the right side does not drop) and does not shift out to the left."
+  },
+  {
+    "id": "kb-wandsitz",
+    "name": "Wandsitz",
+    "alias": "Wall Sit",
+    "family": "kb-wandsitz",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "quadrizeps",
+      "gesaess_rotatoren"
+    ],
+    "equipment": [
+      "wand"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [],
+    "intro": "Mit dem Rücken an der Wand hältst du eine Sitzposition ohne Stuhl: Die Oberschenkel arbeiten statisch, das kräftigt sie ohne Stoss und ist meist auch für empfindliche Knie gut verträglich.",
+    "steps": [
+      "Lehn dich mit dem Rücken an eine Wand und stell die Füsse hüftbreit etwa zwei Fusslängen vor die Wand.",
+      "Rutsch an der Wand nach unten, bis die Knie etwa im rechten Winkel gebeugt sind und über den Fersen stehen.",
+      "Halte ruhig, die Hände auf den Oberschenkeln, und atme gleichmässig weiter."
+    ],
+    "cues": [
+      "Knie über den Fersen",
+      "Rücken flach an der Wand",
+      "Höher sitzen ist leichter"
+    ],
+    "avoid": "Die Knie fallen nach innen oder schieben über die Zehen hinaus, weil die Füsse zu nahe an der Wand stehen.",
+    "feel": "Vorne an beiden Oberschenkeln, mit der Zeit brennend",
+    "slalom": "Ausdauernde Oberschenkel halten den Druck gegen die Fussstütze über einen ganzen Lauf, auch wenn die Beine gegen Ende brennen.",
+    "motion": "Wall directly behind the mannequin. START: standing with the back, buttocks and back of the head against the wall, feet hip-width about 50 cm in front of the wall. END (hold): the back slides down the wall until the knees are bent about 90 degrees, thighs horizontal, shins vertical, knees above the heels; back and buttocks flat against the wall; hands resting on the thighs. In between: sliding down takes about 3 s. Static hold, calm breathing."
+  },
+  {
+    "id": "kb-wadenheben",
+    "name": "Wadenheben beidbeinig",
+    "alias": "Calf Raise",
+    "family": "kb-wadenheben",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "waden_sprunggelenk"
+    ],
+    "equipment": [
+      "wand"
+    ],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "einsteiger",
+      "praevention"
+    ],
+    "intro": "Du hebst dich langsam auf die Zehenballen und senkst die Fersen kontrolliert ab: Das kräftigt Waden und Achillessehne und stabilisiert das Sprunggelenk.",
+    "steps": [
+      "Stell dich hüftbreit vor eine Wand und leg die Fingerspitzen zur Balance an die Wand.",
+      "Drück dich über die Grosszehenballen langsam so hoch wie möglich auf die Zehen.",
+      "Halte oben kurz und senke die Fersen langsam bis zum Boden."
+    ],
+    "cues": [
+      "Über den grossen Zeh hochdrücken",
+      "Langsam ablassen",
+      "Knöchel kippen nicht nach aussen"
+    ],
+    "avoid": "Du rollst auf die Aussenkante der Füsse, statt gerade über den Grosszehenballen hochzugehen.",
+    "feel": "In beiden Waden bis zur Achillessehne",
+    "slalom": "Im Boot arbeiten die Füsse gegen die Fussstütze, und am Ufer schützen kräftige Waden beim Tragen des Boots über Steine vor dem Umknicken.",
+    "motion": "Wall in front of the mannequin. START: standing upright about 30 cm from the wall, feet hip-width and parallel, fingertips of both hands on the wall at chest height. CYCLE of 4 s: 0 to 1.5 s both heels rise as high as possible onto the balls of the feet, ankles straight (not rolling out); 1.5 to 2 s hold; 2 to 4 s lower the heels slowly to the floor. Knees stay straight; body stays upright."
+  },
+  {
+    "id": "kb-wadenheben-einbeinig",
+    "name": "Wadenheben einbeinig an der Stufe",
+    "alias": "Single-Leg Calf Raise",
+    "family": "kb-wadenheben",
+    "variant": "einbeinig an der Stufe",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "waden_sprunggelenk"
+    ],
+    "equipment": [
+      "stuhl",
+      "wand"
+    ],
+    "unilateral": true,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 5,
+    "tags": [
+      "praevention"
+    ],
+    "intro": "Einbeinig mit der Ferse über der Stufenkante: Die linke Wade arbeitet über den ganzen Weg, von unten gedehnt bis ganz oben auf den Zehen.",
+    "steps": [
+      "Stell dich mit dem linken Vorfuss auf eine Stufe, die Ferse ragt über die Kante, und halte dich mit der rechten Hand an der Wand.",
+      "Heb den rechten Fuss an und lass die linke Ferse langsam unter die Stufenkante sinken.",
+      "Drück dich über den Grosszehenballen so hoch wie möglich und senke wieder langsam ab."
+    ],
+    "cues": [
+      "Ganz hoch, ganz tief",
+      "Langsam ablassen",
+      "Knie bleibt fast gestreckt"
+    ],
+    "avoid": "Du wippst schnell auf und ab und nutzt den Schwung statt der Wade.",
+    "feel": "In der linken Wade und an der Achillessehne",
+    "slalom": "Belastbare Waden und Achillessehnen schützen bei Läufen, beim Tragen und auf rutschigem Ufergelände vor Überlastung und Umknicken.",
+    "motion": "Box (step) under the mannequin, wall on the right for support. START: standing on the ball of the LEFT foot on the edge of the step, the left heel level with the step and hanging over the edge, left knee almost straight, right foot lifted behind, right fingertips on the wall at shoulder height. CYCLE of 5 s: 0 to 1.5 s the left heel lowers below the step edge (about 15 degrees of dorsiflexion); 1.5 to 3 s rise as high as possible onto the ball of the left foot; 3 to 3.5 s hold; 3.5 to 5 s lower back to level. Ankle stays straight, no rolling out; body upright."
+  },
+  {
+    "id": "kb-schienbeinheben",
+    "name": "Schienbeinheben an der Wand",
+    "alias": "Tibialis Raise",
+    "family": "kb-schienbeinheben",
+    "variant": null,
+    "kind": "aktiv",
+    "position": "stehend",
+    "regions": [
+      "waden_sprunggelenk"
+    ],
+    "equipment": [
+      "wand"
+    ],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 3,
+    "tags": [
+      "einsteiger",
+      "aufwaermen",
+      "praevention"
+    ],
+    "intro": "Mit dem Rücken an der Wand hebst du die Fussspitzen, die Fersen bleiben am Boden: Das kräftigt den vorderen Schienbeinmuskel, den Gegenspieler der Wade.",
+    "steps": [
+      "Lehn dich mit Gesäss und Rücken an eine Wand, die Füsse hüftbreit etwa eine Fusslänge vor der Wand, die Beine gestreckt.",
+      "Zieh beide Fussspitzen so hoch wie möglich Richtung Schienbein, die Fersen bleiben am Boden.",
+      "Senke die Fussspitzen langsam, bis sie den Boden gerade berühren, und hebe sie gleich wieder."
+    ],
+    "cues": [
+      "Fersen bleiben am Boden",
+      "Zehen ganz hoch ziehen",
+      "Langsam absenken"
+    ],
+    "avoid": "Du lässt die Fussspitzen auf den Boden klatschen, statt sie langsam abzusenken.",
+    "feel": "Vorne am Schienbein, aussen neben der Schienbeinkante",
+    "slalom": "Ein kräftiger Schienbeinmuskel stabilisiert das Sprunggelenk und gleicht die Waden aus, die im Boot dauernd gegen die Fussstütze drücken.",
+    "motion": "Wall directly behind the mannequin. START: buttocks and upper back leaning against the wall, legs straight, feet hip-width about 30 cm in front of the wall, soles flat. CYCLE of 3 s: 0 to 1 s both forefeet lift as high as possible toward the shins while the heels stay on the floor (ankles about 20 degrees of dorsiflexion); 1 to 3 s the forefeet lower slowly until the toes just touch the floor. Knees stay straight; the body stays leaning on the wall."
+  }
+]
