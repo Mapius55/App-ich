@@ -1,5 +1,6 @@
 // The animated figure: a silent, looping drawing of one exercise ("the short video"), and a still for lists.
-import { useEffect, useMemo, useRef, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createGlFigure, type GlFigure } from "./gl.ts";
 import type { Side } from "../types.ts";
 import { stageOf } from "./registry.ts";
 import { fitStage, frame, paint, PALETTE, svgBody, viewOf, type Palette, type Rgb } from "./render.ts";
@@ -58,6 +59,7 @@ export interface FigureProps {
 export function Figure({ exercise, side, playing = true, spots = true, rotatable = false, ratio = 1, className, style, label }: FigureProps) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const glCanvas = useRef<HTMLCanvasElement>(null);
   const st = useMemo(() => stageOf(exercise, side), [exercise, side]);
   const live = useRef({ playing, spots, turn: 0 });
   live.current.playing = playing;
@@ -73,6 +75,8 @@ export function Figure({ exercise, side, playing = true, spots = true, rotatable
     if (!el || !cv || !st) return;
     const ctx = cv.getContext("2d");
     if (!ctx) return;
+    // the body in 3D (nothing shows through it); the 2D drawing only where WebGL 2 is missing
+    const gl: GlFigure | null = glCanvas.current ? createGlFigure(glCanvas.current) : null;
     let raf = 0;
     let w = 0;
     let h = 0;
@@ -102,7 +106,11 @@ export function Figure({ exercise, side, playing = true, spots = true, rotatable
       const fit = fitStage(st, view, w, h);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      paint(ctx, frame(st, time, view, fit, { spots: live.current.spots, palette: palette() }));
+      const pal = palette();
+      if (gl) {
+        paint(ctx, frame(st, time, view, fit, { palette: pal, underlay: true }));
+        gl.draw(st, time, view, fit, w, h, dpr, { spots: live.current.spots, palette: pal });
+      } else paint(ctx, frame(st, time, view, fit, { spots: live.current.spots, palette: pal }));
     };
 
     const loop = (now: number) => {
@@ -136,6 +144,7 @@ export function Figure({ exercise, side, playing = true, spots = true, rotatable
       cancelAnimationFrame(raf);
       ro?.disconnect();
       io?.disconnect();
+      gl?.dispose();
     };
   }, [st]);
 
@@ -177,6 +186,7 @@ export function Figure({ exercise, side, playing = true, spots = true, rotatable
       style={{ position: "relative", width: "100%", aspectRatio: String(ratio), touchAction: rotatable ? "pan-y" : undefined, cursor: rotatable ? "grab" : undefined, ...style }}
     >
       {st ? <canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }} /> : null}
+      {st ? <canvas ref={glCanvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", pointerEvents: "none" }} /> : null}
     </div>
   );
 }
@@ -191,12 +201,83 @@ export interface FigureStillProps {
 }
 
 const stills = new Map<string, string>();
+const images = new Map<string, string>();
 
-/** A still picture of the main pose (inline SVG, cheap enough for long lists). */
+// one shared 3D renderer for all stills, working through a queue a few pictures per frame
+let stillGl: { gl: GlFigure; glc: HTMLCanvasElement; out: HTMLCanvasElement } | null | undefined;
+const queue: { key: string; exercise: string; side: Side | null | undefined; W: number; H: number; done: (src: string) => void }[] = [];
+let pumping = false;
+
+function renderStill(job: (typeof queue)[number]): string | null {
+  if (stillGl === undefined) {
+    const glc = document.createElement("canvas");
+    const gl = createGlFigure(glc);
+    stillGl = gl ? { gl, glc, out: document.createElement("canvas") } : null;
+  }
+  if (!stillGl) return null;
+  const st = stageOf(job.exercise, job.side);
+  if (!st) return null;
+  const dpr = 2;
+  const view = viewOf(st.anim.camera);
+  const fit = fitStage(st, view, job.W, job.H, 0.06);
+  const pal = palette();
+  const { gl, glc, out } = stillGl;
+  out.width = job.W * dpr;
+  out.height = job.H * dpr;
+  const ctx = out.getContext("2d");
+  if (!ctx) return null;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  paint(ctx, frame(st, st.mainTime, view, fit, { palette: pal, underlay: true }));
+  gl.draw(st, st.mainTime, view, fit, job.W, job.H, dpr, { spots: false, palette: pal });
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(glc, 0, 0);
+  return out.toDataURL("image/png");
+}
+
+function pump() {
+  if (pumping) return;
+  pumping = true;
+  const step = () => {
+    const t0 = performance.now();
+    while (queue.length && performance.now() - t0 < 12) {
+      const job = queue.shift()!;
+      if (images.has(job.key)) {
+        job.done(images.get(job.key)!);
+        continue;
+      }
+      const src = renderStill(job);
+      if (src) {
+        images.set(job.key, src);
+        job.done(src);
+      }
+    }
+    if (queue.length) requestAnimationFrame(step);
+    else pumping = false;
+  };
+  requestAnimationFrame(step);
+}
+
+/** A still picture of the main pose: drawn in 3D as soon as there is a moment, a quick 2D drawing until then. */
 export function FigureStill({ exercise, side, ratio = 1, className, style, label }: FigureStillProps) {
   const W = 160;
   const H = Math.round(W / ratio);
   const key = `${exercise}|${side === "R" ? "R" : "L"}|${H}`;
+  const [src, setSrc] = useState<string | undefined>(() => images.get(key));
+  useEffect(() => {
+    const hit = images.get(key);
+    if (hit) {
+      setSrc(hit);
+      return;
+    }
+    setSrc(undefined);
+    let alive = true;
+    queue.push({ key, exercise, side, W, H, done: (s) => alive && setSrc(s) });
+    pump();
+    return () => {
+      alive = false;
+    };
+  }, [key, exercise, side, W, H]);
+  if (src) return <img className={className} src={src} alt={label ?? exercise} style={{ width: "100%", aspectRatio: String(ratio), display: "block", ...style }} />;
   let inner = stills.get(key);
   if (inner === undefined) {
     const st = stageOf(exercise, side);

@@ -48,6 +48,15 @@ export function bodyBlobs(sk: Skeleton, breath = 0, skip?: Partial<Record<Limb, 
     part: "skin",
     s: [sp(P.head, 0.1), sp(add(madd(P.head, hb.up, -0.05), mul(hb.fwd, 0.03)), 0.074), sp(add(madd(P.head, hb.fwd, 0.097), mul(hb.up, -0.012)), 0.017)],
   });
+  // the muscles of the trunk: glutes (shorts), lats and the lower chest (shirt), the shoulder blades
+  for (const sg of [1, -1]) {
+    const hip = sg === 1 ? P.hipL : P.hipR;
+    out.push({ id: `glute${sg}`, part: "shorts", s: [sp(add(add(madd(hip, pb.fwd, -0.055), mul(pb.up, 0.03)), mul(pb.left, 0.012 * sg)), 0.082), sp(add(madd(hip, pb.fwd, -0.05), mul(pb.up, -0.045)), 0.07)] });
+    out.push({ id: `lat${sg}`, part: "top", s: [sp(add(add(madd(P.chest, cb.left, 0.115 * sg), mul(cb.fwd, -0.035)), mul(cb.up, 0.06)), 0.07), sp(add(add(madd(P.waist, midLeft, 0.09 * sg), mul(cb.fwd, -0.02)), mul(pb.up, 0.05)), 0.06)] });
+    out.push({ id: `blade${sg}`, part: "top", s: [sp(add(add(madd(S, cb.left, 0.085 * sg), mul(cb.fwd, -0.06)), mul(cb.up, -0.07)), 0.06)] });
+    out.push({ id: `oblique${sg}`, part: "top", s: [sp(add(madd(P.waist, midLeft, 0.085 * sg), mul(pb.up, 0.02)), 0.07)] });
+  }
+
   // ears, and the slope from the neck to the shoulders (trapezius) under the shirt
   for (const sg of [1, -1]) {
     out.push({ id: `ear${sg}`, part: "skin", s: [sp(add(madd(P.head, hb.left, 0.093 * sg), mul(hb.fwd, -0.012)), 0.022), sp(add(add(madd(P.head, hb.left, 0.09 * sg), mul(hb.fwd, -0.018)), mul(hb.up, -0.025)), 0.017)] });
@@ -66,6 +75,12 @@ export function bodyBlobs(sk: Skeleton, breath = 0, skip?: Partial<Record<Limb, 
       out.push({ id: `thighLow${side}`, part: "skin", s: [sp(mid, 0.08), sp(madd(knee, leg.thigh, -0.08), 0.066), sp(knee, 0.054)] });
       const sgn = side === "L" ? 1 : -1;
       const outer = mul(cross(leg.thighFront, leg.thigh), sgn);
+      // the thigh as muscles: the front (quadriceps), the outer side, the back (hamstrings), the inner side (adductors)
+      out.push({ id: `quad${side}`, part: "skin", s: [sp(add(madd(hip, leg.thigh, 0.27), mul(leg.thighFront, 0.026)), 0.07), sp(add(madd(hip, leg.thigh, 0.34), mul(leg.thighFront, 0.028)), 0.06)] });
+      out.push({ id: `vastusLat${side}`, part: "skin", s: [sp(add(add(madd(hip, leg.thigh, 0.28), mul(outer, 0.028)), mul(leg.thighFront, 0.005)), 0.066), sp(add(madd(hip, leg.thigh, 0.36), mul(outer, 0.03)), 0.054)] });
+      out.push({ id: `hams${side}`, part: "skin", s: [sp(add(madd(hip, leg.thigh, 0.27), mul(leg.thighFront, -0.026)), 0.068), sp(add(madd(hip, leg.thigh, 0.36), mul(leg.thighFront, -0.025)), 0.055)] });
+      out.push({ id: `adductor${side}`, part: "shorts", s: [sp(add(madd(hip, leg.thigh, 0.1), mul(outer, -0.035)), 0.07)] });
+      out.push({ id: `tibialis${side}`, part: "skin", s: [sp(add(add(madd(knee, leg.shank, 0.12), mul(leg.shinFront, 0.01)), mul(outer, 0.014)), 0.04), sp(add(madd(knee, leg.shank, 0.26), mul(leg.shinFront, 0.004)), 0.032)] });
       // kneecap, the inner bulge above the knee (vastus medialis), the calf
       out.push({ id: `kneecap${side}`, part: "skin", s: [sp(madd(knee, norm(add(leg.thighFront, leg.shinFront), leg.shinFront), 0.036), 0.029)] });
       out.push({ id: `vmo${side}`, part: "skin", s: [sp(add(madd(knee, leg.thigh, -0.075), mul(outer, -0.03)), 0.042), sp(add(madd(knee, leg.thigh, -0.03), mul(outer, -0.022)), 0.034)] });

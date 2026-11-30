@@ -138,7 +138,7 @@ function resolvePoint(t: Target, sk: Skeleton, props: readonly Prop[]): Vec {
 }
 
 /** Spheres of the props that are drawn as round shapes (stick, paddle, band, roller), for fitting and drawing. */
-function propBlobs(props: readonly Prop[], sk: Skeleton): { id: string; kind: "prop" | "propDark" | "blade"; s: Sphere[]; support?: boolean }[] {
+export function propBlobs(props: readonly Prop[], sk: Skeleton): { id: string; kind: "prop" | "propDark" | "blade"; s: Sphere[]; support?: boolean }[] {
   const out: { id: string; kind: "prop" | "propDark" | "blade"; s: Sphere[]; support?: boolean }[] = [];
   props.forEach((p, i) => {
     if (p.type === "stick") {
@@ -166,7 +166,7 @@ function propBlobs(props: readonly Prop[], sk: Skeleton): { id: string; kind: "p
   return out;
 }
 
-function boxCorners(p: Extract<Prop, { type: "box" }>): Vec[] {
+export function boxCorners(p: Extract<Prop, { type: "box" }>): Vec[] {
   const yaw = ((p.yaw ?? 0) * Math.PI) / 180;
   const cx = Math.cos(yaw);
   const sx = Math.sin(yaw);
@@ -254,7 +254,7 @@ interface Item {
 const PART: Record<Part, keyof Palette> = { skin: "skin", top: "top", shorts: "shorts", hair: "hair" };
 
 /** One picture of the loop at `seconds`. */
-export function frame(st: Stage, seconds: number, view: View, fit: Fit, opts: { spots?: boolean; palette?: Palette } = {}): Shape[] {
+export function frame(st: Stage, seconds: number, view: View, fit: Fit, opts: { spots?: boolean; palette?: Palette; underlay?: boolean } = {}): Shape[] {
   const pal = opts.palette ?? PALETTE;
   const c = cam(view);
   const { sk, holding } = sample(st.tl, seconds);
@@ -322,6 +322,9 @@ export function frame(st: Stage, seconds: number, view: View, fit: Fit, opts: { 
       out.push({ k: "poly", pts: hull(pts), fill: rgb(pal.shadow), alpha: 0.2 });
     }
   }
+
+  // only the floor (mat, shadow, a wall behind): the 3D renderer draws the rest
+  if (opts.underlay) return out;
 
   const items: Item[] = [];
   let depthSum = 0;
