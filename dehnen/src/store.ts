@@ -99,6 +99,7 @@ function readSettings(v: unknown): Settings {
     uniform: bool(v.uniform, d.uniform),
     holdSeconds: int(v.holdSeconds, d.holdSeconds, 10, 300),
     moveSeconds: int(v.moveSeconds, d.moveSeconds, 10, 300),
+    workSeconds: int(v.workSeconds, d.workSeconds, 10, 300),
     transitionSeconds: int(v.transitionSeconds, d.transitionSeconds, 0, 60),
     switchSeconds: int(v.switchSeconds, d.switchSeconds, 0, 60),
     firstSide: oneOf<Side>(v.firstSide, ["L", "R"], d.firstSide),

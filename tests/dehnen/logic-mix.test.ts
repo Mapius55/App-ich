@@ -174,7 +174,7 @@ describe("mix: filters", () => {
     }
     // an hour needs more than there are families: every family once, then it stops
     const all = mix(opts({ minutes: 120, exercises: families }));
-    expect(all.items).toHaveLength(52);
+    expect(all.items).toHaveLength(REGIONS.length * 4);
   });
 
   it("only exercises whose equipment is at hand", () => {
@@ -351,7 +351,7 @@ describe("mix: regions", () => {
     // a lot of chest and neck lately, nothing for calves and forearms
     const history = ["2026-11-20", "2026-11-22", "2026-11-24", "2026-11-25"].map((day) => entry(day, { brust: 400, nacken: 400, huefte_seitlich: 300 }));
     const count = (h: HistoryEntry[] | undefined, regions: Region[]): number =>
-      seeds(60)
+      seeds(150)
         .flatMap((seed) => picked(mix(opts({ minutes: 15, seed, history: h })).items))
         .filter((e) => regions.includes(e.regions[0])).length;
     const fed: Region[] = ["brust", "nacken"];

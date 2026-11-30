@@ -22,12 +22,12 @@ function whole(n: number | undefined, min: number, fallback: number): number {
 
 /**
  * Seconds for ONE side of an exercise (or in total if it is not unilateral).
- * Gleichmässig on: statisch → holdSeconds, dynamisch/aktiv → moveSeconds.
+ * Gleichmässig on: statisch → holdSeconds, dynamisch/aktiv → moveSeconds, kraft → workSeconds.
  * Off: the routine's own seconds, else the exercise's suggestion.
  */
 export function stepSeconds(e: ExerciseText, item: RoutineItem, settings: Settings): number {
   if (settings.uniform) {
-    return whole(e.kind === "statisch" ? settings.holdSeconds : settings.moveSeconds, 1, 45);
+    return whole(e.kind === "statisch" ? settings.holdSeconds : e.kind === "kraft" ? (settings.workSeconds ?? settings.moveSeconds) : settings.moveSeconds, 1, 45);
   }
   const own = item.seconds;
   const usable = typeof own === "number" && Number.isFinite(own) && own >= 1;

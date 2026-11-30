@@ -66,6 +66,7 @@ export const REGION_SHORT: Record<Region, string> = {
   brust: "Brust",
   nacken: "Nacken",
   unterarm_handgelenk: "Unterarme",
+  rumpf: "Rumpf",
 };
 
 export const TITLE_WHOLE_BODY = "Ganzer Körper";
@@ -190,7 +191,7 @@ function candidates(opts: MixOptions, focus: Set<Region>, doneLately: Map<string
     seen.add(e.id);
     if (hidden.has(e.id) || e.level > settings.maxLevel) continue;
     if (!e.equipment.every((q) => atHand.has(q))) continue;
-    if (kinds && !kinds.has(e.kind)) continue;
+    if (kinds ? !kinds.has(e.kind) : e.kind === "kraft") continue; // strength only when asked for
     const region = e.regions[0];
     if (!region) continue;
 
@@ -225,6 +226,12 @@ function downward(list: Candidate[]): Candidate[] {
  * (from the floor to standing) meets the first hold without a needless change of level.
  */
 function arrange(picked: Candidate[]): Candidate[] {
+  // strength (when asked for) sits between mobilising and holding
+  if (picked.some((c) => c.e.kind === "kraft")) {
+    const rest = arrange(picked.filter((c) => c.e.kind !== "kraft"));
+    const strength = downward(picked.filter((c) => c.e.kind === "kraft"));
+    return [...rest.filter((c) => c.move), ...strength, ...rest.filter((c) => !c.move)];
+  }
   const moves = downward(picked.filter((c) => c.move));
   const holds = downward(picked.filter((c) => !c.move));
   if (moves.length === 0) return holds;

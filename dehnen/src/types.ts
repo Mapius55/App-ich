@@ -15,6 +15,7 @@ export const REGIONS = [
   "brust",
   "nacken",
   "unterarm_handgelenk",
+  "rumpf",
 ] as const;
 export type Region = (typeof REGIONS)[number];
 
@@ -32,15 +33,18 @@ export const REGION_LABEL: Record<Region, string> = {
   brust: "Brust",
   nacken: "Nacken",
   unterarm_handgelenk: "Unterarme & Handgelenke",
+  rumpf: "Rumpf & Bauch",
 };
 
-/** statisch = hold a stretch; dynamisch = move through the range; aktiv = controlled end-range strength (CARs, lift-offs). */
-export const KINDS = ["statisch", "dynamisch", "aktiv"] as const;
+/** statisch = hold a stretch; dynamisch = move through the range; aktiv = activation and controlled end-range work (CARs, lift-offs);
+ *  kraft = bodyweight strength (calisthenics): planks, bridges, squats, push-ups, with a beginner-to-advanced progression. */
+export const KINDS = ["statisch", "dynamisch", "aktiv", "kraft"] as const;
 export type Kind = (typeof KINDS)[number];
 export const KIND_LABEL: Record<Kind, string> = {
   statisch: "Dehnen",
   dynamisch: "Mobilisieren",
-  aktiv: "Aktiv",
+  aktiv: "Aktivieren",
+  kraft: "Kräftigen",
 };
 
 export const POSITIONS = ["stehend", "kniend", "sitzend", "rueckenlage", "bauchlage", "seitlage", "vierfuessler", "hocke"] as const;
@@ -67,7 +71,7 @@ export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   block: "Block oder Kissen",
 };
 
-export const TAGS = ["aufwaermen", "cooldown", "abend", "morgen", "k1", "c1"] as const;
+export const TAGS = ["aufwaermen", "cooldown", "abend", "morgen", "k1", "c1", "einsteiger", "praevention"] as const;
 export type Tag = (typeof TAGS)[number];
 
 /** One exercise as written in data/text/*.json. Unilateral exercises are described for the LEFT side as the target side. */
@@ -93,7 +97,7 @@ export interface ExerciseText {
   level: 1 | 2 | 3;
   /** suggested seconds: per side if unilateral, else in total */
   seconds: number;
-  /** dynamisch/aktiv only: seconds for one repetition */
+  /** dynamisch/aktiv/kraft: seconds for one repetition (kraft holds like a plank: the hold length of one breath cycle, e.g. 6) */
   tempo?: number;
   tags: Tag[];
   /** one sentence: what it is and what it is good for */
@@ -144,6 +148,8 @@ export interface Settings {
   holdSeconds: number;
   /** seconds per dynamic or active exercise (per side) while uniform is on */
   moveSeconds: number;
+  /** seconds of work per strength exercise (per side) while uniform is on */
+  workSeconds: number;
   /** seconds to change position between two exercises */
   transitionSeconds: number;
   /** seconds to switch sides within one exercise */
@@ -167,6 +173,7 @@ export const DEFAULT_SETTINGS: Settings = {
   uniform: true,
   holdSeconds: 45,
   moveSeconds: 45,
+  workSeconds: 40,
   transitionSeconds: 8,
   switchSeconds: 5,
   firstSide: "L",

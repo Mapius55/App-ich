@@ -7,11 +7,11 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const dir = resolve(here, "../../dehnen/src/data/text");
 
-const REGIONS = ["huefte_seitlich", "hueftbeuger", "adduktoren", "gesaess_rotatoren", "hamstrings", "quadrizeps", "waden_sprunggelenk", "lws_ql", "bws_rotation", "schulter_lat", "brust", "nacken", "unterarm_handgelenk"];
-const KINDS = ["statisch", "dynamisch", "aktiv"];
+const REGIONS = ["huefte_seitlich", "hueftbeuger", "adduktoren", "gesaess_rotatoren", "hamstrings", "quadrizeps", "waden_sprunggelenk", "lws_ql", "bws_rotation", "schulter_lat", "brust", "nacken", "unterarm_handgelenk", "rumpf"];
+const KINDS = ["statisch", "dynamisch", "aktiv", "kraft"];
 const POSITIONS = ["stehend", "kniend", "sitzend", "rueckenlage", "bauchlage", "seitlage", "vierfuessler", "hocke"];
 const EQUIPMENT = ["wand", "stuhl", "paddel", "rolle", "band", "block"];
-const TAGS = ["aufwaermen", "cooldown", "abend", "morgen", "k1", "c1"];
+const TAGS = ["aufwaermen", "cooldown", "abend", "morgen", "k1", "c1", "einsteiger", "praevention"];
 const KEYS = ["id", "name", "alias", "family", "variant", "kind", "position", "regions", "equipment", "unilateral", "level", "seconds", "tempo", "tags", "intro", "steps", "cues", "avoid", "feel", "slalom", "caution", "motion"];
 
 const args = process.argv.slice(2);
@@ -73,7 +73,7 @@ for (const f of files) {
     if (![1, 2, 3].includes(e.level)) bad("level muss 1, 2 oder 3 sein");
     if (!Number.isFinite(e.seconds) || e.seconds < 15 || e.seconds > 180) bad("seconds muss 15 bis 180 sein");
     if (e.tempo !== undefined && (!Number.isFinite(e.tempo) || e.tempo < 1.5 || e.tempo > 30)) bad("tempo muss 1.5 bis 30 sein");
-    if (e.kind !== "statisch" && e.tempo === undefined) bad("dynamisch/aktiv braucht tempo");
+    if (e.kind !== "statisch" && e.tempo === undefined) bad("dynamisch/aktiv/kraft braucht tempo");
     if (!Array.isArray(e.tags) || e.tags.some((r) => !TAGS.includes(r))) bad(`tags ungültig: ${JSON.stringify(e.tags)}`);
     for (const k of ["intro", "avoid", "feel", "slalom", "motion"]) if (!str(e[k])) bad(`${k} fehlt`);
     if (e.caution !== undefined && !str(e.caution)) bad("caution leer");

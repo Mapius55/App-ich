@@ -135,6 +135,8 @@ export const TAG_LABEL: Record<Tag, string> = {
   morgen: "Morgen",
   k1: "K1",
   c1: "C1",
+  einsteiger: "Einsteiger",
+  praevention: "Vorbeugen",
 };
 
 export const regionLabel = (r: Region): string => REGION_LABEL[r] ?? r;
