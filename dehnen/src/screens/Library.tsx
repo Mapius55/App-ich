@@ -54,6 +54,8 @@ const EQUIPMENT_SHORT: Record<Equipment, string> = {
   rolle: "Rolle",
   band: "Band",
   block: "Block",
+  stange: "Stange",
+  barren: "Barren",
 };
 
 interface Filters {
