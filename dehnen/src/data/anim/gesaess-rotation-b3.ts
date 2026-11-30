@@ -1,5 +1,5 @@
 // Gesäss und Rotation, Gruppe b3: Hüft-CARs, Hydranten, tiefe Hocke, Gesässdehnungen im Sitz, Rolle.
-import { armDownL, armDownR, armHipL, BASES, flat, flow, hold, UPRIGHT, withPose } from "../../figure/bases.ts";
+import { armDownL, armDownR, armHipL, BASES, flow, hold, UPRIGHT, withPose } from "../../figure/bases.ts";
 import type { AnimSet, Leg, Pose } from "../../figure/pose.ts";
 
 // --- Vierfüssler: nur das linke Bein bewegt sich ---

@@ -1,5 +1,5 @@
 // Back / quadratus lumborum, part b2: child's pose, side bends, supine twists, knee pendulum.
-import { armDownL, armDownR, BASES, flow, hold, lat, ON_BACK, UP, UPRIGHT, withPose } from "../../figure/bases.ts";
+import { BASES, flow, hold, lat, ON_BACK, UPRIGHT, withPose } from "../../figure/bases.ts";
 import type { AnimSet, Pose } from "../../figure/pose.ts";
 
 // --- child's pose family ---

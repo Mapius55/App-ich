@@ -90,11 +90,11 @@ const roll = (steps: number[][], legs: Pick<Pose, "legL" | "legR">, extra: Parti
   const p = rollSteps(steps, legs, extra);
   return [...p, p[5], ...p.slice(1, 5).reverse()];
 };
-const softLegs = {
+const softLegs: Pick<Pose, "legL" | "legR"> = {
   legL: { thigh: [0.04, -1, 0.17], shank: [0, -1, -0.12] },
   legR: { thigh: [-0.04, -1, 0.17], shank: [0, -1, -0.12] },
 };
-const wallLegs = {
+const wallLegs: Pick<Pose, "legL" | "legR"> = {
   legL: { thigh: [0.06, -0.88, 0.47], shank: [0, -1, -0.07] },
   legR: { thigh: [-0.06, -0.88, 0.47], shank: [0, -1, -0.07] },
 };

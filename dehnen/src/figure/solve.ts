@@ -304,34 +304,63 @@ function assemble(plan: Plan, props: readonly Prop[]): Skeleton {
   const T: Vec = [tx, ty, tz];
   for (const k of Object.keys(p) as JointName[]) p[k] = add(p[k], T);
 
-  // limbs that reach for a point
-  for (const side of SIDES) {
-    const lp = plan.leg[side];
-    if (lp.reach) {
-      const hip = p[`hip${side}`];
-      const target = lp.reach.target(sk);
-      const r = twoBone(hip, target, DIM.thigh, DIM.shank, lp.reach.bend(sk));
-      if (r.short > 0.01) issues.push(`leg${side}: ankle target is ${(r.short * 100).toFixed(0)} cm out of reach`);
-      setLeg(side, lp.reach.finish(norm(sub(r.mid, hip)), norm(sub(r.end, r.mid)), sk), r.mid, r.end);
-    }
-  }
-  for (const side of SIDES) {
-    const ap = plan.arm[side];
-    if (ap.reach) {
-      const sh = p[`shoulder${side}`];
-      // a target on the other arm that is not solved yet: fall back to its shoulder
-      const other = side === "L" ? "R" : "L";
-      if (!sk.arm[other]) {
-        p[`elbow${other}`] ??= p[`shoulder${other}`];
-        p[`wrist${other}`] ??= p[`shoulder${other}`];
-        p[`hand${other}`] ??= p[`shoulder${other}`];
+  // limbs that reach for a point; a limb that reaches for a joint of another reaching limb waits for it
+  const reachLimbs = () => {
+    const todo: (["leg" | "arm", Lr])[] = [];
+    for (const side of SIDES) if (plan.leg[side].reach) todo.push(["leg", side]);
+    for (const side of SIDES) if (plan.arm[side].reach) todo.push(["arm", side]);
+    for (let pass = 0; pass < 3 && todo.length; pass++) {
+      for (let i = 0; i < todo.length; i++) {
+        const [kind, side] = todo[i];
+        if (pass === 2) {
+          // last resort: a target that never got solved falls back to the other limb's root
+          const other = side === "L" ? "R" : "L";
+          for (const j of kind === "arm" ? (["elbow", "wrist", "hand"] as const) : (["knee", "ankle", "toe", "heel"] as const)) {
+            const root = kind === "arm" ? p[`shoulder${other}`] : p[`hip${other}`];
+            p[`${j}${other}` as JointName] ??= root;
+          }
+        }
+        let target: Vec;
+        try {
+          target = kind === "leg" ? plan.leg[side].reach!.target(sk) : plan.arm[side].reach!.target(sk);
+          if (!target || target.some((n) => !Number.isFinite(n))) throw new Error("no target yet");
+        } catch {
+          continue;
+        }
+        if (kind === "leg") {
+          const lp = plan.leg[side].reach!;
+          const hip = p[`hip${side}`];
+          const r = twoBone(hip, target, DIM.thigh, DIM.shank, lp.bend(sk));
+          if (r.short > 0.01) issues.push(`leg${side}: ankle target is ${(r.short * 100).toFixed(0)} cm out of reach`);
+          setLeg(side, lp.finish(norm(sub(r.mid, hip)), norm(sub(r.end, r.mid)), sk), r.mid, r.end);
+        } else {
+          const ap = plan.arm[side].reach!;
+          const sh = p[`shoulder${side}`];
+          const r = twoBone(sh, target, DIM.upper, DIM.fore, ap.bend(sk));
+          if (r.short > 0.01) issues.push(`arm${side}: wrist target is ${(r.short * 100).toFixed(0)} cm out of reach`);
+          const upper = norm(sub(r.mid, sh));
+          const fore = norm(sub(r.end, r.mid));
+          setArm(side, { upper, fore, hand: ap.hand(fore, sk) }, r.mid, r.end);
+        }
+        todo.splice(i--, 1);
       }
-      const target = ap.reach.target(sk);
-      const r = twoBone(sh, target, DIM.upper, DIM.fore, ap.reach.bend(sk));
-      if (r.short > 0.01) issues.push(`arm${side}: wrist target is ${(r.short * 100).toFixed(0)} cm out of reach`);
-      const upper = norm(sub(r.mid, sh));
-      const fore = norm(sub(r.end, r.mid));
-      setArm(side, { upper, fore, hand: ap.reach.hand(fore, sk) }, r.mid, r.end);
+    }
+  };
+  reachLimbs();
+
+  // a reaching limb (a forearm on the floor, a bent knee) can push into the floor: lift the body once and reach again
+  if (plan.place.every((pl) => pl.y === undefined) && (Object.values(skip).some(Boolean))) {
+    let low = 0;
+    for (const b of bodyBlobs(sk)) for (const sph of b.s) low = Math.min(low, sph.c[1] - sph.r - supportAt(sph.c[0], sph.c[2], props));
+    if (low < -0.012) {
+      const lift: Vec = [0, -low, 0];
+      for (const k of Object.keys(p) as JointName[]) p[k] = add(p[k], lift);
+      issues.length = 0;
+      for (const side of SIDES) {
+        if (plan.leg[side].reach) delete (sk.leg as Partial<Record<Lr, LegSolved>>)[side];
+        if (plan.arm[side].reach) delete (sk.arm as Partial<Record<Lr, ArmSolved>>)[side];
+      }
+      reachLimbs();
     }
   }
   return sk;

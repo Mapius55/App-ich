@@ -1,5 +1,5 @@
 // Adduktoren / Leiste, part B2: butterfly, frog, rock-back, straddle.
-import { ALL_FOURS, BASES, flow, hold, ON_BACK, UPRIGHT, withPose } from "../../figure/bases.ts";
+import { flow, hold, ON_BACK } from "../../figure/bases.ts";
 import type { AnimSet, Pose } from "../../figure/pose.ts";
 
 // ---------- butterfly (sitting) ----------

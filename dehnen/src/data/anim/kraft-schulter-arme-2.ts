@@ -1,5 +1,5 @@
 // Strength / activation exercises for shoulder and arms, part 2.
-import { BASES, flow, hold, UPRIGHT, withPose } from "../../figure/bases.ts";
+import { BASES, flow, UPRIGHT, withPose } from "../../figure/bases.ts";
 import type { AnimSet, Pose, Prop } from "../../figure/pose.ts";
 
 // --- external rotation in side lying: only the left forearm turns, upper arm rests at the side ---

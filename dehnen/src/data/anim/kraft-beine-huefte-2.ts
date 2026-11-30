@@ -1,6 +1,6 @@
 // Strength: legs and hips, part 2 (split squats, step-up, single-leg hinge, balance, wall sit, calves, shins).
 import { armDownL, armDownR, armHipL, armHipR, BASES, flow, hold, sag, UPRIGHT, withPose } from "../../figure/bases.ts";
-import type { AnimSet, Frame, Pose } from "../../figure/pose.ts";
+import type { AnimSet, Pose } from "../../figure/pose.ts";
 
 const FLAT: [number, number, number] = [0, 0, 1];
 

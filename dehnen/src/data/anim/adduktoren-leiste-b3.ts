@@ -116,6 +116,7 @@ const twist = (open: -1 | 0 | 1): Pose => {
 // --- wall straddle: lying on the back, buttocks near the wall (z = 0.2) ---
 const wall = { type: "wall", axis: "z", at: 0.2, faces: -1 } as const;
 const wallLegs = (spread: number): Partial<Pose> => {
+void wallLegs;
   const z = 0.19;
   return {
     legL: { thigh: [spread, 1 - spread * 0.3, z], shank: [spread, 1 - spread * 0.3, z] },
@@ -213,7 +214,7 @@ export const anims: AnimSet = {
   "ad-happy-baby": {
     ...hold(knees, happyBaby),
     camera: { az: 25, el: 25 },
-    spots: ["innerThighL", "innerThighR", "glute" + "L"],
+    spots: ["innerThighL", "innerThighR", "gluteL"],
   },
   "ad-happy-baby-einbeinig": {
     ...hold(lying, halfBaby),

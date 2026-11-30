@@ -1,6 +1,6 @@
 // Kraft Beine/Hüfte (part 1): bridges, hip thrust, clamshells, squats.
-import { armDownL, armDownR, BASES, flow, withPose, CHAIR } from "../../figure/bases.ts";
-import type { AnimSet, Pose } from "../../figure/pose.ts";
+import { armDownL, armDownR, BASES, flow, withPose } from "../../figure/bases.ts";
+import type { AnimSet, Pose, Prop } from "../../figure/pose.ts";
 
 // --- bridge (both legs / single leg) ---
 const BRIDGE_TOP = { pelvis: { up: [0, -0.3, -1], fwd: [0, 1, -0.3] }, head: { up: [0, 0.05, -1], fwd: [0, 1, 0.05] } } as const;
@@ -75,7 +75,7 @@ const squatDown: Pose = {
   anchor: "ankleL",
   at: [0.1, 0],
 };
-const chairProp = { ...CHAIR, at: [0, -0.5] } as const;
+const chairProp: Prop = { type: "box", at: [0, -0.5], size: [0.46, 0.43, 0.44] };
 
 // --- single-leg squat to a chair ---
 const pistolStart: Pose = {

@@ -65,8 +65,8 @@ const ankleBase = (lean: number, thigh: number, kneeFwd: number): Pose => {
 // --- kneeling variants ---
 const toesUnder = (p: Pose): Pose =>
   withPose(p, {
-    legL: { ...(p.legL as object), shank: [0, 0.12, -1], foot: [0, -1, 0], point: undefined } as Pose["legL"],
-    legR: { ...(p.legR as object), shank: [0, 0.12, -1], foot: [0, -1, 0], point: undefined } as Pose["legR"],
+    legL: { ...(p.legL as object), shank: [0, 0.12, -1], foot: [0, -1, 0], point: undefined } as unknown as Pose["legL"],
+    legR: { ...(p.legR as object), shank: [0, 0.12, -1], foot: [0, -1, 0], point: undefined } as unknown as Pose["legR"],
   });
 
 const sitHeels = BASES.heelSit;

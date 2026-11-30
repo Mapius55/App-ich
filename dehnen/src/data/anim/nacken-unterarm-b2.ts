@@ -1,5 +1,5 @@
 // Neck and forearm exercises (group nacken-unterarm, part b2).
-import { armDownL, armDownR, BASES, CHAIR, flat, flow, hold, sag, UPRIGHT, withPose } from "../../figure/bases.ts";
+import { armDownR, BASES, CHAIR, flat, flow, hold, UPRIGHT, withPose } from "../../figure/bases.ts";
 import type { AnimSet, Pose } from "../../figure/pose.ts";
 import type { Vec } from "../../figure/vec.ts";
 

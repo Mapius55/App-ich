@@ -1,5 +1,5 @@
 // Schulter / Lat / Brust, Teil 3: Paddel-Schulterübungen, Brustöffner, CARs, Wandengel.
-import { armDownL, armDownR, BASES, flow, hold, sag, UPRIGHT, withPose } from "../../figure/bases.ts";
+import { BASES, flow, hold, UPRIGHT, withPose } from "../../figure/bases.ts";
 import type { AnimSet, Arm, Pose, Prop } from "../../figure/pose.ts";
 import type { Vec } from "../../figure/vec.ts";
 

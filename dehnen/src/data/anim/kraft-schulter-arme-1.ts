@@ -75,7 +75,7 @@ const pikeUp = (down: boolean): Pose => {
 };
 
 // ---------- prone lifts: W, T, Y ----------
-const prone = (lift: number, armL: Arm, armR: Arm): Pose =>
+const prone = (_lift: number, armL: Arm, armR: Arm): Pose =>
   withPose(BASES.prone, {
     head: { up: [0, 0.05, 1], fwd: [0, -1, 0.05] },
     armL,

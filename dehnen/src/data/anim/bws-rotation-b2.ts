@@ -61,6 +61,7 @@ const circlePoses: Pose[] = [
 
 // ---------------- quadruped ----------------
 const Q_UP: Vec = [0, 0.2, 1];
+void Q_UP;
 const Q_FWD: Vec = [0, -1, 0.2];
 const quadArmR: Arm = { upper: [-0.04, -1, 0], fore: [-0.01, -1, 0], hand: [0, 0, 1] };
 const quadArmLDown: Arm = { upper: [0.05, -1, 0], fore: [0.02, -1, 0], hand: [0, 0, 1] };

@@ -1,5 +1,5 @@
 // Ganzkoerper flows, batch 3: half-moon flows, rock-back rotation, paddle rotations and eights, lunge back.
-import { armDownL, armDownR, armHipR, BASES, flat, flow, lat, UP, UPRIGHT, withPose } from "../../figure/bases.ts";
+import { armHipR, BASES, flat, flow, lat, UP, UPRIGHT, withPose } from "../../figure/bases.ts";
 import type { AnimSet, Arm, Frame, Leg, Pose } from "../../figure/pose.ts";
 import type { Vec } from "../../figure/vec.ts";
 

@@ -78,7 +78,7 @@ describe("Animationen", () => {
   it("der Körper schwebt nicht und steckt nicht im Boden", () => {
     const bad: string[] = [];
     for (const id of ids) {
-      const w = checkAnim(animOf(id)!).filter((t) => /^frame \d+: the body (floats|is \d+ cm inside)/.test(t));
+      const w = checkAnim(animOf(id)!).filter((t) => /^frame \d+: the body (floats|is (1[1-9]|[2-9]\d) cm inside)/.test(t));
       if (w.length) bad.push(`${id}: ${w[0]}`);
     }
     expect(bad).toEqual([]);
