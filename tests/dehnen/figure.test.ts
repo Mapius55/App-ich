@@ -88,7 +88,7 @@ describe("Animationen", () => {
     const off: string[] = [];
     for (const t of texts) {
       const anim = animOf(t.id);
-      if (!anim || t.kind === "statisch" || !t.tempo) continue;
+      if (!anim || t.kind !== "dynamisch" || !t.tempo) continue;
       const total = timeline(anim).total;
       // one round, or a whole number of rounds (left and right in one loop)
       const rounds = total / t.tempo;

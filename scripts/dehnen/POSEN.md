@@ -85,3 +85,21 @@ Eine Animation ist gut, wenn:
 5. die Kamera die Sache zeigt, die `spots` an der richtigen Stelle leuchten.
 
 Regeln für die Dateien: Importe mit Endung (`from "../../figure/bases.ts"`), Typen mit `import type`, keine `enum`. Nur die eigene Datei ändern. Kleine Hilfsfunktionen in der eigenen Datei sind erwünscht (Varianten einer Übung teilen sich die Pose und ändern nur, was anders ist).
+
+## Erfahrungen aus den ersten Gruppen (lesen spart Zeit)
+
+- Hände flach am Boden gehen erst, wenn der Oberkörper mehr als etwa 45° nach vorn geneigt ist (Arm bis Handgelenk 55 cm). Sonst Fingerspitzen (`hand` nach unten) oder Hände auf Oberschenkel/Block.
+- Arme drehen zwischen zwei Keyframes auf dem kürzesten Weg. Ein Arm, der von «hängend» nach «über Kopf» soll, geht sonst durch die Brust: im Start den Arm schon 25–45° seitlich abspreizen, dann schwingt er seitlich hoch.
+- Ein Arm, der nach einem Gelenk des **anderen** Arms greift, funktioniert nur, wenn der andere Arm Richtungen hat (nicht selbst greift). Besser: beide Hände relativ zu einer Schulter oder zum Körper platzieren.
+- Ein Greifziel, das zwischen zwei Keyframes von einem Gelenk zu einem anderen wechselt, wird linear überblendet und kann kurz ausser Reichweite kommen: dann im Start lieber Richtungen statt Greifen verwenden.
+- Rückenlage: der Hinterkopf liegt auf dem Haar auf; ein leicht eingezogenes Kinn (`head.up` etwas Richtung `fwd`) verhindert, dass die Figur 3 cm schwebt.
+- Rollen und Kisten: das Aufsetzen prüft nur die Kugelmitten. Liegt ein Oberschenkel quer über der Rolle, kann er einsinken: dann `y` von Hand setzen und im Bild prüfen.
+- Unterarm am Boden (Unterarmstütz, Sphinx): Handgelenk mit `floor` setzen, `bend: [0, -1, 0]`, Schulterhöhe etwa 0.30–0.33 m.
+- Den Anker darf man zwischen Keyframes verschieben (`at`), wenn sich der Körper wirklich fortbewegt (Schritt zurück), sonst gleich lassen.
+- Abwechselnd links und rechts in einer Schleife (beidseitige Übungen): `flow(tempo * 2, [mitte, links, mitte, rechts])`, Spots für beide Seiten.
+
+## Kräftigen (kind "kraft") und Aktivieren
+
+- Halten (Unterarmstütz, Seitstütz, Wandsitz, Hollow Hold): `hold(weg-hinein, gehaltene-position)`.
+- Wiederholungen (Beckenheben, Kniebeuge, Liegestütz): `flow(tempo, [unten, oben], 1, 0.3)`: eine Wiederholung pro Runde, mit kurzem Halt oben und unten. Hauptpose (`main`) = die anstrengende Stellung.
+- Spots zeigen, wo die Muskeln **arbeiten** (z.B. `hipSideL` und `gluteL` beim Seitstütz mit Beinheben, `belly` beim Unterarmstütz).
