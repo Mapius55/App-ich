@@ -138,7 +138,7 @@ export const anims: AnimSet = {
     camera: { az: 70, el: 14 },
     spots: ["hipSideL", "hipSideR", "gluteL"],
   },
-  "kr-copenhagen-kurz": { ...hold(copenhagen(false, false), copenhagen(true, false)), camera: { az: -20, el: 14 }, spots: ["innerThighL", "flankR"], props: [copBox(0.42)] },
+  "kr-copenhagen-kurz": { ...hold(copenhagen(false, false), copenhagen(true, false)), camera: { az: -20, el: 14 }, spots: ["innerThighL", "flankR"], props: [copBox(0.47)] },
   "kr-copenhagen-lang": { ...hold(copenhagen(false, true), copenhagen(true, true)), camera: { az: -20, el: 14 }, spots: ["innerThighL", "flankR"], props: [copBox(0.78)] },
   "kr-dead-bug-arme": {
     ...flow(8, [dbStart, tabletop("down", "up", false, false), dbStart, tabletop("up", "down", false, false)], 1, 0.2),
