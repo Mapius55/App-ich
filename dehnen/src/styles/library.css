@@ -1,0 +1,251 @@
+/* Übungen: search, filter chips, the grouped list. Class prefix kw-lib- */
+
+.kw-lib-sub {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+/* ---------- search ---------- */
+
+.kw-lib-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  transition: box-shadow var(--dur-1) var(--ease);
+}
+
+.kw-lib-search:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--accent-line);
+}
+
+.kw-lib-search__icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+.kw-lib-search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 46px 0 42px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-md);
+  line-height: 1.2;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* the ring sits on the field as a whole (see :focus-within above) */
+.kw-lib-search__input:focus,
+.kw-lib-search__input:focus-visible {
+  outline: none;
+}
+
+.kw-lib-search__input::placeholder {
+  color: var(--text-faint);
+  opacity: 1;
+}
+
+.kw-lib-search__input::-webkit-search-cancel-button,
+.kw-lib-search__input::-webkit-search-decoration {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.kw-lib-search__clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--text-faint);
+}
+
+.kw-lib-search__clear .kw-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- filter chips ---------- */
+
+/* room above and below, so the enlarged touch areas of the chips do not make the strip scroll vertically */
+.kw-lib-filters {
+  gap: var(--s2);
+  margin-block: -4px;
+  padding-block: 4px;
+}
+
+.kw-lib-chip {
+  gap: 4px;
+  padding-right: 10px;
+}
+
+.kw-lib-chip > .kw-icon {
+  color: var(--text-faint);
+  transition: transform var(--dur-1) var(--ease);
+}
+
+.kw-lib-chip.is-selected > .kw-icon {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.kw-lib-chip[aria-expanded="true"] > .kw-icon {
+  transform: rotate(180deg);
+}
+
+/* the reset in the header must not make the title row taller */
+.kw-lib .kw-screen__actions > .kw-btn {
+  margin-right: -2px;
+}
+
+/* ---------- the list ---------- */
+
+.kw-lib-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s8);
+  min-width: 0;
+}
+
+.kw-lib-group {
+  gap: 0;
+}
+
+/* the region stays in view while its exercises scroll by */
+.kw-lib-group > .kw-section__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-height: 40px;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 0 var(--gutter);
+  background: var(--bg);
+}
+
+.kw-lib-group > .kw-section__head .kw-section__action {
+  margin-block: 0;
+  color: var(--text-faint);
+  font-weight: 600;
+}
+
+.kw-lib-item {
+  min-height: 76px;
+}
+
+.kw-lib-row,
+.kw-lib-row .kw-exrow__main {
+  min-height: 76px;
+}
+
+.kw-lib-row .kw-exrow__name {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* the second line of a row carries two lines here: the meta line and the quiet facts */
+.kw-lib-row .kw-exrow__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: visible;
+  white-space: normal;
+}
+
+.kw-lib-row__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kw-lib-row__facts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 14px;
+  color: var(--text-faint);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.kw-lib-row__facts > .kw-leveldots {
+  color: var(--text-dim);
+}
+
+.kw-lib-row .kw-exrow__trail {
+  gap: 6px;
+  padding-right: 2px;
+}
+
+/* a row before its picture is drawn: the name already stands where it will be */
+.kw-lib-wait {
+  display: flex;
+  align-items: center;
+  min-height: 76px;
+  padding: var(--s2) 0 var(--s2) 70px;
+  color: var(--text-dim);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* ---------- filter sheets ---------- */
+
+.kw-lib-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.kw-lib-options .kw-chip {
+  min-height: 44px;
+  padding: 0 var(--s4);
+  font-size: var(--fs-sm);
+}
+
+.kw-lib-options .kw-chip::after {
+  inset: 0;
+}
+
+.kw-lib-level {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.kw-lib-note {
+  margin-top: var(--s4);
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+}
+
+.kw-lib-sheetfoot {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.kw-lib-sheetfoot > :last-child {
+  flex: 1 1 auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kw-lib-chip > .kw-icon {
+    transition: none;
+  }
+}

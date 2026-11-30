@@ -1,0 +1,228 @@
+/* Heute. Class prefix kw-home- (and kw-week for the seven day marks). */
+
+.kw-home-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  padding: var(--s5);
+  overflow: hidden;
+}
+
+.kw-home-hero__pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+  animation: kw-view-fade var(--dur-2) var(--ease) both;
+}
+
+.kw-home-hero__title {
+  font-size: var(--fs-h2);
+  text-wrap: balance;
+}
+
+.kw-home-hero__meta {
+  margin-top: 6px;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.kw-home-hero__thumbs {
+  gap: var(--s2);
+  margin: 0 calc(var(--s5) * -1);
+  padding: 0 var(--s5);
+  scroll-padding-left: var(--s5);
+}
+
+/* one row of quiet facts; what does not fit is left out rather than wrapped */
+.kw-home-hero__regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 26px;
+  margin-top: calc(var(--s1) * -1);
+  overflow: hidden;
+}
+
+.kw-home-hero__regions > li {
+  display: flex;
+}
+
+.kw-home-hero__thumbs {
+  margin-top: var(--s1);
+}
+
+.kw-home-minutes {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+
+.kw-home-minutes .kw-seg {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+/* the quiet way to the mixer, right under the suggestion */
+.kw-home-more {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: var(--tap);
+  margin-top: calc(var(--s1) * -1);
+  padding: 0 var(--s1) 0 var(--s5);
+  border-radius: var(--r-md);
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  transition: color var(--dur-1) var(--ease);
+}
+
+.kw-home-more > .kw-icon:last-child {
+  color: var(--text-faint);
+}
+
+@media (hover: hover) {
+  .kw-home-more:hover {
+    color: var(--text);
+  }
+}
+
+/* Schnellstart */
+.kw-home-quick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+}
+
+.kw-home-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s3);
+  height: 100%;
+  min-height: 88px;
+  padding: 14px var(--s4);
+  border-radius: var(--r-lg);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  transition: transform var(--dur-1) var(--ease);
+}
+
+.kw-home-tile:active {
+  transform: scale(0.98);
+}
+
+.kw-home-tile__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.kw-home-tile__meta {
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Diese Woche */
+.kw-home-streak {
+  color: var(--warm);
+  font-weight: 600;
+}
+
+.kw-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--s1);
+}
+
+.kw-week__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.kw-week__name {
+  color: var(--text-faint);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: var(--track-label);
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.kw-week__mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.kw-week__day.is-future .kw-week__mark {
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+
+.kw-week__day.is-done .kw-week__mark {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.kw-week__day.is-today .kw-week__name {
+  color: var(--text);
+}
+
+.kw-week__day.is-today .kw-week__mark {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.kw-home-weekline {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+/* Favoriten */
+.kw-home-fav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  width: 104px;
+}
+
+.kw-home-fav__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kw-home-hero__pick {
+    animation: none;
+  }
+
+  .kw-home-tile:active {
+    transform: none;
+  }
+}

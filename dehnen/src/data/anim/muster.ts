@@ -1,5 +1,5 @@
 // Five worked examples (also the reference for everyone who writes animations). See scripts/dehnen/POSEN.md.
-import { ALL_FOURS, armHipL, armHipR, BASES, flat, flow, hold, sag, UP, UPRIGHT, withPose } from "../../figure/bases.ts";
+import { armHipL, armHipR, BASES, flat, flow, hold, sag, UP, UPRIGHT, withPose } from "../../figure/bases.ts";
 import type { AnimSet, Pose } from "../../figure/pose.ts";
 
 // --- standing, legs crossed: the left hip pushes out to the left, the torso leans to the right ---
