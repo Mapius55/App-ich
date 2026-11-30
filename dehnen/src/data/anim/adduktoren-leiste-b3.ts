@@ -24,8 +24,8 @@ const lungeEnd = wide(0.5, -0.2, 0.69, {
   chest: tip(150),
   head: { up: [0, 0.95, 0.3], fwd: [0, -0.3, 0.95] },
   legR: { ankle: { floor: [-0.5, 0] }, bend: [-0.1, 0.15, 1], foot: flat(0) },
-  armL: { wrist: { at: "kneeR", offset: [0.06, 0.09, -0.1] }, bend: [0.3, -0.5, -0.8] },
-  armR: { wrist: { at: "kneeR", offset: [-0.06, 0.09, -0.1] }, bend: [-0.6, -0.4, -0.7] },
+  armL: { wrist: { at: "kneeR", offset: [0.05, 0.1, -0.24] }, bend: [0.5, -0.5, -0.6] },
+  armR: { wrist: { at: "kneeR", offset: [-0.05, 0.1, -0.24] }, bend: [-0.6, -0.4, -0.6] },
 });
 
 // --- cossack squat: hips travel from one foot over to the other ---
@@ -64,8 +64,8 @@ const straddleFold = wide(
   0.77,
   {
     pelvis: tip(100),
-    chest: tip(45),
-    head: tip(20),
+    chest: tip(30),
+    head: tip(15),
     armL: { wrist: { under: "shoulderL" }, bend: [0.4, 0, -1] },
     armR: { wrist: { under: "shoulderR" }, bend: [-0.4, 0, -1] },
   },
@@ -93,20 +93,21 @@ const chairStart: Pose = wide(0.55, 0, 0.83, {}, 0, 0.05);
 
 // folded with rotation: open = -1 right, +1 left, 0 = both hands down
 const twist = (open: -1 | 0 | 1): Pose => {
-  const t = (open * 85 * Math.PI) / 180;
+  const t = (open * 72 * Math.PI) / 180;
+  const tp = (open * 20 * Math.PI) / 180;
+  const pel: Frame = { up: sag(95), fwd: [Math.sin(tp) * 0.9, -Math.cos(tp), -0.09] };
   const flatBack: Frame = { up: [0, 0.02, 1], fwd: [Math.sin(t), -Math.cos(t), 0] };
-  const down = (s: 1 | -1) => ({ upper: [s * 0.2, -0.98, 0.0] as const, fore: [s * 0.2, -0.98, 0.0] as const });
-  const up = (s: 1 | -1) => ({ upper: [s * 0.2, 0.98, 0.0] as const, fore: [s * 0.2, 0.98, 0.0] as const });
+    const up = (s: 1 | -1) => ({ upper: [s * 0.2, 0.98, 0.0] as const, fore: [s * 0.2, 0.98, 0.0] as const });
   return wide(
     0.575,
     0,
     0.78,
     {
-      pelvis: tip(95),
+      pelvis: pel,
       chest: flatBack,
       head: open === 0 ? tip(80) : { up: flatBack.up, fwd: [open * 0.8, -0.2, 0.2] },
-      armL: open === 1 ? up(1) : down(1),
-      armR: open === -1 ? up(-1) : down(-1),
+      armL: open === 1 ? up(1) : { wrist: { under: "shoulderL" }, bend: [0.4, 0, -1] },
+      armR: open === -1 ? up(-1) : { wrist: { under: "shoulderR" }, bend: [-0.4, 0, -1] },
     },
     0,
     0.05,
@@ -140,18 +141,18 @@ const knees: Pose = {
   armL: { wrist: { at: "kneeL", offset: [0.05, 0.07, 0] }, bend: [0.5, -0.3, 0.2] },
   armR: { wrist: { at: "kneeR", offset: [-0.05, 0.07, 0] }, bend: [-0.5, -0.3, 0.2] },
 };
-const babyLegL = { thigh: [0.55, 0.4, -0.75], shank: [0.05, 0.85, -0.5] } as const;
-const babyLegR = { thigh: [-0.55, 0.4, -0.75], shank: [-0.05, 0.85, -0.5] } as const;
+const babyLegL = { thigh: [0.7, 0.35, -0.5], shank: [0.02, 1, -0.3] } as const;
+const babyLegR = { thigh: [-0.7, 0.35, -0.5], shank: [-0.02, 1, -0.3] } as const;
 const happyBaby: Pose = withPose(knees, {
   legL: babyLegL,
   legR: babyLegR,
-  armL: { wrist: { at: "ankleL", offset: [0.06, 0.0, 0.0] }, bend: [0.6, -0.2, 0] },
-  armR: { wrist: { at: "ankleR", offset: [-0.06, 0.0, 0.0] }, bend: [-0.6, -0.2, 0] },
+  armL: { wrist: { at: "ankleL", offset: [0.05, -0.07, 0] }, bend: [0.6, -0.2, 0] },
+  armR: { wrist: { at: "ankleR", offset: [-0.05, -0.07, 0] }, bend: [-0.6, -0.2, 0] },
 });
 const lying: Pose = withPose(BASES.supine, { head: { up: [0, 0.15, -1], fwd: [0, 1, 0.15] } });
 const halfBaby: Pose = withPose(lying, {
   legL: babyLegL,
-  armL: { wrist: { at: "ankleL", offset: [0.06, 0.0, 0.0] }, bend: [0.6, -0.2, 0] },
+  armL: { wrist: { at: "ankleL", offset: [0.05, -0.07, 0] }, bend: [0.6, -0.2, 0] },
 });
 
 // --- kneeling groin stretch: left knee down, right foot out to the right ---
@@ -168,7 +169,7 @@ const kneelSide = (shift: number): Pose => ({
 export const anims: AnimSet = {
   "ad-seitlicher-ausfallschritt": {
     ...hold(lungeStart, lungeEnd),
-    camera: { az: 8, el: 10 },
+    camera: { az: 25, el: 10 },
     spots: ["innerThighL", "groinL"],
   },
   "ad-kosakenhocke": {
