@@ -126,6 +126,27 @@ export function Home() {
         </a>
       </Section>
 
+      {quick.length > 0 && (
+        <Section label="Schnellstart" action={<a href={href("/routinen")}>Alle Routinen</a>}>
+          <ul className="kw-home-quick">
+            {quick.map((r) => {
+              const region = r.focus[0];
+              return (
+                <li key={r.id}>
+                  <a className="kw-home-tile" href={href(routinePath(r.id))}>
+                    <span className="kw-home-tile__name">{r.name}</span>
+                    <span className="kw-home-tile__meta kw-num">
+                      {formatMinutes(planSeconds(r.items, settings, byId))}
+                      {region ? ` · ${regionShort(region)}` : ""}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
+      )}
+
       {path.steps.length > 0 && (
         <Section label="Kräftigen und Aktivieren" action={<a href={href("/routinen")}>Alle Stufen</a>}>
           <p className="kw-home-lead">Leichte Kraft mit dem eigenen Körper, für Rumpf, Gesäss und Schultern. Fang bei Stufe 1 an.</p>
@@ -155,31 +176,10 @@ export function Home() {
           {path.more.length > 0 && (
             <a className="kw-home-more" href={href("/routinen")}>
               <Icon name="routines" size={20} />
-              <span className="kw-grow">Gezielt aktivieren: {plural(path.more.length, "Routine", "Routinen")} für einzelne Muskeln</span>
+              <span className="kw-grow">Gezielt: {plural(path.more.length, "Routine", "Routinen")} für kleine Muskeln</span>
               <Icon name="forward" size={18} />
             </a>
           )}
-        </Section>
-      )}
-
-      {quick.length > 0 && (
-        <Section label="Schnellstart" action={<a href={href("/routinen")}>Alle Routinen</a>}>
-          <ul className="kw-home-quick">
-            {quick.map((r) => {
-              const region = r.focus[0];
-              return (
-                <li key={r.id}>
-                  <a className="kw-home-tile" href={href(routinePath(r.id))}>
-                    <span className="kw-home-tile__name">{r.name}</span>
-                    <span className="kw-home-tile__meta kw-num">
-                      {formatMinutes(planSeconds(r.items, settings, byId))}
-                      {region ? ` · ${regionShort(region)}` : ""}
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
         </Section>
       )}
 

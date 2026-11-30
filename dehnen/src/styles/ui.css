@@ -530,7 +530,8 @@
 /* a tab root: the big title */
 .kw-screen__header--root {
   align-items: flex-end;
-  min-height: 64px;
+  /* room for an eyebrow line even without one, so every tab title sits on the same line */
+  min-height: calc(var(--safe-t) + var(--s5) + var(--s3) + 58px);
   padding-top: calc(var(--safe-t) + var(--s5));
   padding-bottom: var(--s3);
   padding-left: calc(var(--gutter) + var(--safe-l));
@@ -743,6 +744,23 @@
   margin-block: -10px;
   color: var(--text-dim);
   font-size: var(--fs-xs);
+}
+
+/* a plain link in the label row ("Alle Routinen"): quiet to look at, 44 px to touch */
+.kw-section__action > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-left: var(--s3);
+  color: var(--text-dim);
+  font-weight: 600;
+  transition: color var(--dur-1) var(--ease);
+}
+
+@media (hover: hover) {
+  .kw-section__action > a:hover {
+    color: var(--text);
+  }
 }
 
 .kw-section__action > .kw-btn--ghost:last-child {
