@@ -26,13 +26,18 @@ function whole(n: number | undefined, min: number, fallback: number): number {
  * Off: the routine's own seconds, else the exercise's suggestion.
  */
 export function stepSeconds(e: ExerciseText, item: RoutineItem, settings: Settings): number {
+  // a stretch is held at least a minute (per side): shorter holds do little for the tissue
+  const floor = e.kind === "statisch" ? (settings.minHold ?? MIN_HOLD_SECONDS) : 1;
   if (settings.uniform) {
-    return whole(e.kind === "statisch" ? settings.holdSeconds : e.kind === "kraft" ? (settings.workSeconds ?? settings.moveSeconds) : settings.moveSeconds, 1, 45);
+    return Math.max(floor, whole(e.kind === "statisch" ? settings.holdSeconds : e.kind === "kraft" ? (settings.workSeconds ?? settings.moveSeconds) : settings.moveSeconds, 1, 45));
   }
   const own = item.seconds;
   const usable = typeof own === "number" && Number.isFinite(own) && own >= 1;
-  return whole(usable ? own : e.seconds, 1, 45);
+  return Math.max(floor, whole(usable ? own : e.seconds, 1, 45));
 }
+
+/** the shortest hold of a stretch, per side */
+export const MIN_HOLD_SECONDS = 60;
 
 /** seconds of the countdown before the first exercise */
 export function readySeconds(settings: Settings): number {

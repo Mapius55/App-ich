@@ -97,7 +97,8 @@ function readSettings(v: unknown): Settings {
   if (!isRec(v)) return d;
   return {
     uniform: bool(v.uniform, d.uniform),
-    holdSeconds: int(v.holdSeconds, d.holdSeconds, 10, 300),
+    holdSeconds: int(v.holdSeconds, d.holdSeconds, 60, 300),
+    minHold: int(v.minHold, d.minHold, 0, 300),
     moveSeconds: int(v.moveSeconds, d.moveSeconds, 10, 300),
     workSeconds: int(v.workSeconds, d.workSeconds, 10, 300),
     transitionSeconds: int(v.transitionSeconds, d.transitionSeconds, 0, 60),

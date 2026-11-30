@@ -39,7 +39,7 @@ const lookup = (id: string): ExerciseText | undefined => LIST.find((e) => e.id =
 
 // ready 8 | seitbeuge 45 | next 8 | taube L 45 | switch 5 | taube R 45 | next 8 | katze 45  = 209 s
 //  index 0 |      1      |    2   |     3      |    4     |     5      |    6   |    7
-const PLAN: SessionPlan = buildPlan({ source: "r1", title: "Abend", items: [{ exercise: "seitbeuge" }, { exercise: "taube" }, { exercise: "katze" }] }, DEFAULT_SETTINGS, lookup);
+const PLAN: SessionPlan = buildPlan({ source: "r1", title: "Abend", items: [{ exercise: "seitbeuge" }, { exercise: "taube" }, { exercise: "katze" }] }, { ...DEFAULT_SETTINGS, holdSeconds: 45, minHold: 0 }, lookup);
 const T0 = 1_000_000;
 const at = (seconds: number): number => T0 + seconds * 1000;
 /** run from the start to this second, ticking like the player does */

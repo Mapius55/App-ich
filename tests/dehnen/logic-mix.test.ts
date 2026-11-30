@@ -56,7 +56,7 @@ function makePool(): ExerciseText[] {
 const POOL = makePool();
 const byId = new Map(POOL.map((e) => [e.id, e]));
 const lookup = (id: string): ExerciseText | undefined => byId.get(id);
-const settings = (over: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, ...over });
+const settings = (over: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, holdSeconds: 45, minHold: 0, ...over });
 const DAY = "2026-11-26";
 const opts = (over: Partial<MixOptions> = {}): MixOptions => ({ minutes: 15, settings: settings(), exercises: POOL, seed: mixSeed(DAY, 0), ...over });
 const picked = (items: RoutineItem[], find: (id: string) => ExerciseText | undefined = lookup): ExerciseText[] => items.map((i) => find(i.exercise)!);

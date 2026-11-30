@@ -146,6 +146,8 @@ export interface Settings {
   uniform: boolean;
   /** seconds per static hold (per side) while uniform is on */
   holdSeconds: number;
+  /** the shortest hold of a stretch (per side), whatever else says; 60 */
+  minHold: number;
   /** seconds per dynamic or active exercise (per side) while uniform is on */
   moveSeconds: number;
   /** seconds of work per strength exercise (per side) while uniform is on */
@@ -171,7 +173,8 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   uniform: true,
-  holdSeconds: 45,
+  holdSeconds: 60,
+  minHold: 60,
   moveSeconds: 45,
   workSeconds: 40,
   transitionSeconds: 8,

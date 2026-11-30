@@ -16,10 +16,10 @@ export interface Theme {
 }
 
 export const THEMES: Theme[] = [
-  { id: "huefte", label: "Seitliche Hüfte", line: "Dein Schwerpunkt: dehnen und ansteuern", face: "hs-stand-ueberkreuzt", kinds: ["statisch", "dynamisch", "aktiv"], focus: ["huefte_seitlich", "lws_ql", "gesaess_rotatoren"], focusShare: 0.85 },
-  { id: "dehnen", label: "Dehnen", line: "Ruhig halten, nach dem Paddeln", face: "hb-halbkniestand", kinds: ["statisch"] },
-  { id: "mobil", label: "Mobilisieren", line: "Beweglich machen, vor dem Paddeln", face: "bw-paddel-rotation-sitz", kinds: ["dynamisch", "aktiv"] },
-  { id: "kraft", label: "Kräftigen", line: "Aktivieren und leicht kräftigen", face: "kr-seitstuetz", kinds: ["kraft", "aktiv"] },
+  { id: "huefte", label: "Seitliche Hüfte", line: "Dein Schwerpunkt: dehnen und ansteuern", face: "hs-stand-ueberkreuzt", kinds: ["statisch", "dynamisch", "aktiv"], focus: ["huefte_seitlich"], focusShare: 0.9 },
+  { id: "dehnen", label: "Dehnen", line: "Ruhig halten, mit seitlicher Hüfte", face: "hb-halbkniestand", kinds: ["statisch"], focus: ["huefte_seitlich"], focusShare: 0.35 },
+  { id: "mobil", label: "Mobilisieren", line: "Beweglich machen, mit seitlicher Hüfte", face: "bw-paddel-rotation-sitz", kinds: ["dynamisch", "aktiv"], focus: ["huefte_seitlich"], focusShare: 0.35 },
+  { id: "kraft", label: "Kräftigen", line: "Aktivieren, auch die seitliche Hüfte", face: "kr-seitstuetz", kinds: ["kraft", "aktiv"], focus: ["huefte_seitlich"], focusShare: 0.35 },
 ];
 
 export const DEFAULT_THEME: ThemeId = "huefte";

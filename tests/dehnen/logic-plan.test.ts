@@ -44,7 +44,7 @@ const LIST: ExerciseText[] = [
   ex("hueftkreisen", { kind: "aktiv", seconds: 50, position: "vierfuessler" }),
 ];
 const lookup = (id: string): ExerciseText | undefined => LIST.find((e) => e.id === id);
-const settings = (over: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, ...over });
+const settings = (over: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, holdSeconds: 45, minHold: 0, ...over });
 const items = (...ids: string[]): RoutineItem[] => ids.map((exercise) => ({ exercise }));
 const sum = (steps: SessionStep[]): number => steps.reduce((n, s) => n + s.seconds, 0);
 
@@ -200,5 +200,14 @@ describe("formatting", () => {
     expect(formatClock(0)).toBe("0:00");
     expect(formatClock(600)).toBe("10:00");
     expect(formatClock(59.2)).toBe("1:00");
+  });
+});
+
+describe("Dehnen dauert mindestens eine Minute", () => {
+  it("jede Dehnung hält pro Seite mindestens 60 Sekunden, auch wenn eine Routine weniger sagt", () => {
+    const hold = LIST.find((e) => e.kind === "statisch")!;
+    expect(stepSeconds(hold, { exercise: hold.id, seconds: 20 }, { ...DEFAULT_SETTINGS, uniform: false })).toBe(60);
+    expect(stepSeconds(hold, { exercise: hold.id }, { ...DEFAULT_SETTINGS, holdSeconds: 30 })).toBe(60);
+    expect(stepSeconds(hold, { exercise: hold.id }, { ...DEFAULT_SETTINGS, holdSeconds: 90 })).toBe(90);
   });
 });

@@ -23,7 +23,7 @@ import { Toggle } from "../ui/Toggle.tsx";
 
 const VERSION = "1.0";
 
-const HOLD = [20, 30, 45, 60, 90, 120] as const;
+const HOLD = [60, 75, 90, 120, 150] as const;
 const MOVE = [30, 45, 60, 90] as const;
 const WORK = [20, 30, 40, 45, 60] as const;
 const TRANSITION = [5, 8, 10, 15, 20] as const;
