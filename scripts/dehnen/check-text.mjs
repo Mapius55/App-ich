@@ -10,8 +10,8 @@ const dir = resolve(here, "../../dehnen/src/data/text");
 const REGIONS = ["huefte_seitlich", "hueftbeuger", "adduktoren", "gesaess_rotatoren", "hamstrings", "quadrizeps", "waden_sprunggelenk", "lws_ql", "bws_rotation", "schulter_lat", "brust", "nacken", "unterarm_handgelenk", "rumpf"];
 const KINDS = ["statisch", "dynamisch", "aktiv", "kraft"];
 const POSITIONS = ["stehend", "kniend", "sitzend", "rueckenlage", "bauchlage", "seitlage", "vierfuessler", "hocke"];
-const EQUIPMENT = ["wand", "stuhl", "paddel", "rolle", "band", "block"];
-const TAGS = ["aufwaermen", "cooldown", "abend", "morgen", "k1", "c1", "einsteiger", "praevention"];
+const EQUIPMENT = ["wand", "stuhl", "paddel", "rolle", "band", "block", "stange", "barren"];
+const TAGS = ["aufwaermen", "cooldown", "abend", "morgen", "k1", "c1", "einsteiger", "praevention", "skill"];
 const KEYS = ["id", "name", "alias", "family", "variant", "kind", "position", "regions", "equipment", "unilateral", "level", "seconds", "tempo", "tags", "intro", "steps", "cues", "avoid", "feel", "slalom", "caution", "motion"];
 
 const args = process.argv.slice(2);

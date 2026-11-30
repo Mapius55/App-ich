@@ -60,7 +60,7 @@ export const POSITION_LABEL: Record<Position, string> = {
   hocke: "Hocke",
 };
 
-export const EQUIPMENT = ["wand", "stuhl", "paddel", "rolle", "band", "block"] as const;
+export const EQUIPMENT = ["wand", "stuhl", "paddel", "rolle", "band", "block", "stange", "barren"] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
 export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   wand: "Wand",
@@ -69,9 +69,11 @@ export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   rolle: "Faszienrolle",
   band: "Band oder Gurt",
   block: "Block oder Kissen",
+  stange: "Klimmzugstange",
+  barren: "Barren oder Dip-Griffe",
 };
 
-export const TAGS = ["aufwaermen", "cooldown", "abend", "morgen", "k1", "c1", "einsteiger", "praevention"] as const;
+export const TAGS = ["aufwaermen", "cooldown", "abend", "morgen", "k1", "c1", "einsteiger", "praevention", "skill"] as const;
 export type Tag = (typeof TAGS)[number];
 
 /** One exercise as written in data/text/*.json. Unilateral exercises are described for the LEFT side as the target side. */
