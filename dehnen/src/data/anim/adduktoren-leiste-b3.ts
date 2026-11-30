@@ -1,5 +1,5 @@
 // Adduktoren / Leiste, batch 3: side lunge, cossack squats, standing straddle, wall straddle, happy baby, kneeling groin.
-import { armDownL, armDownR, armHipL, armHipR, BASES, flat, flow, hold, sag, UPRIGHT, withPose } from "../../figure/bases.ts";
+import { turnFrame, armDownL, armDownR, armHipL, armHipR, BASES, flat, flow, hold, sag, UPRIGHT, withPose } from "../../figure/bases.ts";
 import type { AnimSet, Frame, Pose } from "../../figure/pose.ts";
 
 /** Spine frame tipped forward: a = 180 upright, 90 horizontal, 0 hanging down. */
@@ -18,14 +18,14 @@ const wide = (half: number, px: number, y: number, rest: Partial<Pose>, toe = 0,
 });
 
 // --- side lunge: sit back over the right leg, the left leg stays long ---
-const lungeStart = wide(0.5, 0, 0.84, { armL: armHipL, armR: armHipR });
-const lungeEnd = wide(0.5, -0.2, 0.69, {
+const lungeStart = wide(0.45, 0, 0.84, { armL: armHipL, armR: armHipR });
+const lungeEnd = wide(0.45, -0.25, 0.69, {
   pelvis: tip(150),
-  chest: tip(150),
+  chest: { up: [-0.3, 0.8, 0.5], fwd: [0.1, -0.5, 0.85] },
   head: { up: [0, 0.95, 0.3], fwd: [0, -0.3, 0.95] },
-  legR: { ankle: { floor: [-0.5, 0] }, bend: [-0.1, 0.15, 1], foot: flat(0) },
-  armL: { wrist: { at: "kneeR", offset: [0.05, 0.1, -0.24] }, bend: [0.5, -0.5, -0.6] },
-  armR: { wrist: { at: "kneeR", offset: [-0.05, 0.1, -0.24] }, bend: [-0.6, -0.4, -0.6] },
+  legR: { ankle: { floor: [-0.45, 0] }, bend: [-0.1, 0.15, 1], foot: flat(0) },
+  armL: { wrist: { at: "hipL", offset: [0.1, -0.02, 0.14] }, bend: [0.6, -0.3, -0.6] },
+  armR: { wrist: { at: "kneeR", offset: [-0.03, 0.1, -0.2] }, bend: [-0.6, -0.4, -0.6] },
 });
 
 // --- cossack squat: hips travel from one foot over to the other ---
@@ -93,10 +93,9 @@ const chairStart: Pose = wide(0.55, 0, 0.83, {}, 0, 0.05);
 
 // folded with rotation: open = -1 right, +1 left, 0 = both hands down
 const twist = (open: -1 | 0 | 1): Pose => {
-  const t = (open * 72 * Math.PI) / 180;
-  const tp = (open * 20 * Math.PI) / 180;
-  const pel: Frame = { up: sag(95), fwd: [Math.sin(tp) * 0.9, -Math.cos(tp), -0.09] };
-  const flatBack: Frame = { up: [0, 0.02, 1], fwd: [Math.sin(t), -Math.cos(t), 0] };
+    const tp = (open * 20 * Math.PI) / 180;
+  const pel: Frame = { up: sag(100), fwd: [Math.sin(tp) * 0.9, -Math.cos(tp), -0.17] };
+  const flatBack: Frame = turnFrame(tip(38), sag(38), open * 72);
     const up = (s: 1 | -1) => ({ upper: [s * 0.2, 0.98, 0.0] as const, fore: [s * 0.2, 0.98, 0.0] as const });
   return wide(
     0.575,
@@ -146,13 +145,13 @@ const babyLegR = { thigh: [-0.7, 0.35, -0.5], shank: [-0.02, 1, -0.3] } as const
 const happyBaby: Pose = withPose(knees, {
   legL: babyLegL,
   legR: babyLegR,
-  armL: { wrist: { at: "ankleL", offset: [0.05, -0.07, 0] }, bend: [0.6, -0.2, 0] },
-  armR: { wrist: { at: "ankleR", offset: [-0.05, -0.07, 0] }, bend: [-0.6, -0.2, 0] },
+  armL: { wrist: { at: "ankleL", offset: [0.05, -0.09, 0] }, bend: [0.6, -0.2, 0] },
+  armR: { wrist: { at: "ankleR", offset: [-0.05, -0.09, 0] }, bend: [-0.6, -0.2, 0] },
 });
 const lying: Pose = withPose(BASES.supine, { head: { up: [0, 0.15, -1], fwd: [0, 1, 0.15] } });
 const halfBaby: Pose = withPose(lying, {
   legL: babyLegL,
-  armL: { wrist: { at: "ankleL", offset: [0.05, -0.07, 0] }, bend: [0.6, -0.2, 0] },
+  armL: { wrist: { at: "ankleL", offset: [0.05, -0.09, 0] }, bend: [0.6, -0.2, 0] },
 });
 
 // --- kneeling groin stretch: left knee down, right foot out to the right ---

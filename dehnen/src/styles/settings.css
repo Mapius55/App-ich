@@ -1,0 +1,179 @@
+/* Einstellungen. Class prefix kw-set-. */
+
+.kw-set-group {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--s4);
+  border-radius: var(--r-lg);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+
+.kw-set-group > * + * {
+  border-top: 1px solid var(--hair);
+}
+
+.kw-set-group > .kw-toggle {
+  padding: var(--s3) 0;
+}
+
+.kw-set-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 0 var(--s4);
+}
+
+.kw-set-row__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.kw-set-row__label {
+  font-size: var(--fs-md);
+  line-height: 1.3;
+}
+
+.kw-set-row__hint {
+  flex: none;
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+}
+
+.kw-set-row__foot {
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.kw-set-note {
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.kw-set-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.kw-set-chips .kw-chip {
+  min-height: 40px;
+}
+
+.kw-set-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.kw-seg__opt:not(.is-selected) .kw-set-level .kw-leveldots {
+  opacity: 0.6;
+}
+
+/* the calm line under Hinweise */
+.kw-set-info {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: 0 var(--s1);
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.kw-set-info > .kw-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--accent);
+}
+
+/* ---------- Daten ---------- */
+
+.kw-set-lead {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.kw-set-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+}
+
+.kw-set-actions > .kw-btn {
+  min-width: 0;
+  padding-inline: var(--s3);
+}
+
+.kw-set-hidden {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+
+.kw-set-reset.kw-btn {
+  align-self: flex-start;
+  margin-left: calc(var(--s3) * -1);
+  color: var(--alert);
+}
+
+.kw-set-confirm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s3);
+}
+
+.kw-set-sheettext {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* ---------- Über ---------- */
+
+.kw-set-about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.kw-set-about__name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.kw-set-about__text {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.kw-set-install {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--s4);
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+
+.kw-set-install > p {
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.kw-set-install > .kw-set-row__label {
+  margin-bottom: 2px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}

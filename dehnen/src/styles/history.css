@@ -284,17 +284,37 @@
   transition: transform var(--dur-3) var(--ease);
 }
 
-.kw-hist-bal__row.is-zero {
-  padding: 8px 0;
+/* the regions left out: one quiet block, so the neglected ones show without taking the page */
+.kw-hist-zero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--hair);
 }
 
-.kw-hist-bal__row.is-zero .kw-hist-bal__name {
-  color: var(--text-dim);
-}
-
-.kw-hist-bal__row.is-zero .kw-hist-bal__value {
+.kw-hist-zero__label {
   color: var(--text-faint);
+  font-size: var(--fs-xs);
   font-style: italic;
+}
+
+.kw-hist-zero__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kw-hist-zero__list > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
 }
 
 /* ---------- sessions ---------- */

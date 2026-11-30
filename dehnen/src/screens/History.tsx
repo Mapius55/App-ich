@@ -229,7 +229,7 @@ function Balance({ history, today, focus }: { history: HistoryEntry[]; today: st
     return all.sort((a, b) => b.seconds - a.seconds);
   }, [history, today, focus]);
   const max = rows.reduce((m, r) => Math.max(m, r.seconds), 0);
-  const empty = rows.filter((r) => r.seconds === 0).length;
+  const zero = rows.filter((r) => r.seconds === 0);
 
   return (
     <Section
@@ -243,33 +243,49 @@ function Balance({ history, today, focus }: { history: HistoryEntry[]; today: st
         )
       }
     >
-      <ul className="kw-hist-bal">
-        {rows.map((r) => {
-          const isFocus = focus.includes(r.region);
-          const share = max > 0 ? r.seconds / max : 0;
-          return (
-            <li key={r.region} className={cx("kw-hist-bal__row", r.seconds === 0 && "is-zero")}>
-              <span className="kw-hist-bal__name">
-                {regionLabel(r.region)}
-                {isFocus && (
-                  <>
-                    <span className="kw-hist-focus" aria-hidden="true" />
-                    <span className="kw-sr">, dein Schwerpunkt</span>
-                  </>
-                )}
-              </span>
-              <span className="kw-hist-bal__value kw-num">{r.seconds > 0 ? formatMinutes(r.seconds) : "noch nichts"}</span>
-              {r.seconds > 0 && (
-                <span className="kw-hist-bal__bar" aria-hidden="true">
-                  <span style={{ transform: `scaleX(${Math.max(0.02, share)})` }} />
+      {max > 0 ? (
+        <ul className="kw-hist-bal">
+          {rows
+            .filter((r) => r.seconds > 0)
+            .map((r) => (
+              <li key={r.region} className="kw-hist-bal__row">
+                <span className="kw-hist-bal__name">
+                  {regionLabel(r.region)}
+                  {focus.includes(r.region) && <FocusDot />}
                 </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {empty > 0 && max > 0 && <p className="kw-hist-note">{empty === 1 ? "Ein Bereich kam zuletzt nicht vor." : `${empty} Bereiche kamen zuletzt nicht vor.`}</p>}
+                <span className="kw-hist-bal__value kw-num">{formatMinutes(r.seconds)}</span>
+                <span className="kw-hist-bal__bar" aria-hidden="true">
+                  <span style={{ transform: `scaleX(${Math.max(0.02, r.seconds / max)})` }} />
+                </span>
+              </li>
+            ))}
+        </ul>
+      ) : (
+        <p className="kw-hist-note">In den letzten 14 Tagen keine Session.</p>
+      )}
+      {zero.length > 0 && (
+        <div className="kw-hist-zero">
+          <p className="kw-hist-zero__label">noch nichts</p>
+          <ul className="kw-hist-zero__list" aria-label="Noch nichts in den letzten 14 Tagen">
+            {zero.map((r) => (
+              <li key={r.region}>
+                {regionLabel(r.region)}
+                {focus.includes(r.region) && <FocusDot />}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </Section>
+  );
+}
+
+function FocusDot() {
+  return (
+    <>
+      <span className="kw-hist-focus" aria-hidden="true" />
+      <span className="kw-sr">, dein Schwerpunkt</span>
+    </>
   );
 }
 
