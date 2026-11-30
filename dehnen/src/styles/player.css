@@ -1,0 +1,701 @@
+/* Der Player: full screen, read from one or two metres away. Class prefix: kw-player- */
+
+.kw-player {
+  --count-size: clamp(88px, 18vh, 188px);
+  --pad-x: max(calc(var(--gutter) + var(--safe-l)), calc((100% - var(--column)) / 2));
+  --pad-x-r: max(calc(var(--gutter) + var(--safe-r)), calc((100% - var(--column)) / 2));
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto auto;
+  grid-template-areas: "top" "stage" "text" "count" "controls" "after";
+  padding: calc(var(--safe-t) + var(--s2)) var(--pad-x-r) calc(var(--safe-b) + var(--s2)) var(--pad-x);
+  background: var(--bg);
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ---------- top: close, the gates, time left ---------- */
+
+.kw-player-top {
+  grid-area: top;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  margin-inline: calc(var(--s2) * -1);
+  min-height: 52px;
+}
+
+.kw-player-left {
+  min-width: 44px;
+  padding-inline: var(--s2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-faint);
+  text-align: right;
+}
+
+/* the course: one thin pole per exercise; done = water, current = filling, coming = hairline */
+.kw-player-gates {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 36px;
+  padding-bottom: 4px;
+}
+
+.kw-player-gate {
+  flex: 1 1 0;
+  max-width: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.kw-player-gate__pole {
+  position: relative;
+  display: block;
+  width: 2px;
+  height: 18px;
+  border-radius: 1px;
+  overflow: hidden;
+  background: var(--hair-strong);
+  transition:
+    height var(--dur-2) var(--ease),
+    width var(--dur-2) var(--ease);
+}
+
+.kw-player-gate.is-now .kw-player-gate__pole {
+  width: 3px;
+  height: 30px;
+  background: var(--accent-soft);
+}
+
+.kw-player-gate__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: 50% 100%;
+  transition: transform 1s linear;
+}
+
+.kw-player-gate.is-done .kw-player-gate__fill {
+  transition: none;
+}
+
+/* ---------- the figure, as large as there is room ---------- */
+
+.kw-player-stage {
+  grid-area: stage;
+  position: relative;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.kw-player-figure {
+  display: block;
+  width: min(100cqw, 100cqh);
+  animation: kw-player-in var(--dur-3) var(--ease) both;
+  transition: opacity var(--dur-2) var(--ease);
+}
+
+.kw-player--paused .kw-player-figure {
+  opacity: 0.38;
+}
+
+.kw-player-nofig {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--r-xl);
+  background: var(--bg-2);
+  color: var(--text-faint);
+}
+
+.kw-player-pausemark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s3) var(--s5);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  transform: translate(-50%, -50%);
+  animation: kw-player-fade var(--dur-2) var(--ease) both;
+}
+
+/* ---------- name, side, cue ---------- */
+
+.kw-player-text {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding-top: var(--s3);
+  text-align: center;
+}
+
+.kw-player-name {
+  max-width: 100%;
+  margin-top: var(--s2);
+  overflow: hidden;
+  font-size: clamp(1.375rem, 6.6vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kw-player-name--long {
+  font-size: clamp(1.125rem, 5.2vw, 1.5rem);
+}
+
+.kw-player-sides {
+  display: flex;
+  justify-content: center;
+  min-height: 34px;
+  margin-top: var(--s3);
+}
+
+.kw-player-sidepair {
+  display: inline-flex;
+  gap: var(--s2);
+}
+
+.kw-player-side {
+  display: inline-grid;
+  place-items: center;
+  width: 96px;
+  height: 34px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-pill);
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  transition:
+    background-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease);
+}
+
+.kw-player-side.is-on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.kw-player-cue {
+  display: -webkit-box;
+  max-width: 34em;
+  min-height: calc(2 * 1.4em);
+  margin-top: var(--s3);
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  animation: kw-player-fade var(--dur-3) var(--ease) both;
+}
+
+/* ---------- the countdown ---------- */
+
+.kw-player-count {
+  grid-area: count;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--count-size) * 0.86 + 20px);
+}
+
+.kw-player-num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--count-size);
+  font-weight: 500;
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  transition:
+    font-size var(--dur-3) var(--ease),
+    color var(--dur-2) var(--ease);
+}
+
+.kw-player--between .kw-player-num {
+  font-size: calc(var(--count-size) * 0.56);
+  color: var(--text-dim);
+}
+
+.kw-player--paused .kw-player-num {
+  color: var(--text-faint);
+}
+
+.kw-player-count.is-final .kw-player-num {
+  color: var(--warm);
+  animation: kw-player-pulse 900ms var(--ease) both;
+}
+
+.kw-player-bar {
+  position: relative;
+  display: block;
+  width: min(100%, 280px);
+  height: 3px;
+  margin-top: 14px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--hair);
+}
+
+.kw-player-bar > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(var(--kw-left, 1));
+  transform-origin: 0 50%;
+}
+
+.kw-player--between .kw-player-bar > span {
+  background: var(--accent-line);
+}
+
+.kw-player-count.is-final .kw-player-bar > span {
+  background: var(--warm);
+}
+
+/* ---------- controls ---------- */
+
+.kw-player-controls {
+  grid-area: controls;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 3.2vw, 20px);
+  margin-top: var(--s3);
+}
+
+.kw-player-controls .kw-iconbtn {
+  color: var(--text-dim);
+}
+
+.kw-player-play {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  transition:
+    transform var(--dur-1) var(--ease),
+    background-color var(--dur-2) var(--ease);
+}
+
+.kw-player-play:active {
+  transform: scale(0.96);
+}
+
+.kw-player--paused .kw-player-play {
+  background: var(--text);
+}
+
+.kw-player-play:focus-visible {
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+.kw-player-plus {
+  min-width: 52px;
+  height: 44px;
+  padding-inline: var(--s3);
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-pill);
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease);
+}
+
+.kw-player-plus:active {
+  background: var(--surface);
+}
+
+/* ---------- what comes next ---------- */
+
+.kw-player-after {
+  grid-area: after;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  min-width: 0;
+  min-height: 48px;
+  margin-top: var(--s2);
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.kw-player-after > .kw-label {
+  flex: none;
+}
+
+.kw-player-after__thumb {
+  --thumb-bg: var(--bg-2);
+  border-radius: var(--r-sm);
+}
+
+/* ---------- sheets ---------- */
+
+.kw-player-leave {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.kw-player-howto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+
+.kw-player-howto__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.kw-player-howto__steps > li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: baseline;
+}
+
+.kw-player-howto__n {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  color: var(--accent);
+}
+
+.kw-player-howto__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.kw-player-howto__caution {
+  display: flex;
+  gap: var(--s2);
+  padding: var(--s3);
+  border-radius: var(--r-md);
+  background: var(--alert-soft);
+  color: var(--text);
+}
+
+.kw-player-howto__caution > svg {
+  flex: none;
+  color: var(--alert);
+}
+
+/* ---------- the end ---------- */
+
+.kw-player-end,
+.kw-player-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--safe-t) + var(--s6)) calc(var(--safe-r) + var(--gutter)) calc(var(--safe-b) + var(--s6)) calc(var(--safe-l) + var(--gutter));
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+/* centred, but a tall end screen (landscape) scrolls from its top */
+.kw-player-end {
+  display: flex;
+}
+
+.kw-player-end__inner {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  animation: kw-player-in var(--dur-3) var(--ease) both;
+}
+
+.kw-player-end__gates {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  height: 28px;
+  margin-bottom: var(--s8);
+}
+
+.kw-player-end__gates > span {
+  width: 2px;
+  height: 18px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.kw-player-end__gates > span:last-child {
+  height: 28px;
+  width: 3px;
+  background: var(--warm);
+}
+
+.kw-player-end__title {
+  margin-top: var(--s3);
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 15vw, 5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+.kw-player-end__title:focus {
+  outline: none;
+}
+
+.kw-player-end__sub {
+  max-width: 100%;
+  margin-top: var(--s3);
+  font-size: var(--fs-md);
+}
+
+.kw-player-end__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  margin: var(--s10) 0 0;
+  border-block: 1px solid var(--hair);
+}
+
+.kw-player-end__stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s5) var(--s2);
+}
+
+.kw-player-end__stats > div + div {
+  border-left: 1px solid var(--hair);
+}
+
+.kw-player-end__stat {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-stat);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+}
+
+.kw-player-end__regions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s3);
+  margin-top: var(--s8);
+}
+
+.kw-player-end__regions > ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2);
+}
+
+.kw-player-end__inner > .kw-btn {
+  margin-top: var(--s10);
+}
+
+/* ---------- the cue for the corner of the eye ---------- */
+
+.kw-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--accent);
+  opacity: 0;
+  animation: kw-flash 600ms ease-out both;
+}
+
+.kw-flash--strong {
+  animation-name: kw-flash-strong;
+}
+
+/* ---------- landscape: figure left, text and countdown right ---------- */
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .kw-player {
+    --count-size: clamp(64px, 25vh, 150px);
+    --pad-x: calc(var(--s5) + var(--safe-l));
+    --pad-x-r: calc(var(--s5) + var(--safe-r));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas:
+      "top top"
+      "stage text"
+      "stage count"
+      "stage controls"
+      "stage after";
+    column-gap: var(--s6);
+    padding-top: calc(var(--safe-t) + var(--s1));
+    padding-bottom: calc(var(--safe-b) + var(--s1));
+  }
+
+  .kw-player-top {
+    min-height: 44px;
+  }
+
+  .kw-player-text {
+    justify-content: flex-end;
+    padding-top: 0;
+  }
+
+  .kw-player-name {
+    font-size: clamp(1.125rem, 3.2vw, 1.625rem);
+  }
+
+  .kw-player-name--long {
+    font-size: clamp(1rem, 2.6vw, 1.3125rem);
+  }
+
+  .kw-player-sides {
+    margin-top: var(--s2);
+  }
+
+  .kw-player-cue {
+    min-height: 1.4em;
+    margin-top: var(--s2);
+    font-size: var(--fs-sm);
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+
+  .kw-player-controls {
+    margin-top: var(--s1);
+  }
+
+  .kw-player-play {
+    width: 64px;
+    height: 64px;
+  }
+
+  .kw-player-after {
+    min-height: 40px;
+    margin-top: 0;
+  }
+}
+
+/* very short portrait windows: give the figure room first */
+@media (orientation: portrait) and (max-height: 700px) {
+  .kw-player {
+    --count-size: clamp(72px, 15vh, 120px);
+  }
+
+  .kw-player-cue {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    min-height: 1.4em;
+  }
+}
+
+@keyframes kw-player-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+@keyframes kw-player-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes kw-player-pulse {
+  0% {
+    opacity: 0.6;
+    transform: scale(1.045);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes kw-flash {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.16;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes kw-flash-strong {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.26;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kw-player-figure,
+  .kw-player-end__inner,
+  .kw-player-cue,
+  .kw-player-pausemark {
+    animation: none;
+  }
+
+  .kw-player-count.is-final .kw-player-num {
+    animation: none;
+  }
+
+  .kw-player-num,
+  .kw-player-gate__pole {
+    transition: none;
+  }
+}

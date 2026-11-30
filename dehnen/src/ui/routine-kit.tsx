@@ -1,0 +1,191 @@
+// Routine kit: the small pieces Routinen, one routine and the mixer share.
+// A routine row with three stills, the seconds line of one item, the "gleichmässig" note and a name sheet.
+// Styles live in styles/routines.css (class prefix kw-rt-).
+import { useEffect, useId, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import "../styles/routines.css";
+import { byId, regionOf } from "../data/index.ts";
+import { hasAnim } from "../figure/index.ts";
+import { formatMinutes, holdLabel, plural } from "../format.ts";
+import { planSeconds, stepSeconds } from "../logic/plan.ts";
+import { href, routinePath } from "../router.ts";
+import type { ExerciseText, Kind, Region, Routine, RoutineItem, Settings } from "../types.ts";
+import { Button } from "./Button.tsx";
+import { cx } from "./cx.ts";
+import { Sheet } from "./Sheet.tsx";
+import { Thumb } from "./Thumb.tsx";
+
+export interface KnownItem {
+  item: RoutineItem;
+  e: ExerciseText;
+  /** position in routine.items (unknown ids are skipped, so this can differ from the list index) */
+  at: number;
+}
+
+/** The items of a routine whose exercise the app can show, with their exercise. */
+export function knownItems(items: readonly RoutineItem[]): KnownItem[] {
+  const out: KnownItem[] = [];
+  items.forEach((item, at) => {
+    const e = byId(item.exercise);
+    if (e) out.push({ item, e, at });
+  });
+  return out;
+}
+
+/** "2 × 45 Sek" for an exercise done on both sides, "45 Sek" otherwise; follows "gleichmässig". */
+export function secondsLine(e: ExerciseText, item: RoutineItem, settings: Settings): string {
+  const s = holdLabel(stepSeconds(e, item, settings));
+  return e.unilateral ? `2 × ${s}` : s;
+}
+
+/** "12 Min · 9 Übungen" */
+export function routineMeta(items: readonly RoutineItem[], settings: Settings): string {
+  const n = knownItems(items).length;
+  if (n === 0) return "Noch leer";
+  return `${formatMinutes(planSeconds([...items], settings, byId))} · ${plural(n, "Übung", "Übungen")}`;
+}
+
+/** The regions to show for a routine: its focus, or (for an own routine without one) the main regions by time. */
+export function routineRegions(r: Routine, settings: Settings, max = 4): Region[] {
+  if (r.focus.length > 0) return r.focus.slice(0, max);
+  const time = new Map<Region, number>();
+  for (const { item, e } of knownItems(r.items)) {
+    const region = regionOf(e);
+    time.set(region, (time.get(region) ?? 0) + stepSeconds(e, item, settings) * (e.unilateral ? 2 : 1));
+  }
+  return [...time].sort((a, b) => b[1] - a[1]).slice(0, Math.min(max, 3)).map(([region]) => region);
+}
+
+/** Share (0 to 1) of the known exercises of a routine that are of the given kinds. */
+export function kindShare(items: readonly RoutineItem[], kinds: readonly Kind[]): number {
+  const known = knownItems(items);
+  if (known.length === 0) return 0;
+  return known.filter((k) => kinds.includes(k.e.kind)).length / known.length;
+}
+
+const NOTE_PART: { kinds: Kind[]; label: string; key: "holdSeconds" | "moveSeconds" | "workSeconds" }[] = [
+  { kinds: ["statisch"], label: "Dehnen", key: "holdSeconds" },
+  { kinds: ["dynamisch", "aktiv"], label: "Bewegen", key: "moveSeconds" },
+  { kinds: ["kraft"], label: "Kräftigen", key: "workSeconds" },
+];
+
+/**
+ * The line under a routine while "gleichmässig" is on, for the kinds it contains:
+ * "Gleichmässig: jede Dehnung 45 Sek", "Gleichmässig: jede Übung 45 Sek" or "Gleichmässig: Dehnen 45 Sek, Bewegen 30 Sek".
+ * null while it is off.
+ */
+export function uniformNote(kinds: readonly Kind[], settings: Settings): string | null {
+  if (!settings.uniform) return null;
+  const present = NOTE_PART.filter((p) => p.kinds.some((k) => kinds.includes(k)));
+  const parts = present.length > 0 ? present : [NOTE_PART[0]!];
+  const values = parts.map((p) => Math.round(settings[p.key] ?? settings.moveSeconds));
+  if (values.every((v) => v === values[0])) {
+    const what = parts.length === 1 ? (parts[0]!.key === "holdSeconds" ? "jede Dehnung" : parts[0]!.key === "workSeconds" ? "jede Kraftübung" : "jede Bewegung") : "jede Übung";
+    return `Gleichmässig: ${what} ${holdLabel(values[0]!)}`;
+  }
+  return `Gleichmässig: ${parts.map((p, i) => `${p.label} ${holdLabel(values[i]!)}`).join(", ")}`;
+}
+
+/** Three small stills of a routine, slightly overlapping. Decorative. */
+export function StillStack({ ids, size = 44, className }: { ids: readonly string[]; size?: number; className?: string }) {
+  const shown = ids.slice(0, 3);
+  return (
+    <span className={cx("kw-rt-stills", className)} aria-hidden="true" style={{ ["--still" as string]: `${size}px` }}>
+      {shown.map((id, i) => (
+        <span key={`${id}-${i}`} className="kw-rt-stills__one">
+          <Thumb exercise={id} size={size} />
+        </span>
+      ))}
+      {shown.length === 0 && <span className="kw-rt-stills__one kw-rt-stills__none" />}
+    </span>
+  );
+}
+
+export interface RoutineRowProps {
+  routine: Routine;
+  settings: Settings;
+  /** before the text: the step of a path */
+  lead?: ReactNode;
+  className?: string;
+}
+
+/** One routine in a list: name, subtitle, minutes and count, three stills. A link to the routine. */
+export function RoutineRow({ routine, settings, lead, className }: RoutineRowProps) {
+  // stills with an animation first (in a production build every exercise has one)
+  const all = knownItems(routine.items).map((k) => k.e.id);
+  const ids = [...all.filter((id) => hasAnim(id)), ...all.filter((id) => !hasAnim(id))];
+  return (
+    <a className={cx("kw-rt-row", className)} href={href(routinePath(routine.id))}>
+      {lead}
+      <span className="kw-rt-row__text">
+        <span className="kw-rt-row__name">{routine.name}</span>
+        {routine.subtitle && <span className="kw-rt-row__sub">{routine.subtitle}</span>}
+        <span className="kw-rt-row__meta kw-num">{routineMeta(routine.items, settings)}</span>
+      </span>
+      <StillStack ids={ids} />
+    </a>
+  );
+}
+
+export interface NameSheetProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  /** the name the field starts with */
+  initial?: string;
+  /** a short line above the field */
+  text?: ReactNode;
+  submitLabel: string;
+  onSubmit: (name: string) => void;
+}
+
+/** A sheet that asks for a name: a field and one button. */
+export function NameSheet({ open, onClose, title, initial = "", text, submitLabel, onSubmit }: NameSheetProps) {
+  return (
+    <Sheet open={open} onClose={onClose} title={title}>
+      {open && <NameForm initial={initial} text={text} submitLabel={submitLabel} onSubmit={onSubmit} />}
+    </Sheet>
+  );
+}
+
+function NameForm({ initial, text, submitLabel, onSubmit }: { initial: string; text?: ReactNode; submitLabel: string; onSubmit: (name: string) => void }) {
+  const [name, setName] = useState(initial);
+  const field = useId();
+  const input = useRef<HTMLInputElement>(null);
+  // the sheet takes the focus first; the field takes it right after
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      input.current?.focus({ preventScroll: true });
+      input.current?.select();
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, []);
+  const submit = (ev: FormEvent) => {
+    ev.preventDefault();
+    const clean = name.trim();
+    if (clean) onSubmit(clean);
+  };
+  return (
+    <form className="kw-rt-nameform" onSubmit={submit}>
+      {text && <p className="kw-rt-nameform__text">{text}</p>}
+      <label className="kw-label" htmlFor={field}>
+        Name
+      </label>
+      <input
+        ref={input}
+        id={field}
+        className="kw-rt-field"
+        type="text"
+        value={name}
+        onChange={(ev) => setName(ev.target.value)}
+        maxLength={40}
+        placeholder="Zum Beispiel Nach dem Training"
+        autoComplete="off"
+        enterKeyHint="done"
+      />
+      <Button type="submit" variant="primary" size="lg" block disabled={name.trim() === ""}>
+        {submitLabel}
+      </Button>
+    </form>
+  );
+}
