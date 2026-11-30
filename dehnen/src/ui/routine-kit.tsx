@@ -139,11 +139,13 @@ export interface RoutineRowProps {
   settings: Settings;
   /** before the text: the step of a path */
   lead?: ReactNode;
+  /** own name line (default: routine.name), e.g. "Einstieg" on the strength path */
+  name?: ReactNode;
   className?: string;
 }
 
 /** One routine in a list: name, subtitle, minutes and count, three stills. A link to the routine. */
-export function RoutineRow({ routine, settings, lead, className }: RoutineRowProps) {
+export function RoutineRow({ routine, settings, lead, name, className }: RoutineRowProps) {
   // stills with an animation first (in a production build every exercise has one)
   const all = knownItems(routine.items).map((k) => k.e.id);
   const ids = [...all.filter((id) => hasAnim(id)), ...all.filter((id) => !hasAnim(id))];
@@ -151,7 +153,7 @@ export function RoutineRow({ routine, settings, lead, className }: RoutineRowPro
     <a className={cx("kw-rt-row", className)} href={href(routinePath(routine.id))}>
       {lead}
       <span className="kw-rt-row__text">
-        <span className="kw-rt-row__name">{routine.name}</span>
+        <span className="kw-rt-row__name">{name ?? routine.name}</span>
         {routine.subtitle && <span className="kw-rt-row__sub">{routine.subtitle}</span>}
         <span className="kw-rt-row__meta kw-num">{routineMeta(routine.items, settings)}</span>
       </span>

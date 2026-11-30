@@ -11,7 +11,7 @@ import type { Routine, Settings } from "../types.ts";
 import { Button } from "../ui/Button.tsx";
 import { Empty } from "../ui/Empty.tsx";
 import { Icon } from "../ui/icons.tsx";
-import { isStrength, NameSheet, RoutineRow, strengthPath } from "../ui/routine-kit.tsx";
+import { isStrength, NameSheet, RoutineRow, strengthPath, stufeName } from "../ui/routine-kit.tsx";
 import { Screen } from "../ui/Screen.tsx";
 import { Section } from "../ui/Section.tsx";
 
@@ -176,6 +176,12 @@ function StrengthSection({ routines, settings }: { routines: Routine[]; settings
               <RoutineRow
                 routine={r}
                 settings={settings}
+                name={
+                  <>
+                    <span className="kw-sr">{r.name}</span>
+                    <span aria-hidden="true">Stufe {i + 1}: {stufeName(r)}</span>
+                  </>
+                }
                 lead={
                   <span className="kw-rt-step" aria-hidden="true">
                     <span className="kw-rt-step__num">{i + 1}</span>

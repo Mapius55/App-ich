@@ -79,7 +79,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .kw-rt-row__sub {
@@ -200,7 +200,7 @@
 
 .kw-rt-name {
   font-size: var(--fs-h1);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .kw-rt-subtitle {
