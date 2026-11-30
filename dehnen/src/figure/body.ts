@@ -1,7 +1,7 @@
 // The body as round shapes: every part is the hull of a few spheres that sit on the skeleton.
 import type { Lr, SpotName } from "./pose.ts";
 import type { Skeleton } from "./solve.ts";
-import { add, cross, madd, mul, norm, type Vec } from "./vec.ts";
+import { add, cross, madd, mul, norm, perp, type Vec } from "./vec.ts";
 
 export interface Sphere {
   c: Vec;
@@ -48,6 +48,11 @@ export function bodyBlobs(sk: Skeleton, breath = 0, skip?: Partial<Record<Limb, 
     part: "skin",
     s: [sp(P.head, 0.1), sp(add(madd(P.head, hb.up, -0.05), mul(hb.fwd, 0.03)), 0.074), sp(add(madd(P.head, hb.fwd, 0.097), mul(hb.up, -0.012)), 0.017)],
   });
+  // ears, and the slope from the neck to the shoulders (trapezius) under the shirt
+  for (const sg of [1, -1]) {
+    out.push({ id: `ear${sg}`, part: "skin", s: [sp(add(madd(P.head, hb.left, 0.093 * sg), mul(hb.fwd, -0.012)), 0.022), sp(add(add(madd(P.head, hb.left, 0.09 * sg), mul(hb.fwd, -0.018)), mul(hb.up, -0.025)), 0.017)] });
+    out.push({ id: `trap${sg}`, part: "top", s: [sp(add(madd(S, cb.left, 0.06 * sg), mul(cb.up, 0.035)), 0.048), sp(add(madd(S, cb.left, 0.13 * sg), mul(cb.up, 0.005)), 0.05)] });
+  }
   out.push({ id: "hair", part: "hair", s: [sp(add(madd(P.head, hb.up, 0.028), mul(hb.fwd, -0.02)), 0.094)] });
 
   for (const side of ["L", "R"] as Lr[]) {
@@ -59,6 +64,12 @@ export function bodyBlobs(sk: Skeleton, breath = 0, skip?: Partial<Record<Limb, 
       const mid = madd(hip, leg.thigh, 0.2);
       out.push({ id: `thighUp${side}`, part: "shorts", s: [sp(hip, 0.09), sp(mid, 0.082)] });
       out.push({ id: `thighLow${side}`, part: "skin", s: [sp(mid, 0.08), sp(madd(knee, leg.thigh, -0.08), 0.066), sp(knee, 0.054)] });
+      const sgn = side === "L" ? 1 : -1;
+      const outer = mul(cross(leg.thighFront, leg.thigh), sgn);
+      // kneecap, the inner bulge above the knee (vastus medialis), the calf
+      out.push({ id: `kneecap${side}`, part: "skin", s: [sp(madd(knee, norm(add(leg.thighFront, leg.shinFront), leg.shinFront), 0.036), 0.029)] });
+      out.push({ id: `vmo${side}`, part: "skin", s: [sp(add(madd(knee, leg.thigh, -0.075), mul(outer, -0.03)), 0.042), sp(add(madd(knee, leg.thigh, -0.03), mul(outer, -0.022)), 0.034)] });
+      out.push({ id: `calf${side}`, part: "skin", s: [sp(add(madd(knee, leg.shank, 0.1), mul(leg.shinFront, -0.03)), 0.056), sp(add(madd(knee, leg.shank, 0.2), mul(leg.shinFront, -0.02)), 0.045), sp(madd(ankle, leg.shinFront, -0.012), 0.03)] });
       out.push({ id: `shank${side}`, part: "skin", s: [sp(knee, 0.053), sp(madd(madd(knee, leg.shank, 0.11), leg.shinFront, -0.018), 0.062), sp(ankle, 0.037)] });
       out.push({
         id: `foot${side}`,
@@ -78,6 +89,9 @@ export function bodyBlobs(sk: Skeleton, breath = 0, skip?: Partial<Record<Limb, 
       out.push({ id: `sleeve${side}`, part: "top", s: [sp(sh, 0.064), sp(madd(sh, arm.upper, 0.09), 0.056)] });
       out.push({ id: `upperArm${side}`, part: "skin", s: [sp(madd(sh, arm.upper, 0.1), 0.05), sp(madd(sh, arm.upper, 0.19), 0.045), sp(el, 0.038)] });
       out.push({ id: `forearm${side}`, part: "skin", s: [sp(el, 0.038), sp(madd(el, arm.fore, 0.07), 0.042), sp(wr, 0.028)] });
+      // biceps and the forearm muscle near the elbow, the thumb
+      out.push({ id: `biceps${side}`, part: "skin", s: [sp(add(madd(sh, arm.upper, 0.15), mul(perp(cb.fwd, arm.upper, cb.fwd), 0.016)), 0.046), sp(add(madd(sh, arm.upper, 0.23), mul(perp(cb.fwd, arm.upper, cb.fwd), 0.012)), 0.038)] });
+      out.push({ id: `thumb${side}`, part: "skin", s: [sp(add(madd(wr, arm.hand, 0.03), mul(perp(cb.fwd, arm.hand, cb.fwd), 0.016)), 0.014), sp(add(madd(wr, arm.hand, 0.065), mul(perp(cb.fwd, arm.hand, cb.fwd), 0.022)), 0.011)] });
       out.push({ id: `hand${side}`, part: "skin", s: [sp(wr, 0.03), sp(madd(wr, arm.hand, 0.08), 0.038), sp(madd(wr, arm.hand, 0.145), 0.028)] });
     }
   }

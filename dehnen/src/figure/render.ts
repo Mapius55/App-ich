@@ -22,14 +22,14 @@ export interface Palette {
 }
 
 export const PALETTE: Palette = {
-  skin: [212, 216, 219],
-  top: [201, 206, 210],
-  shorts: [188, 195, 200],
-  hair: [160, 167, 172],
+  skin: [231, 189, 156],
+  top: [11, 138, 90],
+  shorts: [36, 56, 74],
+  hair: [58, 42, 36],
   mat: [217, 226, 223],
   matEdge: [195, 207, 203],
   shadow: [15, 30, 32],
-  spot: [217, 52, 42],
+  spot: [224, 58, 43],
   prop: [159, 176, 180],
   propDark: [124, 143, 149],
   blade: [224, 58, 43],
@@ -341,6 +341,28 @@ export function frame(st: Stage, seconds: number, view: View, fit: Fit, opts: { 
   blobs.forEach((b, i) => {
     items.push({ depth: depths[i], shapes: [shade(pal[PART[b.part]], depths[i], blobPoly(b.s, c, fit))] });
   });
+
+  // the face: eyes and brows, only when the face turns toward the camera
+  {
+    const hb = sk.headB;
+    const facing = dot(hb.fwd, c.toCam);
+    if (facing > 0.2) {
+      const headDepth = dot(sk.p.head, c.toCam) + 0.11;
+      const shapes: Shape[] = [];
+      const fade = Math.min(1, (facing - 0.2) / 0.3);
+      for (const sg of [1, -1]) {
+        const eye = add(add(madd(sk.p.head, hb.fwd, 0.088), mul(hb.left, 0.034 * sg)), mul(hb.up, 0.004));
+        const q = project(eye, c, fit);
+        const r = Math.max(0.6, 0.0085 * fit.scale);
+        shapes.push({ k: "glow", x: q[0], y: q[1], r: r * 1.25, ry: r * 0.9, rot: 0, color: rgb(pal.hair, 0.8), alpha: 1.6 * fade });
+        const b0 = project(add(add(madd(sk.p.head, hb.fwd, 0.085), mul(hb.left, 0.05 * sg)), mul(hb.up, 0.026)), c, fit);
+        const b1 = project(add(add(madd(sk.p.head, hb.fwd, 0.093), mul(hb.left, 0.018 * sg)), mul(hb.up, 0.03)), c, fit);
+        const w = Math.max(0.6, 0.006 * fit.scale);
+        shapes.push({ k: "poly", pts: [b0[0], b0[1] - w / 2, b1[0], b1[1] - w / 2, b1[0], b1[1] + w / 2, b0[0], b0[1] + w / 2], fill: rgb(pal.hair), alpha: 0.85 * fade });
+      }
+      items.push({ depth: headDepth, shapes });
+    }
+  }
 
   // things the body rests on must be drawn before the parts that lie on them
   const restingDepth = (inside: (x: number, z: number) => boolean, top: number): number => {
