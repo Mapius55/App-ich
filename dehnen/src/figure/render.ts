@@ -1,5 +1,5 @@
 // Drawing: the solved body, seen by a camera, becomes a list of flat shapes (for a canvas or an SVG).
-import { bodyBlobs, spotAt, type Part, type Sphere } from "./body.ts";
+import { bodyBlobs, spotAt, spotAxis, type Part, type Sphere } from "./body.ts";
 import type { Anim, Camera, Prop, SpotName, Target } from "./pose.ts";
 import { DIM, mainFrame, mainTime, sample, supportAt, timeline, type Skeleton, type Timeline } from "./solve.ts";
 import { add, cross, dot, madd, mul, norm, sub, type Vec } from "./vec.ts";
@@ -22,18 +22,18 @@ export interface Palette {
 }
 
 export const PALETTE: Palette = {
-  skin: [232, 190, 160],
-  top: [78, 196, 181],
-  shorts: [38, 66, 92],
-  hair: [52, 40, 38],
-  mat: [22, 58, 66],
-  matEdge: [44, 92, 100],
-  shadow: [2, 10, 12],
-  spot: [255, 200, 87],
-  prop: [196, 205, 208],
-  propDark: [70, 92, 104],
-  blade: [255, 122, 89],
-  wall: [160, 190, 196],
+  skin: [212, 216, 219],
+  top: [201, 206, 210],
+  shorts: [188, 195, 200],
+  hair: [160, 167, 172],
+  mat: [217, 226, 223],
+  matEdge: [195, 207, 203],
+  shadow: [15, 30, 32],
+  spot: [217, 52, 42],
+  prop: [159, 176, 180],
+  propDark: [124, 143, 149],
+  blade: [224, 58, 43],
+  wall: [159, 179, 176],
 };
 
 export interface View {
@@ -50,7 +50,7 @@ export interface Fit {
 
 export type Shape =
   | { k: "poly"; pts: number[]; fill: string; fill2?: string; g?: readonly [number, number, number, number]; stroke?: string; lw?: number; alpha?: number }
-  | { k: "glow"; x: number; y: number; r: number; color: string; alpha: number };
+  | { k: "glow"; x: number; y: number; r: number; color: string; alpha: number; ry?: number; rot?: number };
 
 interface Cam {
   right: Vec;
@@ -336,7 +336,7 @@ export function frame(st: Stage, seconds: number, view: View, fit: Fit, opts: { 
   const shade = (base: Rgb, depth: number, pts: number[]): Shape => {
     const f = 1 + 0.1 * Math.max(-1, Math.min(1, (depth - ref) / 0.45));
     const [x0, y0, x1, y1] = bbox(pts);
-    return { k: "poly", pts, fill: rgb(base, f * 1.06), fill2: rgb(base, f * 0.88), g: [x0, y0, x1, y1], stroke: rgb(base, f * 0.5), lw };
+    return { k: "poly", pts, fill: rgb(base, f * 1.1), fill2: rgb(base, f * 0.8), g: [x0, y0, x1, y1], stroke: rgb(base, f * 0.62), lw };
   };
   blobs.forEach((b, i) => {
     items.push({ depth: depths[i], shapes: [shade(pal[PART[b.part]], depths[i], blobPoly(b.s, c, fit))] });
@@ -404,11 +404,24 @@ export function frame(st: Stage, seconds: number, view: View, fit: Fit, opts: { 
   }
 
   if (opts.spots !== false && st.anim.spots?.length) {
-    const pulse = 0.78 + 0.22 * Math.sin((seconds / 2.6) * Math.PI * 2);
+    const pulse = 0.88 + 0.12 * Math.sin((seconds / 2.6) * Math.PI * 2);
     for (const name of st.anim.spots as SpotName[]) {
       const s = spotAt(sk, name);
       const q = project(s.c, c, fit);
-      items.push({ depth: dot(s.c, c.toCam) + 0.012, shapes: [{ k: "glow", x: q[0], y: q[1], r: s.r * fit.scale * 1.25, color: rgb(pal.spot), alpha: 0.9 * pulse }] });
+      // drawn as a muscle: an oval along the muscle's direction, deep red in the middle, fading at the edge
+      const ax = spotAxis(sk, name);
+      let rx = s.r * fit.scale * 1.05;
+      let ry = rx;
+      let rot = 0;
+      if (ax) {
+        const a = project(madd(s.c, ax.axis, -ax.half), c, fit);
+        const b = project(madd(s.c, ax.axis, ax.half), c, fit);
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2;
+        rot = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        rx = Math.max(s.r * fit.scale * 0.9, len + s.r * fit.scale * 0.55);
+        ry = s.r * fit.scale * 0.95;
+      }
+      items.push({ depth: dot(s.c, c.toCam) + 0.012, shapes: [{ k: "glow", x: q[0], y: q[1], r: rx, ry, rot, color: rgb(pal.spot), alpha: 0.95 * pulse }] });
     }
   }
 
@@ -426,8 +439,9 @@ export function svgBody(shapes: readonly Shape[], id: string): string {
   const body: string[] = [];
   shapes.forEach((s, i) => {
     if (s.k === "glow") {
-      defs.push(`<radialGradient id="${id}g${i}"><stop offset="0" stop-color="${s.color}" stop-opacity="${f1(s.alpha)}"/><stop offset="0.55" stop-color="${s.color}" stop-opacity="${f1(s.alpha * 0.45)}"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></radialGradient>`);
-      body.push(`<circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(s.r)}" fill="url(#${id}g${i})"/>`);
+      defs.push(`<radialGradient id="${id}g${i}"><stop offset="0" stop-color="${s.color}" stop-opacity="${f1(s.alpha * 0.95)}"/><stop offset="0.7" stop-color="${s.color}" stop-opacity="${f1(s.alpha * 0.8)}"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></radialGradient>`);
+      const deg = (((s.rot ?? 0) * 180) / Math.PI).toFixed(1);
+      body.push(`<ellipse cx="${f1(s.x)}" cy="${f1(s.y)}" rx="${f1(s.r)}" ry="${f1(s.ry ?? s.r)}" transform="rotate(${deg} ${f1(s.x)} ${f1(s.y)})" fill="url(#${id}g${i})"/>`);
       return;
     }
     let d = "";
@@ -451,20 +465,18 @@ export function svg(shapes: readonly Shape[], w: number, h: number, id: string):
 export function paint(ctx: CanvasRenderingContext2D, shapes: readonly Shape[]): void {
   for (const s of shapes) {
     if (s.k === "glow") {
-      const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
-      g.addColorStop(0, s.color);
-      g.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.save();
-      ctx.globalAlpha = s.alpha;
-      // fade to transparent in the same hue: draw with a radial alpha mask
-      const rg = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
       const col = s.color.replace("rgb(", "").replace(")", "");
-      rg.addColorStop(0, `rgba(${col},1)`);
-      rg.addColorStop(0.55, `rgba(${col},0.45)`);
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot ?? 0);
+      ctx.scale(1, (s.ry ?? s.r) / s.r);
+      const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, s.r);
+      rg.addColorStop(0, `rgba(${col},${(s.alpha * 0.95).toFixed(3)})`);
+      rg.addColorStop(0.7, `rgba(${col},${(s.alpha * 0.8).toFixed(3)})`);
       rg.addColorStop(1, `rgba(${col},0)`);
       ctx.fillStyle = rg;
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.arc(0, 0, s.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
       continue;

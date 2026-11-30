@@ -71,7 +71,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });
 let failed = 0;
-const STYLE = `<style>body{margin:0;background:#0b1c20;font:11px system-ui;color:#9db4b3}.r{display:flex;flex-wrap:wrap}.c{position:relative;width:${CELL}px;height:${CELL}px;outline:1px solid #173339}.c.s{width:${CELL / 2}px;height:${CELL / 2}px}.c.o{width:220px;height:220px}.c span{position:absolute;left:6px;top:4px}h1{font-size:13px;margin:6px;color:#eaf4f2}#w{display:inline-block;max-width:1320px}</style>`;
+const STYLE = `<style>body{margin:0;background:#eef2f1;font:11px system-ui;color:#4b5d5f}.r{display:flex;flex-wrap:wrap}.c{position:relative;width:${CELL}px;height:${CELL}px;outline:1px solid #d5dedb}.c.s{width:${CELL / 2}px;height:${CELL / 2}px}.c.o{width:220px;height:220px}.c span{position:absolute;left:6px;top:4px}h1{font-size:13px;margin:6px;color:#0f1e20}#w{display:inline-block;max-width:1320px}</style>`;
 
 if (overview) {
   // one picture: the main frame of every animation, camera view and a second view

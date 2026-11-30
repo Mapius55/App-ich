@@ -120,7 +120,7 @@ const sway = (s: number): Pose => {
   return {
     pelvis: { up: [0, 0, -1], fwd: [-0.15 * s, 0.99, 0] },
     chest: ON_BACK,
-    y: 0.145,
+    y: 0.145 - 0.03 * (1 - a),
     legL: { thigh: t(1), shank: sh(), foot: [0, 0, 1] },
     legR: { thigh: t(-1), shank: sh(), foot: [0, 0, 1] },
     armL: { upper: [0.7, -0.1, 1], fore: [0.7, -0.1, 1] },

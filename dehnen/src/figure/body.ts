@@ -40,7 +40,7 @@ export function bodyBlobs(sk: Skeleton, breath = 0, skip?: Partial<Record<Limb, 
   out.push({
     id: "ribs",
     part: "top",
-    s: [sp(madd(P.chest, cb.left, 0.075), ribs), sp(madd(P.chest, cb.left, -0.075), ribs), sp(madd(S, cb.left, 0.13), 0.068), sp(madd(S, cb.left, -0.13), 0.068)],
+    s: [sp(madd(P.chest, cb.left, 0.075), ribs), sp(madd(P.chest, cb.left, -0.075), ribs), sp(madd(S, cb.left, 0.135), 0.074), sp(madd(S, cb.left, -0.135), 0.074), sp(add(add(madd(S, cb.left, 0.075), mul(cb.fwd, 0.045)), mul(cb.up, -0.06)), 0.072), sp(add(add(madd(S, cb.left, -0.075), mul(cb.fwd, 0.045)), mul(cb.up, -0.06)), 0.072)],
   });
   out.push({ id: "neck", part: "skin", s: [sp(madd(S, cb.up, 0.03), 0.045), sp(madd(P.head, hb.up, -0.06), 0.042)] });
   out.push({
@@ -48,7 +48,7 @@ export function bodyBlobs(sk: Skeleton, breath = 0, skip?: Partial<Record<Limb, 
     part: "skin",
     s: [sp(P.head, 0.1), sp(add(madd(P.head, hb.up, -0.05), mul(hb.fwd, 0.03)), 0.074), sp(add(madd(P.head, hb.fwd, 0.097), mul(hb.up, -0.012)), 0.017)],
   });
-  out.push({ id: "hair", part: "hair", s: [sp(add(madd(P.head, hb.up, 0.02), mul(hb.fwd, -0.026)), 0.1)] });
+  out.push({ id: "hair", part: "hair", s: [sp(add(madd(P.head, hb.up, 0.028), mul(hb.fwd, -0.02)), 0.094)] });
 
   for (const side of ["L", "R"] as Lr[]) {
     if (!skip?.[`leg${side}`]) {
@@ -57,9 +57,9 @@ export function bodyBlobs(sk: Skeleton, breath = 0, skip?: Partial<Record<Limb, 
       const knee = P[`knee${side}`];
       const ankle = P[`ankle${side}`];
       const mid = madd(hip, leg.thigh, 0.2);
-      out.push({ id: `thighUp${side}`, part: "shorts", s: [sp(hip, 0.087), sp(mid, 0.077)] });
-      out.push({ id: `thighLow${side}`, part: "skin", s: [sp(mid, 0.075), sp(knee, 0.056)] });
-      out.push({ id: `shank${side}`, part: "skin", s: [sp(knee, 0.053), sp(madd(madd(knee, leg.shank, 0.12), leg.shinFront, -0.012), 0.057), sp(ankle, 0.037)] });
+      out.push({ id: `thighUp${side}`, part: "shorts", s: [sp(hip, 0.09), sp(mid, 0.082)] });
+      out.push({ id: `thighLow${side}`, part: "skin", s: [sp(mid, 0.08), sp(madd(knee, leg.thigh, -0.08), 0.066), sp(knee, 0.054)] });
+      out.push({ id: `shank${side}`, part: "skin", s: [sp(knee, 0.053), sp(madd(madd(knee, leg.shank, 0.11), leg.shinFront, -0.018), 0.062), sp(ankle, 0.037)] });
       out.push({
         id: `foot${side}`,
         part: "skin",
@@ -75,9 +75,9 @@ export function bodyBlobs(sk: Skeleton, breath = 0, skip?: Partial<Record<Limb, 
       const sh = P[`shoulder${side}`];
       const el = P[`elbow${side}`];
       const wr = P[`wrist${side}`];
-      out.push({ id: `sleeve${side}`, part: "top", s: [sp(sh, 0.058), sp(madd(sh, arm.upper, 0.1), 0.05)] });
-      out.push({ id: `upperArm${side}`, part: "skin", s: [sp(madd(sh, arm.upper, 0.09), 0.047), sp(el, 0.04)] });
-      out.push({ id: `forearm${side}`, part: "skin", s: [sp(el, 0.04), sp(wr, 0.03)] });
+      out.push({ id: `sleeve${side}`, part: "top", s: [sp(sh, 0.064), sp(madd(sh, arm.upper, 0.09), 0.056)] });
+      out.push({ id: `upperArm${side}`, part: "skin", s: [sp(madd(sh, arm.upper, 0.1), 0.05), sp(madd(sh, arm.upper, 0.19), 0.045), sp(el, 0.038)] });
+      out.push({ id: `forearm${side}`, part: "skin", s: [sp(el, 0.038), sp(madd(el, arm.fore, 0.07), 0.042), sp(wr, 0.028)] });
       out.push({ id: `hand${side}`, part: "skin", s: [sp(wr, 0.03), sp(madd(wr, arm.hand, 0.08), 0.038), sp(madd(wr, arm.hand, 0.145), 0.028)] });
     }
   }
@@ -167,4 +167,56 @@ export function spotAt(sk: Skeleton, name: SpotName): Sphere {
       return sp(add(madd(P.neck, clat, 0.045), mul(cb.up, 0.035)), 0.05);
   }
   return sp(P.pelvis, 0.08);
+}
+
+/** The direction a muscle runs at a spot and its half length (metres), so it can be drawn as a muscle, not a dot. */
+export function spotAxis(sk: Skeleton, name: SpotName): { axis: Vec; half: number } | null {
+  const pb = sk.pelvisB;
+  const cb = sk.chestB;
+  switch (name) {
+    case "lowBack":
+    case "belly":
+      return { axis: pb.up, half: 0.07 };
+    case "midBack":
+    case "upperBack":
+      return { axis: cb.up, half: 0.08 };
+    case "neckBack":
+    case "neckFront":
+      return { axis: cb.up, half: 0.03 };
+  }
+  const side = name.slice(-1) as Lr;
+  const base = name.slice(0, -1);
+  const leg = sk.leg[side];
+  const arm = sk.arm[side];
+  switch (base) {
+    case "quad":
+    case "hamstring":
+    case "innerThigh":
+    case "outerThigh":
+      return { axis: leg.thigh, half: 0.13 };
+    case "groin":
+      return { axis: leg.thigh, half: 0.06 };
+    case "hipFront":
+      return { axis: norm(add(leg.thigh, mul(pb.up, -1)), leg.thigh), half: 0.05 };
+    case "calf":
+    case "shin":
+      return { axis: leg.shank, half: 0.1 };
+    case "triceps":
+    case "biceps":
+      return { axis: arm.upper, half: 0.09 };
+    case "forearm":
+      return { axis: arm.fore, half: 0.08 };
+    case "flank":
+    case "hipSide":
+      return { axis: pb.up, half: 0.07 };
+    case "lat":
+      return { axis: cb.up, half: 0.1 };
+    case "chest":
+      return { axis: cb.left, half: 0.06 };
+    case "glute":
+      return { axis: pb.up, half: 0.05 };
+    case "neckSide":
+      return { axis: cb.up, half: 0.035 };
+  }
+  return null;
 }
