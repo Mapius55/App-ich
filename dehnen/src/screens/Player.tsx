@@ -66,14 +66,14 @@ function NoPlan() {
     <div className="kw-player-empty">
       <Empty
         icon="timer"
-        title="Keine Einheit bereit"
+        title="Keine Session bereit"
         action={
           <Button variant="primary" icon="today" onClick={() => navigate("/", { replace: true, nav: "back" })}>
             Zu Heute
           </Button>
         }
       >
-        Wähle unter Heute oder bei den Routinen eine Einheit und starte sie dort.
+        Wähle unter Heute oder bei den Routinen eine Session und starte sie dort.
       </Empty>
     </div>
   );
@@ -282,7 +282,7 @@ function Run({ plan }: { plan: SessionPlan }) {
   return (
     <div className={cx("kw-player", !isExercise && "kw-player--between", v.paused && "kw-player--paused")}>
       <header className="kw-player-top">
-        <IconButton icon="close" label="Einheit beenden" onClick={requestClose} />
+        <IconButton icon="close" label="Session beenden" onClick={requestClose} />
         <ol className="kw-player-gates" aria-label={`Übung ${v.exerciseIndex} von ${v.exerciseCount}`}>
           {poles.map((f, i) => {
             const now = i + 1 === v.exerciseIndex && f < 1;
@@ -374,7 +374,7 @@ function Run({ plan }: { plan: SessionPlan }) {
       <Sheet
         open={sheet === "leave"}
         onClose={closeSheet}
-        title="Einheit beenden"
+        title="Session beenden"
         footer={
           <div className="kw-player-leave">
             <Button variant="primary" size="lg" block icon="check" onClick={saveAndEnd}>
@@ -390,7 +390,7 @@ function Run({ plan }: { plan: SessionPlan }) {
         }
       >
         <p className="kw-text kw-dim">
-          Du hast {formatMinutes(sheet === "leave" ? doneSeconds() : 0)} geübt. Gespeichert zählt die Einheit im Verlauf mit, verworfen bleibt nichts zurück.
+          Du hast {formatMinutes(sheet === "leave" ? doneSeconds() : 0)} geübt. Gespeichert zählt die Session im Verlauf mit, verworfen bleibt nichts zurück.
         </p>
       </Sheet>
 
@@ -470,7 +470,7 @@ function End({ result }: { result: Result }) {
             <span key={i} />
           ))}
         </span>
-        <p className="kw-label kw-label--accent">{result.completed ? "Einheit beendet" : "Vorzeitig beendet"}</p>
+        <p className="kw-label kw-label--accent">{result.completed ? "Session beendet" : "Vorzeitig beendet"}</p>
         <h1 ref={head} tabIndex={-1} className="kw-player-end__title">
           {result.completed ? "Geschafft" : "Gespeichert"}
         </h1>
@@ -504,7 +504,7 @@ function End({ result }: { result: Result }) {
           </div>
         )}
 
-        <Button variant="primary" size="lg" block icon="check" onClick={() => navigate("/", { replace: true, nav: "fade" })}>
+        <Button variant="primary" size="lg" block icon="check" onClick={() => back("/")}>
           Fertig
         </Button>
       </div>

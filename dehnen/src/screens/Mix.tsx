@@ -1,13 +1,13 @@
 // Mix: build an own session. Minutes, focus regions and kind on top, the generated session below as a live preview
 // (removable rows, "Neu mischen"), "Starten" at the bottom and "Als Routine speichern" under the list.
 // The choices live in this module, so they survive the way to an exercise and back.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "../styles/mix.css";
 import { byId, EXERCISES, kindLabel, regionShort, usedRegions } from "../data/index.ts";
 import { plural } from "../format.ts";
 import { mix } from "../logic/mix.ts";
 import { buildPlan, planSeconds } from "../logic/plan.ts";
-import { exercisePath, href, navigate, routinePath } from "../router.ts";
+import { exercisePath, href, navigate, routinePath, useRoute } from "../router.ts";
 import { newId, saveRoutine, setMinutes, setSession, useStore } from "../store.ts";
 import type { Kind, Region } from "../types.ts";
 import { Button, IconButton } from "../ui/Button.tsx";
@@ -70,14 +70,29 @@ interface Draft {
 
 let kept: Draft = { regions: null, art: "gemischt", n: 0, removed: [] };
 
+/** #/mix?art=kraft opens the mixer on that kind (Heute links in this way). */
+function artOf(query: Record<string, string>): Art | null {
+  const a = query.art;
+  return ART_OPTIONS.some((o) => o.value === a) ? (a as Art) : null;
+}
+
 export function Mix() {
+  const route = useRoute();
   const today = useToday();
   const settings = useStore((s) => s.settings);
   const minutes = useStore((s) => s.minutes);
   const hidden = useStore((s) => s.hidden);
   const favorites = useStore((s) => s.favorites);
   const history = useStore((s) => s.history);
-  const [draft, setDraftState] = useState<Draft>(kept);
+  const [draft, setDraftState] = useState<Draft>(() => {
+    const art = artOf(route.query);
+    if (art && art !== kept.art) kept = { ...kept, art, removed: [] };
+    return kept;
+  });
+  // the kind from the address is taken over once, then the address is cleaned
+  useEffect(() => {
+    if (Object.keys(route.query).length > 0) navigate("/mix", { replace: true, nav: "none", keepScroll: true });
+  }, [route.query]);
   const [saving, setSaving] = useState(false);
 
   const setDraft = (patch: Partial<Draft>) => {

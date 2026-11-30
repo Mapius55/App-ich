@@ -63,7 +63,40 @@ export function kindShare(items: readonly RoutineItem[], kinds: readonly Kind[])
   return known.filter((k) => kinds.includes(k.e.kind)).length / known.length;
 }
 
-const NOTE_PART: { kinds: Kind[]; label: string; key: "holdSeconds" | "moveSeconds" | "workSeconds" }[] = [
+/** The step number of a routine: "Stufe 2" in its name or subtitle; null when it names none. */
+export function stufeOf(r: Routine): number | null {
+  const m = /Stufe\s*(\d+)/i.exec(`${r.name} ${r.subtitle}`);
+  return m ? Number(m[1]) : null;
+}
+
+/** The short name of a step: "Kräftigen Stufe 1: Einstieg" gives "Einstieg"; without a colon the subtitle. */
+export function stufeName(r: Routine): string {
+  const i = r.name.indexOf(":");
+  const rest = i >= 0 ? r.name.slice(i + 1).trim() : "";
+  return rest || r.subtitle || r.name;
+}
+
+/** True for a strength and activation routine: at least 60 % of kinds "kraft" or "aktiv", with at least one "kraft". */
+export function isStrength(r: Routine): boolean {
+  return kindShare(r.items, ["kraft", "aktiv"]) >= 0.6 && kindShare(r.items, ["kraft"]) > 0;
+}
+
+/**
+ * The strength routines split into the path (those that name a "Stufe", in order) and the rest
+ * (targeted ones such as hip, shoulders, trunk), the rest by their average level.
+ */
+export function strengthPath(list: readonly Routine[]): { steps: Routine[]; more: Routine[] } {
+  const strength = list.filter(isStrength);
+  const avg = (r: Routine) => {
+    const known = knownItems(r.items);
+    return known.length === 0 ? 9 : known.reduce((sum, k) => sum + k.e.level, 0) / known.length;
+  };
+  const steps = strength.filter((r) => stufeOf(r) !== null).sort((a, b) => stufeOf(a)! - stufeOf(b)!);
+  const more = strength.filter((r) => stufeOf(r) === null).sort((a, b) => avg(a) - avg(b));
+  return { steps, more };
+}
+
+const NOTE_PART:{ kinds: Kind[]; label: string; key: "holdSeconds" | "moveSeconds" | "workSeconds" }[] = [
   { kinds: ["statisch"], label: "Dehnen", key: "holdSeconds" },
   { kinds: ["dynamisch", "aktiv"], label: "Bewegen", key: "moveSeconds" },
   { kinds: ["kraft"], label: "Kräftigen", key: "workSeconds" },

@@ -21,7 +21,7 @@ if (root) {
  * and never while a session is open: a stretch must not be interrupted by an update.
  */
 function registerServiceWorker(): void {
-  if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+  if (!import.meta.env.PROD || import.meta.env.VITE_KEHRWASSER_SINGLE === "1" || !("serviceWorker" in navigator)) return;
   const sw = navigator.serviceWorker;
   let controlled = Boolean(sw.controller);
   let stale = false;

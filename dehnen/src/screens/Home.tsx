@@ -18,6 +18,7 @@ import { Screen } from "../ui/Screen.tsx";
 import { Section } from "../ui/Section.tsx";
 import { Segmented } from "../ui/Segmented.tsx";
 import { Thumb } from "../ui/Thumb.tsx";
+import { isStrength, stufeName, strengthPath } from "../ui/routine-kit.tsx";
 
 /** the lengths offered on Heute */
 const MINUTES = [5, 10, 15, 20, 30] as const;
@@ -53,7 +54,10 @@ export function Home() {
   const week = useMemo(() => weekSummary(history, today), [history, today]);
   const run = useMemo(() => streak(history, today), [history, today]);
   const favs = useMemo(() => byIds(favorites), [favorites]);
-  const quick = ROUTINES.slice(0, QUICK);
+  // quick starts are stretching and mobility; strength has its own path below
+  const quick = ROUTINES.filter((r) => !isStrength(r)).slice(0, QUICK);
+  const path = useMemo(() => strengthPath(ROUTINES), []);
+  const doneIds = useMemo(() => new Set(history.map((h) => h.source)), [history]);
 
   const start = () => {
     const plan = buildPlan({ source: "mix", title: suggestion.title, items: suggestion.items }, settings, byId);
@@ -91,7 +95,7 @@ export function Home() {
                   </li>
                 ))}
               </ul>
-              <ul className="kw-home-hero__thumbs kw-strip" aria-label="Übungen dieser Einheit">
+              <ul className="kw-home-hero__thumbs kw-strip" aria-label="Übungen dieser Session">
                 {exercises.map((e) => (
                   <li key={e.id}>
                     <Thumb exercise={e.id} size={60} />
@@ -102,7 +106,7 @@ export function Home() {
             </div>
           ) : (
             <Empty compact icon="exercises" title="Noch kein Vorschlag" action={<Button size="sm" href={href("/einstellungen")}>Einstellungen prüfen</Button>}>
-              Für eine Einheit braucht es mindestens drei passende Übungen. Mit mehr Material oder einer höheren Stufe kommen mehr dazu.
+              Für eine Session braucht es mindestens drei passende Übungen. Mit mehr Material oder einer höheren Stufe kommen mehr dazu.
             </Empty>
           )}
           <div className="kw-home-minutes">
@@ -121,6 +125,42 @@ export function Home() {
           <Icon name="forward" size={18} />
         </a>
       </Section>
+
+      {path.steps.length > 0 && (
+        <Section label="Kräftigen und Aktivieren" action={<a href={href("/routinen")}>Alle Stufen</a>}>
+          <p className="kw-home-lead">Leichte Kraft mit dem eigenen Körper, für Rumpf, Gesäss und Schultern. Fang bei Stufe 1 an.</p>
+          <ol className="kw-home-path" aria-label="Stufen">
+            {path.steps.map((r, i) => {
+              const done = doneIds.has(r.id);
+              return (
+                <li key={r.id} className={cx("kw-home-stage", done && "is-done")}>
+                  <a className="kw-home-stage__link" href={href(routinePath(r.id))}>
+                    <span className="kw-home-stage__pole" aria-hidden="true" />
+                    <span className="kw-label">Stufe {i + 1}</span>
+                    <span className="kw-home-stage__name kw-display">{stufeName(r)}</span>
+                    <span className="kw-home-stage__meta kw-num">
+                      {formatMinutes(planSeconds(r.items, settings, byId))}
+                      {done && <span className="kw-sr">, schon gemacht</span>}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+          <a className="kw-home-more" href={href("/mix", { art: "kraft" })}>
+            <Icon name="shuffle" size={20} />
+            <span className="kw-grow">Kräftigen selbst mischen</span>
+            <Icon name="forward" size={18} />
+          </a>
+          {path.more.length > 0 && (
+            <a className="kw-home-more" href={href("/routinen")}>
+              <Icon name="routines" size={20} />
+              <span className="kw-grow">Gezielt aktivieren: {plural(path.more.length, "Routine", "Routinen")} für einzelne Muskeln</span>
+              <Icon name="forward" size={18} />
+            </a>
+          )}
+        </Section>
+      )}
 
       {quick.length > 0 && (
         <Section label="Schnellstart" action={<a href={href("/routinen")}>Alle Routinen</a>}>
@@ -165,10 +205,10 @@ export function Home() {
         </ol>
         <p className="kw-home-weekline kw-num">
           {week.sessions > 0
-            ? `${formatMinutes(week.seconds)} in ${plural(week.sessions, "Einheit", "Einheiten")}`
+            ? `${formatMinutes(week.seconds)} in ${plural(week.sessions, "Session", "Sessions")}`
             : history.length > 0
-              ? "Diese Woche noch keine Einheit."
-              : "Noch keine Einheit gemacht. Fünf Minuten reichen für den Anfang."}
+              ? "Diese Woche noch keine Session."
+              : "Noch keine Session gemacht. Fünf Minuten reichen für den Anfang."}
         </p>
       </Section>
 

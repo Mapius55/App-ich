@@ -360,6 +360,24 @@ function FilterChip({ group, selected, open, onOpen }: FilterChipProps) {
   );
 }
 
+/** The four kinds as one quiet row of tabs right under the search: Alle, Dehnen, Mobilisieren, Aktivieren, Kräftigen. */
+function KindTabs({ selected, onChange }: { selected: readonly string[]; onChange: (kinds: string[]) => void }) {
+  const options: { key: string | null; label: string }[] = [{ key: null, label: "Alle" }, ...USED_KINDS.map((k) => ({ key: k as string, label: kindLabel(k) }))];
+  const current = selected.length === 0 ? null : selected.length === 1 ? selected[0]! : undefined;
+  return (
+    <div className="kw-lib-kinds kw-strip" role="radiogroup" aria-label="Art">
+      {options.map((o) => {
+        const on = o.key === current;
+        return (
+          <button key={o.key ?? "all"} type="button" role="radio" aria-checked={on} className={cx("kw-lib-kind", on && "is-selected")} onClick={() => onChange(o.key === null ? [] : [o.key])}>
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function Library() {
   const route = useRoute();
   const settingsFocus = useStore((s) => s.settings.focus);
@@ -497,11 +515,12 @@ export function Library() {
               />
             )}
           </form>
+          <KindTabs selected={f.sel.kind} onChange={(kind) => patch({ sel: { ...getFilters().sel, kind } })} />
           <div className="kw-strip kw-lib-filters" role="group" aria-label="Filter">
             <Chip icon={f.fav ? "heart-filled" : "heart"} selected={f.fav} onChange={(fav) => patch({ fav })}>
               Favoriten
             </Chip>
-            {GROUPS.map((g) => (
+            {GROUPS.filter((g) => g !== "kind").map((g) => (
               <FilterChip key={g} group={g} selected={f.sel[g]} open={sheet.open && sheet.group === g} onOpen={() => setSheet({ group: g, open: true })} />
             ))}
           </div>

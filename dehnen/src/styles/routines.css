@@ -543,3 +543,8 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* a quiet second label inside a section (Kräftigen: "Gezielt aktivieren") */
+.kw-rt-sublabel {
+  margin-top: var(--s4);
+}

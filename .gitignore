@@ -8,3 +8,4 @@ supabase/.branches
 *.tsbuildinfo
 .sheets
 scripts/dehnen/.foundation-summary.json
+dist-single

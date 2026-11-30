@@ -226,3 +226,69 @@
     transform: none;
   }
 }
+
+/* Kräftigen und Aktivieren: three stages side by side, each with a thin gate pole (done = accent) */
+.kw-home-lead {
+  margin-top: calc(var(--s1) * -1);
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.kw-home-path {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s3);
+}
+
+.kw-home-stage__link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  min-height: 112px;
+  padding: var(--s4) var(--s3) 14px var(--s4);
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  transition: transform var(--dur-1) var(--ease);
+}
+
+.kw-home-stage__link:active {
+  transform: scale(0.98);
+}
+
+.kw-home-stage__pole {
+  position: absolute;
+  top: var(--s4);
+  right: var(--s3);
+  width: 2px;
+  height: 22px;
+  border-radius: 1px;
+  background: var(--hair-strong);
+}
+
+.kw-home-stage.is-done .kw-home-stage__pole {
+  background: var(--accent);
+}
+
+.kw-home-stage__name {
+  font-size: var(--fs-lg);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.kw-home-stage__meta {
+  margin-top: auto;
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kw-home-stage__link:active {
+    transform: none;
+  }
+}

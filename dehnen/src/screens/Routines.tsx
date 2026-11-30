@@ -11,7 +11,7 @@ import type { Routine, Settings } from "../types.ts";
 import { Button } from "../ui/Button.tsx";
 import { Empty } from "../ui/Empty.tsx";
 import { Icon } from "../ui/icons.tsx";
-import { kindShare, knownItems, NameSheet, RoutineRow } from "../ui/routine-kit.tsx";
+import { isStrength, NameSheet, RoutineRow, strengthPath } from "../ui/routine-kit.tsx";
 import { Screen } from "../ui/Screen.tsx";
 import { Section } from "../ui/Section.tsx";
 
@@ -30,14 +30,6 @@ const GROUP_ORDER: GroupId[] = ["paddeln", "schwerpunkt", "kraft", "kurz", "tag"
 /** a routine that shows fewer minutes than this is short */
 const SHORT_MINUTES = 8;
 
-/** The step of a strength routine on the path: "Stufe 2" in its name or subtitle, else its average level. */
-function stufe(r: Routine): number {
-  const m = /Stufe\s*(\d+)/i.exec(`${r.name} ${r.subtitle}`);
-  if (m) return Number(m[1]);
-  const known = knownItems(r.items);
-  return known.length === 0 ? 9 : known.reduce((sum, k) => sum + k.e.level, 0) / known.length;
-}
-
 /**
  * Which group a routine belongs to:
  *   mostly strength exercises: Kräftigen und Aktivieren (a path, Stufe 1, 2, 3);
@@ -47,7 +39,7 @@ function stufe(r: Routine): number {
  * Short ones (under 8 minutes) form their own group when there are at least two.
  */
 function groupOf(r: Routine): GroupId {
-  if (kindShare(r.items, ["kraft"]) >= 0.5) return "kraft";
+  if (isStrength(r)) return "kraft";
   const broad = r.focus.length >= 3;
   const daily = r.tags.includes("morgen") || r.tags.includes("abend");
   if (r.tags.includes("aufwaermen") && !r.tags.includes("morgen")) return "paddeln";
@@ -72,10 +64,6 @@ function grouped(list: readonly Routine[], settings: Settings): { id: GroupId; r
     }
     map.set("kurz", short);
   }
-  map.set(
-    "kraft",
-    [...map.get("kraft")!].sort((a, b) => stufe(a) - stufe(b)),
-  );
   return GROUP_ORDER.map((id) => ({ id, routines: map.get(id)! })).filter((g) => g.routines.length > 0);
 }
 
@@ -147,24 +135,7 @@ export function Routines() {
 
       {groups.map((g) =>
         g.id === "kraft" ? (
-          <Section key={g.id} label={GROUP_LABEL[g.id]} action={<span className="kw-num">{plural(g.routines.length, "Stufe", "Stufen")}</span>}>
-            <p className="kw-rt-lead">Leichte Kraft mit dem eigenen Körper: Stufe für Stufe, vom Einstieg bis fordernd.</p>
-            <ol className="kw-rt-path">
-              {g.routines.map((r, i) => (
-                <li key={r.id}>
-                  <RoutineRow
-                    routine={r}
-                    settings={settings}
-                    lead={
-                      <span className="kw-rt-step" aria-hidden="true">
-                        <span className="kw-rt-step__num">{i + 1}</span>
-                      </span>
-                    }
-                  />
-                </li>
-              ))}
-            </ol>
-          </Section>
+          <StrengthSection key={g.id} routines={g.routines} settings={settings} />
         ) : (
           <Section key={g.id} label={GROUP_LABEL[g.id]} action={g.id === "kurz" ? <span>unter 8 Min</span> : undefined}>
             <ul className="kw-list">
@@ -189,5 +160,44 @@ export function Routines() {
         onSubmit={create}
       />
     </Screen>
+  );
+}
+
+/** Kräftigen und Aktivieren: the path Stufe 1, 2, 3 joined by a thin line, then the targeted strength routines. */
+function StrengthSection({ routines, settings }: { routines: Routine[]; settings: Settings }) {
+  const { steps, more } = strengthPath(routines);
+  return (
+    <Section label={GROUP_LABEL.kraft} action={steps.length > 0 && <span className="kw-num">{plural(steps.length, "Stufe", "Stufen")}</span>}>
+      <p className="kw-rt-lead">Leichte Kraft mit dem eigenen Körper, Stufe für Stufe vom Einstieg bis fordernd. Zwei, drei Mal pro Woche reichen.</p>
+      {steps.length > 0 && (
+        <ol className="kw-rt-path">
+          {steps.map((r, i) => (
+            <li key={r.id}>
+              <RoutineRow
+                routine={r}
+                settings={settings}
+                lead={
+                  <span className="kw-rt-step" aria-hidden="true">
+                    <span className="kw-rt-step__num">{i + 1}</span>
+                  </span>
+                }
+              />
+            </li>
+          ))}
+        </ol>
+      )}
+      {more.length > 0 && (
+        <>
+          <p className="kw-label kw-rt-sublabel">Gezielt aktivieren</p>
+          <ul className="kw-list">
+            {more.map((r) => (
+              <li key={r.id}>
+                <RoutineRow routine={r} settings={settings} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Section>
   );
 }

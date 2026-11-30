@@ -16,7 +16,8 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    VitePWA({
+    // the single-file build (scripts/dehnen/single-file.mjs) has no service worker and no manifest
+    process.env.KEHRWASSER_NO_PWA === "1" ? null : VitePWA({
       registerType: "autoUpdate",
       strategies: "generateSW",
       // registered by hand in dehnen/src/main.tsx: a new version must never reload the page in the middle of a session

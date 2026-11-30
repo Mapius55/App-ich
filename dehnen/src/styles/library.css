@@ -77,6 +77,60 @@
 
 /* ---------- filter chips ---------- */
 
+/* the four kinds: text tabs with a short accent line under the chosen one */
+.kw-lib-kinds {
+  gap: var(--s4);
+  margin-block: -2px -6px;
+  box-shadow: inset 0 -1px 0 var(--hair);
+}
+
+.kw-lib-kind {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--text-faint);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--dur-1) var(--ease);
+}
+
+.kw-lib-kind::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition:
+    opacity var(--dur-1) var(--ease),
+    transform var(--dur-2) var(--ease);
+}
+
+.kw-lib-kind.is-selected {
+  color: var(--text);
+}
+
+.kw-lib-kind.is-selected::after {
+  opacity: 1;
+  transform: none;
+}
+
+.kw-lib-kind:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .kw-lib-kind:hover:not(.is-selected) {
+    color: var(--text-dim);
+  }
+}
+
 /* room above and below, so the enlarged touch areas of the chips do not make the strip scroll vertically */
 .kw-lib-filters {
   gap: var(--s2);
