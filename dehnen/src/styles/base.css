@@ -206,7 +206,7 @@ canvas {
 /* the few big moments */
 .kw-display {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: var(--display-weight);
   font-optical-sizing: auto;
   line-height: 1.08;
   letter-spacing: -0.01em;

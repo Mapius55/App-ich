@@ -2,7 +2,38 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from "react";
 import type { Side } from "../types.ts";
 import { stageOf } from "./registry.ts";
-import { fitStage, frame, paint, svgBody, viewOf } from "./render.ts";
+import { fitStage, frame, paint, PALETTE, svgBody, viewOf, type Palette, type Rgb } from "./render.ts";
+
+let themed: Palette | null = null;
+
+/** The figure's colours from the page's CSS tokens (--fig-*), read once; the built-in palette where a token is missing. */
+function palette(): Palette {
+  if (themed) return themed;
+  if (typeof document === "undefined") return PALETTE;
+  const css = getComputedStyle(document.documentElement);
+  const read = (name: string, fallback: Rgb): Rgb => {
+    const v = css.getPropertyValue(name).trim();
+    const m = /^#([0-9a-f]{6})$/i.exec(v);
+    if (!m) return fallback;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  themed = {
+    skin: read("--fig-skin", PALETTE.skin),
+    top: read("--fig-top", PALETTE.top),
+    shorts: read("--fig-shorts", PALETTE.shorts),
+    hair: read("--fig-hair", PALETTE.hair),
+    mat: read("--fig-mat", PALETTE.mat),
+    matEdge: read("--fig-mat-edge", PALETTE.matEdge),
+    shadow: read("--fig-shadow", PALETTE.shadow),
+    spot: read("--fig-spot", PALETTE.spot),
+    prop: read("--fig-prop", PALETTE.prop),
+    propDark: read("--fig-prop-dark", PALETTE.propDark),
+    blade: read("--fig-blade", PALETTE.blade),
+    wall: read("--fig-wall", PALETTE.wall),
+  };
+  return themed;
+}
 
 export interface FigureProps {
   /** exercise id */
@@ -71,7 +102,7 @@ export function Figure({ exercise, side, playing = true, spots = true, rotatable
       const fit = fitStage(st, view, w, h);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      paint(ctx, frame(st, time, view, fit, { spots: live.current.spots }));
+      paint(ctx, frame(st, time, view, fit, { spots: live.current.spots, palette: palette() }));
     };
 
     const loop = (now: number) => {
@@ -171,7 +202,7 @@ export function FigureStill({ exercise, side, ratio = 1, className, style, label
     const st = stageOf(exercise, side);
     if (st) {
       const view = viewOf(st.anim.camera);
-      inner = svgBody(frame(st, st.mainTime, view, fitStage(st, view, W, H, 0.06), { spots: false }), `k${key.replace(/[^a-zA-Z0-9]/g, "_")}`);
+      inner = svgBody(frame(st, st.mainTime, view, fitStage(st, view, W, H, 0.06), { spots: false, palette: palette() }), `k${key.replace(/[^a-zA-Z0-9]/g, "_")}`);
     } else inner = "";
     stills.set(key, inner);
   }

@@ -109,15 +109,15 @@
 }
 
 .kw-hist-cell.is-l1 .kw-hist-cell__dot {
-  background: rgba(95, 212, 196, 0.26);
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
 }
 
 .kw-hist-cell.is-l2 .kw-hist-cell__dot {
-  background: rgba(95, 212, 196, 0.48);
+  background: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 .kw-hist-cell.is-l3 .kw-hist-cell__dot {
-  background: rgba(95, 212, 196, 0.74);
+  background: color-mix(in srgb, var(--accent) 78%, transparent);
 }
 
 .kw-hist-cell.is-l4 .kw-hist-cell__dot {

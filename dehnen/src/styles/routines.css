@@ -184,7 +184,7 @@
 .kw-rt-step__num {
   font-family: var(--font-display);
   font-size: var(--fs-lg);
-  font-weight: 500;
+  font-weight: var(--display-weight);
   line-height: 1;
   font-variant-numeric: lining-nums;
 }
@@ -336,7 +336,7 @@
   min-height: 56px;
   font-family: var(--font-display);
   font-size: var(--fs-h3);
-  font-weight: 500;
+  font-weight: var(--display-weight);
 }
 
 .kw-rt-edit {
