@@ -311,7 +311,10 @@ const LibraryRow = memo(function LibraryRow({ exercise: e, more, favorite, hidde
             <>
               <span className="kw-lib-row__meta">{metaLine(e)}</span>
               <span className="kw-lib-row__facts">
-                <LevelDots level={e.level} />
+                <span className="kw-lib-row__level">
+                  <LevelDots level={e.level} decorative />
+                  {levelLabel(e.level)}
+                </span>
                 {note && <span>{note}</span>}
               </span>
             </>
@@ -333,6 +336,69 @@ const LibraryRow = memo(function LibraryRow({ exercise: e, more, favorite, hidde
     </li>
   );
 });
+
+// ---------- the words of the list, explained ----------
+
+const KIND_HELP: Record<Kind, string> = {
+  statisch: "Du gehst in eine Position und hältst sie ruhig. Der Muskel wird dabei langsam länger.",
+  dynamisch: "Ruhige, fliessende Bewegungen. Sie machen Gelenke beweglich und Muskeln warm.",
+  aktiv: "Leichte Übungen, die einen Muskel aufwecken, damit er im Boot mitarbeitet.",
+  kraft: "Etwas mehr Anstrengung mit dem eigenen Körper. Macht Muskeln stärker und stabiler.",
+};
+
+const LEVEL_HELP: Record<1 | 2 | 3, string> = {
+  1: "Gut für den Einstieg.",
+  2: "Braucht etwas Beweglichkeit oder Kraft.",
+  3: "Für Geübte.",
+};
+
+/** A small sheet that explains the words of the list: the four kinds, Grundübung and Variante, the level dots. */
+export function TermsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <Sheet open={open} onClose={onClose} title="Kurz erklärt">
+      <div className="kw-terms">
+        <section className="kw-terms__group">
+          <h3 className="kw-label">Die vier Arten</h3>
+          <dl>
+            {KINDS.map((k) => (
+              <div key={k} className="kw-terms__row">
+                <dt>{kindLabel(k)}</dt>
+                <dd>{KIND_HELP[k]}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <section className="kw-terms__group">
+          <h3 className="kw-label">Grundübung und Varianten</h3>
+          <dl>
+            <div className="kw-terms__row">
+              <dt>Grundübung</dt>
+              <dd>Die Hauptform einer Übung. So steht sie in der Liste.</dd>
+            </div>
+            <div className="kw-terms__row">
+              <dt>Variante</dt>
+              <dd>Die gleiche Übung, etwas anders gemacht: leichter, fordernder oder mit einem Hilfsmittel. Die Punkte zeigen dir, wie fordernd sie ist.</dd>
+            </div>
+          </dl>
+        </section>
+        <section className="kw-terms__group">
+          <h3 className="kw-label">Die Punkte</h3>
+          <dl>
+            {([1, 2, 3] as const).map((l) => (
+              <div key={l} className="kw-terms__row">
+                <dt className="kw-terms__level">
+                  <LevelDots level={l} decorative />
+                  {levelLabel(l)}
+                </dt>
+                <dd>{LEVEL_HELP[l]}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
+    </Sheet>
+  );
+}
 
 // ---------- the screen ----------
 
@@ -400,6 +466,7 @@ export function Library() {
 
   const f = useSyncExternalStore(subscribe, getFilters, getFilters);
   const [sheet, setSheet] = useState<{ group: Group; open: boolean }>({ group: "region", open: false });
+  const [terms, setTerms] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
 
@@ -464,15 +531,18 @@ export function Library() {
       title="Übungen"
       eyebrow={
         <span className={active ? "kw-accent" : undefined} aria-live="polite" aria-atomic="true">
-          {active ? `${rows.length} Treffer` : `${plural(EXERCISES.length, "Übung", "Übungen")}, ${plural(baseCount, "Grundübung", "Grundübungen")}`}
+          {active ? `${rows.length} Treffer` : `${plural(baseCount, "Übung", "Übungen")} und ${plural(EXERCISES.length - baseCount, "Variante", "Varianten")}`}
         </span>
       }
       actions={
-        active && (
-          <Button variant="ghost" size="sm" icon="close" onClick={reset} aria-label="Filter und Suche zurücksetzen">
-            Zurücksetzen
-          </Button>
-        )
+        <>
+          {active && (
+            <Button variant="ghost" size="sm" icon="close" onClick={reset} aria-label="Filter und Suche zurücksetzen">
+              Zurücksetzen
+            </Button>
+          )}
+          <IconButton icon="info" label="Begriffe erklärt" aria-haspopup="dialog" onClick={() => setTerms(true)} />
+        </>
       }
       subheader={
         <div className="kw-lib-sub">
@@ -588,6 +658,7 @@ export function Library() {
         </div>
         {group === "region" && <p className="kw-lib-note">Zeigt auch Übungen, die den Bereich mitdehnen.</p>}
       </Sheet>
+      <TermsSheet open={terms} onClose={() => setTerms(false)} />
     </Screen>
   );
 }

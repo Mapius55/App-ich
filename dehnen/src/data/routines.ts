@@ -37,7 +37,7 @@ export const ROUTINES: Routine[] = [
     "Nur Bewegung, keine langen Dehnungen: Hüfte, Rumpf und Schultern werden warm und frei für Drehung und Kanten.",
     ["bws_rotation", "huefte_seitlich", "schulter_lat"],
     ["aufwaermen"],
-    ["hs-hueftkreis-stand", "gf-paddel-rotation-stand", "sl-paddel-durchzuege", "gf-seitschritt-armbogen", "hb-beinpendel", "gf-weltbeste-dehnung", "rq-katze-kuh", "bw-rotation-vierfuessler", "hs-kanten-sitz", "sl-armkreisen"],
+    ["hs-hueftkreis-stand", "gf-paddel-rotation-stand", "sl-paddel-durchzuege", "gf-seitschritt-armbogen", "hb-beinpendel-paddel", "gf-weltbeste-dehnung", "rq-katze-kuh", "bw-rotation-vierfuessler", "hs-kanten-sitz", "sl-armkreisen"],
   ),
   r(
     "wettkampftag",
@@ -46,7 +46,7 @@ export const ROUTINES: Routine[] = [
     "Geht in Neopren und Schwimmweste, mit dem Paddel in der Hand: kurz wach werden vor dem Lauf.",
     ["bws_rotation", "huefte_seitlich"],
     ["aufwaermen"],
-    ["hs-hueftkreis-stand", "gf-paddel-rotation-stand", "sl-paddel-durchzuege", "gf-seitschritt-armbogen", "hb-beinpendel"],
+    ["hs-hueftkreis-stand", "gf-paddel-rotation-stand", "sl-paddel-durchzuege", "gf-seitschritt-armbogen", "hb-beinpendel-paddel"],
   ),
   r(
     "nach-dem-paddeln",

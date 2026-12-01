@@ -88,7 +88,7 @@ function Figures({ history, today }: { history: HistoryEntry[]; today: string })
   const figures = [
     { value: run, label: run === 1 ? "Tag in Folge" : "Tage in Folge", accent: run > 0 },
     // counted like the week on Heute: a short session is at least one minute
-    { value: minutesOf(week.seconds), label: "Minuten diese Woche", accent: false },
+    { value: minutesOf(week.seconds), label: minutesOf(week.seconds) === 1 ? "Minute diese Woche" : "Minuten diese Woche", accent: false },
     { value: all.sessions, label: "Sessions gesamt", accent: false },
   ];
   return (
@@ -207,7 +207,7 @@ function HeatMap({ history, today }: { history: HistoryEntry[]; today: string })
 
       <div id={panelId} className="kw-hist-day" aria-live="polite">
         {selected === null ? (
-          <p className="kw-hist-day__hint">Tippe auf einen Tag, um seine Sessions zu sehen.</p>
+          <p className="kw-hist-day__hint">Tippe auf einen Tag, um seine Sessions zu sehen. Danach blätterst du mit den Pfeilen Tag für Tag.</p>
         ) : (
           <div key={selected} className="kw-hist-day__inner">
             <div className="kw-hist-day__head">

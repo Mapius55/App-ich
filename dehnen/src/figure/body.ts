@@ -1,7 +1,7 @@
 // The body as round shapes: every part is the hull of a few spheres that sit on the skeleton.
 import type { Lr, SpotName } from "./pose.ts";
 import type { Skeleton } from "./solve.ts";
-import { add, cross, dot, madd, mul, norm, perp, sub, type Vec } from "./vec.ts";
+import { add, cross, madd, mul, norm, perp, type Vec } from "./vec.ts";
 
 export interface Sphere {
   c: Vec;
@@ -117,65 +117,97 @@ export function bodyBlobs(sk: Skeleton, breath = 0, skip?: Partial<Record<Limb, 
   return out;
 }
 
-/** the point of the segment a–b nearest to p, as the fraction along it */
-function along(p: Vec, a: Vec, b: Vec): number {
-  const ab = sub(b, a);
-  const l2 = dot(ab, ab);
-  return l2 < 1e-9 ? 0 : Math.max(0, Math.min(1, dot(sub(p, a), ab) / l2));
-}
-
 const ARM_PART = /^(sleeve|upperArm|biceps|forearm|hand|thumb)/;
+
+/**
+ * How far the sphere h sinks into the round shape of the spheres a and b (the cone between them), and the way out:
+ * [depth, x, y, z] with a unit direction, or depth <= 0 when it does not touch.
+ */
+function sink(h: Sphere, a: Sphere, b: Sphere, out: number[]): void {
+  const abx = b.c[0] - a.c[0];
+  const aby = b.c[1] - a.c[1];
+  const abz = b.c[2] - a.c[2];
+  const l2 = abx * abx + aby * aby + abz * abz;
+  const t = l2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((h.c[0] - a.c[0]) * abx + (h.c[1] - a.c[1]) * aby + (h.c[2] - a.c[2]) * abz) / l2));
+  const dx = h.c[0] - (a.c[0] + abx * t);
+  const dy = h.c[1] - (a.c[1] + aby * t);
+  const dz = h.c[2] - (a.c[2] + abz * t);
+  const dist = Math.hypot(dx, dy, dz);
+  // the palm may touch and press in a little, the way a real hand does
+  const depth = a.r + (b.r - a.r) * t + h.r * 0.55 - dist;
+  if (dist < 1e-6) {
+    out[0] = 0;
+    return;
+  }
+  out[0] = depth;
+  out[1] = dx / dist;
+  out[2] = dy / dist;
+  out[3] = dz / dist;
+}
 
 /**
  * A hand that rests on the body (on the hip, the thigh, a knee) is lifted out of it, so the palm lies on the surface
  * instead of sinking in. Only the hand, the thumb and the wrist move, and never more than a few centimetres.
  */
 function restHands(blobs: Blob[]): void {
-  const solid = blobs.filter((b) => !ARM_PART.test(b.id) && b.part !== "hair");
+  const MAX = 0.05;
+  const hit = [0, 0, 0, 0];
   for (const side of ["L", "R"] as Lr[]) {
     const hand = blobs.find((b) => b.id === `hand${side}`);
     if (!hand) continue;
+    const mid = hand.s[1] ?? hand.s[0];
+    // only the parts near the hand are worth a closer look
+    const near = blobs.filter((b) => !ARM_PART.test(b.id) && b.part !== "hair" && b.s.some((q) => Math.hypot(q.c[0] - mid.c[0], q.c[1] - mid.c[1], q.c[2] - mid.c[2]) - q.r < 0.42));
+    if (near.length === 0) continue;
     const thumb = blobs.find((b) => b.id === `thumb${side}`);
     const fore = blobs.find((b) => b.id === `forearm${side}`);
-    let total: Vec = [0, 0, 0];
+    let tx = 0;
+    let ty = 0;
+    let tz = 0;
     for (let round = 0; round < 3; round++) {
-      let best: Vec | null = null;
-      let bestLen = 0;
+      let best = 0;
+      let bx = 0;
+      let by = 0;
+      let bz = 0;
       for (const h of hand.s) {
-        for (const b of solid) {
-          for (let i = 0; i < b.s.length; i++) {
-            for (let j = i; j < b.s.length; j++) {
-              if (j !== i && j !== i + 1 && b.s.length <= 3) continue;
-              const A = b.s[i];
-              const B = b.s[j];
-              const t = j === i ? 0 : along(h.c, A.c, B.c);
-              const q = madd(A.c, sub(B.c, A.c), t);
-              const r = A.r + (B.r - A.r) * t;
-              const d = sub(h.c, q);
-              const dist = Math.hypot(d[0], d[1], d[2]);
-              // the palm may touch and press in a little, the way a real hand does
-              const depth = r + h.r * 0.55 - dist;
-              if (depth > bestLen && dist > 1e-6) {
-                bestLen = depth;
-                best = mul(d, depth / dist);
+        for (const b of near) {
+          const n = b.s.length;
+          for (let i = 0; i < n; i++) {
+            for (let j = i; j < n; j++) {
+              // chains (up to three spheres) are joined one after the other, rounder parts by every pair
+              if (j > i + 1 && n <= 3) continue;
+              sink(h, b.s[i], b.s[j], hit);
+              if (hit[0] > best) {
+                best = hit[0];
+                bx = hit[1] * best;
+                by = hit[2] * best;
+                bz = hit[3] * best;
               }
             }
           }
         }
       }
-      if (!best) break;
-      const next = add(total, best);
-      const len = Math.hypot(next[0], next[1], next[2]);
-      const shift = len > 0.05 ? mul(next, 0.05 / len) : next;
-      const step = sub(shift, total);
-      total = shift;
+      if (best <= 0) break;
+      let nx = tx + bx;
+      let ny = ty + by;
+      let nz = tz + bz;
+      const len = Math.hypot(nx, ny, nz);
+      if (len > MAX) {
+        nx *= MAX / len;
+        ny *= MAX / len;
+        nz *= MAX / len;
+      }
+      const step: Vec = [nx - tx, ny - ty, nz - tz];
+      tx = nx;
+      ty = ny;
+      tz = nz;
       for (const h of hand.s) h.c = add(h.c, step);
       if (thumb) for (const q of thumb.s) q.c = add(q.c, step);
       if (fore) {
         const last = fore.s[fore.s.length - 1];
         last.c = add(last.c, step);
       }
-      if (len > 0.05) break;
+      if (len >= MAX) break;
     }
   }
 }

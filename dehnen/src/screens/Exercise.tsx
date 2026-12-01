@@ -5,6 +5,8 @@ import type { FormEvent } from "react";
 import "../styles/exercise.css";
 import { byId, equipmentLabel, family, kindLabel, levelLabel, positionLabel, regionLabel, regionOf } from "../data/index.ts";
 import { Figure, hasAnim } from "../figure/index.ts";
+import { stageOf } from "../figure/registry.ts";
+import { cam, viewOf } from "../figure/render.ts";
 import { holdLabel, plural } from "../format.ts";
 import { buildPlan, stepSeconds } from "../logic/plan.ts";
 import { exercisePath, link, navigate, useRoute } from "../router.ts";
@@ -23,11 +25,35 @@ import { Sheet } from "../ui/Sheet.tsx";
 import { Stepper } from "../ui/Stepper.tsx";
 import { Thumb } from "../ui/Thumb.tsx";
 import { toast } from "../ui/Toast.tsx";
+import { TermsSheet } from "./Library.tsx";
 
 const SIDES = [
   { value: "L", label: "Links" },
   { value: "R", label: "Rechts" },
 ] as const;
+
+/** Does the figure look toward the viewer (then its left side is on the viewer's right), away, or to the side? */
+function facing(id: string, side: Side): "front" | "back" | "side" {
+  const st = stageOf(id, side);
+  const sk = st?.tl.keys[st.main]?.sk;
+  if (!st || !sk) return "side";
+  const c = cam(viewOf(st.anim.camera));
+  // only the level part of the direction the pelvis faces counts: a figure on its back faces the ceiling
+  const f = sk.pelvisB.fwd;
+  const level = Math.hypot(f[0], f[2]);
+  if (level < 0.5) return "side";
+  const d = (f[0] * c.toCam[0] + f[2] * c.toCam[2]) / level / Math.max(1e-6, Math.hypot(c.toCam[0], c.toCam[2]));
+  return d > 0.5 ? "front" : d < -0.5 ? "back" : "side";
+}
+
+/** The line under the side switch: which side is shown, that the right side is a mirror image, and where left is on screen. */
+function sideNote(id: string, side: Side): string {
+  const first = side === "L" ? "Linke Seite, so wie im Text beschrieben." : "Rechte Seite: das gleiche Bild, gespiegelt.";
+  const view = facing(id, side);
+  if (view === "front") return `${first} Die Figur schaut zu dir, ihre ${side === "L" ? "linke" : "rechte"} Seite ist auf deiner ${side === "L" ? "rechten" : "linken"}.`;
+  if (view === "back") return `${first} Du siehst die Figur von hinten, links ist wie bei dir links.`;
+  return first;
+}
 
 /** the seconds the stepper of "Jetzt üben" walks through */
 const SECONDS = [10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90, 120, 150, 180, 240, 300] as const;
@@ -51,14 +77,14 @@ function Detail({ e }: { e: ExerciseText }) {
   const favorite = useStore((s) => s.favorites.includes(e.id));
   const hidden = useStore((s) => s.hidden.includes(e.id));
   const [side, setSide] = useState<Side>("L");
-  const [sheet, setSheet] = useState<"practice" | "routine" | null>(null);
+  const [sheet, setSheet] = useState<"practice" | "routine" | "terms" | null>(null);
   const members = family(e.id);
   const drawn = hasAnim(e.id);
   const shownSide: Side = e.unilateral ? side : "L";
 
   const toggleSuggest = () => {
     toggleHidden(e.id);
-    toast(hidden ? "Wird wieder vorgeschlagen" : "Wird nicht mehr vorgeschlagen", {
+    toast(hidden ? "Kommt wieder in Vorschlägen" : "Aus Vorschlägen genommen", {
       icon: hidden ? "eye" : "eye-off",
       actionLabel: "Rückgängig",
       onAction: () => toggleHidden(e.id),
@@ -103,11 +129,16 @@ function Detail({ e }: { e: ExerciseText }) {
               </span>
             )}
           </div>
+          {e.unilateral && drawn && (
+            <p className="kw-ex-sidenote" aria-live="polite">
+              {sideNote(e.id, shownSide)}
+            </p>
+          )}
         </div>
 
         <div className="kw-ex-head">
           <h1 className="kw-ex-name kw-display">{e.name}</h1>
-          {e.alias && <p className="kw-ex-alias">{e.alias}</p>}
+          {e.alias && e.alias !== e.name && <p className="kw-ex-alias">Auch bekannt als «{e.alias}»</p>}
           <ul className="kw-ex-tags" aria-label="Eckdaten">
             <li>
               <Tag>{kindLabel(e.kind)}</Tag>
@@ -143,6 +174,10 @@ function Detail({ e }: { e: ExerciseText }) {
               </li>
             )}
           </ul>
+          <button type="button" className="kw-ex-terms" aria-haspopup="dialog" onClick={() => setSheet("terms")}>
+            <Icon name="info" size={18} />
+            Was heisst {kindLabel(e.kind)}, was heisst {levelLabel(e.level)}?
+          </button>
         </div>
       </div>
 
@@ -156,6 +191,10 @@ function Detail({ e }: { e: ExerciseText }) {
                   <a className={cx("kw-ex-variant", current && "is-current")} {...link(exercisePath(m.id), { replace: true })} aria-current={current ? "page" : undefined}>
                     <Thumb exercise={m.id} />
                     <span className="kw-ex-variant__name">{m.variant ?? "Grundübung"}</span>
+                    <span className="kw-ex-variant__level">
+                      <LevelDots level={m.level} decorative />
+                      {levelLabel(m.level)}
+                    </span>
                   </a>
                 </li>
               );
@@ -222,13 +261,18 @@ function Detail({ e }: { e: ExerciseText }) {
       <button type="button" className="kw-ex-quiet" onClick={toggleSuggest}>
         <Icon name={hidden ? "eye" : "eye-off"} size={20} />
         <span className="kw-grow">
-          <span className="kw-ex-quiet__title">{hidden ? "Wieder vorschlagen" : "Nicht mehr vorschlagen"}</span>
-          <span className="kw-ex-quiet__text">{hidden ? "Im Moment kommt die Übung in keinem Vorschlag vor." : "Die Übung bleibt hier, fehlt aber in den Vorschlägen für heute."}</span>
+          <span className="kw-ex-quiet__title">{hidden ? "Wieder in Vorschläge nehmen" : "Aus Vorschlägen nehmen"}</span>
+          <span className="kw-ex-quiet__text">
+            {hidden
+              ? "Die Übung kommt im Moment in keinem Vorschlag vor. Tippe hier, dann ist sie wieder dabei."
+              : "Die Übung bleibt in der Liste, kommt aber in keinem Vorschlag mehr vor, bis du sie zurückholst. Das geht hier oder in den Einstellungen unter Daten."}
+          </span>
         </span>
       </button>
 
       <PracticeSheet e={e} open={sheet === "practice"} onClose={() => setSheet(null)} />
       <RoutineSheet e={e} open={sheet === "routine"} onClose={() => setSheet(null)} />
+      <TermsSheet open={sheet === "terms"} onClose={() => setSheet(null)} />
     </Screen>
   );
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS } from "../../dehnen/src/types.ts";
 import type { ExerciseText, SessionPlan } from "../../dehnen/src/types.ts";
 import { buildPlan } from "../../dehnen/src/logic/plan.ts";
-import { addTime, next, pause, prev, resume, start, summary, tick, toggle, view } from "../../dehnen/src/logic/timer.ts";
+import { addTime, hasBegun, MIN_SAVE_SECONDS, next, pause, prev, resume, start, summary, tick, toggle, view, worthSaving } from "../../dehnen/src/logic/timer.ts";
 import type { PlayerState } from "../../dehnen/src/logic/timer.ts";
 
 function ex(id: string, over: Partial<ExerciseText> = {}): ExerciseText {
@@ -39,7 +39,13 @@ const lookup = (id: string): ExerciseText | undefined => LIST.find((e) => e.id =
 
 // ready 8 | seitbeuge 45 | next 8 | taube L 45 | switch 5 | taube R 45 | next 8 | katze 45  = 209 s
 //  index 0 |      1      |    2   |     3      |    4     |     5      |    6   |    7
-const PLAN: SessionPlan = buildPlan({ source: "r1", title: "Abend", items: [{ exercise: "seitbeuge" }, { exercise: "taube" }, { exercise: "katze" }] }, { ...DEFAULT_SETTINGS, holdSeconds: 45, minHold: 0 }, lookup);
+const BUILT: SessionPlan = buildPlan(
+  { source: "r1", title: "Abend", items: [{ exercise: "seitbeuge" }, { exercise: "taube" }, { exercise: "katze" }] },
+  { ...DEFAULT_SETTINGS, holdSeconds: 45, minHold: 0, transitionSeconds: 8, switchSeconds: 5 },
+  lookup,
+);
+// the countdown is pinned to 8 s (the plan gives at least 10), so every step lasts a round number below
+const PLAN: SessionPlan = { ...BUILT, steps: [{ ...BUILT.steps[0], seconds: 8 }, ...BUILT.steps.slice(1)], seconds: BUILT.seconds - BUILT.steps[0].seconds + 8 };
 const T0 = 1_000_000;
 const at = (seconds: number): number => T0 + seconds * 1000;
 /** run from the start to this second, ticking like the player does */
@@ -222,42 +228,54 @@ describe("next", () => {
     expect(view(s, at(2)).remaining).toBe(45);
   });
 
-  it("from an exercise into the pause after it, from the pause into its exercise", () => {
+  it("skips the whole exercise and lands in the running next one, without a pause in between", () => {
     const inFirst = runTo(20);
-    const pauseAfter = next(inFirst, at(20));
-    expect(view(pauseAfter, at(20)).step).toMatchObject({ type: "transition", reason: "next", next: { exercise: "taube", side: "L" } });
-    expect(view(pauseAfter, at(20)).remaining).toBe(8);
-    const left = next(pauseAfter, at(21));
-    expect(view(left, at(21)).step).toMatchObject({ type: "exercise", exercise: "taube", side: "L" });
-    expect(view(left, at(21)).remaining).toBe(45);
-    const swap = next(left, at(30));
-    expect(view(swap, at(30)).step).toMatchObject({ type: "transition", reason: "switch" });
-    const right = next(swap, at(31));
-    expect(view(right, at(31)).step).toMatchObject({ type: "exercise", exercise: "taube", side: "R" });
+    const left = next(inFirst, at(20));
+    expect(view(left, at(20)).step).toMatchObject({ type: "exercise", exercise: "taube", side: "L" });
+    expect(view(left, at(20)).remaining).toBe(45);
+    // from the left side both sides and the pause after them go: one tap to katze
+    const katze = next(left, at(30));
+    expect(view(katze, at(30)).step).toMatchObject({ type: "exercise", exercise: "katze" });
+    expect(view(katze, at(30)).remaining).toBe(45);
+  });
+
+  it("from the right side or the side switch it also goes to the next exercise", () => {
+    const swap = runTo(108);
+    expect(view(swap, at(108)).step).toMatchObject({ type: "transition", reason: "switch" });
+    expect(next(swap, at(108)).index).toBe(7);
+    const right = runTo(120);
+    expect(view(right, at(120)).step).toMatchObject({ type: "exercise", exercise: "taube", side: "R" });
+    expect(next(right, at(120)).index).toBe(7);
+  });
+
+  it("from the pause before an exercise it starts that exercise", () => {
+    const change = runTo(55);
+    const s = next(change, at(55));
+    expect(view(s, at(55)).step).toMatchObject({ type: "exercise", exercise: "taube", side: "L" });
   });
 
   it("only the time really spent is counted", () => {
     const s = next(runTo(20), at(20)); // left seitbeuge after 12 s
     expect(s.spent).toEqual({ 1: 12 });
-    expect(view(s, at(20)).elapsed).toBe(8 + 45); // the position in the plan jumps ahead
+    expect(view(s, at(20)).elapsed).toBe(8 + 45 + 8); // the position in the plan jumps ahead
   });
 
-  it("skipping the last step ends the session", () => {
+  it("skipping the last exercise ends the session", () => {
     const s = next(runTo(170), at(170));
     expect(s.done).toBe(true);
     expect(view(s, at(170)).step).toBeNull();
     expect(s.spent[7]).toBe(6);
   });
 
-  it("a paused player stays paused on the new step", () => {
+  it("a paused player stays paused on the new exercise", () => {
     const paused = pause(runTo(20), at(20));
     const skipped = next(paused, at(300));
-    expect(skipped.index).toBe(2);
+    expect(skipped.index).toBe(3);
     expect(skipped.pausedAt).toBe(at(300));
     expect(skipped.spent).toEqual({ 1: 12 });
-    expect(view(skipped, at(400)).remaining).toBe(8);
+    expect(view(skipped, at(400)).remaining).toBe(45);
     const running = resume(skipped, at(400));
-    expect(view(running, at(403)).remaining).toBe(5);
+    expect(view(running, at(403)).remaining).toBe(42);
   });
 });
 
@@ -364,20 +382,51 @@ describe("summary", () => {
   });
 
   it("stopped in the middle: what was done so far, not completed, pauses left out", () => {
-    let s = runTo(20); // 12 s seitbeuge
-    s = pause(s, at(20));
-    s = resume(s, at(620)); // ten minutes of pause do not count
-    s = next(s, at(620)); // skip the rest of seitbeuge
-    s = next(s, at(621)); // skip the pause
-    s = tick(s, at(641)); // 20 s into taube L
-    const sum = summary(s, at(641), lookup);
+    let s = runTo(40); // 32 s seitbeuge
+    s = pause(s, at(40));
+    s = resume(s, at(640)); // ten minutes of pause do not count
+    s = next(s, at(640)); // skip the rest of seitbeuge, straight into taube L
+    s = tick(s, at(695)); // taube L done, 5 s switch, 5 s into taube R
+    const sum = summary(s, at(695), lookup);
     expect(sum.completed).toBe(false);
     expect(sum.exercises).toEqual([
-      { id: "seitbeuge", seconds: 12 },
-      { id: "taube", seconds: 20 },
+      { id: "seitbeuge", seconds: 32 },
+      { id: "taube", seconds: 50 },
     ]);
-    expect(sum.seconds).toBe(32);
-    expect(sum.regions).toEqual({ lws_ql: 12, gesaess_rotatoren: 20 });
+    expect(sum.seconds).toBe(82);
+    expect(sum.regions).toEqual({ lws_ql: 32, gesaess_rotatoren: 50 });
+  });
+
+  it("an exercise counts only from half of its time on (both sides together)", () => {
+    // seitbeuge 22 of 45 s: under half, left out
+    const short = summary(runTo(30), at(30), lookup);
+    expect(short.exercises).toEqual([]);
+    expect(short.seconds).toBe(0);
+    // 23 of 45 s: counts
+    expect(summary(runTo(31), at(31), lookup).exercises).toEqual([{ id: "seitbeuge", seconds: 23 }]);
+    // taube: the left side alone (45 of 90 s) is half, so it counts
+    const leftOnly = next(tick(next(start(PLAN, T0), T0), T0), T0); // straight into taube L
+    const afterLeft = tick(leftOnly, T0 + 45_000);
+    expect(summary(afterLeft, T0 + 45_000, lookup).exercises).toEqual([{ id: "taube", seconds: 45 }]);
+    expect(summary(leftOnly, T0 + 44_000, lookup).exercises).toEqual([]);
+  });
+
+  it("skipping most of it reaches the end but is not completed", () => {
+    let s = runTo(53); // seitbeuge done
+    s = next(s, at(53)); // into taube L
+    s = next(s, at(54)); // skip taube
+    s = next(s, at(55)); // skip katze: the end
+    expect(s.done).toBe(true);
+    const sum = summary(s, at(55), lookup);
+    expect(sum.exercises).toEqual([{ id: "seitbeuge", seconds: 45 }]);
+    expect(sum.completed).toBe(false);
+    // skipping only one of three is still completed
+    let most = runTo(53);
+    most = next(most, at(53));
+    most = next(most, at(54)); // skip taube, katze runs
+    most = tick(most, at(54 + 45));
+    expect(most.done).toBe(true);
+    expect(summary(most, at(99), lookup).completed).toBe(true);
   });
 
   it("is the same whether the player is paused or not at that moment", () => {
@@ -395,7 +444,7 @@ describe("summary", () => {
     let s = start(PLAN, T0);
     for (let i = 0; i < PLAN.steps.length; i++) s = next(s, T0);
     expect(s.done).toBe(true);
-    expect(summary(s, T0, lookup)).toMatchObject({ seconds: 0, completed: true, exercises: [] });
+    expect(summary(s, T0, lookup)).toMatchObject({ seconds: 0, completed: false, exercises: [] });
   });
 
   it("a restarted exercise counts both attempts, an unknown exercise has no region", () => {
@@ -405,5 +454,24 @@ describe("summary", () => {
     const sum = summary(s, at(65), () => undefined);
     expect(sum.exercises).toEqual([{ id: "seitbeuge", seconds: 57 }]);
     expect(sum.regions).toEqual({});
+  });
+});
+
+describe("saving and leaving", () => {
+  it("a session under a minute of exercise is not worth saving", () => {
+    expect(MIN_SAVE_SECONDS).toBe(60);
+    expect(worthSaving({ seconds: 59 })).toBe(false);
+    expect(worthSaving({ seconds: 60 })).toBe(true);
+    // skipping through everything leaves nothing to save
+    let s = start(PLAN, T0);
+    while (!s.done) s = next(s, T0);
+    expect(worthSaving(summary(s, T0, lookup))).toBe(false);
+  });
+
+  it("has begun once the first exercise runs, not during the countdown", () => {
+    expect(hasBegun(start(PLAN, T0))).toBe(false);
+    expect(hasBegun(runTo(7))).toBe(false);
+    expect(hasBegun(runTo(8))).toBe(true);
+    expect(hasBegun(next(start(PLAN, T0), T0))).toBe(true);
   });
 });

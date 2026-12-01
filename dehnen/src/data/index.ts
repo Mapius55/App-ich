@@ -192,19 +192,57 @@ function haystack(e: ExerciseText): string {
   return h;
 }
 
+/**
+ * Words that name a position. Such a word finds the exercises done in that position, and otherwise only words that
+ * start with it: "Stand" finds "im Stand" and everything stehend, but not "Kniestand" or "Halbkniestand".
+ */
+const POSITION_WORDS: Record<string, readonly Position[]> = {
+  stand: ["stehend"],
+  steh: ["stehend"],
+  stehen: ["stehend"],
+  stehend: ["stehend"],
+  knien: ["kniend"],
+  kniend: ["kniend"],
+  kniestand: ["kniend"],
+  sitzen: ["sitzend"],
+  sitzend: ["sitzend"],
+  liegen: ["rueckenlage", "bauchlage", "seitlage"],
+  liegend: ["rueckenlage", "bauchlage", "seitlage"],
+};
+
+/** True if the word (already normalized) starts a word of the text. */
+function startsWord(text: string, word: string): boolean {
+  return text.startsWith(word) || text.includes(" " + word);
+}
+
+function wordMatches(e: ExerciseText, h: string, word: string): boolean {
+  const positions = POSITION_WORDS[word];
+  if (positions) return positions.includes(e.position) || startsWord(h, word);
+  return h.includes(word);
+}
+
 /** True if every word of the query occurs in the exercise (name, alias, variation, regions, kind, position, material). An empty query matches. */
 export function matches(e: ExerciseText, query: string): boolean {
   const q = normalize(query);
   if (!q) return true;
   const h = haystack(e);
-  return q.split(" ").every((word) => h.includes(word));
+  return q.split(" ").every((word) => wordMatches(e, h, word));
 }
 
-/** The exercises matching a query; hits in the name come first. */
+/** How well an exercise fits a query (lower is better): its position named first, then hits in the name. */
+function rank(e: ExerciseText, q: string): number {
+  const words = q.split(" ");
+  const name = normalize(e.name);
+  const byPosition = words.some((w) => POSITION_WORDS[w]?.includes(e.position)) ? 0 : 2;
+  const inName = name.includes(q) || words.every((w) => startsWord(name, w)) ? 0 : 1;
+  return byPosition + inName;
+}
+
+/** The exercises matching a query; exercises in a named position first, then hits in the name. */
 export function search(query: string, list: readonly ExerciseText[] = EXERCISES): ExerciseText[] {
   const q = normalize(query);
   if (!q) return [...list];
   const hits = list.filter((e) => matches(e, q));
-  const inName = (e: ExerciseText) => (normalize(e.name).includes(q) ? 0 : 1);
-  return hits.sort((a, b) => inName(a) - inName(b));
+  const score = new Map(hits.map((e) => [e, rank(e, q)]));
+  return hits.sort((a, b) => score.get(a)! - score.get(b)!);
 }

@@ -237,7 +237,13 @@
   white-space: nowrap;
 }
 
-.kw-lib-row__facts > .kw-leveldots {
+.kw-lib-row__level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kw-lib-row__level > .kw-leveldots {
   color: var(--text-dim);
 }
 
@@ -302,4 +308,44 @@
   .kw-lib-chip > .kw-icon {
     transition: none;
   }
+}
+
+/* ---------- the words explained (also used on the exercise screen) ---------- */
+
+.kw-terms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+
+.kw-terms__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.kw-terms dl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.kw-terms__row dt {
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.kw-terms__row dd {
+  margin: 2px 0 0;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.kw-terms__level {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
 }

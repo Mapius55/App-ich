@@ -17,68 +17,77 @@
   user-select: none;
 }
 
-/* ---------- top: close, the gates, time left ---------- */
+/* ---------- top: close, which exercise, time left, and the course as a thick segmented bar ---------- */
 
 .kw-player-top {
   grid-area: top;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "close of left"
+    "bar bar bar";
   align-items: center;
-  gap: var(--s3);
+  column-gap: var(--s2);
   margin-inline: calc(var(--s2) * -1);
-  min-height: 52px;
+}
+
+.kw-player-close {
+  grid-area: close;
+}
+
+.kw-player-of,
+.kw-player-left {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: var(--display-weight);
+  line-height: 1;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.kw-player-of {
+  grid-area: of;
 }
 
 .kw-player-left {
-  min-width: 44px;
-  padding-inline: var(--s2);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-faint);
+  grid-area: left;
+  padding-inline-end: var(--s2);
   text-align: right;
 }
 
-/* the course: one thin pole per exercise; done = water, current = filling, coming = hairline */
+.kw-player-left__word {
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+/* one segment per exercise: done = full, current = filling, coming = empty */
 .kw-player-gates {
+  grid-area: bar;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  height: 36px;
-  padding-bottom: 4px;
+  gap: 4px;
+  margin: var(--s1) var(--s2) 0;
 }
 
 .kw-player-gate {
-  flex: 1 1 0;
-  max-width: 40px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-}
-
-.kw-player-gate__pole {
   position: relative;
-  display: block;
-  width: 2px;
-  height: 18px;
-  border-radius: 1px;
+  flex: 1 1 0;
+  height: 8px;
+  border-radius: 4px;
   overflow: hidden;
   background: var(--hair-strong);
-  transition:
-    height var(--dur-2) var(--ease),
-    width var(--dur-2) var(--ease);
 }
 
-.kw-player-gate.is-now .kw-player-gate__pole {
-  width: 3px;
-  height: 30px;
-  background: var(--accent-soft);
+.kw-player-gate.is-now {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
 .kw-player-gate__fill {
   position: absolute;
   inset: 0;
   background: var(--accent);
-  transform-origin: 50% 100%;
+  transform-origin: 0 50%;
   transition: transform 1s linear;
 }
 
@@ -91,30 +100,32 @@
 .kw-player-stage {
   grid-area: stage;
   position: relative;
-  container-type: size;
   display: grid;
   place-items: center;
   min-height: 0;
-  margin: 0;
+  margin: 0 calc(var(--s3) * -1);
   padding: 0;
+  overflow: hidden;
   cursor: pointer;
 }
 
 .kw-player-figure {
   display: block;
-  width: min(100cqw, 100cqh);
+  width: 100%;
+  max-height: 100%;
   animation: kw-player-in var(--dur-3) var(--ease) both;
   transition: opacity var(--dur-2) var(--ease);
 }
 
 .kw-player--paused .kw-player-figure {
-  opacity: 0.38;
+  opacity: 0.3;
 }
 
 .kw-player-nofig {
   display: grid;
   place-items: center;
-  width: 100%;
+  width: min(100%, 220px);
+  margin-inline: auto;
   aspect-ratio: 1;
   border-radius: var(--r-xl);
   background: var(--bg-2);
@@ -125,23 +136,38 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--s2);
-  padding: var(--s3) var(--s5);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r-pill);
-  background: var(--bg);
-  color: var(--accent);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
+  gap: var(--s1);
+  padding: var(--s4) var(--s6);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  white-space: nowrap;
   transform: translate(-50%, -50%);
   animation: kw-player-fade var(--dur-2) var(--ease) both;
 }
 
-/* ---------- name, side, cue ---------- */
+.kw-player-pausemark__word {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  font-weight: var(--display-weight);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.kw-player-pausemark__hint {
+  color: var(--text-dim);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+/* ---------- the band: phase, name, how, side, cue ---------- */
 
 .kw-player-text {
   grid-area: text;
@@ -149,13 +175,28 @@
   flex-direction: column;
   align-items: center;
   min-width: 0;
-  padding-top: var(--s3);
+  margin: var(--s2) calc(var(--pad-x-r) * -1) 0 calc(var(--pad-x) * -1);
+  padding: var(--s3) var(--pad-x-r) var(--s3) var(--pad-x);
   text-align: center;
+  background: var(--accent-soft);
+  color: var(--text);
+  transition:
+    background-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease);
+}
+
+.kw-player-kicker {
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: var(--track-label);
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .kw-player-name {
   max-width: 100%;
-  margin-top: var(--s2);
+  margin-top: var(--s1);
   overflow: hidden;
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 8.4vw, 2.375rem);
@@ -170,11 +211,19 @@
   font-size: clamp(1.375rem, 6.6vw, 1.875rem);
 }
 
+.kw-player-mode {
+  margin-top: var(--s1);
+  color: var(--accent);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
 .kw-player-sides {
   display: flex;
   justify-content: center;
-  min-height: 34px;
-  margin-top: var(--s3);
+  min-height: 40px;
+  margin-top: var(--s2);
 }
 
 .kw-player-sidepair {
@@ -185,12 +234,12 @@
 .kw-player-side {
   display: inline-grid;
   place-items: center;
-  width: 96px;
-  height: 34px;
+  width: 112px;
+  height: 40px;
   border: 1px solid var(--hair-strong);
   border-radius: var(--r-pill);
   color: var(--text-faint);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-md);
   font-weight: 700;
   letter-spacing: var(--track-label);
   text-transform: uppercase;
@@ -209,16 +258,67 @@
 .kw-player-cue {
   display: -webkit-box;
   max-width: 34em;
-  min-height: calc(2 * 1.4em);
-  margin-top: var(--s3);
+  min-height: calc(3 * 1.4em);
+  margin-top: var(--s2);
   overflow: hidden;
   color: var(--text-dim);
   font-size: var(--fs-md);
   line-height: 1.4;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   animation: kw-player-fade var(--dur-3) var(--ease) both;
+}
+
+/* getting ready and switching sides: a dark band, the side as one huge word, one short setup line */
+.kw-player--between .kw-player-text {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.kw-player--between .kw-player-kicker {
+  color: var(--bg-2);
+}
+
+.kw-player-bigside {
+  margin-top: var(--s1);
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 17vw, 5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  animation: kw-player-fade var(--dur-3) var(--ease) both;
+}
+
+.kw-player-setup {
+  display: -webkit-box;
+  max-width: 24em;
+  margin-top: var(--s2);
+  overflow: hidden;
+  font-size: clamp(1.25rem, 5.6vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  animation: kw-player-fade var(--dur-3) var(--ease) both;
+}
+
+/* a pause: grey band, everything dimmed, the big PAUSE card on the figure says what to do */
+.kw-player--paused .kw-player-text {
+  background: var(--bg-2);
+  color: var(--text);
+}
+
+.kw-player--paused .kw-player-text > *,
+.kw-player--paused .kw-player-count,
+.kw-player--paused .kw-player-after {
+  opacity: 0.4;
+}
+
+.kw-player--paused .kw-player-kicker {
+  color: var(--text-dim);
 }
 
 /* ---------- the countdown ---------- */
@@ -229,7 +329,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: calc(var(--count-size) * 0.86 + 20px);
+  height: calc(var(--count-size) * 0.86 + 30px);
+  cursor: pointer;
+  transition:
+    height var(--dur-3) var(--ease),
+    opacity var(--dur-2) var(--ease);
 }
 
 .kw-player-num {
@@ -247,13 +351,12 @@
     color var(--dur-2) var(--ease);
 }
 
-.kw-player--between .kw-player-num {
-  font-size: calc(var(--count-size) * 0.56);
-  color: var(--text-dim);
+.kw-player--between .kw-player-count {
+  height: calc(var(--count-size) * 0.62 * 0.86 + 30px);
 }
 
-.kw-player--paused .kw-player-num {
-  color: var(--text-faint);
+.kw-player--between .kw-player-num {
+  font-size: calc(var(--count-size) * 0.62);
 }
 
 .kw-player-count.is-final .kw-player-num {
@@ -264,12 +367,12 @@
 .kw-player-bar {
   position: relative;
   display: block;
-  width: min(100%, 280px);
-  height: 3px;
+  width: min(100%, 320px);
+  height: 8px;
   margin-top: 14px;
-  border-radius: 2px;
+  border-radius: 4px;
   overflow: hidden;
-  background: var(--hair);
+  background: var(--hair-strong);
 }
 
 .kw-player-bar > span {
@@ -282,7 +385,7 @@
 }
 
 .kw-player--between .kw-player-bar > span {
-  background: var(--accent-line);
+  background: var(--text);
 }
 
 .kw-player-count.is-final .kw-player-bar > span {
@@ -296,8 +399,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(6px, 3.2vw, 20px);
-  margin-top: var(--s3);
+  gap: clamp(4px, 2.4vw, 20px);
+  margin-top: var(--s2);
 }
 
 .kw-player-controls .kw-iconbtn {
@@ -331,21 +434,41 @@
   border-radius: 50%;
 }
 
-.kw-player-plus {
-  min-width: 52px;
-  height: 44px;
-  padding-inline: var(--s3);
-  border: 1px solid var(--hair-strong);
-  border-radius: var(--r-pill);
+/* Anleitung and +15 s: a symbol or number with a caption under it */
+.kw-player-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 60px;
+  min-height: 56px;
+  padding: var(--s1) var(--s1);
+  border-radius: var(--r-md);
   color: var(--text-dim);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  white-space: nowrap;
   transition: background-color var(--dur-1) var(--ease);
 }
 
-.kw-player-plus:active {
+.kw-player-tool:active {
   background: var(--surface);
+}
+
+.kw-player-tool:disabled {
+  opacity: 0.4;
+}
+
+.kw-player-tool__big {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.kw-player-tool__cap {
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
 }
 
 /* ---------- what comes next ---------- */
@@ -357,8 +480,8 @@
   justify-content: center;
   gap: var(--s3);
   min-width: 0;
-  min-height: 48px;
-  margin-top: var(--s2);
+  min-height: 44px;
+  margin-top: var(--s1);
   color: var(--text-dim);
   font-size: var(--fs-sm);
 }
@@ -463,16 +586,15 @@
 }
 
 .kw-player-end__gates > span {
-  width: 2px;
+  width: 3px;
   height: 18px;
-  border-radius: 1px;
-  background: var(--accent);
+  border-radius: 2px;
+  background: var(--hair-strong);
 }
 
-.kw-player-end__gates > span:last-child {
+.kw-player-end__gates > span.is-done {
   height: 28px;
-  width: 3px;
-  background: var(--warm);
+  background: var(--accent);
 }
 
 .kw-player-end__title {
@@ -578,13 +700,29 @@
     padding-bottom: calc(var(--safe-b) + var(--s1));
   }
 
-  .kw-player-top {
-    min-height: 44px;
+  .kw-player-text {
+    justify-content: center;
+    margin: 0;
+    padding: var(--s2) var(--s3);
+    border-radius: var(--r-lg);
   }
 
-  .kw-player-text {
-    justify-content: flex-end;
-    padding-top: 0;
+  .kw-player-stage {
+    margin: 0;
+  }
+
+  .kw-player-bigside {
+    font-size: clamp(2.25rem, 9vh, 3.5rem);
+  }
+
+  .kw-player-setup {
+    font-size: var(--fs-lg);
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .kw-player-mode {
+    font-size: var(--fs-md);
   }
 
   .kw-player-name {
@@ -596,7 +734,12 @@
   }
 
   .kw-player-sides {
-    margin-top: var(--s2);
+    min-height: 34px;
+    margin-top: var(--s1);
+  }
+
+  .kw-player-side {
+    height: 34px;
   }
 
   .kw-player-cue {
@@ -629,9 +772,19 @@
   }
 
   .kw-player-cue {
-    -webkit-line-clamp: 1;
-    line-clamp: 1;
-    min-height: 1.4em;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    min-height: 2.8em;
+  }
+
+  .kw-player-bigside {
+    font-size: clamp(2.75rem, 13vw, 3.5rem);
+  }
+
+  .kw-player-setup {
+    font-size: var(--fs-lg);
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 }
 
@@ -687,6 +840,8 @@
   .kw-player-figure,
   .kw-player-end__inner,
   .kw-player-cue,
+  .kw-player-setup,
+  .kw-player-bigside,
   .kw-player-pausemark {
     animation: none;
   }
@@ -696,7 +851,8 @@
   }
 
   .kw-player-num,
-  .kw-player-gate__pole {
+  .kw-player-count,
+  .kw-player-gate__fill {
     transition: none;
   }
 }

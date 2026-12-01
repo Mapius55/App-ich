@@ -80,16 +80,16 @@ describe("buildPlan", () => {
     expect(plan.source).toBe("r1");
     expect(plan.title).toBe("Test");
     expect(plan.steps).toEqual<SessionStep[]>([
-      { type: "ready", seconds: 8, next: { exercise: "seitbeuge", side: null } },
+      { type: "ready", seconds: 12, next: { exercise: "seitbeuge", side: null } },
       { type: "exercise", exercise: "seitbeuge", side: null, seconds: 45, index: 1, of: 3 },
-      { type: "transition", reason: "next", seconds: 8, next: { exercise: "taube", side: "L" } },
+      { type: "transition", reason: "next", seconds: 12, next: { exercise: "taube", side: "L" } },
       { type: "exercise", exercise: "taube", side: "L", seconds: 45, index: 2, of: 3 },
-      { type: "transition", reason: "switch", seconds: 5, next: { exercise: "taube", side: "R" } },
+      { type: "transition", reason: "switch", seconds: 8, next: { exercise: "taube", side: "R" } },
       { type: "exercise", exercise: "taube", side: "R", seconds: 45, index: 2, of: 3 },
-      { type: "transition", reason: "next", seconds: 8, next: { exercise: "hueftkreisen", side: null } },
+      { type: "transition", reason: "next", seconds: 12, next: { exercise: "hueftkreisen", side: null } },
       { type: "exercise", exercise: "hueftkreisen", side: null, seconds: 45, index: 3, of: 3 },
     ]);
-    expect(plan.seconds).toBe(8 + 45 + 8 + 45 + 5 + 45 + 8 + 45);
+    expect(plan.seconds).toBe(12 + 45 + 12 + 45 + 8 + 45 + 12 + 45);
     expect(plan.seconds).toBe(sum(plan.steps));
   });
 
@@ -108,11 +108,11 @@ describe("buildPlan", () => {
 
   it("starts with the chosen side", () => {
     const plan = buildPlan({ source: "x", title: "x", items: items("taube") }, settings({ firstSide: "R" }), lookup);
-    expect(plan.steps[0]).toEqual({ type: "ready", seconds: 8, next: { exercise: "taube", side: "R" } });
+    expect(plan.steps[0]).toEqual({ type: "ready", seconds: 12, next: { exercise: "taube", side: "R" } });
     const sides = plan.steps.flatMap((s) => (s.type === "exercise" ? [s.side] : []));
     expect(sides).toEqual(["R", "L"]);
     const swap = plan.steps.find((s) => s.type === "transition");
-    expect(swap).toEqual({ type: "transition", reason: "switch", seconds: 5, next: { exercise: "taube", side: "L" } });
+    expect(swap).toEqual({ type: "transition", reason: "switch", seconds: 8, next: { exercise: "taube", side: "L" } });
   });
 
   it("gleichmässig: every hold, every switch and every change of position lasts the same", () => {
@@ -125,11 +125,11 @@ describe("buildPlan", () => {
     expect([...swaps]).toEqual([6]);
   });
 
-  it("the first countdown is never shorter than 5 seconds", () => {
+  it("the first countdown is never shorter than 10 seconds", () => {
     const short = settings({ transitionSeconds: 3 });
-    expect(readySeconds(short)).toBe(5);
+    expect(readySeconds(short)).toBe(10);
     const plan = buildPlan({ source: "x", title: "x", items: items("seitbeuge", "hueftkreisen") }, short, lookup);
-    expect(plan.steps[0].seconds).toBe(5);
+    expect(plan.steps[0].seconds).toBe(10);
     expect(plan.steps[2]).toMatchObject({ type: "transition", reason: "next", seconds: 3 });
     expect(readySeconds(settings({ transitionSeconds: 12 }))).toBe(12);
   });
@@ -137,7 +137,7 @@ describe("buildPlan", () => {
   it("a pause of 0 seconds is left out", () => {
     const plan = buildPlan({ source: "x", title: "x", items: items("taube", "seitbeuge") }, settings({ transitionSeconds: 0, switchSeconds: 0 }), lookup);
     expect(plan.steps.map((s) => s.type)).toEqual(["ready", "exercise", "exercise", "exercise"]);
-    expect(plan.seconds).toBe(5 + 45 * 3);
+    expect(plan.seconds).toBe(10 + 45 * 3);
     expect(planSeconds(items("taube", "seitbeuge"), settings({ transitionSeconds: 0, switchSeconds: 0 }), lookup)).toBe(plan.seconds);
   });
 
@@ -153,6 +153,14 @@ describe("buildPlan", () => {
     const plan = buildPlan({ source: "x", title: "x", items: items("seitbeuge", "seitbeuge") }, settings(), lookup);
     const idx = plan.steps.flatMap((s) => (s.type === "exercise" ? [`${s.index}/${s.of}`] : []));
     expect(idx).toEqual(["1/2", "2/2"]);
+  });
+});
+
+describe("default rhythm", () => {
+  it("gives time to get into position: 12 s between exercises, 8 s to switch sides, at least 10 s at the start", () => {
+    expect(DEFAULT_SETTINGS.transitionSeconds).toBe(12);
+    expect(DEFAULT_SETTINGS.switchSeconds).toBe(8);
+    expect(readySeconds(DEFAULT_SETTINGS)).toBeGreaterThanOrEqual(10);
   });
 });
 

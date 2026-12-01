@@ -54,6 +54,14 @@
   flex: 1 1 0;
 }
 
+.kw-ex-sidenote {
+  margin-top: calc(-1 * var(--s1));
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
 .kw-ex-hint {
   display: inline-flex;
   align-items: center;
@@ -76,9 +84,8 @@
 }
 
 .kw-ex-alias {
-  color: var(--text-dim);
-  font-size: var(--fs-sm);
-  font-style: italic;
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
 }
 
 .kw-ex-tags {
@@ -90,6 +97,22 @@
 
 .kw-ex-tags > li {
   display: flex;
+}
+
+.kw-ex-terms {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--s2);
+  min-height: var(--tap);
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: left;
+}
+
+.kw-ex-terms > .kw-icon {
+  flex: none;
 }
 
 /* ---------- variations ---------- */
@@ -125,6 +148,15 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+}
+
+.kw-ex-variant__level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -4px;
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
 }
 
 .kw-ex-variant.is-current .kw-ex-variant__name {

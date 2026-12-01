@@ -157,7 +157,7 @@
 
 /* Diese Woche */
 .kw-home-streak {
-  color: var(--warm);
+  color: var(--accent);
   font-weight: 600;
 }
 
