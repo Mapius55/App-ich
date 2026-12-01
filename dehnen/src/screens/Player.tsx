@@ -1,19 +1,21 @@
 // Der Player: the screen he looks at from one or two metres away, phone on the floor, music running.
 // Full screen, no tab bar. Everything runs from timestamps (logic/timer.ts through player/usePlayer.ts),
 // so nothing drifts and a reload carries on. Cues are visual and, where the device can, a vibration. Never a sound.
-import { useCallback, useEffect, useRef, useState } from "react";
+// Each phase has its own look, readable from two metres: work on a green band, getting ready and switching
+// sides on a dark band with the side as one huge word, a pause dims everything.
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import "../styles/player.css";
-import { byId, kindLabel, regionShort } from "../data/index.ts";
+import { byId, kindLabel, positionLabel, regionShort } from "../data/index.ts";
 import { Figure, hasAnim } from "../figure/index.ts";
-import { dayKey, formatClock, formatMinutes } from "../format.ts";
+import { dayKey, formatClock } from "../format.ts";
 import { streak } from "../logic/stats.ts";
-import { summary } from "../logic/timer.ts";
+import { hasBegun, summary, worthSaving } from "../logic/timer.ts";
 import type { PlayerState, PlayerView } from "../logic/timer.ts";
 import { useFlash } from "../player/flash.tsx";
 import { buzz } from "../player/haptics.ts";
 import { forSide } from "../player/mirror.ts";
-import { cueFor, following, poleFraction, targetOf } from "../player/steps.ts";
+import { cueFor, following, modeLabel, poleFraction, setupLine, targetOf } from "../player/steps.ts";
 import type { Target } from "../player/steps.ts";
 import { usePlayer } from "../player/usePlayer.ts";
 import type { Cause } from "../player/usePlayer.ts";
@@ -30,25 +32,30 @@ import { Sheet } from "../ui/Sheet.tsx";
 import { Thumb } from "../ui/Thumb.tsx";
 import { toast } from "../ui/Toast.tsx";
 
-/** a new cue line about every 8 seconds */
+/** a new cue line about every 8 seconds; the first ones show how the movement goes */
 const CUE_SECONDS = 8;
 /** the last seconds of an exercise pulse */
 const FINAL_SECONDS = 3;
-/** leaving asks first once more than this was done */
-const ASK_AFTER_SECONDS = 60;
-/** a session left early is saved from this much on */
-const SAVE_AFTER_SECONDS = 30;
 /** the wake lock is let go after a pause this long */
 const LONG_PAUSE_MS = 120_000;
 const PLUS_SECONDS = 15;
+/** marks the extra history entry that catches the back button while a session runs */
+const GUARD = "kwPlayer";
 
 const SIDE_WORD: Record<Side, string> = { L: "Links", R: "Rechts" };
 
 interface Result {
+  /** went through to the end with most of it done */
   completed: boolean;
+  /** reached the end (as opposed to ended early) */
+  reachedEnd: boolean;
+  /** a history entry was written */
+  saved: boolean;
   title: string;
   seconds: number;
   exercises: number;
+  /** exercises in the plan */
+  planned: number;
   regions: Region[];
   streak: number;
 }
@@ -79,10 +86,12 @@ function NoPlan() {
   );
 }
 
+/** the big caps line at the top of the band */
 function stepKicker(step: SessionStep, e: ExerciseText | undefined): string {
-  if (step.type === "exercise") return `Übung ${step.index} von ${step.of}${e ? ` · ${kindLabel(e.kind)}` : ""}`;
-  if (step.type === "ready") return "Bereit machen";
-  return step.reason === "switch" ? "Seite wechseln" : "Nächste Übung";
+  if (step.type === "exercise") return e ? kindLabel(e.kind) : "Los";
+  const where = e ? ` · ${positionLabel(e.position)}` : "";
+  if (step.type === "ready") return `Bereit machen${where}`;
+  return step.reason === "switch" ? "Seite wechseln" : `Nächste Übung${where}`;
 }
 
 /** what the screen reader hears at a change of step: short */
@@ -92,8 +101,10 @@ function describe(step: SessionStep): string {
   const side = t.side ? `, ${SIDE_WORD[t.side]}` : "";
   if (step.type === "exercise") return `${name}${side}, ${step.seconds} Sekunden`;
   if (step.type === "transition" && step.reason === "switch") return `Seite wechseln${side}`;
-  return `${stepKicker(step, undefined)}: ${name}${side}`;
+  return `${step.type === "ready" ? "Bereit machen" : "Nächste Übung"}: ${name}${side}`;
 }
+
+const isGuard = (state: unknown): boolean => typeof state === "object" && state !== null && (state as Record<string, unknown>)[GUARD] === 1;
 
 function Run({ plan }: { plan: SessionPlan }) {
   const settings = useStore((s) => s.settings);
@@ -139,23 +150,92 @@ function Run({ plan }: { plan: SessionPlan }) {
   const s = player.state;
   const v = player.view;
 
+  // ---------- the back button: an extra history entry catches it while the session runs ----------
+
+  const guarded = useRef(false);
+  /** set while we take the guard entry away ourselves: "exit" then leaves the player, "drop" stays */
+  const unguarding = useRef<"exit" | "drop" | null>(null);
+  const onBack = useRef<() => void>(() => {});
+
+  const pushGuard = useCallback(() => {
+    try {
+      const st: unknown = window.history.state;
+      window.history.pushState({ ...(typeof st === "object" && st !== null ? st : {}), [GUARD]: 1 }, "", window.location.href);
+      guarded.current = true;
+    } catch {
+      guarded.current = false;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isGuard(window.history.state)) guarded.current = true;
+    else pushGuard();
+    const onPop = () => {
+      if (isGuard(window.history.state)) {
+        // forward again onto the guard
+        guarded.current = true;
+        return;
+      }
+      if (!guarded.current) return;
+      guarded.current = false;
+      const why = unguarding.current;
+      unguarding.current = null;
+      if (why === "exit") back("/");
+      else if (why === null) onBack.current();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [pushGuard]);
+
+  /** leaves the player for the screen before it (taking the guard entry along) */
+  const exit = useCallback(() => {
+    if (guarded.current) {
+      unguarding.current = "exit";
+      window.history.back();
+    } else back("/");
+  }, []);
+
+  /** the session is over: the guard goes, so that back from the end screen works as usual */
+  const dropGuard = useCallback(() => {
+    if (!guarded.current) return;
+    unguarding.current = "drop";
+    window.history.back();
+  }, []);
+
   // ---------- the end, and saving it once ----------
 
-  const finish = useCallback((st: PlayerState) => {
-    if (finished.current) return;
-    finished.current = true;
-    const now = Date.now();
-    const sum = summary(st, now, byId);
-    const date = new Date(now);
-    const day = dayKey(date);
-    if (sum.seconds >= (st.done ? 1 : SAVE_AFTER_SECONDS)) {
-      const entry: HistoryEntry = { id: newId("h"), at: date.toISOString(), day, ...sum };
-      addHistory(entry);
-    }
-    setSession(null);
-    const regions = (Object.entries(sum.regions) as [Region, number][]).sort((a, b) => b[1] - a[1]).map(([r]) => r);
-    setResult({ completed: st.done, title: st.plan.title, seconds: sum.seconds, exercises: sum.exercises.length, regions, streak: streak(getState().history, day) });
-  }, []);
+  const finish = useCallback(
+    (st: PlayerState) => {
+      if (finished.current) return;
+      finished.current = true;
+      const now = Date.now();
+      const sum = summary(st, now, byId);
+      const date = new Date(now);
+      const day = dayKey(date);
+      const saved = worthSaving(sum);
+      if (saved) {
+        const entry: HistoryEntry = { id: newId("h"), at: date.toISOString(), day, ...sum };
+        addHistory(entry);
+      }
+      setSession(null);
+      dropGuard();
+      let planned = 0;
+      for (const step of st.plan.steps) if (step.type === "exercise" && step.index > planned) planned = step.index;
+      const regions = (Object.entries(sum.regions) as [Region, number][]).sort((a, b) => b[1] - a[1]).map(([r]) => r);
+      setResult({
+        completed: sum.completed,
+        reachedEnd: st.done,
+        saved,
+        title: st.plan.title,
+        seconds: sum.seconds,
+        exercises: sum.exercises.length,
+        planned,
+        regions,
+        streak: streak(getState().history, day),
+      });
+    },
+    [dropGuard],
+  );
 
   useEffect(() => {
     if (s?.done) finish(s);
@@ -173,11 +253,29 @@ function Run({ plan }: { plan: SessionPlan }) {
   const longPause = pausedAt !== null && restedSince === pausedAt;
   useWakeLock(settings.keepAwake && s !== null && !s.done && result === null && !longPause);
 
+  // ---------- the figure fills the stage: its ratio follows the stage ----------
+
+  const [stage, setStage] = useState<HTMLButtonElement | null>(null);
+  const [ratio, setRatio] = useState(1);
+  useLayoutEffect(() => {
+    if (!stage) return;
+    const measure = () => {
+      const r = stage.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return;
+      setRatio(Math.min(2.4, Math.max(0.6, Math.round((r.width / r.height) * 20) / 20)));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, [stage]);
+
   // ---------- sheets pause the session meanwhile ----------
 
   const openSheet = (kind: "howto" | "leave") => {
     const st = player.state;
-    resumeAfter.current = !!st && !st.done && st.pausedAt === null;
+    if (sheet === null) resumeAfter.current = !!st && !st.done && st.pausedAt === null;
     player.pause();
     setSheet(kind);
   };
@@ -187,21 +285,37 @@ function Run({ plan }: { plan: SessionPlan }) {
     resumeAfter.current = false;
   };
 
-  const doneSeconds = (): number => (player.state ? summary(player.state, Date.now(), byId).seconds : 0);
+  const sofar = () => (player.state ? summary(player.state, Date.now(), byId) : null);
 
   const discard = () => {
     resumeAfter.current = false;
     setSheet(null);
     player.discard();
     setSession(null);
-    back("/");
+    exit();
   };
 
+  /** X, Escape and the back button: before the first exercise it simply leaves, later it always asks */
   const requestClose = () => {
     const st = player.state;
     if (!st || st.done) return;
-    if (doneSeconds() > ASK_AFTER_SECONDS) openSheet("leave");
+    if (hasBegun(st)) openSheet("leave");
     else discard();
+  };
+
+  onBack.current = () => {
+    const st = player.state;
+    if (finished.current || !st || st.done) {
+      back("/");
+      return;
+    }
+    if (!hasBegun(st)) {
+      discard();
+      return;
+    }
+    // stay: the guard comes back, and the question is asked
+    pushGuard();
+    if (sheet !== "leave") openSheet("leave");
   };
 
   const saveAndEnd = () => {
@@ -261,49 +375,59 @@ function Run({ plan }: { plan: SessionPlan }) {
   const isExercise = step.type === "exercise";
   const inStep = v.fraction * step.seconds;
   const final = isExercise && !v.paused && v.remaining > 0 && v.remaining <= FINAL_SECONDS;
+  const phase = v.paused ? "paused" : isExercise ? "work" : "between";
 
+  // work: first how the movement goes (the last step of "So geht's"), then the short cues in turn.
+  // Getting ready: the first step, cut to one short line.
   let line = "";
+  let slot = 0;
   if (e) {
     if (isExercise) {
       const cues = e.cues.length > 0 ? e.cues : [e.feel];
-      line = cues[Math.floor(inStep / CUE_SECONDS) % cues.length] ?? "";
+      const how = e.steps.length > 1 ? e.steps[e.steps.length - 1] : null;
+      slot = Math.floor(inStep / CUE_SECONDS);
+      if (how && slot === 0) line = how;
+      else line = cues[(how ? slot - 1 : slot) % cues.length] ?? "";
     } else {
-      line = e.steps[0] ?? e.intro;
+      line = setupLine(e.steps[0] ?? e.intro);
     }
     line = forSide(line, target.side);
   }
-  const cueKey = isExercise ? `${s.index}:${Math.floor(inStep / CUE_SECONDS)}` : `${s.index}`;
+  const cueKey = `${s.index}:${slot}`;
 
   const poles = Array.from({ length: v.exerciseCount }, (_, i) => poleFraction(s.plan, s.index, inStep, i + 1));
   const after = following(s.plan, s.index);
   const afterName = after ? (byId(after.exercise)?.name ?? after.exercise) : null;
   const left = Math.max(0, v.total - v.elapsed);
+  const leaveSum = sheet === "leave" ? sofar() : null;
+  const leaveWorth = leaveSum ? worthSaving(leaveSum) : false;
 
   return (
-    <div className={cx("kw-player", !isExercise && "kw-player--between", v.paused && "kw-player--paused")}>
+    <div className={cx("kw-player", `kw-player--${phase}`, !isExercise && "kw-player--between", v.paused && "kw-player--paused")}>
       <header className="kw-player-top">
-        <IconButton icon="close" label="Session beenden" onClick={requestClose} />
+        <IconButton icon="close" label="Session beenden" onClick={requestClose} className="kw-player-close" />
+        <span className="kw-player-of kw-num" aria-hidden="true">
+          Übung {v.exerciseIndex}/{v.exerciseCount}
+        </span>
+        <span className="kw-player-left kw-num" aria-label={`Noch ${formatClock(left)} Minuten`}>
+          <span className="kw-player-left__word">noch</span> {formatClock(left)}
+        </span>
         <ol className="kw-player-gates" aria-label={`Übung ${v.exerciseIndex} von ${v.exerciseCount}`}>
           {poles.map((f, i) => {
             const now = i + 1 === v.exerciseIndex && f < 1;
             return (
               <li key={i} className={cx("kw-player-gate", f >= 1 && "is-done", now && "is-now")} aria-hidden="true">
-                <span className="kw-player-gate__pole">
-                  <span className="kw-player-gate__fill" style={{ transform: `scaleY(${f})` }} />
-                </span>
+                <span className="kw-player-gate__fill" style={{ transform: `scaleX(${f})` }} />
               </li>
             );
           })}
         </ol>
-        <span className="kw-player-left kw-num" aria-label={`Noch ${formatClock(left)} Minuten`}>
-          {formatClock(left)}
-        </span>
       </header>
 
-      <button type="button" className="kw-player-stage" onClick={player.toggle} tabIndex={-1} aria-hidden="true">
+      <button type="button" ref={setStage} className="kw-player-stage" onClick={player.toggle} tabIndex={-1} aria-hidden="true">
         <span key={`${target.exercise}|${target.side}`} className="kw-player-figure">
           {hasAnim(target.exercise) ? (
-            <Figure exercise={target.exercise} side={target.side} playing={!v.paused} label={name} />
+            <Figure exercise={target.exercise} side={target.side} playing={!v.paused} label={name} ratio={ratio} />
           ) : (
             <span className="kw-player-nofig">
               <Icon name="exercises" size={56} strokeWidth={1.25} />
@@ -312,24 +436,36 @@ function Run({ plan }: { plan: SessionPlan }) {
         </span>
         {v.paused && (
           <span className="kw-player-pausemark">
-            <Icon name="pause" size={20} />
-            Pause
+            <span className="kw-player-pausemark__word">
+              <Icon name="pause" size={28} strokeWidth={2.4} />
+              Pause
+            </span>
+            <span className="kw-player-pausemark__hint">Tippen zum Weitermachen</span>
           </span>
         )}
       </button>
 
       <div className="kw-player-text">
-        <p className={cx("kw-label", !isExercise && "kw-label--accent")}>{stepKicker(step, e)}</p>
+        <p className="kw-player-kicker">{stepKicker(step, e)}</p>
         <h1 className={cx("kw-player-name", name.length > 24 && "kw-player-name--long")} title={name}>
           {name}
         </h1>
-        <div className="kw-player-sides">{target.side && <SidePills side={target.side} />}</div>
-        <p key={cueKey} className="kw-player-cue">
+        {isExercise && e && <p className="kw-player-mode">{modeLabel(e)}</p>}
+        {isExercise ? (
+          <div className="kw-player-sides">{target.side && <SidePills side={target.side} />}</div>
+        ) : (
+          target.side && (
+            <p className="kw-player-bigside" aria-label={`Seite: ${SIDE_WORD[target.side]}`}>
+              {SIDE_WORD[target.side]}
+            </p>
+          )
+        )}
+        <p key={cueKey} className={isExercise ? "kw-player-cue" : "kw-player-setup"}>
           {line}
         </p>
       </div>
 
-      <div ref={count} className={cx("kw-player-count", final && "is-final")} style={{ "--kw-left": String(1 - v.fraction) } as CSSProperties}>
+      <div ref={count} className={cx("kw-player-count", final && "is-final")} style={{ "--kw-left": String(1 - v.fraction) } as CSSProperties} onClick={player.toggle}>
         <span key={final ? `f${v.remaining}` : "n"} className="kw-player-num" role="timer" aria-live="off" aria-label={`${v.remaining} Sekunden`}>
           {v.remaining}
         </span>
@@ -339,14 +475,18 @@ function Run({ plan }: { plan: SessionPlan }) {
       </div>
 
       <div className="kw-player-controls">
-        <IconButton icon="info" label="Anleitung" onClick={() => openSheet("howto")} disabled={!e} />
+        <button type="button" className="kw-player-tool" onClick={() => openSheet("howto")} disabled={!e}>
+          <Icon name="info" size={24} />
+          <span className="kw-player-tool__cap">Anleitung</span>
+        </button>
         <IconButton icon="prev" label="Zurück" size="lg" onClick={player.prev} />
         <button type="button" className="kw-player-play" onClick={player.toggle} aria-label={v.paused ? "Weiter" : "Pause"}>
           <Icon name={v.paused ? "play" : "pause"} size={34} strokeWidth={2} />
         </button>
-        <IconButton icon="next" label="Überspringen" size="lg" onClick={player.next} />
-        <button type="button" className="kw-player-plus kw-num" onClick={plus} aria-label={`${PLUS_SECONDS} Sekunden länger`}>
-          +{PLUS_SECONDS} s
+        <IconButton icon="next" label="Übung überspringen" size="lg" onClick={player.next} />
+        <button type="button" className="kw-player-tool" onClick={plus} aria-label={`${PLUS_SECONDS} Sekunden länger`}>
+          <span className="kw-player-tool__big kw-num">+{PLUS_SECONDS} s</span>
+          <span className="kw-player-tool__cap">länger</span>
         </button>
       </div>
 
@@ -361,7 +501,7 @@ function Run({ plan }: { plan: SessionPlan }) {
             </span>
           </>
         ) : (
-          <span>Geschafft</span>
+          <span>Ende der Session</span>
         )}
       </p>
 
@@ -374,23 +514,33 @@ function Run({ plan }: { plan: SessionPlan }) {
       <Sheet
         open={sheet === "leave"}
         onClose={closeSheet}
-        title="Session beenden"
+        title="Session beenden?"
         footer={
           <div className="kw-player-leave">
-            <Button variant="primary" size="lg" block icon="check" onClick={saveAndEnd}>
-              Beenden und speichern
+            <Button variant="primary" size="lg" block icon="play" onClick={closeSheet}>
+              Weitermachen
             </Button>
-            <Button variant="quiet" block icon="play" onClick={closeSheet}>
-              Weiter üben
-            </Button>
-            <Button variant="danger" block icon="trash" onClick={discard}>
-              Verwerfen
-            </Button>
+            {leaveWorth ? (
+              <>
+                <Button variant="quiet" block icon="check" onClick={saveAndEnd}>
+                  Beenden und speichern
+                </Button>
+                <Button variant="danger" block icon="trash" onClick={discard}>
+                  Verwerfen
+                </Button>
+              </>
+            ) : (
+              <Button variant="quiet" block icon="close" onClick={discard}>
+                Beenden
+              </Button>
+            )}
           </div>
         }
       >
         <p className="kw-text kw-dim">
-          Du hast {formatMinutes(sheet === "leave" ? doneSeconds() : 0)} geübt. Gespeichert zählt die Session im Verlauf mit, verworfen bleibt nichts zurück.
+          {leaveSum && leaveWorth
+            ? `Bisher ${leaveSum.exercises.length} ${leaveSum.exercises.length === 1 ? "Übung" : "Übungen"} gemacht, ${formatClock(leaveSum.seconds)} Minuten geübt. Gespeichert zählt die Session im Verlauf, verworfen bleibt nichts zurück.`
+            : `Bisher ${formatClock(leaveSum?.seconds ?? 0)} Minuten geübt. Unter einer Minute wird nichts gespeichert.`}
         </p>
       </Sheet>
 
@@ -428,6 +578,7 @@ function HowTo({ open, onClose, e, target }: { open: boolean; onClose: () => voi
       <div className="kw-player-howto">
         {side && <p className="kw-label kw-label--accent">Jetzt {SIDE_WORD[side].toLowerCase()}</p>}
         <p className="kw-text kw-dim">{forSide(e.intro, side)}</p>
+        <p className="kw-label">{modeLabel(e)}</p>
         <ol className="kw-player-howto__steps">
           {e.steps.map((x, i) => (
             <li key={i}>
@@ -460,29 +611,32 @@ function HowTo({ open, onClose, e, target }: { open: boolean; onClose: () => voi
 function End({ result }: { result: Result }) {
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => head.current?.focus({ preventScroll: true }), []);
-  const minutes = result.seconds >= 60;
-  const big = minutes ? Math.round(result.seconds / 60) : result.seconds;
+  const kicker = !result.saved ? "Nicht gespeichert" : result.completed ? "Session beendet" : result.reachedEnd ? "Viel übersprungen" : "Vorzeitig beendet";
+  const title = !result.saved ? "Zu kurz" : result.completed ? "Geschafft" : "Teilweise";
+  const partial = result.exercises < result.planned;
   return (
     <div className="kw-player-end">
       <div className="kw-player-end__inner">
         <span className="kw-player-end__gates" aria-hidden="true">
-          {Array.from({ length: Math.max(3, Math.min(12, result.exercises)) }, (_, i) => (
-            <span key={i} />
+          {Array.from({ length: Math.max(3, Math.min(12, result.planned)) }, (_, i) => (
+            <span key={i} className={cx(i < result.exercises && "is-done")} />
           ))}
         </span>
-        <p className="kw-label kw-label--accent">{result.completed ? "Session beendet" : "Vorzeitig beendet"}</p>
+        <p className="kw-label kw-label--accent">{kicker}</p>
         <h1 ref={head} tabIndex={-1} className="kw-player-end__title">
-          {result.completed ? "Geschafft" : "Gespeichert"}
+          {title}
         </h1>
-        <p className="kw-player-end__sub kw-dim">{result.title}</p>
+        <p className="kw-player-end__sub kw-dim">
+          {result.saved ? result.title : "Unter einer Minute geübt. Das kommt nicht in den Verlauf und zählt nicht für die Serie."}
+        </p>
 
         <dl className="kw-player-end__stats">
           <div>
-            <dt className="kw-label">{minutes ? "Minuten" : "Sekunden"}</dt>
-            <dd className="kw-player-end__stat">{big}</dd>
+            <dt className="kw-label">Minuten</dt>
+            <dd className="kw-player-end__stat">{formatClock(result.seconds)}</dd>
           </div>
           <div>
-            <dt className="kw-label">{result.exercises === 1 ? "Übung" : "Übungen"}</dt>
+            <dt className="kw-label">{partial ? `von ${result.planned} Übungen` : result.exercises === 1 ? "Übung" : "Übungen"}</dt>
             <dd className="kw-player-end__stat">{result.exercises}</dd>
           </div>
           <div>

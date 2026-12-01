@@ -42,6 +42,10 @@
   text-wrap: balance;
 }
 
+.kw-hist-stat__value--accent {
+  color: var(--accent);
+}
+
 .kw-hist-figs__line {
   color: var(--text-faint);
   font-size: var(--fs-xs);
@@ -138,7 +142,7 @@
 .kw-hist-cell.is-selected .kw-hist-cell__dot {
   box-shadow:
     0 0 0 1.5px var(--bg-2),
-    0 0 0 3px var(--warm);
+    0 0 0 3px var(--text);
 }
 
 .kw-hist-cell:focus-visible {
@@ -190,6 +194,17 @@
   flex-direction: column;
   gap: var(--s2);
   animation: kw-view-fade var(--dur-2) var(--ease) both;
+}
+
+.kw-hist-day__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  margin-inline: -10px;
+}
+
+.kw-hist-day__head > .kw-label {
+  text-align: center;
 }
 
 .kw-hist-day__list {

@@ -68,6 +68,9 @@ export function cam(view: View): Cam {
 
 export const viewOf = (c: Camera): View => ({ az: c.az, el: c.el ?? 12 });
 
+/** a colour between a and b (t = 0 is a, 1 is b) */
+const mixRgb = (a: Rgb, b: Rgb, t: number): string => rgb([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
+
 const rgb = (c: Rgb, f = 1) => `rgb(${Math.round(Math.max(0, Math.min(255, c[0] * f)))},${Math.round(Math.max(0, Math.min(255, c[1] * f)))},${Math.round(Math.max(0, Math.min(255, c[2] * f)))})`;
 
 /** convex hull of 2D points (flat array x0,y0,x1,y1,…), counter-clockwise */
@@ -242,7 +245,10 @@ export function fitStage(st: Stage, view: View, w: number, h: number, pad = 0.09
   }
   const bw = Math.max(0.2, u1 - u0);
   const bh = Math.max(0.2, v1 - v0);
-  const scale = Math.min((w * (1 - 2 * pad)) / bw, (h * (1 - 2 * pad)) / bh, Math.min(w, h) / 1.15);
+  // a lying figure is wide and flat: it gets nearly the whole width, so its legs and arms read from a distance
+  const flat = Math.min(1, Math.max(0, (bw / bh - 1.4) / 0.8));
+  const padX = pad * (1 - 0.7 * flat);
+  const scale = Math.min((w * (1 - 2 * padX)) / bw, (h * (1 - 2 * pad)) / bh, Math.min(w, h) / (1.15 - 0.2 * flat));
   return { scale, cx: w / 2 - ((u0 + u1) / 2) * scale, cy: h / 2 + ((v0 + v1) / 2) * scale + h * 0.01 };
 }
 
@@ -308,18 +314,23 @@ export function frame(st: Stage, seconds: number, view: View, fit: Fit, opts: { 
     else late.push(shape);
   }
 
-  // one soft shadow on the floor for the whole body
+  // one soft shadow on the floor for the whole body. Every part casts its own patch, all in one solid colour
+  // (the shadow tone laid over the mat), so where patches overlap nothing gets darker: no stripes, no ladders.
+  // Parts high above the floor cast nothing; the rest shrink with their height.
   {
+    const tone = mixRgb(pal.mat, pal.shadow, 0.2);
     for (const b of blobs) {
       const pts: number[] = [];
       for (const s of b.s) {
-        const k = Math.max(0.3, Math.min(1, 1 - (s.c[1] - s.r) / 0.9)) * 0.95;
+        const lift = s.c[1] - s.r;
+        if (lift > 0.75) continue;
+        const k = Math.max(0.45, Math.min(1, 1 - lift / 0.9)) * 0.95;
         for (let i = 0; i < SEG; i += 2) {
           const q = project([s.c[0] + COS[i] * s.r * k, 0, s.c[2] + SIN[i] * s.r * k], c, fit);
           pts.push(q[0], q[1]);
         }
       }
-      out.push({ k: "poly", pts: hull(pts), fill: rgb(pal.shadow), alpha: 0.2 });
+      if (pts.length >= 6) out.push({ k: "poly", pts: hull(pts), fill: tone, stroke: tone, lw: Math.max(1, fit.scale * 0.006) });
     }
   }
 

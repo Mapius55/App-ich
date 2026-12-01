@@ -5,12 +5,12 @@ import type { KeyboardEvent } from "react";
 import "../styles/history.css";
 import { byId, regionLabel, usedRegions } from "../data/index.ts";
 import { formatDuration, formatMinutes, fullDate, longDate, plural, shortDate, toDate, weekdayShort } from "../format.ts";
-import { heat, regionBalance, streak, totals, weekSummary } from "../logic/stats.ts";
+import { addDays, heat, regionBalance, streak, totals, weekSummary } from "../logic/stats.ts";
 import type { HeatDay } from "../logic/stats.ts";
 import { exercisePath, href } from "../router.ts";
 import { addHistory, removeHistory, useStore } from "../store.ts";
 import type { HistoryEntry, Region } from "../types.ts";
-import { Button } from "../ui/Button.tsx";
+import { Button, IconButton } from "../ui/Button.tsx";
 import { Tag } from "../ui/Chip.tsx";
 import { cx } from "../ui/cx.ts";
 import { Empty } from "../ui/Empty.tsx";
@@ -86,9 +86,10 @@ function Figures({ history, today }: { history: HistoryEntry[]; today: string })
   const week = useMemo(() => weekSummary(history, today), [history, today]);
   const all = useMemo(() => totals(history), [history]);
   const figures = [
-    { value: run, label: "Tage in Folge", warm: run > 0 },
-    { value: Math.round(week.seconds / 60), label: "Minuten diese Woche", warm: false },
-    { value: all.sessions, label: "Sessions gesamt", warm: false },
+    { value: run, label: run === 1 ? "Tag in Folge" : "Tage in Folge", accent: run > 0 },
+    // counted like the week on Heute: a short session is at least one minute
+    { value: minutesOf(week.seconds), label: "Minuten diese Woche", accent: false },
+    { value: all.sessions, label: "Sessions gesamt", accent: false },
   ];
   return (
     <div className="kw-hist-figs">
@@ -96,7 +97,7 @@ function Figures({ history, today }: { history: HistoryEntry[]; today: string })
         {figures.map((f) => (
           <div key={f.label} className="kw-hist-stat">
             <dt className="kw-label">{f.label}</dt>
-            <dd className={cx("kw-display kw-stat kw-hist-stat__value", f.warm && "kw-warm")}>{f.value}</dd>
+            <dd className={cx("kw-display kw-stat kw-hist-stat__value", f.accent && "kw-hist-stat__value--accent")}>{f.value}</dd>
           </div>
         ))}
       </dl>
@@ -146,6 +147,16 @@ function HeatMap({ history, today }: { history: HistoryEntry[]; today: string })
   };
 
   const dayEntries = selected ? history.filter((h) => h.day === selected) : [];
+
+  // the cells are small: step a day back or on from the chosen one with big buttons
+  const first = flat[0]?.day ?? today;
+  const stepDay = (by: -1 | 1) => {
+    if (!selected) return;
+    const next = addDays(selected, by);
+    if (next < first || next > today) return;
+    setSelected(next);
+    setCursor(next);
+  };
 
   return (
     <Section label="Die letzten 12 Wochen">
@@ -199,7 +210,11 @@ function HeatMap({ history, today }: { history: HistoryEntry[]; today: string })
           <p className="kw-hist-day__hint">Tippe auf einen Tag, um seine Sessions zu sehen.</p>
         ) : (
           <div key={selected} className="kw-hist-day__inner">
-            <p className="kw-label">{selected === today ? `Heute, ${fullDate(toDate(selected))}` : longDate(toDate(selected))}</p>
+            <div className="kw-hist-day__head">
+              <IconButton icon="back" label="Tag davor" disabled={selected <= first} onClick={() => stepDay(-1)} />
+              <p className="kw-label kw-grow">{selected === today ? `Heute, ${fullDate(toDate(selected))}` : longDate(toDate(selected))}</p>
+              <IconButton icon="forward" label="Tag danach" disabled={selected >= today} onClick={() => stepDay(1)} />
+            </div>
             {dayEntries.length === 0 ? (
               <p className="kw-hist-day__none">An diesem Tag nichts.</p>
             ) : (

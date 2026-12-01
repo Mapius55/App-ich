@@ -373,7 +373,7 @@
 }
 
 .kw-rt-edit__move .kw-iconbtn {
-  height: 40px;
+  height: var(--tap);
 }
 
 .kw-rt-edit > .kw-thumb {
@@ -401,25 +401,20 @@
   line-clamp: 2;
 }
 
-.kw-rt-edit__secs .kw-stepper__btn {
-  width: 36px;
-  height: 36px;
-  position: relative;
-}
-
-/* the touch area stays 44 px */
-.kw-rt-edit__secs .kw-stepper__btn::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
+.kw-rt-edit__secs {
+  gap: var(--s1);
 }
 
 .kw-rt-edit__secs .kw-stepper__value {
   min-width: 64px;
 }
 
-.kw-rt-edit__secs.is-idle {
-  opacity: 0.5;
+/* with "Gleichmässig" on: the real time, nothing to change here */
+.kw-rt-edit__fixed {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .kw-rt-edit > .kw-iconbtn {
