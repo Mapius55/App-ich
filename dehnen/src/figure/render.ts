@@ -323,7 +323,7 @@ export function frame(st: Stage, seconds: number, view: View, fit: Fit, opts: { 
       const pts: number[] = [];
       for (const s of b.s) {
         const lift = s.c[1] - s.r;
-        if (lift > 0.75) continue;
+        if (lift > 1.1) continue;
         const k = Math.max(0.45, Math.min(1, 1 - lift / 0.9)) * 0.95;
         for (let i = 0; i < SEG; i += 2) {
           const q = project([s.c[0] + COS[i] * s.r * k, 0, s.c[2] + SIN[i] * s.r * k], c, fit);

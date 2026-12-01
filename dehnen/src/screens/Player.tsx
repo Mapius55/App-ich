@@ -375,7 +375,6 @@ function Run({ plan }: { plan: SessionPlan }) {
   const isExercise = step.type === "exercise";
   const inStep = v.fraction * step.seconds;
   const final = isExercise && !v.paused && v.remaining > 0 && v.remaining <= FINAL_SECONDS;
-  const phase = v.paused ? "paused" : isExercise ? "work" : "between";
 
   // work: first how the movement goes (the last step of "So geht's"), then the short cues in turn.
   // Getting ready: the first step, cut to one short line.
@@ -403,7 +402,7 @@ function Run({ plan }: { plan: SessionPlan }) {
   const leaveWorth = leaveSum ? worthSaving(leaveSum) : false;
 
   return (
-    <div className={cx("kw-player", `kw-player--${phase}`, !isExercise && "kw-player--between", v.paused && "kw-player--paused")}>
+    <div className={cx("kw-player", isExercise ? "kw-player--work" : "kw-player--between", v.paused && "kw-player--paused")}>
       <header className="kw-player-top">
         <IconButton icon="close" label="Session beenden" onClick={requestClose} className="kw-player-close" />
         <span className="kw-player-of kw-num" aria-hidden="true">
@@ -452,7 +451,11 @@ function Run({ plan }: { plan: SessionPlan }) {
         </h1>
         {isExercise && e && <p className="kw-player-mode">{modeLabel(e)}</p>}
         {isExercise ? (
-          <div className="kw-player-sides">{target.side && <SidePills side={target.side} />}</div>
+          target.side && (
+            <div className="kw-player-sides">
+              <SidePills side={target.side} />
+            </div>
+          )
         ) : (
           target.side && (
             <p className="kw-player-bigside" aria-label={`Seite: ${SIDE_WORD[target.side]}`}>

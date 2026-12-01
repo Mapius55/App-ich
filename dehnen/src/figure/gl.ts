@@ -242,13 +242,18 @@ export function createGlFigure(canvas: HTMLCanvasElement | OffscreenCanvas): GlF
   } catch {
     gl = null;
   }
-  if (!gl) return null;
+  if (!gl || gl.isContextLost()) return null;
   const g = gl;
   let prog: WebGLProgram;
   try {
     prog = g.createProgram()!;
-    g.attachShader(prog, compile(g, g.VERTEX_SHADER, VS));
-    g.attachShader(prog, compile(g, g.FRAGMENT_SHADER, FS));
+    const vs = compile(g, g.VERTEX_SHADER, VS);
+    const fs = compile(g, g.FRAGMENT_SHADER, FS);
+    g.attachShader(prog, vs);
+    g.attachShader(prog, fs);
+    // marked for deletion now, freed together with the program
+    g.deleteShader(vs);
+    g.deleteShader(fs);
     g.bindAttribLocation(prog, 0, "aPos");
     g.bindAttribLocation(prog, 1, "aNor");
     g.bindAttribLocation(prog, 2, "iA");
@@ -442,6 +447,15 @@ export function createGlFigure(canvas: HTMLCanvasElement | OffscreenCanvas): GlF
       g.bindVertexArray(null);
     },
     dispose() {
+      g.deleteBuffer(sphereBuf);
+      g.deleteBuffer(coneBuf);
+      g.deleteBuffer(instBuf);
+      g.deleteBuffer(boxBuf);
+      g.deleteVertexArray(vao);
+      g.deleteProgram(prog);
+      // A canvas that stays on the page (the side switched, the same figure draws again) keeps its context:
+      // a context once lost cannot be had again, and the figure would fall back to the flat drawing.
+      if (typeof HTMLCanvasElement !== "undefined" && canvas instanceof HTMLCanvasElement && canvas.isConnected) return;
       try {
         (g.getExtension("WEBGL_lose_context") as { loseContext(): void } | null)?.loseContext();
       } catch {
