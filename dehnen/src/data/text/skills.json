@@ -1,0 +1,3589 @@
+[
+  {
+    "id": "sk-haengen",
+    "name": "Hängen an der Stange",
+    "alias": "Dead Hang / Active Hang",
+    "family": "sk-haengen",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill",
+      "einsteiger",
+      "praevention"
+    ],
+    "intro": "Der erste Schritt zum Klimmzug: Du hängst mit gestreckten Armen an der Stange und lernst, die Schultern aktiv nach unten zu ziehen. Weiter zur nächsten Stufe, wenn du 3 × 30 s aktiv hängen kannst.",
+    "steps": [
+      "Greif die Stange im Obergriff, etwas breiter als schulterbreit, und lass dich mit gestreckten Armen hängen, bis die Füsse frei sind.",
+      "Zieh die Schultern ein wenig von den Ohren weg nach unten, ohne die Arme zu beugen: Das ist der aktive Hang.",
+      "Halte den Körper ruhig und gestreckt, die Beine geschlossen, und atme gleichmässig weiter."
+    ],
+    "cues": [
+      "Schultern weg von den Ohren",
+      "Arme bleiben gestreckt",
+      "Ruhig hängen, nicht schwingen"
+    ],
+    "avoid": "Du hängst passiv mit hochgezogenen Schultern, sodass der Kopf zwischen den Armen versinkt.",
+    "feel": "In den Händen, den Unterarmen und seitlich am Rücken unter den Achseln",
+    "slalom": "Griffausdauer am Paddelschaft und Schultern, die auch unter Zug zentriert bleiben, sind genau das, was du aus dem Hängen ins Boot mitnimmst.",
+    "caution": "Stell die Füsse am Ende kontrolliert ab, statt dich fallen zu lassen, und hör bei stechendem Schulterschmerz auf.",
+    "motion": "Horizontal bar at about 2.2 m. START: standing under the bar, arms reaching up, hands on the bar in an overhand grip slightly wider than the shoulders. END (hold): the knees bend slightly so the feet leave the floor (feet about 10 cm above the floor, legs together, slightly in front); arms fully straight; first the shoulders are shrugged up to the ears (passive hang), then over about 1 s they pull down away from the ears by a few centimetres while the elbows stay straight (active hang); the body hangs vertical and still. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-schulterblatt-zug",
+    "name": "Schulterblatt-Züge im Hang",
+    "alias": "Scapular Pull-up",
+    "family": "sk-haengen",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "bws_rotation",
+      "unterarm_handgelenk"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill",
+      "einsteiger",
+      "praevention"
+    ],
+    "intro": "Aus dem Hang ziehst du nur mit den Schulterblättern, die Arme bleiben gestreckt: So beginnt jede saubere Zugbewegung. Weiter zur nächsten Stufe, wenn du 3 × 10 mit je 3 s Halten oben schaffst.",
+    "steps": [
+      "Häng dich im Obergriff an die Stange, die Arme gestreckt, die Schultern locker oben.",
+      "Zieh die Schulterblätter nach unten und leicht zusammen, sodass der Körper ein paar Zentimeter steigt; die Ellbogen bleiben gestreckt.",
+      "Halte oben drei Sekunden und lass die Schultern langsam wieder nach oben gleiten."
+    ],
+    "cues": [
+      "Ellbogen bleiben gestreckt",
+      "Brust leicht zur Stange",
+      "Oben drei Sekunden halten"
+    ],
+    "avoid": "Du beugst die Arme ein wenig und machst einen Mini-Klimmzug statt einer reinen Schulterblattbewegung.",
+    "feel": "Zwischen und unter den Schulterblättern und seitlich am Rücken",
+    "slalom": "Erst die Schulterblätter fixieren, dann ziehen: Diese Reihenfolge schützt die Schulter beim kräftigen Ziehschlag und beim weiten Bogenschlag.",
+    "motion": "Bar at 2.2 m. START: passive hang, overhand grip slightly wider than the shoulders, arms straight, shoulders shrugged up to the ears, knees slightly bent so the feet are off the floor. CYCLE of 5 s: 0 to 1 s the shoulder blades pull down and back and the whole body rises about 5 cm with straight elbows, the chest lifts slightly toward the bar; 1 to 4 s hold; 4 to 5 s the shoulders glide back up into the passive hang. Elbows never bend, no swinging."
+  },
+  {
+    "id": "sk-bogenhang",
+    "name": "Bogenhang an der Stange",
+    "alias": "Arch Hang",
+    "family": "sk-haengen",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "bws_rotation",
+      "unterarm_handgelenk"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill",
+      "praevention"
+    ],
+    "intro": "Aus dem aktiven Hang hebst du die Brust zur Stange und gehst in einen leichten Bogen, die Arme bleiben gestreckt: Das kräftigt den oberen Rücken für den ersten Klimmzug. Weiter zur nächsten Stufe, wenn du 3 × 15 s sauber hältst.",
+    "steps": [
+      "Häng dich im Obergriff an die Stange und zieh die Schultern nach unten in den aktiven Hang.",
+      "Zieh die Schulterblätter weiter zusammen und heb die Brust Richtung Stange, der Oberkörper neigt sich leicht nach hinten.",
+      "Die Arme bleiben gestreckt, der Blick geht schräg nach oben zur Stange; halte die Stellung ruhig."
+    ],
+    "cues": [
+      "Brust zur Stange heben",
+      "Ellbogen gestreckt lassen",
+      "Schultern bleiben tief"
+    ],
+    "avoid": "Du machst nur im unteren Rücken ein Hohlkreuz, statt die Brust über die Schulterblätter zu heben.",
+    "feel": "Im oberen und mittleren Rücken, hinten an den Schultern und in den Unterarmen",
+    "slalom": "Ein kräftiger oberer Rücken hält dich im Boot aufrecht und gibt dem Zug am Ende des Schlags eine stabile Basis.",
+    "caution": "Halte den Bogen klein, wenn der untere Rücken drückt.",
+    "motion": "Bar at 2.2 m. START: active hang, overhand grip slightly wider than the shoulders, arms straight, feet off the floor with the knees slightly bent. END (hold): the shoulder blades squeeze down and together, the chest lifts up and forward toward the bar, the upper back arches so the torso leans back about 20 degrees from vertical, legs together slightly in front; elbows remain straight; the head looks diagonally up at the bar. In between: the arch builds in about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-klimmzug-fuesse",
+    "name": "Klimmzug mit Fusshilfe",
+    "alias": "Feet-assisted Pull-up",
+    "family": "sk-haengen",
+    "variant": "Stufe 4",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange",
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Ein Stuhl unter der Stange trägt einen Teil deines Gewichts, so übst du die ganze Bewegung des Klimmzugs. Weiter zur nächsten Stufe, wenn du 3 × 8 mit wenig Hilfe aus den Beinen schaffst.",
+    "steps": [
+      "Stell einen stabilen Stuhl knapp hinter die Stange, greif im Obergriff und stell die Fussspitzen bei gestreckten Armen auf die Sitzfläche.",
+      "Zieh zuerst die Schultern nach unten, dann zieh dich hoch, bis das Kinn über der Stange ist; die Beine helfen nur so viel wie nötig.",
+      "Senk dich in zwei Sekunden ab, bis die Arme wieder ganz gestreckt sind."
+    ],
+    "cues": [
+      "Arme ziehen, Beine helfen nur",
+      "Kinn über die Stange",
+      "Unten ganz strecken"
+    ],
+    "avoid": "Du drückst dich hauptsächlich mit den Beinen hoch, sodass die Arme kaum arbeiten.",
+    "feel": "Seitlich am Rücken, vorne an den Oberarmen und in den Unterarmen",
+    "slalom": "Der Klimmzug trainiert den Lat, den grössten Zugmuskel des Paddelschlags; mit Fusshilfe baust du diese Kraft sauber auf.",
+    "motion": "Bar at 2.2 m, a chair (seat about 45 cm high) just behind the mannequin under the bar. START: hanging with straight arms, overhand grip slightly wider than the shoulders, the toes of both feet resting on the chair seat behind, knees bent about 90 degrees. CYCLE of 4 s: 0 to 2 s the shoulders pull down, then the elbows bend down and back toward the ribs until the chin is just above the bar while the legs push lightly on the chair; 2 to 4 s lower back to straight arms. Torso stays nearly vertical, the feet stay on the chair."
+  },
+  {
+    "id": "sk-klimmzug-negativ",
+    "name": "Negativer Klimmzug",
+    "alias": "Negative Pull-up",
+    "family": "sk-haengen",
+    "variant": "Stufe 5",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange",
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Du startest oben mit dem Kinn über der Stange und senkst dich so langsam wie möglich ab: Die Negative baut die Kraft für den ersten freien Klimmzug. Weiter zur nächsten Stufe, wenn du 3 × 5 Negative mit je mindestens 5 s Absenken schaffst; mit der Zeit dehnst du sie auf 10 s aus.",
+    "steps": [
+      "Steig auf einen Stuhl unter der Stange, greif im Obergriff und komm mit einem kleinen, kontrollierten Hüpfer in die obere Stellung, das Kinn über der Stange.",
+      "Halte die Ellbogen nah am Körper und senk dich langsam und gleichmässig ab, bis die Arme ganz gestreckt sind.",
+      "Stell die Füsse wieder auf den Stuhl und steig für die nächste Wiederholung neu ein."
+    ],
+    "cues": [
+      "Langsam und gleichmässig sinken",
+      "Bis die Arme ganz gestreckt sind",
+      "Oben neu einsteigen"
+    ],
+    "avoid": "Du hältst oben gut, fällst aber im letzten Drittel plötzlich in die gestreckten Arme.",
+    "feel": "Kräftig seitlich am Rücken und in den Oberarmen, vor allem in der zweiten Hälfte",
+    "slalom": "Bremsende Kraft in Lat und Bizeps schützt die Schulter, wenn das Wasser am Blatt plötzlich stärker zieht als geplant.",
+    "caution": "Negative machen starken Muskelkater: Beginne mit wenigen Wiederholungen und gönn den Ellbogen bei Schmerz Pause.",
+    "motion": "Bar at 2.2 m, a chair about 30 cm behind the bar line. START: standing on the chair, hands on the bar overhand slightly wider than the shoulders; a small controlled hop brings the body to the top position: chin just above the bar, elbows fully bent close to the ribs, legs together hanging slightly in front of the chair. CYCLE of 5 s: 0 to 4.5 s the body lowers slowly and evenly until the arms are fully straight, shoulders stay down; 4.5 to 5 s the feet step back onto the chair. Body stays vertical, no swing."
+  },
+  {
+    "id": "sk-klimmzug",
+    "name": "Klimmzug",
+    "alias": "Pull-up",
+    "family": "sk-haengen",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Der volle Klimmzug im Obergriff aus dem ganz gestreckten Hang, ohne Schwung. Ziel sind 3 × 8 saubere Wiederholungen; danach kannst du den Klimmzug Brust zur Stange und den Muscle-up angehen.",
+    "steps": [
+      "Häng dich im Obergriff, etwas breiter als schulterbreit, an die Stange, die Beine geschlossen, der Körper leicht gespannt.",
+      "Zieh die Schultern nach unten und zieh dich hoch, bis das Kinn klar über der Stange ist und die Brust Richtung Stange kommt.",
+      "Senk dich in zwei Sekunden kontrolliert ab, bis die Arme ganz gestreckt sind."
+    ],
+    "cues": [
+      "Ohne Schwung ziehen",
+      "Kinn klar über die Stange",
+      "Unten ganz strecken"
+    ],
+    "avoid": "Du machst halbe Wiederholungen, streckst unten die Arme nicht ganz oder reckst das Kinn nach vorne über die Stange.",
+    "feel": "Seitlich am Rücken, vorne an den Oberarmen, im oberen Rücken und in den Unterarmen",
+    "slalom": "Ein kräftiger Lat zieht das Boot am Paddel vorbei, ob beim Sprint zum nächsten Tor oder beim Ziehschlag in ein Aufwärtstor.",
+    "caution": "Steigere die Wiederholungen langsam: Zu viel Zugvolumen auf einmal reizt leicht die Ellbogen, gerade neben dem Paddeltraining.",
+    "motion": "Bar at 2.2 m. START: active hang, overhand grip slightly wider than the shoulders, arms straight, legs straight and together (knees bent only as much as needed to clear the floor), body slightly hollow. CYCLE of 4 s: 0 to 1.5 s the shoulders pull down and the elbows drive down and back toward the ribs until the chin is clearly above the bar and the chest approaches it; 1.5 to 4 s lower under control to fully straight arms. No swing, no kick, legs stay still."
+  },
+  {
+    "id": "sk-beugehang",
+    "name": "Beugehang im Untergriff",
+    "alias": "Flexed-arm Hang",
+    "family": "sk-beugehang",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange",
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Du hältst dich im Untergriff mit ganz gebeugten Armen und dem Kinn über der Stange: der Einstieg in den Untergriff-Klimmzug. Hängen und Schulterblatt-Züge aus der Klimmzug-Reihe sind die Vorstufen. Weiter zur nächsten Stufe, wenn du 3 × 20 s halten kannst.",
+    "steps": [
+      "Stell einen Stuhl unter die Stange und greif sie schulterbreit im Untergriff, die Handflächen zeigen zu dir.",
+      "Komm mit einem kleinen, kontrollierten Hüpfer nach oben, bis das Kinn über der Stange und die Brust nahe an der Stange ist.",
+      "Halte die Ellbogen eng am Körper und die Schultern tief; am Ende senkst du dich langsam ab und steigst auf den Stuhl."
+    ],
+    "cues": [
+      "Kinn über der Stange halten",
+      "Ellbogen eng am Körper",
+      "Handgelenke gerade"
+    ],
+    "avoid": "Du legst das Kinn auf der Stange ab oder kippst den Kopf in den Nacken, statt mit den Armen zu halten.",
+    "feel": "Vorne an den Oberarmen, seitlich am Rücken und in den Unterarmen",
+    "slalom": "Der Bizeps arbeitet bei jedem Zugschlag mit und stabilisiert den Ellbogen, wenn das Blatt hart im Wasser steht.",
+    "motion": "Bar at 2.2 m, a chair slightly behind the bar line. START: standing on the chair, hands on the bar in an underhand grip (palms toward the face), shoulder-width; a small controlled hop to the top. END (hold): chin above the bar, elbows fully bent pointing down close to the ribs, chest close to the bar, legs together hanging straight down, feet clear of the chair. At the end of the set the body lowers slowly to straight arms and the feet step back onto the chair. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-untergriff-fuesse",
+    "name": "Untergriff-Klimmzug mit Fusshilfe",
+    "alias": "Feet-assisted Chin-up",
+    "family": "sk-beugehang",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange",
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Ganze Klimmzüge im Untergriff, bei denen die Füsse auf einem Stuhl mithelfen. Weiter zur nächsten Stufe, wenn du 3 × 8 mit wenig Hilfe aus den Beinen schaffst.",
+    "steps": [
+      "Stell einen stabilen Stuhl knapp hinter die Stange, greif schulterbreit im Untergriff und stell die Fussspitzen bei gestreckten Armen auf die Sitzfläche.",
+      "Zieh die Schultern nach unten und die Ellbogen zu den Rippen, bis das Kinn über der Stange ist; die Beine helfen nur so viel wie nötig.",
+      "Senk dich in zwei Sekunden ab, bis die Arme ganz gestreckt sind."
+    ],
+    "cues": [
+      "Ellbogen zu den Rippen ziehen",
+      "Beine helfen nur wenig",
+      "Unten ganz strecken"
+    ],
+    "avoid": "Die Handgelenke knicken nach hinten ab, statt gerade in Verlängerung der Unterarme zu bleiben.",
+    "feel": "Vorne an den Oberarmen, seitlich am Rücken und in den Unterarmen",
+    "slalom": "Bizeps und Lat zusammen geben dir die Zugkraft für kurze, harte Korrekturschläge nahe am Boot.",
+    "motion": "Bar at 2.2 m, a chair (seat about 45 cm) just behind the mannequin. START: hanging with straight arms, underhand grip shoulder-width (palms toward the face), toes of both feet on the chair seat behind, knees bent about 90 degrees. CYCLE of 4 s: 0 to 2 s the shoulders pull down and the elbows bend down in front of the ribs until the chin is just above the bar, the legs push lightly; 2 to 4 s lower to straight arms. Torso nearly vertical, wrists straight."
+  },
+  {
+    "id": "sk-untergriff-negativ",
+    "name": "Negativer Untergriff-Klimmzug",
+    "alias": "Negative Chin-up",
+    "family": "sk-beugehang",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange",
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Aus der oberen Stellung im Untergriff senkst du dich so langsam wie möglich bis in die gestreckten Arme ab. Weiter zur nächsten Stufe, wenn du 3 × 5 Negative mit je mindestens 5 s schaffst; später gehst du auf 10 s.",
+    "steps": [
+      "Steig auf den Stuhl, greif schulterbreit im Untergriff und komm mit einem kleinen, kontrollierten Hüpfer in die obere Stellung.",
+      "Senk dich gleichmässig ab, die Ellbogen bleiben vor dem Körper, bis die Arme ganz gestreckt sind.",
+      "Stell die Füsse auf den Stuhl und steig neu ein."
+    ],
+    "cues": [
+      "Gleichmässig sinken",
+      "Unten nicht fallen lassen",
+      "Oben neu einsteigen"
+    ],
+    "avoid": "Du sinkst die erste Hälfte langsam und lässt dich dann in die gestreckten Arme fallen.",
+    "feel": "Vorne an den Oberarmen und seitlich am Rücken",
+    "slalom": "Bremsende Kraft im Bizeps schützt den Ellbogen, wenn das Paddel in einer Walze plötzlich hängen bleibt.",
+    "caution": "Der Untergriff belastet die Bizepssehne mehr: Steigere die Anzahl langsam und hör bei Schmerz in der Ellenbeuge auf.",
+    "motion": "Bar at 2.2 m, a chair about 30 cm behind the bar line. START: a small controlled hop from the chair to the top position: underhand grip shoulder-width, chin above the bar, elbows fully bent in front of the ribs, legs together hanging slightly in front of the chair. CYCLE of 5 s: 0 to 4.5 s lower slowly and evenly to fully straight arms; 4.5 to 5 s the feet step back onto the chair. No swing."
+  },
+  {
+    "id": "sk-untergriff",
+    "name": "Klimmzug im Untergriff",
+    "alias": "Chin-up",
+    "family": "sk-beugehang",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Der freie Klimmzug im Untergriff, für viele der erste ganze Klimmzug. Ziel sind 3 × 8 saubere Wiederholungen aus dem gestreckten Hang.",
+    "steps": [
+      "Häng dich schulterbreit im Untergriff an die Stange, die Arme gestreckt, die Beine geschlossen.",
+      "Zieh die Schultern nach unten und dich hoch, bis das Kinn über der Stange ist, die Ellbogen zeigen nach unten.",
+      "Senk dich kontrolliert ab, bis die Arme ganz gestreckt sind."
+    ],
+    "cues": [
+      "Aus dem gestreckten Hang",
+      "Kinn über die Stange",
+      "Ohne Schwung"
+    ],
+    "avoid": "Du schwingst mit den Beinen Schwung, statt sauber aus den Armen zu ziehen.",
+    "feel": "Vorne an den Oberarmen, seitlich am Rücken und in den Unterarmen",
+    "slalom": "Zugkraft in Lat und Bizeps steckt in jedem Vorwärtsschlag und in jedem Ziehschlag zur Seite.",
+    "caution": "Der Untergriff belastet Bizepssehne und Ellbogen stärker: Erhöhe die Wiederholungen schrittweise.",
+    "motion": "Bar at 2.2 m. START: active hang, underhand grip shoulder-width, arms straight, legs together (knees bent only enough to clear the floor). CYCLE of 4 s: 0 to 1.5 s the shoulders pull down and the elbows bend down in front of the ribs until the chin is above the bar; 1.5 to 4 s lower to fully straight arms. No swing, wrists straight."
+  },
+  {
+    "id": "sk-dip-stuetz",
+    "name": "Stütz am Barren",
+    "alias": "Parallel Bar Support Hold",
+    "family": "sk-dip-stuetz",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "brust",
+      "schulter_lat",
+      "rumpf"
+    ],
+    "equipment": [
+      "barren"
+    ],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill",
+      "einsteiger"
+    ],
+    "intro": "Du stützt dich mit gestreckten Armen auf den Barren und drückst die Schultern nach unten: die Grundstellung für Dips und den L-Sitz. Weiter zur nächsten Stufe, wenn du 3 × 30 s ruhig halten kannst, später bis 60 s.",
+    "steps": [
+      "Stell dich zwischen die Holme und greif sie neben der Hüfte, die Daumen zeigen nach vorne.",
+      "Drück dich mit gestreckten Armen hoch und beug die Knie, sodass die Füsse hinter dir frei sind.",
+      "Schieb die Schultern weg von den Ohren, mach den Hals lang und halte den Körper gerade und ruhig."
+    ],
+    "cues": [
+      "Langer Hals, Schultern tief",
+      "Ellbogen ganz gestreckt",
+      "Körper ruhig und gerade"
+    ],
+    "avoid": "Die Schultern sacken zu den Ohren hoch und die Ellbogen sind nicht ganz gestreckt.",
+    "feel": "Hinten an den Oberarmen, unter den Achseln und vorne an den Schultern",
+    "slalom": "Die Schulter lernt, Druck nach unten stabil abzufangen wie bei einer flachen Stütze, und du stützt dich beim Ein- und Aussteigen sicherer ab.",
+    "motion": "Parallel bars at hip height, about 50 cm apart. START: standing between the bars, facing along them, hands on the bars beside the hips, thumbs forward. END (hold): the arms press fully straight, the knees bend about 90 degrees so the feet lift behind the body; shoulders pushed down away from the ears (long neck), torso vertical with a slight hollow. In between: press up in about 1 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-dip-negativ",
+    "name": "Negativer Dip",
+    "alias": "Negative Dip",
+    "family": "sk-dip-stuetz",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "brust",
+      "schulter_lat"
+    ],
+    "equipment": [
+      "barren"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Aus dem Stütz senkst du dich langsam in die tiefe Dip-Stellung und steigst unten aus: So lernt die Schulter die Bewegung, bevor sie hochdrücken muss. Weiter zur nächsten Stufe, wenn du 3 × 5 mit je 5 s Absenken schaffst.",
+    "steps": [
+      "Drück dich in den Stütz am Barren, die Arme gestreckt, die Schultern tief, die Knie gebeugt.",
+      "Beug die Arme langsam, die Ellbogen zeigen nach hinten, der Oberkörper neigt sich leicht nach vorne.",
+      "Sinke, bis die Schultern knapp unter den Ellbogen sind oder bis es vorne in der Schulter zieht, dann stell die Füsse ab und steig neu ein."
+    ],
+    "cues": [
+      "Langsam sinken",
+      "Ellbogen zeigen nach hinten",
+      "Nur so tief wie angenehm"
+    ],
+    "avoid": "Du sinkst ungebremst in die tiefste Stellung und die Schultern rollen nach vorne.",
+    "feel": "Hinten an den Oberarmen, in der unteren Brust und vorne an den Schultern",
+    "slalom": "Kontrolliertes Nachgeben unter Last schützt die Schulter vorne, genau dort, wo sie bei harten Stützen verletzlich ist.",
+    "caution": "Die Vorderseite der Schulter ist der Schwachpunkt: Geh nur so tief, wie es schmerzfrei ist, und hör bei Schmerz vorne in der Schulter auf.",
+    "motion": "Parallel bars at hip height, 50 cm apart. START: support on the bars with straight arms, knees bent about 90 degrees, feet behind and off the floor, shoulders down. CYCLE of 5 s: 0 to 4 s the elbows bend straight backward and the body lowers slowly, torso leaning about 15 degrees forward, until the shoulders are just below elbow height (upper arms about horizontal); 4 to 5 s the feet touch down behind and the mannequin presses back up into the start. Shoulders stay down, elbows do not flare."
+  },
+  {
+    "id": "sk-dip-fuesse",
+    "name": "Dip mit Fusshilfe am Barren",
+    "alias": "Feet-assisted Dip",
+    "family": "sk-dip-stuetz",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "brust",
+      "schulter_lat"
+    ],
+    "equipment": [
+      "barren"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Ganze Dips, bei denen die Fussspitzen hinter dir am Boden leicht mithelfen: Du übst das Hochdrücken mit so wenig Beinhilfe wie möglich. Weiter zur nächsten Stufe, wenn du 3 × 8 mit kaum spürbarer Beinhilfe schaffst.",
+    "steps": [
+      "Geh in den Stütz am Barren und stell die Fussspitzen hinter dir auf den Boden, die Knie gebeugt.",
+      "Senk dich ab, bis die Oberarme etwa waagrecht sind, die Ellbogen zeigen nach hinten.",
+      "Drück dich bis zum vollen Durchstrecken hoch, die Beine helfen nur so viel wie nötig."
+    ],
+    "cues": [
+      "Arme drücken, Beine helfen nur",
+      "Oben ganz durchstrecken",
+      "Schultern bleiben tief"
+    ],
+    "avoid": "Du drückst dich mit den Beinen hoch und die Arme gehen nur mit.",
+    "feel": "Hinten an den Oberarmen, in der unteren Brust und vorne an den Schultern",
+    "slalom": "Der Trizeps streckt den Druckarm beim Vorwärtsschlag, hier baust du ihn mit voller Bewegung auf.",
+    "caution": "Geh nur so tief, wie die Schulter vorne schmerzfrei bleibt.",
+    "motion": "Parallel bars at hip height, 50 cm apart. START: support with straight arms, knees bent, toes lightly on the floor behind the body. CYCLE of 4 s: 0 to 2 s lower until the upper arms are about horizontal, elbows backward, torso leaning about 15 degrees forward, the knees bend further while the toes stay on the floor; 2 to 4 s press up to fully straight arms with only light help from the legs."
+  },
+  {
+    "id": "sk-dip",
+    "name": "Dip am Barren",
+    "alias": "Parallel Bar Dip",
+    "family": "sk-dip-stuetz",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "brust",
+      "schulter_lat"
+    ],
+    "equipment": [
+      "barren"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Der freie Dip: aus dem Stütz tief absenken und bis zum vollen Durchstrecken hochdrücken. Ziel sind 3 × 8 saubere Wiederholungen; 10 bis 15 sind die Basis für den Muscle-up.",
+    "steps": [
+      "Geh in den Stütz am Barren, die Knie gebeugt, die Füsse frei, die Schultern tief.",
+      "Senk dich mit leicht nach vorne geneigtem Oberkörper ab, bis die Schultern knapp unter den Ellbogen sind.",
+      "Drück dich bis zum vollen Durchstrecken hoch und schieb oben die Schultern nach unten."
+    ],
+    "cues": [
+      "Ellbogen zeigen nach hinten",
+      "Oben ganz durchstrecken",
+      "Schultern weg von den Ohren"
+    ],
+    "avoid": "Die Schultern rollen unten nach vorne und die Ellbogen gehen weit nach aussen.",
+    "feel": "Hinten an den Oberarmen, in der unteren Brust und vorne an den Schultern",
+    "slalom": "Ein starker Trizeps und eine stabile Schulter im Druck geben dem oberen Arm beim Vorwärtsschlag einen festen Hebel.",
+    "caution": "Bei Schmerz vorne in der Schulter gehst du weniger tief oder zurück zur Fusshilfe.",
+    "motion": "Parallel bars at hip height, 50 cm apart. START: support with straight arms, knees bent about 90 degrees with the feet behind and off the floor, shoulders down. CYCLE of 4 s: 0 to 2 s the elbows bend straight backward, torso leans about 15 degrees forward, until the shoulders are just below the elbows; 2 to 4 s press up to full lockout and push the shoulders down. Elbows do not flare, legs stay still."
+  },
+  {
+    "id": "sk-pistol-gehalten",
+    "name": "Pistol mit Halt am Türrahmen",
+    "alias": "Assisted Pistol Squat",
+    "family": "sk-pistol-gehalten",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "quadrizeps",
+      "gesaess_rotatoren",
+      "huefte_seitlich",
+      "waden_sprunggelenk"
+    ],
+    "equipment": [
+      "wand"
+    ],
+    "unilateral": true,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill",
+      "praevention"
+    ],
+    "intro": "Einbeinige Kniebeuge bis ganz unten, die Hände halten sich leicht am Türrahmen. Die Vorstufen Kniebeuge, Bulgarischer Split Squat und Einbeinig zum Stuhl absitzen findest du unter Kräftigen. Weiter zur nächsten Stufe, wenn du 3 × 5 pro Bein nur mit Fingerspitzen-Halt schaffst.",
+    "steps": [
+      "Stell dich auf dem linken Bein in einen Türrahmen und halte dich mit beiden Händen seitlich am Rahmen, das rechte Bein gestreckt leicht vor dir.",
+      "Senk dich auf dem linken Bein langsam ab, bis das Gesäss nahe an der Ferse ist; das rechte Bein schwebt gestreckt nach vorne.",
+      "Drück dich über die ganze linke Fusssohle wieder hoch, die Hände helfen nur so viel wie nötig."
+    ],
+    "cues": [
+      "Linke Ferse bleibt am Boden",
+      "Knie zeigt über die Zehen",
+      "Hände helfen nur wenig"
+    ],
+    "avoid": "Das linke Knie fällt nach innen oder die Ferse hebt ab, weil das Sprunggelenk zu wenig beweglich ist.",
+    "feel": "Vorne am linken Oberschenkel, im linken Gesäss und aussen an der linken Hüfte",
+    "slalom": "Die seitliche Hüfte lernt, Becken und Knie auf einem Bein zu halten, das stabilisiert dich beim Kanten und beim Ein- und Aussteigen am rutschigen Ufer.",
+    "caution": "Bei Knieschmerz gehst du weniger tief und klärst es ab, bevor du weitermachst.",
+    "motion": "A door frame: two vertical surfaces at shoulder width on both sides of the mannequin. START: standing on the LEFT leg in the middle of the door frame, both hands holding the frame at chest height, the right leg straight and lifted about 20 cm in front. CYCLE of 5 s: 0 to 2.5 s the left knee and hip bend until the buttocks are close to the left heel, the left heel stays flat, the left knee travels forward over the toes, torso leans forward about 40 degrees, the right leg extends straight forward off the floor; the hands slide down the frame lightly; 2.5 to 5 s stand back up on the left leg. The right foot never touches the floor."
+  },
+  {
+    "id": "sk-pistol-stufe",
+    "name": "Pistol zur tiefen Stufe",
+    "alias": "Low Box Pistol Squat",
+    "family": "sk-pistol-gehalten",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "quadrizeps",
+      "gesaess_rotatoren",
+      "huefte_seitlich",
+      "waden_sprunggelenk"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": true,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Du sitzt einbeinig auf eine Stufe auf Schienbeinhöhe ab und stehst ohne Schwung auf, deutlich tiefer als beim Absitzen zum Stuhl. Weiter zur nächsten Stufe, wenn du 3 × 5 pro Bein auf der tiefen Stufe schaffst.",
+    "steps": [
+      "Stell dich mit dem Rücken zu einer stabilen Stufe auf Schienbeinhöhe, das Gewicht auf dem linken Bein, die Arme nach vorne gestreckt.",
+      "Senk dich auf dem linken Bein kontrolliert ab, das rechte Bein schwebt gestreckt nach vorne, bis das Gesäss die Stufe berührt.",
+      "Halte kurz, ohne dich abzusetzen, und steh ohne Schaukeln auf dem linken Bein wieder auf."
+    ],
+    "cues": [
+      "Weich absitzen, nicht plumpsen",
+      "Arme nach vorne als Gegengewicht",
+      "Ohne Schaukeln aufstehen"
+    ],
+    "avoid": "Du lässt dich im letzten Stück auf die Stufe fallen und schaukelst dich mit dem Oberkörper hoch.",
+    "feel": "Vorne am linken Oberschenkel, im linken Gesäss und aussen an der linken Hüfte",
+    "slalom": "Kraft tief im einbeinigen Stand stabilisiert Knie und Hüfte beim Tragen des Boots über Steine und beim Einsteigen aus der Hocke.",
+    "caution": "Die Stufe darf nicht rutschen; bei Knieschmerz nimmst du wieder eine höhere.",
+    "motion": "A low stable box or step (about 25 cm, mid-shin height) behind the mannequin. START: standing on the LEFT leg about 20 cm in front of the box, arms straight forward at shoulder height, right leg straight and slightly lifted in front. CYCLE of 5 s: 0 to 2.5 s the left knee and hip bend, the torso leans forward, the right leg extends straight forward almost parallel to the floor, until the buttocks touch the box; 2.5 to 3 s brief pause touching lightly; 3 to 5 s stand back up on the left leg without rocking. The left heel stays flat, the right foot never touches the floor."
+  },
+  {
+    "id": "sk-pistol-negativ",
+    "name": "Pistol nur absenken",
+    "alias": "Pistol Squat Negative",
+    "family": "sk-pistol-gehalten",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "quadrizeps",
+      "gesaess_rotatoren",
+      "huefte_seitlich",
+      "waden_sprunggelenk"
+    ],
+    "equipment": [],
+    "unilateral": true,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Du senkst dich frei auf einem Bein bis ganz unten ab und stehst dann beidbeinig auf: So lernst du die tiefste Stellung ohne Stütze. Weiter zum Ziel, wenn du 3 × 5 pro Bein langsam und ohne Umkippen schaffst.",
+    "steps": [
+      "Stell dich auf das linke Bein, das rechte Bein gestreckt leicht vor dir, die Arme nach vorne.",
+      "Senk dich in vier Sekunden auf dem linken Bein bis ganz nach unten ab, die Ferse bleibt am Boden.",
+      "Stell unten den rechten Fuss neben den linken und steh auf beiden Beinen auf."
+    ],
+    "cues": [
+      "Vier Sekunden absenken",
+      "Arme weit nach vorne",
+      "Ferse bleibt am Boden"
+    ],
+    "avoid": "Du kippst im unteren Drittel nach hinten weg, weil die Arme nicht als Gegengewicht nach vorne reichen.",
+    "feel": "Vorne am linken Oberschenkel, im linken Gesäss und an der linken Wade",
+    "slalom": "Bremsende Kraft auf einem Bein schützt das Knie bei jedem Schritt bergab mit dem Boot auf der Schulter.",
+    "caution": "Übe am Anfang mit einer weichen Unterlage hinter dir, falls du nach hinten kippst.",
+    "motion": "Open floor. START: standing on the LEFT leg, the right leg straight and lifted about 20 cm in front, arms straight forward at shoulder height. CYCLE of 5 s: 0 to 4 s the left knee and hip bend slowly until the buttocks reach the left heel, left heel flat, torso leaning forward about 45 degrees, the right leg straight forward off the floor, arms reaching forward; 4 to 5 s the right foot sets down beside the left and the mannequin stands up on both legs, then shifts back onto the left leg."
+  },
+  {
+    "id": "sk-pistol",
+    "name": "Pistol Squat frei",
+    "alias": "Pistol Squat",
+    "family": "sk-pistol-gehalten",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "quadrizeps",
+      "gesaess_rotatoren",
+      "huefte_seitlich",
+      "waden_sprunggelenk"
+    ],
+    "equipment": [],
+    "unilateral": true,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Die freie einbeinige Kniebeuge, ab ganz unten wieder hoch ohne Stütze und ohne Schwung. Ziel ist zuerst eine saubere Wiederholung pro Bein, danach baust du auf 3 × 5 auf.",
+    "steps": [
+      "Stell dich auf das linke Bein, das rechte Bein gestreckt vor dir, die Arme nach vorne.",
+      "Senk dich langsam ab, bis das Gesäss nahe an der linken Ferse ist; das rechte Bein bleibt in der Luft.",
+      "Drück dich ohne Wippen über die ganze linke Fusssohle wieder in den Stand."
+    ],
+    "cues": [
+      "Unten nicht wippen",
+      "Knie über den Zehen",
+      "Becken bleibt waagrecht"
+    ],
+    "avoid": "Du federst unten aus der tiefsten Stellung heraus, statt kontrolliert hochzudrücken.",
+    "feel": "Vorne am linken Oberschenkel, im linken Gesäss, aussen an der linken Hüfte und im Bauch",
+    "slalom": "Eine stabile Hüftachse auf einem Bein überträgt sich auf die Beckenkontrolle im Boot, die Pistol selbst ist eher eine Kraftprobe.",
+    "caution": "Bei Knieschmerz gehst du zurück zur Stufe und klärst es ab.",
+    "motion": "Open floor. START: standing on the LEFT leg, the right leg straight and lifted about 20 cm in front, arms straight forward at shoulder height. CYCLE of 5 s: 0 to 2.5 s the left knee and hip bend until the buttocks are close to the left heel, left heel flat, left knee over the toes, torso leaning forward about 45 degrees, the right leg straight forward off the floor; 2.5 to 5 s stand back up on the left leg without bouncing. The right foot never touches the floor."
+  },
+  {
+    "id": "sk-rudern-gurt",
+    "name": "Rudern im Stand am Gurt",
+    "alias": "Vertical Row",
+    "family": "sk-rudern-gurt",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "bws_rotation",
+      "unterarm_handgelenk"
+    ],
+    "equipment": [
+      "band"
+    ],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill",
+      "einsteiger",
+      "praevention"
+    ],
+    "intro": "Mit einem Gurt oder Handtuch um einen festen Pfosten lehnst du dich leicht zurück und ziehst die Brust zu den Händen: der sanfteste Einstieg ins Rudern. Weiter zur nächsten Stufe, wenn du 3 × 12 sauber schaffst.",
+    "steps": [
+      "Leg einen Gurt oder ein starkes Handtuch auf Brusthöhe um einen festen Pfosten und fass beide Enden.",
+      "Stell die Füsse nahe an den Pfosten und lehn dich mit gestreckten Armen leicht zurück, der Körper bleibt gerade.",
+      "Zieh die Schulterblätter zusammen und die Brust zu den Händen, dann streck die Arme langsam wieder."
+    ],
+    "cues": [
+      "Schulterblätter zuerst",
+      "Körper bleibt gerade",
+      "Ellbogen nah am Körper"
+    ],
+    "avoid": "Du ziehst die Schultern zu den Ohren hoch, statt die Schulterblätter nach hinten unten zu führen.",
+    "feel": "Zwischen den Schulterblättern, hinten an den Schultern und vorne an den Oberarmen",
+    "slalom": "Rudern gleicht die vielen Druckbewegungen im Boot aus und stärkt den oberen Rücken für eine aufrechte Haltung über den ganzen Lauf.",
+    "motion": "A vertical post in front of the mannequin with a strap looped around it at chest height; the mannequin holds one end in each hand. START: feet hip-width about 40 cm from the post, arms straight forward, body straight and leaning back about 15 degrees from vertical. CYCLE of 4 s: 0 to 2 s the shoulder blades squeeze back and the elbows bend back close to the ribs, pulling the chest to the hands (body comes to vertical); 2 to 4 s the arms straighten back into the lean. Body stays one straight line, heels stay down."
+  },
+  {
+    "id": "sk-rudern-schraeg",
+    "name": "Schräges Rudern an der Stange",
+    "alias": "Incline Row",
+    "family": "sk-rudern-gurt",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "bws_rotation",
+      "unterarm_handgelenk"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill",
+      "einsteiger",
+      "praevention"
+    ],
+    "intro": "An einer tiefen Stange auf Brusthöhe gehst du mit den Füssen nach vorne, bis der Körper schräg hängt, und ziehst die Brust zur Stange. Weiter zur nächsten Stufe, wenn du 3 × 10 sauber schaffst; je weiter die Füsse vorne stehen, desto schwerer.",
+    "steps": [
+      "Greif eine tiefe Stange auf Brusthöhe schulterbreit im Obergriff und geh mit den Füssen nach vorne, bis du mit gestreckten Armen schräg nach hinten hängst.",
+      "Spann Gesäss und Bauch an, sodass der Körper von den Fersen bis zum Kopf gerade ist.",
+      "Zieh die Brust zur Stange, die Schulterblätter zusammen, und senk dich langsam wieder ab."
+    ],
+    "cues": [
+      "Brust zur Stange",
+      "Hüfte bleibt gestreckt",
+      "Langsam zurück"
+    ],
+    "avoid": "Die Hüfte knickt ein und du ziehst nur mit den Armen, statt den Körper als Brett zu bewegen.",
+    "feel": "Zwischen den Schulterblättern, seitlich am Rücken und vorne an den Oberarmen",
+    "slalom": "Der Zug zur Brust entspricht dem Ende eines Ziehschlags; gleichzeitig hält ein starker oberer Rücken die Schultern im Gleichgewicht zur vielen Druckarbeit.",
+    "motion": "For this exercise a LOW bar at about 1.3 m (chest height). START: hands on the bar overhand shoulder-width, arms straight, feet walked forward so the heels are about 80 cm in front of the bar line, body straight from heels to head and leaning back about 35 degrees from vertical. CYCLE of 4 s: 0 to 2 s the shoulder blades squeeze and the elbows bend back until the chest comes close to the bar; 2 to 4 s lower to straight arms. Body stays straight, hips do not bend, heels stay on the floor."
+  },
+  {
+    "id": "sk-rudern-tisch-knie",
+    "name": "Rudern am Tisch, Knie gebeugt",
+    "alias": "Bent-knee Inverted Row",
+    "family": "sk-rudern-gurt",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "schulter_lat",
+      "bws_rotation",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill",
+      "praevention"
+    ],
+    "intro": "Unter einem stabilen Tisch greifst du die Kante und ziehst die Brust hoch, die Füsse stehen mit gebeugten Knien am Boden. Weiter zur nächsten Stufe, wenn du 3 × 10 sauber schaffst.",
+    "steps": [
+      "Leg dich unter einen stabilen Tisch und greif die Kante schulterbreit, die Arme gestreckt, die Knie gebeugt, die Füsse flach am Boden.",
+      "Heb das Becken, bis Knie, Hüfte und Schultern eine Linie bilden.",
+      "Zieh die Brust zur Tischkante, die Schulterblätter zusammen, und senk dich langsam wieder ab."
+    ],
+    "cues": [
+      "Becken bleibt oben",
+      "Brust zur Kante",
+      "Schulterblätter zusammen"
+    ],
+    "avoid": "Das Becken sinkt ab und die Brust erreicht die Kante nicht.",
+    "feel": "Zwischen den Schulterblättern, seitlich am Rücken und vorne an den Oberarmen",
+    "slalom": "Waagrechtes Rudern stärkt genau die Muskeln, die die Schulter beim kräftigen Ziehschlag nach hinten stabilisieren.",
+    "caution": "Prüf vorher, dass der Tisch dein Gewicht trägt und nicht kippen oder rutschen kann.",
+    "motion": "A sturdy table (edge about 75 cm high) above the mannequin. START: lying on the back under the table, hands gripping the table edge overhand shoulder-width, arms straight, knees bent about 90 degrees with the feet flat on the floor; hips lifted so knees, hips and shoulders form a straight line. CYCLE of 4 s: 0 to 2 s the shoulder blades squeeze and the elbows bend until the chest nearly touches the table edge; 2 to 4 s lower to straight arms. Hips stay lifted, the feet do not move."
+  },
+  {
+    "id": "sk-rudern-tisch",
+    "name": "Rudern am Tisch, Beine gestreckt",
+    "alias": "Inverted Row / Australian Row",
+    "family": "sk-rudern-gurt",
+    "variant": "Stufe 4",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "schulter_lat",
+      "bws_rotation",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill",
+      "praevention"
+    ],
+    "intro": "Das klassische umgekehrte Rudern: Der Körper ist gestreckt und starr, nur die Fersen berühren den Boden. Weiter zur nächsten Stufe, wenn du 3 × 8 sauber schaffst, die Brust jedes Mal an der Kante.",
+    "steps": [
+      "Leg dich unter einen stabilen Tisch, greif die Kante schulterbreit und streck die Beine, die Fersen am Boden.",
+      "Spann Gesäss und Bauch an und heb den Körper, bis er von den Fersen bis zu den Schultern gerade ist.",
+      "Zieh die Brust zur Kante, drück die Schulterblätter zusammen und senk dich bis zu gestreckten Armen ab."
+    ],
+    "cues": [
+      "Körper bleibt ein Brett",
+      "Brust berührt die Kante",
+      "Unten Arme ganz strecken"
+    ],
+    "avoid": "Die Hüfte hängt durch und das Kinn reckt sich zur Kante, statt die Brust hinzuziehen.",
+    "feel": "Im mittleren Rücken, hinten an den Schultern, vorne an den Oberarmen und im Bauch",
+    "slalom": "Ein starker mittlerer Rücken hält die Schultern beim Paddeln zentriert und beugt Überlastungen durch einseitige Druckarbeit vor.",
+    "caution": "Nur an einem Tisch, der sicher nicht kippt; die Handgelenke bleiben gerade.",
+    "motion": "A sturdy table (edge about 75 cm high) above the mannequin. START: lying under the table, hands gripping the edge overhand shoulder-width, arms straight, legs straight together with only the heels on the floor, body lifted into one straight line from heels to shoulders. CYCLE of 4 s: 0 to 2 s the shoulder blades squeeze and the elbows bend about 45 degrees out until the chest touches the table edge; 2 to 4 s lower to fully straight arms. Body stays rigid, hips do not sag."
+  },
+  {
+    "id": "sk-rudern-archer",
+    "name": "Archer-Rudern am Tisch",
+    "alias": "Archer Row",
+    "family": "sk-rudern-gurt",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "schulter_lat",
+      "bws_rotation",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Mit weitem Griff ziehst du die Brust zu einer Hand, der andere Arm bleibt fast gestreckt zur Seite: der Schritt Richtung einarmiges Rudern. Ziel sind 3 × 5 bis 8 pro Seite, die Seiten wechseln sich ab.",
+    "steps": [
+      "Leg dich gestreckt unter den Tisch und greif die Kante etwa doppelt schulterbreit.",
+      "Zieh die Brust zur linken Hand, der rechte Arm bleibt fast gestreckt und gleitet zur Seite.",
+      "Senk dich ab und zieh beim nächsten Mal zur rechten Hand, immer im Wechsel."
+    ],
+    "cues": [
+      "Brust zur Zughand",
+      "Anderer Arm fast gestreckt",
+      "Körper bleibt ein Brett"
+    ],
+    "avoid": "Der Rumpf dreht sich auf und die Hüfte sinkt ab, statt flach und gestreckt zu bleiben.",
+    "feel": "Kräftig seitlich am Rücken und im oberen Rücken der ziehenden Seite",
+    "slalom": "Einseitige Zugkraft bei stabilem Rumpf ist genau das, was ein harter Ziehschlag auf einer Seite verlangt.",
+    "caution": "Nur an einem Tisch, der sicher nicht kippt.",
+    "motion": "A sturdy table (edge about 75 cm high). START: lying straight under the table, heels on the floor, body lifted in one line, hands gripping the edge about twice shoulder-width apart, arms straight. CYCLE of 5 s: 0 to 2 s the left elbow bends and the chest is pulled toward the left hand while the right arm stays almost straight, angled out to the side; 2 to 2.5 s lower to straight arms; 2.5 to 4.5 s the same toward the right hand; 4.5 to 5 s lower. Body stays flat and straight, no rotation."
+  },
+  {
+    "id": "sk-lsitz-fersen",
+    "name": "L-Sitz mit Fersen am Boden",
+    "alias": "Foot-supported L-sit",
+    "family": "sk-lsitz-fersen",
+    "variant": null,
+    "kind": "kraft",
+    "position": "sitzend",
+    "regions": [
+      "rumpf",
+      "hueftbeuger",
+      "schulter_lat"
+    ],
+    "equipment": [
+      "block"
+    ],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill",
+      "einsteiger"
+    ],
+    "intro": "Zwischen zwei Blöcken drückst du dich mit gestreckten Armen hoch, das Gesäss hebt ab, die Fersen bleiben am Boden: der Einstieg in den L-Sitz. Der Stütz am Barren aus der Dip-Reihe ist die zweite Vorstufe. Weiter zur nächsten Stufe, wenn du 3 × 20 s schaffst und dabei abwechselnd einen Fuss kurz anheben kannst.",
+    "steps": [
+      "Setz dich im Langsitz zwischen zwei stabile Blöcke, die Hände darauf neben der Hüfte, die Beine gestreckt.",
+      "Drück die Hände nach unten, streck die Arme und heb das Gesäss vom Boden ab; die Fersen bleiben liegen.",
+      "Schieb die Schultern nach unten, halte die Brust aufrecht und heb abwechselnd einen Fuss für ein paar Sekunden an."
+    ],
+    "cues": [
+      "Boden wegdrücken",
+      "Schultern weg von den Ohren",
+      "Knie bleiben gestreckt"
+    ],
+    "avoid": "Die Schultern ziehen hoch und du hängst zwischen den Armen, statt dich aktiv aus den Blöcken zu drücken.",
+    "feel": "Hinten an den Oberarmen, unter den Achseln, vorne an den Hüften und im Bauch",
+    "slalom": "Hüftbeuger und Bauch halten im Kajak die Beine gegen die Schenkelstützen und den Oberkörper aufrecht; der L-Sitz trainiert genau diese Verbindung.",
+    "caution": "Wärm die Handgelenke vorher auf und nimm Blöcke, die nicht kippen.",
+    "motion": "Two stable blocks (about 15 cm high) beside the hips. START: long sitting on the floor, legs straight together, hands flat on the blocks beside the hips, fingers forward, arms straight. END (hold): the arms press down, the shoulders depress, the buttocks lift about 5 cm off the floor while the heels stay on the floor; torso upright, legs straight; then the left foot lifts about 5 cm for 3 s and lowers, the right foot lifts for 3 s, alternating. In between: press up in about 1 s. Calm breathing."
+  },
+  {
+    "id": "sk-lsitz-hocke",
+    "name": "Gehockter L-Sitz am Barren",
+    "alias": "Tuck L-sit",
+    "family": "sk-lsitz-fersen",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "rumpf",
+      "hueftbeuger",
+      "schulter_lat"
+    ],
+    "equipment": [
+      "barren"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Im Stütz am Barren ziehst du beide Knie zur Brust und hältst: die erste echte Stufe des L-Sitzes. Weiter zur nächsten Stufe, wenn du 3 × 20 s schaffst, später 30 s.",
+    "steps": [
+      "Geh in den Stütz am Barren, die Arme gestreckt, die Schultern tief.",
+      "Zieh beide Knie zur Brust, bis die Oberschenkel mindestens waagrecht sind, die Füsse zusammen.",
+      "Halte die Brust aufrecht, drück die Holme weiter nach unten und atme ruhig."
+    ],
+    "cues": [
+      "Knie hoch zur Brust",
+      "Holme nach unten drücken",
+      "Schultern bleiben tief"
+    ],
+    "avoid": "Du lehnst dich weit nach hinten und rundest den Rücken, statt dich aus den Schultern hochzudrücken.",
+    "feel": "Vorne an den Hüften, im Bauch und hinten an den Oberarmen",
+    "slalom": "Die Hüftbeuger arbeiten im Kajak ständig, um die Knie unter dem Deck zu halten; hier werden sie zusammen mit dem Bauch kräftiger.",
+    "motion": "Parallel bars at hip height, 50 cm apart. START: support between the bars, arms straight, shoulders down, legs hanging. END (hold): both knees pull up to the chest, thighs above horizontal, knees bent about 90 degrees or more, feet together and off the floor; torso upright, only a slight lean back. In between: the knees rise in about 1.5 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-lsitz-einbein",
+    "name": "L-Sitz am Barren, ein Bein lang",
+    "alias": "One-leg L-sit",
+    "family": "sk-lsitz-fersen",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "rumpf",
+      "hueftbeuger",
+      "schulter_lat"
+    ],
+    "equipment": [
+      "barren"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Aus dem gehockten L-Sitz streckst du ein Bein waagrecht nach vorne, das andere bleibt angezogen; nach der Hälfte wechselst du. Weiter zur nächsten Stufe, wenn du 3 × 10 s pro Bein sauber hältst.",
+    "steps": [
+      "Geh in den gehockten L-Sitz am Barren.",
+      "Streck das linke Bein waagrecht nach vorne, das Knie durchgestreckt, die Zehen lang.",
+      "Nach der Hälfte der Zeit ziehst du das linke Bein an und streckst das rechte."
+    ],
+    "cues": [
+      "Gestrecktes Knie durchdrücken",
+      "Bein waagrecht halten",
+      "Schultern tief"
+    ],
+    "avoid": "Das gestreckte Bein sinkt nach unten, weil das Knie leicht gebeugt bleibt.",
+    "feel": "Vorne an der Hüfte und am Oberschenkel des gestreckten Beins, im Bauch und an den Oberarmen",
+    "slalom": "Die Hüftbeuger halten das gestreckte Bein wie im Kajak gegen das Deck, dazu kommt die Rumpfspannung für ruhiges Sitzen bei schnellen Richtungswechseln.",
+    "motion": "Parallel bars at hip height, 50 cm apart. START: tuck L-sit on the bars (arms straight, shoulders down, knees pulled to the chest). END (hold): the left leg extends straight forward, horizontal, knee locked, toes pointed, while the right knee stays tucked; after half the time the left leg tucks back and the right leg extends the same way. Torso upright. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-lsitz-barren",
+    "name": "L-Sitz am Barren",
+    "alias": "L-sit",
+    "family": "sk-lsitz-fersen",
+    "variant": "Stufe 4",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "rumpf",
+      "hueftbeuger",
+      "schulter_lat"
+    ],
+    "equipment": [
+      "barren"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Der volle L-Sitz: beide Beine gestreckt, geschlossen und waagrecht, die Arme durchgedrückt. Weiter zur nächsten Stufe, wenn du 3 × 20 s hältst; baue ihn aus der Hocke auf, statt die Beine hinauszuwerfen.",
+    "steps": [
+      "Geh in den gehockten L-Sitz am Barren.",
+      "Streck beide Beine zusammen nach vorne, bis sie waagrecht sind, die Knie durchgestreckt, die Zehen lang.",
+      "Halte die Brust aufrecht und die Schultern tief, solange die Form sauber bleibt."
+    ],
+    "cues": [
+      "Beine zusammen und waagrecht",
+      "Knie durchgestreckt",
+      "Brust hoch, Schultern tief"
+    ],
+    "avoid": "Du wirfst die Beine für eine Sekunde hinaus und beugst dann die Knie, statt sauber aus der Hocke zu strecken.",
+    "feel": "Vorne an den Hüften und Oberschenkeln, im ganzen Bauch und an den Oberarmen",
+    "slalom": "Hüftbeuger, Bauch und Schulterdruck in einer Haltung: Das gibt dir im Boot einen stabilen Sitz, aus dem der Rumpf kraftvoll drehen kann.",
+    "caution": "Lange Sätze führen leicht zu Krämpfen in den Hüftbeugern; lieber mehrere kurze Halte.",
+    "motion": "Parallel bars at hip height, 50 cm apart. START: tuck L-sit on the bars. END (hold): both legs extend forward together until horizontal, knees locked, toes pointed, forming an L with the vertical torso; arms straight, shoulders depressed, chest up. In between: the legs extend in about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-lsitz-boden",
+    "name": "L-Sitz am Boden",
+    "alias": "Floor L-sit",
+    "family": "sk-lsitz-fersen",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "sitzend",
+    "regions": [
+      "rumpf",
+      "hueftbeuger",
+      "schulter_lat"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Der L-Sitz direkt am Boden: Unter dem Gesäss ist kaum Platz, darum braucht es mehr Kompression aus Bauch und Hüftbeugern. Ziel sind zuerst 10 s, dann 3 × 20 bis 30 s; danach wartet der V-Sitz.",
+    "steps": [
+      "Setz dich in den Langsitz, die Hände flach neben der Hüfte, die Finger zeigen nach vorne.",
+      "Drück den Boden kräftig weg, schieb die Schultern nach unten und heb Gesäss und Beine gleichzeitig ab.",
+      "Halte die Beine gestreckt und geschlossen, die Fersen knapp über dem Boden oder höher."
+    ],
+    "cues": [
+      "Boden kräftig wegdrücken",
+      "Beine lang und zusammen",
+      "Schultern nach unten"
+    ],
+    "avoid": "Die Fersen schleifen am Boden, weil du zurücklehnst, statt die Beine aus der Hüfte hochzuziehen.",
+    "feel": "Vorne an den Hüften, im ganzen Bauch, an den Oberarmen und in den Handgelenken",
+    "slalom": "Die starke Kompression aus Bauch und Hüftbeugern hilft dir, im Boot nach vorne zu kommen und kraftvoll weit vorne einzusetzen.",
+    "caution": "Die Handgelenke tragen das ganze Gewicht in Streckung: Wärm sie auf und hör bei Schmerz auf; Fäuste oder Blöcke entlasten.",
+    "motion": "Open floor. START: long sitting, legs straight together, hands flat on the floor beside the hips, fingers forward, arms straight. END (hold): the arms press down and the shoulders depress so the buttocks and legs lift together, the heels about 5 cm above the floor, legs straight and together, toes pointed; torso upright, the body forms an L supported only on the hands. In between: lift in about 1 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-hollow-einbein",
+    "name": "Hollow Hold, ein Bein gestreckt",
+    "alias": "One-leg Hollow Hold",
+    "family": "sk-hollow-einbein",
+    "variant": null,
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "rumpf",
+      "hueftbeuger"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill",
+      "praevention"
+    ],
+    "intro": "Die Brücke zwischen Hollow Hold mit gebeugten Knien und dem gestreckten Hollow Hold aus Kräftigen: Ein Bein bleibt angezogen, das andere streckt sich lang und tief. Weiter zur nächsten Stufe, wenn du 3 × 30 s mit Beinwechsel in der Mitte schaffst und der untere Rücken am Boden bleibt.",
+    "steps": [
+      "Leg dich auf den Rücken, drück den unteren Rücken in den Boden und heb Kopf und Schulterblätter an, die Arme lang neben dem Körper.",
+      "Zieh das rechte Knie über die Hüfte und streck das linke Bein lang und tief nach vorne, knapp über dem Boden.",
+      "Nach der Hälfte der Zeit wechselst du die Beine, ohne dass der Rücken abhebt."
+    ],
+    "cues": [
+      "Unterer Rücken bleibt am Boden",
+      "Gestrecktes Bein lang und tief",
+      "Ruhig weiteratmen"
+    ],
+    "avoid": "Du senkst das gestreckte Bein so tief, dass sich der untere Rücken ins Hohlkreuz hebt.",
+    "feel": "In der ganzen Bauchwand und vorne an der Hüfte des gestreckten Beins",
+    "slalom": "Ein stabiler Rumpf, der den unteren Rücken flach hält, überträgt die Kraft aus den Beinen auf das Paddel, statt sie in der Lendenwirbelsäule zu verlieren.",
+    "motion": "START: lying on the back, lower back flat on the mat, head and shoulder blades lifted, arms straight alongside the body with the hands a few cm above the mat, both knees bent with thighs vertical. END (hold): the right knee stays above the hip, the left leg extends straight forward and low, foot about 20 cm above the mat; the lower back stays flat. After half the time the left knee returns and the right leg extends the same way. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-hollow-arme-unten",
+    "name": "Hollow Hold, Arme neben dem Körper",
+    "alias": "Straight-leg Hollow, Arms Down",
+    "family": "sk-hollow-einbein",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "rumpf",
+      "hueftbeuger"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill",
+      "praevention"
+    ],
+    "intro": "Beide Beine sind gestreckt und schweben, die Arme liegen lang neben dem Körper: Der kurze Armhebel macht es leichter als den vollen Hollow Hold. Weiter zum Hollow Hold gestreckt aus Kräftigen, wenn du 3 × 30 s schaffst.",
+    "steps": [
+      "Leg dich auf den Rücken, drück den unteren Rücken in den Boden und heb Kopf und Schulterblätter an.",
+      "Streck beide Beine geschlossen schräg nach vorne, die Fersen einige Zentimeter über dem Boden oder höher.",
+      "Die Arme liegen gestreckt neben dem Körper, die Hände schweben knapp über dem Boden; halte und atme weiter."
+    ],
+    "cues": [
+      "Unterer Rücken bleibt am Boden",
+      "Beine höher macht es leichter",
+      "Blick zu den Zehen"
+    ],
+    "avoid": "Du presst das Kinn auf die Brust und hältst den Atem an.",
+    "feel": "In der ganzen Bauchwand und vorne an den Hüften",
+    "slalom": "Ganzkörperspannung im Rumpf brauchst du bei Sprints und beim Durchziehen durch Walzen, wenn der Körper als Ganzes arbeiten muss.",
+    "caution": "Hebt sich der untere Rücken, nimmst du die Beine höher oder gehst eine Stufe zurück.",
+    "motion": "START: tucked hollow (lower back flat, head and shoulder blades off the mat, knees bent with thighs vertical, arms alongside the body). END (hold): both legs extend forward together, straight, feet about 20 cm above the mat; arms straight alongside the body with the hands a few cm above the mat; only the lower back and pelvis touch the mat; gaze toward the toes. In between: the legs extend in about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-hollow-schaukel",
+    "name": "Hollow-Schaukel",
+    "alias": "Hollow Body Rocks",
+    "family": "sk-hollow-einbein",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "rumpf",
+      "hueftbeuger"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 3,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Du hältst die volle Hollow-Form mit den Armen über dem Kopf und schaukelst darin vor und zurück: Die Spannung muss halten, während sich der Körper bewegt. Voraussetzung ist der Hollow Hold gestreckt aus Kräftigen über 3 × 30 s; Ziel sind 3 × 15 bis 20 ruhige Schaukelbewegungen.",
+    "steps": [
+      "Geh in den gestreckten Hollow Hold, die Arme neben den Ohren, die Beine lang und geschlossen.",
+      "Schaukle aus dieser starren Form nach hinten, bis die Füsse höher kommen, und zurück, bis Kopf und Arme höher kommen.",
+      "Die Form verändert sich nicht, nur der Auflagepunkt am Rücken wandert."
+    ],
+    "cues": [
+      "Die Form bleibt starr",
+      "Unterer Rücken bleibt rund",
+      "Kleine, ruhige Bewegung"
+    ],
+    "avoid": "Du knickst in der Hüfte ein und schaukelst mit Schwung aus den Beinen statt als Ganzes.",
+    "feel": "In der ganzen Bauchwand, vorne an den Hüften und zwischen den Schulterblättern",
+    "slalom": "Spannung, die auch in Bewegung hält, gleicht dem Rumpf im Boot, der bei jedem Schlag und in jeder Welle stabil bleiben muss.",
+    "caution": "Spürst du den unteren Rücken, gehst du zurück zum Halten ohne Schaukeln.",
+    "motion": "START: full hollow hold (arms straight beside the ears, legs straight together, shallow banana shape, only the lower back on the mat). CYCLE of 3 s: 0 to 1.5 s the whole rigid shape rocks backward so the contact point moves toward the shoulder blades and the feet rise to about 50 cm; 1.5 to 3 s rock forward so the contact point moves toward the pelvis and the arms and head rise. The shape never changes, no bending at the hips."
+  },
+  {
+    "id": "sk-liegestuetz-diamant",
+    "name": "Diamant-Liegestütz",
+    "alias": "Diamond Push-up",
+    "family": "sk-liegestuetz-diamant",
+    "variant": null,
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "brust",
+      "schulter_lat",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Liegestütz mit den Händen eng unter der Brust, Daumen und Zeigefinger bilden eine Raute: mehr Trizeps, mehr Kontrolle. Die Stufen von Liegestütz an der Wand bis Liegestütz mit erhöhten Füssen findest du unter Kräftigen; starte hier, wenn du 3 × 8 saubere Liegestütze schaffst. Weiter zur nächsten Stufe, wenn du 3 × 8 Diamant-Liegestütze schaffst.",
+    "steps": [
+      "Geh in den hohen Stütz und setz die Hände unter der Brust so zusammen, dass sich Daumen und Zeigefinger berühren.",
+      "Senk den Körper als Brett, bis die Brust knapp über den Händen ist, die Ellbogen streifen nach hinten.",
+      "Drück dich wieder ganz hoch und schieb oben die Schulterblätter leicht auseinander."
+    ],
+    "cues": [
+      "Körper bleibt ein Brett",
+      "Ellbogen nach hinten, nicht nach aussen",
+      "Oben ganz durchstrecken"
+    ],
+    "avoid": "Die Ellbogen schiessen weit nach aussen und die Hüfte sinkt durch.",
+    "feel": "Vor allem hinten an den Oberarmen, dazu in der Brust und vorne an den Schultern",
+    "slalom": "Der Trizeps streckt den oberen Arm beim Vorwärtsschlag; eine kräftige Streckung gibt dem Druckarm mehr Halt.",
+    "caution": "Drücken die Handgelenke, setz die Hände etwas weiter auseinander; die volle Raute ist kein Muss.",
+    "motion": "START: high plank, hands together under the chest so the thumbs and index fingers touch (diamond), arms straight, legs straight, feet hip-width, body one straight line. CYCLE of 4 s: 0 to 2 s the elbows bend backward along the ribs (about 20 degrees out) until the chest is about 5 cm above the hands; 2 to 4 s push back up to straight arms with a slight protraction of the shoulder blades at the top. Body stays straight."
+  },
+  {
+    "id": "sk-liegestuetz-archer",
+    "name": "Archer-Liegestütz",
+    "alias": "Archer Push-up",
+    "family": "sk-liegestuetz-diamant",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "brust",
+      "schulter_lat",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Mit weitem Griff senkst du dich zu einer Hand, der andere Arm bleibt fast gestreckt zur Seite: ein Schritt Richtung einarmiger Liegestütz. Weiter zur nächsten Stufe, wenn du 3 × 5 bis 8 pro Seite schaffst, die Seiten im Wechsel.",
+    "steps": [
+      "Geh in den hohen Stütz mit sehr weit gesetzten Händen, die Finger zeigen nach vorne oder leicht nach aussen.",
+      "Senk dich zur linken Hand, der linke Ellbogen beugt sich, der rechte Arm bleibt fast gestreckt.",
+      "Drück dich zurück in die Mitte und senk dich beim nächsten Mal zur rechten Hand."
+    ],
+    "cues": [
+      "Brust zur beugenden Hand",
+      "Anderer Arm fast gestreckt",
+      "Hüfte bleibt gerade"
+    ],
+    "avoid": "Die Hüfte dreht sich auf und der Körper verliert die Brettform.",
+    "feel": "Kräftig in Brust, Schulter und Trizeps der beugenden Seite",
+    "slalom": "Einseitige Druckkraft bei stabilem Rumpf entspricht dem oberen Arm, der beim Vorwärtsschlag allein gegen das Paddel drückt.",
+    "caution": "Zieht es im gestreckten Ellbogen, beug ihn etwas mehr.",
+    "motion": "START: high plank with the hands about twice shoulder-width apart, arms straight, body one line, feet hip-width. CYCLE of 5 s: 0 to 1.5 s the left elbow bends and the chest lowers toward the left hand, the right arm stays almost straight out to the side; 1.5 to 2.5 s push back to the middle; 2.5 to 4 s lower toward the right hand the same way; 4 to 5 s back to the middle. Hips stay level and square to the floor."
+  },
+  {
+    "id": "sk-liegestuetz-pseudo-planche",
+    "name": "Pseudo-Planche-Liegestütz",
+    "alias": "Pseudo Planche Push-up",
+    "family": "sk-liegestuetz-diamant",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Die Hände stehen neben der Hüfte, du lehnst dich weit nach vorne und hältst diese Vorlage durch den ganzen Liegestütz: Vorbereitung auf die Planche. Ziel sind 3 × 8 mit den Schultern deutlich vor den Händen.",
+    "steps": [
+      "Geh in den hohen Stütz, die Hände auf Höhe der unteren Rippen, die Finger zeigen nach aussen oder nach hinten.",
+      "Lehn dich nach vorne, bis die Schultern deutlich vor den Händen sind, und schieb die Schulterblätter auseinander.",
+      "Senk dich mit dieser Vorlage ab, die Ellbogen eng nach hinten, und drück dich wieder hoch, ohne die Vorlage zu verlieren."
+    ],
+    "cues": [
+      "Schultern bleiben vor den Händen",
+      "Oben den Rücken rund schieben",
+      "Ellbogen eng am Körper"
+    ],
+    "avoid": "Du verlierst beim Hochdrücken die Vorlage und schiebst dich zurück über die Hände.",
+    "feel": "Vorne an den Schultern, in der Brust, an den Oberarmen und in den Handgelenken",
+    "slalom": "Die vordere Schulter und der Sägezahnmuskel stabilisieren das Schulterblatt, wenn du das Paddel weit vorne gegen das Wasser drückst.",
+    "caution": "Die Handgelenke werden stark belastet: Erhöhe die Vorlage nur langsam und wärm sie vorher gründlich auf.",
+    "motion": "START: high plank, hands beside the lower ribs, fingers turned out about 45 to 90 degrees, arms straight, the whole body leaned forward so the shoulders are about 15 cm in front of the wrists, shoulder blades protracted, on the tips of the toes. CYCLE of 5 s: 0 to 2.5 s the elbows bend backward close to the ribs and the chest lowers to about 5 cm above the floor, the lean stays the same; 2.5 to 5 s push back up keeping the shoulders in front of the hands, protract at the top. Body stays straight."
+  },
+  {
+    "id": "sk-pike-halten",
+    "name": "Pike-Stütz halten",
+    "alias": "Pike Hold",
+    "family": "sk-pike-halten",
+    "variant": null,
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill",
+      "einsteiger"
+    ],
+    "intro": "Im spitzen Dach mit hoher Hüfte schiebst du die Schultern über die Hände: Die Schultern gewöhnen sich an Gewicht über Kopf, der erste Schritt zum Handstand. Ein sauberer Unterarmstütz aus Kräftigen gehört dazu. Weiter zur nächsten Stufe, wenn du 3 × 30 s ruhig hältst.",
+    "steps": [
+      "Wärm die Handgelenke auf und geh in den hohen Stütz, die Hände schulterbreit, die Finger gespreizt.",
+      "Geh mit den Füssen in kleinen Schritten zu den Händen, bis die Hüfte hoch über den Schultern steht.",
+      "Schieb den Boden weg, bis die Schultern über den Händen sind und die Arme neben den Ohren, und halte."
+    ],
+    "cues": [
+      "Boden wegschieben",
+      "Schultern über die Hände",
+      "Hüfte bleibt hoch"
+    ],
+    "avoid": "Die Schultern bleiben hinter den Händen wie im Herabschauenden Hund, statt über die Hände zu kommen.",
+    "feel": "Oben an den Schultern, in den Handgelenken und hinten an den Oberschenkeln",
+    "slalom": "Gewicht über Kopf stabil zu tragen schult die Schulter für Stützen mit hohem Arm und für die Rolle; der Handstand selbst ist Kür, die Schulterkraft dahinter nicht.",
+    "caution": "Die Handgelenke tragen viel Gewicht: Wärm sie vorher auf und hör bei stechendem Schmerz auf.",
+    "motion": "START: high plank, hands shoulder-width on the floor, fingers spread forward, arms straight. END (hold): the feet walk in toward the hands until the hips are high above the shoulders (feet about 60 cm behind the hands), legs straight or slightly bent; the shoulders push forward over the wrists so arms and torso form one straight line, torso about 70 degrees to the floor, head between the arms looking at the floor between the hands. In between: walking in takes about 4 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-wandlauf",
+    "name": "Wandlauf zum Handstand",
+    "alias": "Wall Walk",
+    "family": "sk-pike-halten",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "wand"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Aus dem Liegestütz vor der Wand gehst du mit den Füssen die Wand hoch und mit den Händen näher zur Wand, hältst kurz und gehst kontrolliert zurück. Weiter zur nächsten Stufe, wenn du bis zur steilen Stellung mit dem Bauch zur Wand kommst und dort 10 s hältst.",
+    "steps": [
+      "Geh in den hohen Stütz mit den Füssen an der Wand, die Fersen berühren die Wand.",
+      "Geh mit den Füssen Schritt für Schritt die Wand hoch und mit den Händen näher zur Wand, so weit, wie du dich sicher fühlst.",
+      "Halte dort mit gestrecktem Körper und geh in gleichen kleinen Schritten wieder zurück in den Stütz."
+    ],
+    "cues": [
+      "Kleine Schritte, immer kontrolliert",
+      "Arme gestreckt, Boden wegschieben",
+      "Bauch und Gesäss fest"
+    ],
+    "avoid": "Du gehst mit den Händen zu schnell zur Wand und fällst ins Hohlkreuz.",
+    "feel": "Oben an den Schultern, in den Handgelenken und im ganzen Rumpf",
+    "slalom": "Die Schulter lernt, unter voller Last über Kopf zentriert zu bleiben, das macht sie robuster für Stützen und Rollen.",
+    "caution": "Geh nur so hoch, wie du sicher wieder herunterkommst; bei Schwindel kurz in die Kindhaltung.",
+    "motion": "A wall behind the feet. START: high plank with the soles of the feet against the bottom of the wall, hands shoulder-width about 1.5 m from the wall. Over about 8 s the feet walk up the wall in small steps while the hands walk back toward the wall, until the body is nearly vertical with the chest facing the wall, hands about 30 cm from it, arms straight beside the ears, body straight. END (hold): this steep chest-to-wall position for a few breaths, then the hands and feet walk back down in the same small steps to the plank. Calm breathing."
+  },
+  {
+    "id": "sk-handstand-wand",
+    "name": "Handstand mit Bauch zur Wand",
+    "alias": "Chest-to-wall Handstand",
+    "family": "sk-pike-halten",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "wand"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Mit dem Bauch zur Wand hältst du einen geraden Handstand: Die Wand verhindert das Hohlkreuz und lehrt die richtige Linie. Weiter zur nächsten Stufe, wenn du 3 × 30 s in gerader Linie hältst.",
+    "steps": [
+      "Geh mit dem Wandlauf hoch, bis die Hände 10 bis 30 cm vor der Wand stehen und der Bauch zur Wand zeigt.",
+      "Drück den Boden weg, die Schultern gehen Richtung Ohren, die Rippen ziehen nach innen, das Gesäss ist fest.",
+      "Halte den Körper von den Händen bis zu den Zehen gerade und geh am Ende kontrolliert wieder herunter."
+    ],
+    "cues": [
+      "Boden wegdrücken, Schultern hoch",
+      "Rippen nach innen",
+      "Zehen lang, Körper gerade"
+    ],
+    "avoid": "Der Rücken fällt ins Hohlkreuz und die Rippen stehen vor.",
+    "feel": "In den Schultern, den Handgelenken und als Spannung im ganzen Körper",
+    "slalom": "Die Linie aus gestreckten Armen und festem Rumpf trainiert die Schulterstabilität über Kopf, die bei hohen Stützen und Rollen schützt.",
+    "caution": "Wärm die Handgelenke gründlich auf; bei Schmerz in Handgelenk oder Schulter beendest du den Versuch.",
+    "motion": "A wall in front of the chest. START: reached via the wall walk. END (hold): handstand facing the wall: hands shoulder-width about 20 cm from the wall, fingers spread, arms straight and fully overhead beside the ears, shoulders elevated, body in one straight vertical line from wrists to toes, only the toes lightly touching the wall, legs together, ribs tucked, gaze toward the floor between the hands. Static hold, calm breathing; exit by walking back down."
+  },
+  {
+    "id": "sk-handstand-ausstieg",
+    "name": "Radwende aus dem Handstand",
+    "alias": "Handstand Bail (Cartwheel Out)",
+    "family": "sk-pike-halten",
+    "variant": "Stufe 4",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "rumpf",
+      "unterarm_handgelenk"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Bevor du frei balancierst, lernst du den sicheren Ausstieg: Du versetzt eine Hand, drehst die Hüfte und landest seitlich auf den Füssen wie bei einem Rad. Weiter zur nächsten Stufe, wenn du auf beide Seiten auf Kommando sicher aussteigen kannst.",
+    "steps": [
+      "Such dir viel freien Platz ohne Möbel und mach zuerst ein paar kleine Räder mit tiefer Hüfte.",
+      "Schwing dann weich in einen halben Handstand und versetz eine Hand eine Handbreit nach vorne und zur Seite.",
+      "Dreh dabei die Hüfte ein und lande die Füsse nacheinander seitlich neben den Händen; übe beide Seiten im Wechsel."
+    ],
+    "cues": [
+      "Hand versetzen, Hüfte drehen",
+      "Seitlich landen, nicht nach hinten",
+      "Beide Seiten üben"
+    ],
+    "avoid": "Du fällst gerade nach vorne in eine Brücke, statt dich seitlich aus dem Handstand zu drehen.",
+    "feel": "Wenig Anstrengung, vor allem Koordination in Schultern und Rumpf",
+    "slalom": "Ein eingeübter Ausweg aus der Kopfüberlage nimmt Angst, ähnlich wie eine sichere Rolle; im Boot bringt die Übung vor allem Körpergefühl.",
+    "caution": "Übe nur mit freiem Raum rundherum, ohne Kanten oder Möbel in der Nähe.",
+    "motion": "Open floor. START: standing in a lunge, left foot forward, arms raised overhead. CYCLE of 5 s: 0 to 1.5 s the hands reach down to the floor in front, the right leg swings up softly and the left follows into a half handstand (legs in a wide V, hips above the hands); 1.5 to 3 s the right hand steps about 20 cm forward and outward and the hips turn 90 degrees to the right; 3 to 5 s the feet land one after the other beside the hands like a cartwheel and the mannequin stands up sideways. The next repetition mirrors to the other side."
+  },
+  {
+    "id": "sk-handstand-fuesse-loesen",
+    "name": "Handstand: Füsse von der Wand",
+    "alias": "Toe Pulls from the Wall",
+    "family": "sk-pike-halten",
+    "variant": "Stufe 5",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "wand"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Im Handstand mit dem Bauch zur Wand löst du erst einen, dann beide Füsse von der Wand und balancierst über die Finger: die Brücke zum freien Handstand. Weiter zur nächsten Stufe, wenn du 5 s ohne Wand balancierst.",
+    "steps": [
+      "Geh in den Handstand mit dem Bauch zur Wand, die Hände etwa 20 cm vor der Wand.",
+      "Löse einen Fuss von der Wand und führ ihn zum anderen, dann versuch, auch den zweiten Fuss wenige Zentimeter zu lösen.",
+      "Steuere mit den Fingern: Kippst du zurück zur Wand, drück die Fingerspitzen in den Boden; kippst du weg, drück den Handballen."
+    ],
+    "cues": [
+      "Finger steuern die Balance",
+      "Körper bleibt ein Stab",
+      "Kurze Versuche, ganz frisch"
+    ],
+    "avoid": "Du knickst in der Hüfte ein, um die Balance zu halten, statt mit den Händen zu steuern.",
+    "feel": "In den Fingern und Unterarmen, in den Schultern und als Spannung im ganzen Körper",
+    "slalom": "Feine Steuerung über Hände und Unterarme bei stabilem Rumpf überträgt sich auf das Gefühl für das Blatt im Wasser; der Handstand selbst ist Kür.",
+    "caution": "Wenn du von der Wand wegkippst, steigst du mit der Radwende aus; übe nie bis zur Erschöpfung.",
+    "motion": "A wall in front of the chest. START: chest-to-wall handstand, hands about 20 cm from the wall, toes on the wall. END (hold): the left foot leaves the wall and joins the right, then the right foot also moves about 5 cm away so the body balances freely, vertical and straight; small corrections come from the fingers and the heels of the hands only. When balance is lost the toes return to the wall. Short holds, calm breathing."
+  },
+  {
+    "id": "sk-handstand-frei-kurz",
+    "name": "Freier Handstand, kurze Halte",
+    "alias": "Freestanding Handstand Attempts",
+    "family": "sk-pike-halten",
+    "variant": "Stufe 6",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Mit einem weichen Aufschwung kommst du in der Mitte des Raums in den Handstand, balancierst kurz und steigst bei Bedarf mit der Radwende aus. Weiter zum Ziel, wenn du den Handstand regelmässig 10 s hältst.",
+    "steps": [
+      "Wärm Handgelenke und Schultern auf und stell dich in einen Ausfallschritt mit viel Platz um dich.",
+      "Schwing weich auf, das Schwungbein zuerst, und schliess die Beine oben, wenn du die Balance findest.",
+      "Balanciere über Finger und Handballen; kippst du über, steig mit der Radwende seitlich aus."
+    ],
+    "cues": [
+      "Weich aufschwingen, nicht treten",
+      "Beine oben schliessen",
+      "Lieber früh aussteigen"
+    ],
+    "avoid": "Du schwingst zu kräftig auf und kippst über, ohne den Ausstieg zu nutzen.",
+    "feel": "In den Schultern, den Fingern und Unterarmen und im ganzen Rumpf",
+    "slalom": "Ehrlich: Den freien Handstand brauchst du im Boot nicht; was überträgt, sind Schulterstabilität über Kopf, Griffgefühl und Körperspannung.",
+    "caution": "Nur mit freiem Raum, ohne Gegenstände hinter dir; die Radwende muss sicher sitzen, bevor du frei übst.",
+    "motion": "Open floor. START: lunge, left foot forward, arms overhead. END (hold): the hands place on the floor shoulder-width, the right leg swings up softly and the left leg follows; at the top the legs close together into a vertical, straight handstand (arms straight beside the ears, shoulders elevated, toes pointed); small balance corrections only through the fingers and heels of the hands. Exit by stepping down with one leg or by the cartwheel turn to the side. Short holds of a few seconds, calm breathing."
+  },
+  {
+    "id": "sk-handstand",
+    "name": "Freier Handstand",
+    "alias": "Freestanding Handstand",
+    "family": "sk-pike-halten",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Der freie Handstand mit gerader Körperlinie, kontrolliertem Ein- und Ausstieg. Ziel sind 30 s, später 60 s; beende jeden Versuch, sobald der Rücken ins Hohlkreuz fällt. Fünf bis zehn Minuten täglich bringen mehr als lange seltene Einheiten.",
+    "steps": [
+      "Schwing weich in den Handstand auf und schliess die Beine über der Hüfte.",
+      "Halte die Linie: Arme gestreckt neben den Ohren, Schultern hoch, Rippen innen, Gesäss fest, Zehen lang.",
+      "Balanciere über die Finger und steig kontrolliert aus, mit einem Bein oder mit der Radwende."
+    ],
+    "cues": [
+      "Eine gerade Linie",
+      "Finger und Handballen steuern",
+      "Aussteigen, bevor es kippt"
+    ],
+    "avoid": "Der Körper hängt im Bananenrücken mit offenen Rippen, statt gerade zu stehen.",
+    "feel": "In den Schultern, den Fingern und Unterarmen und als feste Spannung im ganzen Körper",
+    "slalom": "Was ins Boot überträgt, sind stabile Schultern über Kopf, kräftige Unterarme und ein Rumpf, der unter Last die Linie hält; der Handstand selbst ist eine Kür.",
+    "caution": "Wärm die Handgelenke jedes Mal gründlich auf und übe nur mit freiem Raum um dich.",
+    "motion": "Open floor. START: lunge, left foot forward, arms overhead. END (hold): a soft kick-up into a freestanding handstand: hands shoulder-width, fingers spread, arms straight and fully overhead, shoulders elevated, body one vertical straight line from wrists to toes, legs together, toes pointed, gaze at the floor between the hands; balance corrections only through fingers and heels of the hands. Exit: one leg steps down in front, back into the lunge. Calm breathing."
+  },
+  {
+    "id": "sk-hocke-haende",
+    "name": "Hocke mit aufgesetzten Händen",
+    "alias": "Frog Stand Setup",
+    "family": "sk-hocke-haende",
+    "variant": null,
+    "kind": "kraft",
+    "position": "hocke",
+    "regions": [
+      "unterarm_handgelenk",
+      "schulter_lat",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill",
+      "einsteiger"
+    ],
+    "intro": "In der tiefen Hocke setzt du die Hände auf und legst die Knie hinten an die Oberarme: die Ausgangsstellung für Froschstand und Krähe. Weiter zur nächsten Stufe, wenn du 20 bis 30 s bequem mit Gewicht auf den Händen bleibst.",
+    "steps": [
+      "Geh in die tiefe Hocke, die Füsse etwa hüftbreit, die Hände schulterbreit vor dir am Boden, die Finger gespreizt.",
+      "Beug die Ellbogen leicht und leg die Knie hinten tief an die Oberarme.",
+      "Verlager das Gewicht ein wenig nach vorne auf die Hände, der Blick geht nach vorne auf den Boden, und halte."
+    ],
+    "cues": [
+      "Finger weit gespreizt",
+      "Knie hinten an die Oberarme",
+      "Blick nach vorne"
+    ],
+    "avoid": "Du schaust direkt zwischen die Hände und lässt dabei die Brust absinken.",
+    "feel": "In den Handgelenken, den Unterarmen und vorne an den Schultern",
+    "slalom": "Kräftige Handgelenke und Unterarme halten das Paddel stabil, wenn das Blatt hart gegen das Wasser drückt.",
+    "caution": "Wärm die Handgelenke vorher auf.",
+    "motion": "START: deep squat, feet hip-width flat on the floor, heels down if possible. END (hold): the hands place shoulder-width on the floor about 30 cm in front of the feet, fingers spread wide, elbows slightly bent; the knees rest against the backs of the upper arms just above the elbows; the weight shifts slightly forward onto the hands while the feet stay on the floor; gaze forward to the floor about 50 cm in front of the hands. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-kraehe-fuesse-loesen",
+    "name": "Krähe: Füsse abwechselnd lösen",
+    "alias": "Crow Weight Shift",
+    "family": "sk-hocke-haende",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "hocke",
+    "regions": [
+      "unterarm_handgelenk",
+      "schulter_lat",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Aus der Hocke mit aufgesetzten Händen lehnst du dich weiter nach vorne und hebst erst einen, dann den anderen Fuss kurz an. Ein Block unter den Füssen macht den Start leichter. Weiter zur nächsten Stufe, wenn du jeden Fuss 3 bis 5 s heben kannst.",
+    "steps": [
+      "Geh in die Hocke mit aufgesetzten Händen, die Knie an den Oberarmen.",
+      "Lehn dich nach vorne, bis viel Gewicht auf den Händen ist, und heb den linken Fuss für drei bis fünf Sekunden an.",
+      "Stell ihn ab und heb den rechten Fuss, immer im Wechsel."
+    ],
+    "cues": [
+      "Nach vorne lehnen, Blick nach vorne",
+      "Handballen drücken",
+      "Bauch zieht nach innen"
+    ],
+    "avoid": "Du traust dich nicht nach vorne und versuchst, die Füsse aus der Rücklage zu heben.",
+    "feel": "In den Handgelenken, vorne an den Schultern und im Bauch",
+    "slalom": "Die Übung schult Gleichgewicht über den Händen und Schulterstabilität, dazu kräftigere Unterarme für den Griff am Paddel.",
+    "caution": "Leg ein Kissen vor dich; nach vorne zu kippen ist harmlos, wenn du es einmal geübt hast.",
+    "motion": "START: frog stand setup (deep squat, hands shoulder-width on the floor, fingers spread, knees against the backs of the upper arms). CYCLE of 5 s: 0 to 0.5 s the body leans further forward so the shoulders move over the fingers; 0.5 to 2 s the left foot lifts about 10 cm off the floor; 2 to 2.5 s it sets down; 2.5 to 4 s the right foot lifts; 4 to 5 s it sets down and the body settles back slightly. Elbows stay slightly bent, gaze forward."
+  },
+  {
+    "id": "sk-froschstand",
+    "name": "Froschstand",
+    "alias": "Frog Stand",
+    "family": "sk-hocke-haende",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "hocke",
+    "regions": [
+      "unterarm_handgelenk",
+      "schulter_lat",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Beide Füsse schweben, die Knie ruhen auf den leicht gebeugten Armen: der erste echte Halt auf den Händen. Weiter zur nächsten Stufe, wenn du 3 × 20 s hältst.",
+    "steps": [
+      "Geh in die Hocke mit aufgesetzten Händen, die Knie tief an den Oberarmen.",
+      "Lehn dich nach vorne, bis beide Füsse vom Boden abheben, der Bauch ist aktiv, die Fersen ziehen zum Gesäss.",
+      "Steuere mit den Händen: Handballen drücken bringt dich nach vorne, Finger krallen bremst das Kippen."
+    ],
+    "cues": [
+      "Handballen drücken",
+      "Finger krallen bremst",
+      "Fersen zum Gesäss"
+    ],
+    "avoid": "Du hängst passiv auf den Armen, statt Bauch und Hände aktiv arbeiten zu lassen.",
+    "feel": "In den Handgelenken, Unterarmen, vorne an den Schultern und im Bauch",
+    "slalom": "Balance über den Händen mit gespanntem Rumpf schult die Feinsteuerung über die Unterarme, die du auch am Paddelschaft brauchst.",
+    "caution": "Kissen vor das Gesicht legen und das Abrollen nach vorne einmal bewusst üben.",
+    "motion": "START: frog stand setup (deep squat, hands shoulder-width on the floor, fingers spread, knees on the backs of the upper arms just above the elbows). END (hold): the body leans forward until the shoulders are over the fingertips and both feet float about 10 cm off the floor, heels pulled toward the buttocks, big toes touching; elbows bent about 20 degrees; the back rounded, gaze forward. In between: lean forward in about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-kraehe",
+    "name": "Krähe",
+    "alias": "Crow Pose",
+    "family": "sk-hocke-haende",
+    "variant": "Stufe 4",
+    "kind": "kraft",
+    "position": "hocke",
+    "regions": [
+      "unterarm_handgelenk",
+      "schulter_lat",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Die Knie sitzen höher Richtung Achseln und drücken fester gegen die Arme, der Bauch zieht stärker: mehr Kompression, weniger Ablage auf den Armen. Weiter zum Ziel, wenn du 3 × 20 bis 30 s hältst.",
+    "steps": [
+      "Setz die Hände schulterbreit auf und die Knie so hoch wie möglich an die Oberarme, nahe an die Achseln.",
+      "Drück die Knie aktiv gegen die Arme und zieh den Bauch nach innen, dann lehn dich nach vorne, bis die Füsse schweben.",
+      "Halte die Füsse zusammen und hoch, der Blick geht nach vorne."
+    ],
+    "cues": [
+      "Knie hoch an die Achseln",
+      "Knie gegen die Arme drücken",
+      "Bauch nach innen"
+    ],
+    "avoid": "Die Knie rutschen an den Armen nach unten und die Hüfte sinkt ab.",
+    "feel": "Im Bauch, vorne an den Hüften, in den Schultern und den Handgelenken",
+    "slalom": "Die starke Kompression aus Bauch und Hüftbeugern hilft beim Vorbeugen ins weite Einsetzen; die Krähe selbst ist eher Balance und Körpergefühl.",
+    "caution": "Bei Schmerz im Handgelenk die Finger noch weiter spreizen oder pausieren.",
+    "motion": "START: deep squat, hands shoulder-width on the floor, fingers spread, the knees placed high on the backs of the upper arms near the armpits. END (hold): the knees squeeze in against the arms, the back rounds, the body leans forward until both feet float about 15 cm off the floor, feet together; elbows bent about 20 degrees, hips higher than in the frog stand, gaze forward. In between: lean forward in about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-kranich",
+    "name": "Kranich mit gestreckten Armen",
+    "alias": "Crane / Straight-arm Frog Stand",
+    "family": "sk-hocke-haende",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "hocke",
+    "regions": [
+      "unterarm_handgelenk",
+      "schulter_lat",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Die Arme sind gestreckt, die Knie bleiben an den Armen: Diese Stellung führt weiter zur gehockten Planche. Ziel sind 10 bis 20 s mit ganz gestreckten Armen; die Arme streckst du über mehrere Wochen Schritt für Schritt.",
+    "steps": [
+      "Geh in den Froschstand, die Knie an den Oberarmen.",
+      "Streck die Arme langsam, so weit es geht, und lehn dich dafür noch weiter nach vorne.",
+      "Halte mit gestreckten Armen, rundem Rücken und hochgezogenen Fersen."
+    ],
+    "cues": [
+      "Arme langsam strecken",
+      "Weiter nach vorne lehnen",
+      "Rücken bleibt rund"
+    ],
+    "avoid": "Du streckst die Arme zu früh ganz durch und kippst dafür zurück auf die Füsse.",
+    "feel": "Vorne an den Schultern, in den Handgelenken, im Bauch und hinten an den Oberarmen",
+    "slalom": "Gestreckte Arme unter Last stärken Schulter und Sägezahnmuskel, die das Schulterblatt beim weiten Vorsetzen stabilisieren.",
+    "caution": "Gestreckte Arme belasten Ellbogen und Bizepssehne: Steigere langsam und nicht täglich.",
+    "motion": "START: frog stand with bent arms (knees on the backs of the upper arms, feet floating). END (hold): the arms straighten slowly over about 3 s while the body leans further forward so the shoulders are well in front of the fingers; the knees stay in contact with the upper arms higher up, the back rounds (shoulder blades protracted), feet together and heels pulled up, hips about shoulder height. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-stange-stuetz",
+    "name": "Stütz auf der tiefen Stange",
+    "alias": "Straight Bar Support",
+    "family": "sk-stange-stuetz",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "brust",
+      "schulter_lat",
+      "unterarm_handgelenk"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Du stützt dich mit gestreckten Armen oben auf einer tiefen Stange, die Hüfte liegt an der Stange: die obere Stellung des Muscle-ups. Voraussetzung für die ganze Reihe sind 8 saubere Klimmzüge und 10 Dips am Barren. Weiter zur nächsten Stufe, wenn du 3 × 30 s ruhig hältst.",
+    "steps": [
+      "Stell dich vor eine tiefe Stange auf Hüfthöhe und greif sie schulterbreit im Obergriff.",
+      "Drück dich mit gestreckten Armen hoch, bis die Hüfte an der Stange liegt, und beug die Knie, sodass die Füsse frei sind.",
+      "Schieb die Schultern nach unten, lehn den Oberkörper leicht nach vorne und halte ruhig."
+    ],
+    "cues": [
+      "Arme ganz gestreckt",
+      "Schultern tief",
+      "Hüfte an die Stange"
+    ],
+    "avoid": "Die Schultern sacken hoch und du kippst nach hinten von der Stange.",
+    "feel": "Hinten an den Oberarmen, in der Brust und in den Handgelenken",
+    "slalom": "Stabiler Druck nach unten über eine schmale Unterlage schult die Schulter für flache Stützen und für das Hochdrücken auf den Steg oder das Ufer.",
+    "motion": "For this exercise a LOW bar at hip height (about 1 m). START: standing in front of the bar, facing it, overhand grip shoulder-width. END (hold): the arms press to straight, the body rises so the front of the hips rests against the bar, the knees bend about 90 degrees so the feet are off the floor behind; shoulders depressed, torso leaning slightly forward over the bar. In between: press up in about 1 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-stange-dip",
+    "name": "Dip an der tiefen Stange",
+    "alias": "Straight Bar Dip",
+    "family": "sk-stange-stuetz",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "brust",
+      "schulter_lat",
+      "unterarm_handgelenk"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Der Dip auf einer einzelnen Stange: Die Brust geht nach vorne über die Stange, die Hüfte nach hinten. Genau diese Bewegung beendet den Muscle-up. Weiter zur nächsten Stufe, wenn du 3 × 8 sauber schaffst.",
+    "steps": [
+      "Geh in den Stütz auf der tiefen Stange, die Knie gebeugt, die Füsse frei.",
+      "Beug die Arme und bring die Brust nach vorne über die Stange, die Hüfte geht leicht nach hinten, bis die Stange auf Höhe der unteren Brust ist.",
+      "Drück dich wieder bis zum vollen Durchstrecken hoch."
+    ],
+    "cues": [
+      "Brust nach vorne über die Stange",
+      "Ellbogen nach hinten",
+      "Oben ganz strecken"
+    ],
+    "avoid": "Du bleibst aufrecht hinter der Stange und drückst sie nach vorne weg, statt dich über sie zu lehnen.",
+    "feel": "Hinten an den Oberarmen, in der Brust und vorne an den Schultern",
+    "slalom": "Druckkraft aus Trizeps und Brust in einer stabilen Schulter gibt dem Druckarm beim Vorwärtsschlag Halt.",
+    "caution": "Geh nur so tief, wie die Schulter vorne schmerzfrei bleibt.",
+    "motion": "LOW bar at hip height (about 1 m). START: support on the bar (arms straight, hips against the bar, knees bent with the feet off the floor behind). CYCLE of 4 s: 0 to 2 s the elbows bend straight backward, the chest moves forward over the bar and the hips move back slightly until the bar is at the lower chest; 2 to 4 s press back up to straight arms. Feet stay off the floor."
+  },
+  {
+    "id": "sk-klimmzug-brust",
+    "name": "Klimmzug Brust zur Stange",
+    "alias": "Chest-to-bar Pull-up",
+    "family": "sk-stange-stuetz",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Ein zügiger, strikter Klimmzug, bei dem die Stange bis zur unteren Brust kommt: Der hohe Zug ist die grösste Hürde zum Muscle-up. Weiter zur nächsten Stufe, wenn du 3 × 5 Brust zur Stange schaffst, ohne Kippschwung.",
+    "steps": [
+      "Häng dich im Obergriff, schulterbreit, an die Stange, der Körper leicht gespannt.",
+      "Zieh zügig, die Ellbogen fahren nach unten zu den Hüften, bis die Stange die untere Brust berührt.",
+      "Senk dich in zwei Sekunden bis zu gestreckten Armen ab."
+    ],
+    "cues": [
+      "Ellbogen zu den Hüften",
+      "Stange zur unteren Brust",
+      "Zügig, aber ohne Schwung"
+    ],
+    "avoid": "Du ziehst nur bis zum Kinn und holst den Rest mit Beinschwung.",
+    "feel": "Kräftig seitlich am Rücken, im unteren Teil der Schulterblätter und in den Oberarmen",
+    "slalom": "Ein schneller, kräftiger Zug über die ganze Bewegung entspricht dem explosiven Antritt nach einem Tor.",
+    "caution": "Der hohe Zug belastet die Ellbogen: Steigere die Anzahl langsam.",
+    "motion": "Bar at 2.2 m. START: active hang, overhand grip shoulder-width, arms straight, legs together, body slightly hollow. CYCLE of 4 s: 0 to 1.2 s a quick strict pull: the elbows drive down toward the hips, the torso leans back slightly at the top, until the bar touches the lower chest; 1.2 to 4 s lower under control to straight arms. No leg swing."
+  },
+  {
+    "id": "sk-muscleup-uebergang",
+    "name": "Muscle-up-Übergang, Füsse am Boden",
+    "alias": "Low Bar Muscle-up Transition",
+    "family": "sk-stange-stuetz",
+    "variant": "Stufe 4",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "An einer Stange auf Brusthöhe bleiben die Füsse am Boden, während du die Brust über die Stange rollst und in den Stütz drückst: So lernst du den Übergang ohne volles Gewicht. Weiter zur nächsten Stufe, wenn du 3 × 3 bis 5 saubere Übergänge schaffst, beide Ellbogen gleichzeitig.",
+    "steps": [
+      "Greif eine Stange auf Brusthöhe schulterbreit, lehn dich mit gestreckten Armen zurück, die Fersen vor dir am Boden.",
+      "Zieh die Brust zur Stange und dreh dann die Handgelenke über die Stange, sodass die Brust darüber kommt.",
+      "Drück dich aus dieser tiefen Dip-Stellung in den Stütz hoch; die Beine helfen nur leicht mit."
+    ],
+    "cues": [
+      "Erst hoch ziehen, dann drehen",
+      "Beide Ellbogen gleichzeitig",
+      "Brust über die Stange"
+    ],
+    "avoid": "Ein Ellbogen kommt zuerst über die Stange und der Übergang wird schief.",
+    "feel": "Seitlich am Rücken, in der Brust, an den Oberarmen und in den Handgelenken",
+    "slalom": "Der Wechsel von Zug zu Druck bei stabiler Schulter erinnert an das schnelle Umsetzen des Paddels von einer Seite auf die andere; vor allem bringt er Schulterkontrolle.",
+    "caution": "Wärm Handgelenke und Ellbogen gut auf und übe den Übergang nur frisch.",
+    "motion": "For this exercise a LOW bar at about 1.3 m (chest height). START: hands on the bar overhand shoulder-width, arms straight, body leaning back about 30 degrees, heels on the floor in front, knees slightly bent. CYCLE of 5 s: 0 to 1.5 s pull the chest to the bar; 1.5 to 2.5 s the wrists rotate over the bar and both elbows come up and back together so the chest passes over the bar (deep straight-bar dip position, legs bending, feet still on the floor); 2.5 to 4 s press up to straight-arm support over the bar; 4 to 5 s lower back to the start."
+  },
+  {
+    "id": "sk-muscleup-negativ",
+    "name": "Negativer Muscle-up",
+    "alias": "Negative Muscle-up",
+    "family": "sk-stange-stuetz",
+    "variant": "Stufe 5",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange",
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Du beginnst oben im Stütz und senkst dich langsam durch Dip, Übergang und Klimmzug bis in den Hang. Weiter zur nächsten Stufe, wenn du 3 × 3 Negative mit je 3 bis 5 s Absenken schaffst.",
+    "steps": [
+      "Stell eine hohe, stabile Erhöhung unter die Stange und komm mit einem kleinen, kontrollierten Hüpfer in den Stütz über der Stange.",
+      "Senk dich langsam in den tiefen Dip, roll dann kontrolliert unter die Stange in den hohen Klimmzug.",
+      "Senk dich weiter bis zu gestreckten Armen und steig ab."
+    ],
+    "cues": [
+      "Durch jede Phase langsam",
+      "Ellbogen gleichzeitig",
+      "Nie aus dem Stütz fallen"
+    ],
+    "avoid": "Du lässt dich im Übergang fallen und landest ruckartig im Hang.",
+    "feel": "In Brust und Oberarmen, seitlich am Rücken und in den Unterarmen",
+    "slalom": "Die kontrollierte Bremsarbeit über den ganzen Weg macht Schulter und Ellbogen belastbarer für harte, plötzliche Lasten im Wildwasser.",
+    "caution": "Nie aus dem Stütz fallen lassen; bei Schmerz in Ellbogen oder Schulter brichst du ab und gönnst dir mindestens einen Ruhetag zwischen Einheiten.",
+    "motion": "Bar at 2.2 m with a high stable box (about 90 cm) under it. START: from the box a small controlled hop into straight-arm support above the bar (hips at the bar, legs together hanging in front of the box). CYCLE of 5 s: 0 to 1.5 s lower into the deep straight-bar dip (chest over the bar); 1.5 to 2.5 s the wrists roll back under the bar and the chest moves behind it into the top of a pull-up (bar at the lower chest); 2.5 to 4.5 s lower slowly to straight arms; 4.5 to 5 s the feet step back onto the box."
+  },
+  {
+    "id": "sk-muscleup",
+    "name": "Muscle-up an der Stange",
+    "alias": "Bar Muscle-up",
+    "family": "sk-stange-stuetz",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Aus dem ruhigen Hang ziehst du explosiv hoch, drehst die Handgelenke über die Stange und drückst dich in den Stütz, ohne Kippschwung. Ziel ist zuerst eine saubere Wiederholung, dann 3 × 3 bis 5. Von 5 bis 8 Klimmzügen bis hier vergehen oft zwei bis sechs Monate.",
+    "steps": [
+      "Häng dich still im Obergriff, schulterbreit, an die Stange, der Körper leicht gespannt.",
+      "Zieh explosiv so hoch wie möglich, die Ellbogen fahren nach unten hinten, bis die Stange an der unteren Brust ist.",
+      "Dreh rasch die Handgelenke über die Stange, bring die Brust darüber und drück dich aus dem Dip in den Stütz; dann senk dich kontrolliert zurück."
+    ],
+    "cues": [
+      "Hoch ziehen, spät drehen",
+      "Beide Ellbogen gleichzeitig",
+      "Kontrolliert zurück"
+    ],
+    "avoid": "Du ziehst zu tief und versuchst, die Drehung zu früh zu erzwingen.",
+    "feel": "Seitlich am Rücken, in Brust und Oberarmen, in den Unterarmen und im Rumpf",
+    "slalom": "Der Muscle-up selbst ist eine Kür; was ins Boot überträgt, sind explosive Zugkraft, Griff und eine Schulter, die den Wechsel von Zug zu Druck sicher führt.",
+    "caution": "Nie aus dem Stütz fallen lassen; bei Ellbogen- oder Schulterschmerz brichst du ab und trainierst ihn höchstens jeden zweiten Tag.",
+    "motion": "Bar at 2.2 m. START: still dead hang, overhand grip shoulder-width, body slightly hollow, legs together. CYCLE of 5 s: 0 to 1 s an explosive strict pull, elbows driving down and back, until the bar reaches the lower chest; 1 to 1.5 s the wrists rotate over the bar and both elbows come up together, the chest moves over the bar into the deep straight-bar dip; 1.5 to 2.5 s press to straight-arm support above the bar; 2.5 to 5 s lower under control back through the dip and the pull to the dead hang. No leg kick."
+  },
+  {
+    "id": "sk-frontlever-hocke",
+    "name": "Front Lever gehockt",
+    "alias": "Tuck Front Lever",
+    "family": "sk-frontlever-hocke",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "rumpf",
+      "unterarm_handgelenk"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Aus dem Hang drückst du die Stange mit gestreckten Armen Richtung Hüfte, bis der Rumpf waagrecht liegt und die Knie eng an der Brust sind. Voraussetzung: 8 saubere Klimmzüge und 30 s Hollow Hold. Weiter zur nächsten Stufe, wenn du 3 × 20 s sauber hältst.",
+    "steps": [
+      "Häng dich im Obergriff, schulterbreit, an die Stange und zieh die Schultern nach unten.",
+      "Zieh die Knie eng zur Brust und drück die Stange mit gestreckten Armen Richtung Hüfte, bis der Rücken waagrecht ist, das Gesicht nach oben.",
+      "Halte mit gerundetem Rücken, Schultern tief, Arme gestreckt."
+    ],
+    "cues": [
+      "Stange zur Hüfte drücken",
+      "Arme bleiben gestreckt",
+      "Knie eng an der Brust"
+    ],
+    "avoid": "Du beugst die Ellbogen und machst daraus ein Rudern.",
+    "feel": "Seitlich am Rücken, hinten an den Schultern, im Bauch und in den Unterarmen",
+    "slalom": "Der Lat drückt mit gestrecktem Arm nach unten wie in der Zugphase des Paddelschlags; der Front Lever stärkt genau diese Kraft zusammen mit dem Rumpf.",
+    "caution": "Gestreckte Arme belasten Ellbogen und Bizepssehne: Trainiere ihn zwei bis drei Mal pro Woche und steigere die Haltezeit langsam.",
+    "motion": "Bar at 2.2 m. START: active hang, overhand grip shoulder-width, arms straight. END (hold): the knees pull tight to the chest and, with straight arms, the body rotates backward until the torso is horizontal and face up, hips at shoulder height, the back rounded, shins roughly horizontal under the bar; arms straight and angled about 45 degrees from the torso, pressing the bar toward the hips. In between: rotate up in about 2 s, no swing. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-frontlever-hocke-offen",
+    "name": "Front Lever, offene Hocke",
+    "alias": "Advanced Tuck Front Lever",
+    "family": "sk-frontlever-hocke",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "rumpf",
+      "unterarm_handgelenk"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Wie der gehockte Front Lever, aber mit flachem Rücken und geöffneter Hüfte: Oberschenkel und Rumpf bilden einen rechten Winkel. Weiter zur nächsten Stufe, wenn du 3 × 10 bis 15 s mit flachem Rücken hältst.",
+    "steps": [
+      "Geh in den gehockten Front Lever.",
+      "Öffne die Hüfte, bis die Oberschenkel senkrecht unter der Hüfte stehen, und mach den Rücken flach.",
+      "Halte die Hüfte auf Schulterhöhe und die Arme gestreckt."
+    ],
+    "cues": [
+      "Rücken flach",
+      "Hüfte auf Schulterhöhe",
+      "Stange zur Hüfte drücken"
+    ],
+    "avoid": "Die Hüfte sinkt unter die Schultern, sobald du die Hocke öffnest.",
+    "feel": "Kräftig seitlich am Rücken, im Bauch und hinten an den Schultern",
+    "slalom": "Ein starker, gestreckter Lat mit festem Rumpf überträgt Kraft vom Paddel ohne Verlust auf das Boot.",
+    "caution": "Stufe erst wechseln, wenn der Rücken wirklich flach bleibt; Ellbogen bei Schmerz schonen.",
+    "motion": "Bar at 2.2 m. START: tuck front lever. END (hold): the back flattens to horizontal (face up) and the hips open so the thighs hang about vertical under the hips with the knees bent about 90 degrees and the shins horizontal; hips level with the shoulders; arms straight, pressing the bar toward the hips. In between: open in about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-frontlever-graetsche",
+    "name": "Front Lever gegrätscht",
+    "alias": "Straddle Front Lever",
+    "family": "sk-frontlever-hocke",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "rumpf",
+      "unterarm_handgelenk"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Beide Beine sind gestreckt und weit gegrätscht, der Körper liegt waagrecht unter der Stange; je weiter die Grätsche, desto leichter. Als Zwischenschritt kannst du ein Bein gestreckt und eins gehockt halten. Weiter zum Ziel, wenn du 3 × 8 s hältst und die Grätsche allmählich schliesst.",
+    "steps": [
+      "Geh in den Front Lever mit offener Hocke.",
+      "Streck beide Beine weit gegrätscht nach hinten, bis der Körper waagrecht ist.",
+      "Halte Hüfte und Schultern auf einer Höhe, die Arme gestreckt."
+    ],
+    "cues": [
+      "Beine weit, Hüfte hoch",
+      "Gesäss fest",
+      "Arme gestreckt"
+    ],
+    "avoid": "Die Hüfte knickt ein und der Körper hängt in einer V-Form durch.",
+    "feel": "Seitlich am Rücken, im ganzen Rumpf und in Gesäss und Beinen",
+    "slalom": "Was überträgt, sind Lat-Kraft mit gestrecktem Arm und ein Rumpf, der lange Hebel halten kann; den Lever selbst brauchst du im Boot nicht.",
+    "caution": "Lange Hebel belasten die Ellbogen stark: Halte nur kurz und nie mit Schmerz.",
+    "motion": "Bar at 2.2 m. START: advanced tuck front lever. END (hold): both legs extend straight and spread wide (about 90 degrees between the legs), the body horizontal face up from shoulders to hips, legs in the same plane, hips level with the shoulders; arms straight. In between: extend in about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-frontlever",
+    "name": "Front Lever",
+    "alias": "Full Front Lever",
+    "family": "sk-frontlever-hocke",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "rumpf",
+      "unterarm_handgelenk"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Der volle Front Lever: Der Körper ist von den Schultern bis zu den Zehen gerade, die Beine geschlossen, waagrecht unter der Stange. Ziel sind 5 s sauber, dann 10 bis 15 s. Für viele dauert das Jahre; schon die offene Hocke ist ein starkes Zwischenziel.",
+    "steps": [
+      "Geh über die gegrätschte Stellung in den Lever.",
+      "Schliess die Beine, spann Gesäss und Bauch an und halte den Körper gerade und waagrecht.",
+      "Drück die Stange mit gestreckten Armen weiter Richtung Hüfte."
+    ],
+    "cues": [
+      "Ein gerades Brett",
+      "Gesäss und Bauch fest",
+      "Stange zur Hüfte"
+    ],
+    "avoid": "Du schwingst in die Stellung, statt sie aus der Kraft zu halten.",
+    "feel": "Im ganzen Körper, besonders seitlich am Rücken und im Bauch",
+    "slalom": "Den Front Lever brauchst du im Boot nicht; was er bringt, ist ein enorm starker Lat mit gestrecktem Arm und ein Rumpf, der jede Kraft weiterleitet.",
+    "caution": "Trainiere ihn höchstens drei Mal pro Woche; Ellbogen- oder Schulterschmerz heisst eine Stufe zurück.",
+    "motion": "Bar at 2.2 m. START: straddle front lever. END (hold): the legs close together, the whole body is straight and horizontal face up from shoulders to toes, glutes and abs tight, toes pointed, head neutral; arms straight, pressing the bar toward the hips. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-backlever-hocke",
+    "name": "Back Lever gehockt",
+    "alias": "Tuck Back Lever",
+    "family": "sk-backlever-hocke",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Aus dem Kopfüberhang senkst du dich mit gestreckten Armen und gehockten Beinen ab, bis der Rücken waagrecht ist und das Gesicht zum Boden zeigt. Voraussetzung: 5 saubere Klimmzüge und 30 s Deutscher Hang ohne Schmerz, beides aus den Reihen Klimmzug und Skin the Cat. Weiter zur nächsten Stufe, wenn du 3 × 20 s hältst.",
+    "steps": [
+      "Häng dich im Obergriff an die Stange und roll mit gehockten Knien in den Kopfüberhang, die Hüfte über dem Kopf.",
+      "Senk dich mit gestreckten Armen langsam nach hinten ab, bis der Rücken waagrecht ist und das Gesicht zum Boden zeigt.",
+      "Halte die Knie eng an der Brust und roll am Ende kontrolliert zurück."
+    ],
+    "cues": [
+      "Arme bleiben gestreckt",
+      "Langsam hineinsinken",
+      "Knie eng an der Brust"
+    ],
+    "avoid": "Du lässt dich in die Stellung fallen, statt langsam hineinzusinken.",
+    "feel": "Vorne an den Schultern, in der Brust, vorne an den Oberarmen und im unteren Rücken",
+    "slalom": "Ehrlich: Den Back Lever brauchst du im Boot nicht; er macht aber die Schulter in Streckung belastbarer, eine Stellung, in die der Arm bei einer Stütze hinter dem Körper gerät.",
+    "caution": "Die Stellung dehnt Bizepssehne und vordere Schulter unter Last: Senk dich immer langsam hinein und hör bei Schmerz sofort auf.",
+    "motion": "Bar at 2.2 m. START: hang with overhand grip shoulder-width; the knees tuck and the body rolls backward with straight arms into an inverted tuck (hips above the head, knees at the chest, back facing the floor). END (hold): with straight arms the body lowers slowly backward until the back is horizontal, face down, hips at shoulder height, knees tucked tight to the chest; arms straight along the sides behind the body at about 45 degrees. In between: lower in about 3 s. Static hold, calm breathing; exit by rolling back up and through to the hang."
+  },
+  {
+    "id": "sk-backlever-hocke-offen",
+    "name": "Back Lever, offene Hocke",
+    "alias": "Advanced Tuck Back Lever",
+    "family": "sk-backlever-hocke",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Der Rücken ist flach, die Hüfte geöffnet, die Oberschenkel stehen etwa rechtwinklig zum Rumpf. Weiter zur nächsten Stufe, wenn du 3 × 10 bis 15 s mit flachem Rücken hältst.",
+    "steps": [
+      "Geh in den gehockten Back Lever.",
+      "Mach den Rücken flach und öffne die Hüfte, bis die Oberschenkel senkrecht nach unten zeigen.",
+      "Halte die Hüfte auf Schulterhöhe, die Arme gestreckt."
+    ],
+    "cues": [
+      "Rücken flach",
+      "Hüfte bleibt oben",
+      "Arme gestreckt"
+    ],
+    "avoid": "Die Hüfte knickt nach oben ab oder sinkt nach unten durch.",
+    "feel": "Vorne an den Schultern, in der Brust, im unteren Rücken und im Gesäss",
+    "slalom": "Die Schulter wird in Streckung stabiler, das schützt sie, wenn das Paddel bei einer Stütze weit hinter dem Körper landet.",
+    "caution": "Senk dich immer langsam hinein; bei Schulter- oder Ellbogenschmerz eine Stufe zurück.",
+    "motion": "Bar at 2.2 m. START: tuck back lever (face down, back horizontal). END (hold): the back flattens and the hips open so the thighs point straight down toward the floor with the knees bent about 90 degrees and the shins horizontal; hips level with the shoulders; arms straight. In between: open in about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-backlever-graetsche",
+    "name": "Back Lever gegrätscht",
+    "alias": "Straddle Back Lever",
+    "family": "sk-backlever-hocke",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Beide Beine gestreckt und weit gegrätscht, der Körper waagrecht mit dem Gesicht zum Boden. Als Zwischenschritt kannst du ein Bein gestreckt und eins gehockt halten. Weiter zum Ziel, wenn du 3 × 5 bis 10 s hältst und die Grätsche allmählich schliesst.",
+    "steps": [
+      "Geh in den Back Lever mit offener Hocke.",
+      "Streck beide Beine gegrätscht nach hinten, bis der Körper waagrecht ist.",
+      "Spann Gesäss und Bauch an, damit die Hüfte nicht durchhängt."
+    ],
+    "cues": [
+      "Beine weit, Körper waagrecht",
+      "Gesäss fest",
+      "Arme gestreckt"
+    ],
+    "avoid": "Die Hüfte hängt durch und der untere Rücken fällt ins Hohlkreuz.",
+    "feel": "Vorne an den Schultern, in der Brust, im Gesäss und im ganzen Rumpf",
+    "slalom": "Was überträgt, ist eine Schulter, die auch weit hinter dem Körper unter Last stabil bleibt, und ein starker Rumpf.",
+    "caution": "Bei Schmerz vorne in der Schulter oder in der Ellenbeuge sofort aufhören.",
+    "motion": "Bar at 2.2 m. START: advanced tuck back lever. END (hold): both legs extend straight and spread wide (about 90 degrees between them), the body horizontal face down from shoulders to hips, legs in the same plane; glutes tight; arms straight. In between: extend in about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-backlever",
+    "name": "Back Lever",
+    "alias": "Full Back Lever",
+    "family": "sk-backlever-hocke",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "rumpf"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Der volle Back Lever: Der Körper ist vom Nacken bis zu den Zehen gerade, die Beine geschlossen, waagrecht mit dem Gesicht zum Boden. Ziel sind 5 s, dann 10 bis 15 s.",
+    "steps": [
+      "Geh über die gegrätschte Stellung in den Lever.",
+      "Schliess die Beine, spann Gesäss und Bauch an und halte den Körper gerade.",
+      "Roll am Ende kontrolliert zurück in den Kopfüberhang."
+    ],
+    "cues": [
+      "Ein gerades Brett",
+      "Gesäss fest",
+      "Langsam hinein, langsam hinaus"
+    ],
+    "avoid": "Du wechselst während des Lernens den Griff oder knickst in der Hüfte ein.",
+    "feel": "Vorne an den Schultern, in der Brust, in den Oberarmen und im ganzen Rumpf",
+    "slalom": "Im Boot brauchst du den Back Lever nicht; er stärkt aber Schulter und Rumpf in einer gestreckten Stellung, die bei Stützen hinter dem Körper vorkommt.",
+    "caution": "Die Schulter ist hier am empfindlichsten: Steigere die Zeit nur langsam und lass Schmerz nie zu.",
+    "motion": "Bar at 2.2 m. START: straddle back lever. END (hold): the legs close together and the whole body is straight and horizontal, face down, from neck to toes, glutes tight, toes pointed; arms straight behind the body. Static hold, calm breathing; exit by rolling back up into the inverted hang."
+  },
+  {
+    "id": "sk-fahne-senkrecht",
+    "name": "Senkrechte Fahne am Pfosten",
+    "alias": "Vertical Flag",
+    "family": "sk-fahne-senkrecht",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "rumpf",
+      "lws_ql",
+      "schulter_lat",
+      "huefte_seitlich"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": true,
+    "level": 2,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Am senkrechten Pfosten des Klimmzuggestells drückt der untere Arm, der obere zieht, und du hältst den Körper senkrecht kopfüber neben dem Pfosten: der Einstieg in die menschliche Fahne. Voraussetzung: 8 Klimmzüge, 10 Pike-Liegestütze und ein sicherer Seitstütz. Weiter zur nächsten Stufe, wenn du 20 bis 30 s pro Seite hältst.",
+    "steps": [
+      "Prüf, dass der Pfosten fest steht und sich nicht drehen kann, und stell dich mit der linken Seite nahe an ihn.",
+      "Greif mit der rechten Hand oben etwa auf Kopfhöhe, mit der linken Hand gut schulterbreit tiefer; der linke Arm wird drücken, der rechte ziehen.",
+      "Drück den linken Arm durch, zieh mit dem rechten, und bring die Beine mit einem kleinen Abdruck geschlossen nach oben, bis der Körper senkrecht neben dem Pfosten steht."
+    ],
+    "cues": [
+      "Unterer Arm drückt, oberer zieht",
+      "Beide Ellbogen gestreckt",
+      "Hände weit genug auseinander"
+    ],
+    "avoid": "Der untere Arm knickt ein, weil die Hände zu nah beieinander greifen.",
+    "feel": "In der linken Schulter, seitlich am Rumpf, im rechten Lat und in den Händen",
+    "slalom": "Die Fahne trainiert die ganze seitliche Kette aus Schulter, Flanke und Hüfte, die im Boot beim Kanten und bei kräftigen Stützen das Boot auf der Seite hält.",
+    "caution": "Der untere Schultergürtel trägt viel Last: Steigere die Haltezeit langsam und hör bei Schmerz in Schulter oder Ellbogen auf.",
+    "motion": "A fixed VERTICAL pole (the upright post of the pull-up frame), not the horizontal bar. START: standing with the LEFT side to the pole, about 30 cm away. The right hand (top hand) grips the pole at about head height, overhand, the right arm reaching across above the head; the left hand (bottom hand) grips about 70 cm lower at hip height, palm pressing against the pole. END (hold): the left arm locks straight and pushes, the right arm straightens and pulls; with a small push of the feet the legs rise together until the body is inverted and vertical beside the pole, head near the left hand, legs straight up and together, left shoulder stacked over the left hand. In between: about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-fahne-hocke-negativ",
+    "name": "Fahne gehockt, negativ",
+    "alias": "Tuck Flag Negative",
+    "family": "sk-fahne-senkrecht",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "rumpf",
+      "lws_ql",
+      "schulter_lat",
+      "huefte_seitlich"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": true,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Aus der senkrechten Fahne mit gehockten Knien senkst du den Körper als Ganzes langsam zur Seite ab, bis die Hüfte nachgibt. Weiter zur nächsten Stufe, wenn du 3 × 3 Negative mit je 3 s pro Seite schaffst.",
+    "steps": [
+      "Geh in die senkrechte Fahne, die linke Hand unten, und zieh die Knie zur Brust.",
+      "Senk den gehockten Körper langsam seitlich ab, die Hüfte bleibt in Linie mit den Schultern, der linke Arm bleibt gestreckt.",
+      "Wenn die Hüfte durchsackt, stellst du die Füsse ab und steigst neu ein."
+    ],
+    "cues": [
+      "Als ein Stück absenken",
+      "Unterer Arm bleibt gestreckt",
+      "Langsam, drei Sekunden"
+    ],
+    "avoid": "Du knickst in der Hüfte ein und lässt nur die Beine fallen, statt den Rumpf mitzunehmen.",
+    "feel": "Seitlich am linken Rumpf, in der linken Schulter und im rechten Lat",
+    "slalom": "Bremsende Kraft in der seitlichen Kette hilft dir, das Boot auf der Kante kontrolliert zu halten, wenn das Wasser es kippen will.",
+    "caution": "Prüf vor jeder Einheit den festen Stand des Pfostens.",
+    "motion": "A fixed VERTICAL pole (the upright post of the pull-up frame), not the horizontal bar. START: vertical flag (left hand low pushing, right hand high pulling, both arms straight, body inverted vertical beside the pole) with the knees tucked to the chest. CYCLE of 5 s: 0 to 3 s the tucked body lowers sideways away from the pole as one piece, the left side of the body turning toward the floor, until the torso is about horizontal and the hips start to sag; 3 to 5 s the feet come down to the floor and the mannequin stands up beside the pole. Arms stay straight."
+  },
+  {
+    "id": "sk-fahne-hocke",
+    "name": "Fahne gehockt",
+    "alias": "Tuck Human Flag",
+    "family": "sk-fahne-senkrecht",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "rumpf",
+      "lws_ql",
+      "schulter_lat",
+      "huefte_seitlich"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": true,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Du hältst den Rumpf waagrecht neben dem Pfosten, die Knie gehockt, die linke Körperseite zeigt zum Boden. Als nächster Schritt kannst du ein Knie gehockt und das andere Bein gestreckt halten. Weiter zur nächsten Stufe, wenn du 5 s pro Seite hältst.",
+    "steps": [
+      "Senk dich aus der senkrechten Fahne mit gehockten Knien zur Seite ab.",
+      "Halte an, wenn der Rumpf waagrecht ist, die Hüfte auf Schulterhöhe.",
+      "Drück mit dem linken Arm, zieh mit dem rechten, und halte beide Ellbogen gestreckt."
+    ],
+    "cues": [
+      "Hüfte auf Schulterhöhe",
+      "Unten drücken, oben ziehen",
+      "Knie eng gehockt"
+    ],
+    "avoid": "Die Hüfte sackt unter die Schulterlinie und der Körper hängt schräg.",
+    "feel": "Seitlich am linken Rumpf, in der linken Schulter, im rechten Lat und in den Händen",
+    "slalom": "Die seitliche Rumpfkraft, die hier den Körper waagrecht hält, ist dieselbe, die im Boot das Becken beim Kanten stabil hält.",
+    "caution": "Steigere die Haltezeit langsam; bei Schulterschmerz eine Stufe zurück.",
+    "motion": "A fixed VERTICAL pole (the upright post of the pull-up frame), not the horizontal bar. START: vertical flag with the knees tucked (left hand low pushing, right hand high pulling). END (hold): the tucked body lowers sideways until the torso is horizontal, the left side facing the floor, hips level with the shoulders, knees tucked to the chest; left arm straight pushing, right arm straight pulling. In between: about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-fahne-graetsche",
+    "name": "Fahne gegrätscht",
+    "alias": "Straddle Human Flag",
+    "family": "sk-fahne-senkrecht",
+    "variant": "Stufe 4",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "rumpf",
+      "lws_ql",
+      "schulter_lat",
+      "huefte_seitlich"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": true,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Die Beine sind gestreckt und weit gegrätscht, der Körper waagrecht neben dem Pfosten; je weiter die Grätsche, desto leichter. Weiter zum Ziel, wenn du 5 s pro Seite hältst und die Beine allmählich schliesst.",
+    "steps": [
+      "Geh in die gehockte Fahne, die linke Seite unten.",
+      "Streck beide Beine weit gegrätscht aus, bis der ganze Körper waagrecht ist.",
+      "Halte Hüfte und Schultern auf einer Linie, beide Arme gestreckt."
+    ],
+    "cues": [
+      "Beine weit, Hüfte hoch",
+      "Unten drücken, oben ziehen",
+      "Beide Ellbogen gestreckt"
+    ],
+    "avoid": "Das untere Bein hängt nach unten und zieht die Hüfte mit.",
+    "feel": "Seitlich am ganzen linken Körper, in der linken Schulter und im rechten Lat",
+    "slalom": "Was überträgt, ist eine kräftige Flanke mit stabiler Hüfte und Schulter; die Fahne selbst ist Kür.",
+    "caution": "Trainiere beide Seiten gleich viel und hör bei Schulter- oder Ellbogenschmerz auf.",
+    "motion": "A fixed VERTICAL pole (the upright post of the pull-up frame), not the horizontal bar. START: tuck flag (left side down). END (hold): both legs extend straight and spread wide (about 90 degrees apart, one leg toward the floor side and one toward the sky side, both in the same vertical plane as the torso), the body horizontal from shoulders to hips, hips level with the shoulders; left arm straight pushing, right arm straight pulling. In between: extend in about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-fahne",
+    "name": "Menschliche Fahne",
+    "alias": "Human Flag",
+    "family": "sk-fahne-senkrecht",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "rumpf",
+      "lws_ql",
+      "schulter_lat",
+      "huefte_seitlich"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": true,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Die volle Fahne: Der Körper liegt waagrecht neben dem Pfosten, die Beine geschlossen, der untere Arm drückt, der obere zieht. Ziel sind 5 s pro Seite, dann 10 s.",
+    "steps": [
+      "Geh über die gegrätschte Fahne in die Stellung, die linke Seite unten.",
+      "Schliess die Beine, spann Gesäss und Flanke an und halte den Körper gerade und waagrecht.",
+      "Beide Ellbogen bleiben gestreckt; steig am Ende kontrolliert über die senkrechte Fahne aus."
+    ],
+    "cues": [
+      "Ein gerades Brett zur Seite",
+      "Unterer Arm gestreckt",
+      "Hüfte auf Schulterhöhe"
+    ],
+    "avoid": "Du trainierst nur deine Lieblingsseite und vernachlässigst die andere.",
+    "feel": "In der ganzen linken Flanke, in der linken Schulter, im rechten Lat und in den Händen",
+    "slalom": "Die Fahne selbst brauchst du im Boot nicht; sie macht aber die seitliche Rumpf- und Hüftkette stark, die dich beim Kanten trägt, und das auf beiden Seiten.",
+    "caution": "Die untere Schulter trägt sehr viel Last: Halte kurz und steigere langsam.",
+    "motion": "A fixed VERTICAL pole (the upright post of the pull-up frame), not the horizontal bar. START: straddle flag (left side down). END (hold): the legs close together, the whole body straight and horizontal beside the pole, left side facing the floor, hips level with the shoulders, toes pointed; left arm straight pushing, right arm straight pulling. Static hold, calm breathing; exit by raising the legs back to the vertical flag and stepping down."
+  },
+  {
+    "id": "sk-planche-lean",
+    "name": "Planche-Lean",
+    "alias": "Planche Lean",
+    "family": "sk-planche-lean",
+    "variant": null,
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Im hohen Stütz mit gestreckten Armen lehnst du dich weit nach vorne, bis die Schultern deutlich vor den Händen sind: das Grundmuster der Planche. Voraussetzung: 20 saubere Liegestütze und aufgewärmte Handgelenke. Weiter zur nächsten Stufe, wenn du 3 × 30 s mit gestreckten Armen hältst und der Kranich aus der Krähe-Reihe 10 s sitzt.",
+    "steps": [
+      "Wärm die Handgelenke gut auf und geh in den hohen Stütz, die Finger leicht nach aussen gedreht.",
+      "Schieb die Schulterblätter auseinander, sodass der obere Rücken leicht rund wird.",
+      "Lehn dich auf den Zehenspitzen nach vorne, bis die Schultern deutlich vor den Händen sind, und halte mit gestreckten Armen."
+    ],
+    "cues": [
+      "Arme bleiben gestreckt",
+      "Oberer Rücken rund",
+      "Schultern vor die Hände"
+    ],
+    "avoid": "Die Schulterblätter fallen zusammen und der Brustkorb sinkt zwischen die Arme.",
+    "feel": "Vorne an den Schultern, in der Brust, unter den Achseln und in den Handgelenken",
+    "slalom": "Die vordere Schulter und der Sägezahnmuskel stabilisieren das Schulterblatt, wenn du das Paddel weit vorne einsetzt und dagegen drückst.",
+    "caution": "Steigere die Vorlage nur langsam; bei Handgelenkschmerz helfen nach aussen gedrehte Hände oder Fäuste.",
+    "motion": "START: high plank, hands shoulder-width, fingers turned out about 45 degrees, arms straight, body one line on the toes. END (hold): the shoulder blades protract (upper back slightly rounded), the whole body leans forward on the tips of the toes until the shoulders are about 15 to 20 cm in front of the wrists; arms stay locked straight, hips in line, body straight. In between: lean forward in about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-planche-hocke",
+    "name": "Gehockte Planche",
+    "alias": "Tuck Planche",
+    "family": "sk-planche-lean",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "hocke",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Auf gestreckten Armen schweben die gehockten Beine frei, die Knie berühren die Arme nicht mehr, die Hüfte ist etwa auf Schulterhöhe. Weiter zur nächsten Stufe, wenn du 3 × 20 s sauber hältst.",
+    "steps": [
+      "Geh in den Kranich mit gestreckten Armen.",
+      "Lehn dich weiter nach vorne und löse die Knie von den Armen, die Knie bleiben eng an der Brust.",
+      "Halte die Hüfte etwa auf Schulterhöhe, den Rücken rund, die Arme gestreckt."
+    ],
+    "cues": [
+      "Arme gestreckt",
+      "Schultern weit vor den Händen",
+      "Rücken rund schieben"
+    ],
+    "avoid": "Du beugst die Ellbogen, um die Füsse vom Boden zu bekommen.",
+    "feel": "Vorne an den Schultern, in der Brust, im Bauch und in den Handgelenken",
+    "slalom": "Die gestreckte Druckkraft der Schulter überträgt sich auf einen festen Druckarm; die Planche selbst ist Kür.",
+    "caution": "Gestreckte Arme belasten Bizepssehne und Ellbogen: höchstens drei Einheiten pro Woche, nie mit Schmerz.",
+    "motion": "START: crane with straight arms (knees on the upper arms). END (hold): the body leans further forward so the shoulders are well in front of the hands, the knees leave the arms and stay tucked tight to the chest, feet off the floor; hips about shoulder height, back rounded (shoulder blades protracted), arms locked straight, only the hands on the floor. In between: about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-planche-hocke-offen",
+    "name": "Planche, offene Hocke",
+    "alias": "Advanced Tuck Planche",
+    "family": "sk-planche-lean",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "hocke",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Der Rücken ist flach, die Hüfte geöffnet, Oberschenkel und Rumpf bilden etwa einen rechten Winkel; dafür musst du dich deutlich weiter nach vorne lehnen. Weiter zur nächsten Stufe, wenn du 3 × 10 bis 15 s mit flachem Rücken hältst; das dauert oft Monate.",
+    "steps": [
+      "Geh in die gehockte Planche.",
+      "Mach den Rücken flach und schieb die Knie von der Brust weg, bis die Oberschenkel etwa senkrecht unter der Hüfte sind.",
+      "Lehn dich so weit vor, dass die Hüfte auf Schulterhöhe bleibt."
+    ],
+    "cues": [
+      "Rücken flach",
+      "Weiter nach vorne lehnen",
+      "Arme gestreckt"
+    ],
+    "avoid": "Du öffnest die Hocke, bevor der Rücken in der gehockten Planche sauber sitzt.",
+    "feel": "Kräftig vorne an den Schultern, in der Brust, im unteren Rücken und in den Handgelenken",
+    "slalom": "Was überträgt, ist eine extrem stabile Schulter im Druck nach vorne; die Stellung selbst ist eine Kür.",
+    "caution": "Gönn Ellbogen und Handgelenken genug Pause zwischen den Einheiten.",
+    "motion": "START: tuck planche. END (hold): the back flattens to horizontal and the hips open so the thighs hang about vertical under the hips, knees bent about 90 degrees, shins horizontal behind; the body leans further forward to keep the hips at shoulder height; arms locked straight. In between: about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-planche-graetsche",
+    "name": "Planche gegrätscht",
+    "alias": "Straddle Planche",
+    "family": "sk-planche-lean",
+    "variant": "Stufe 4",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Beide Beine gestreckt und weit gegrätscht, der Körper waagrecht nur auf den gestreckten Armen; je weiter die Grätsche, desto leichter. Weiter zum Ziel, wenn du 3 × 5 bis 10 s hältst.",
+    "steps": [
+      "Geh in die Planche mit offener Hocke.",
+      "Streck beide Beine weit gegrätscht nach hinten, bis der Körper waagrecht ist.",
+      "Halte Gesäss und Bauch fest, die Schultern weit vor den Händen."
+    ],
+    "cues": [
+      "Beine weit, Körper waagrecht",
+      "Schultern vor die Hände",
+      "Arme gestreckt"
+    ],
+    "avoid": "Die Hüfte sinkt unter die Schulterlinie, weil du nicht weit genug vorlehnst.",
+    "feel": "Vorne an den Schultern, in Brust und Handgelenken, im unteren Rücken und im Gesäss",
+    "slalom": "Im Boot bringt die Planche vor allem Schulterstabilität und Rumpfspannung; die Stellung selbst brauchst du dort nicht.",
+    "caution": "Nie mit Schmerz in Handgelenk, Ellbogen oder Schulter üben.",
+    "motion": "START: advanced tuck planche. END (hold): both legs extend straight backward and spread wide (about 90 degrees apart), the body horizontal from shoulders to feet about 30 cm above the floor, shoulders well in front of the hands, arms locked straight, glutes tight. In between: about 2 s. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-planche",
+    "name": "Planche",
+    "alias": "Full Planche",
+    "family": "sk-planche-lean",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "unterarm_handgelenk",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Die volle Planche: Beine geschlossen, der Körper waagrecht und gerade, nur auf gestreckten Armen. Ziel sind 5 s, danach baust du auf. Die meisten brauchen dafür Jahre; die gehockte Planche ist schon ein starkes Ziel für sich.",
+    "steps": [
+      "Geh über die gegrätschte Planche in die Stellung.",
+      "Schliess die Beine, spann Gesäss und Bauch an und halte den Körper gerade.",
+      "Halte die Schultern weit vor den Händen und die Arme gestreckt."
+    ],
+    "cues": [
+      "Ein gerades Brett",
+      "Schultern weit vorne",
+      "Arme durchgedrückt"
+    ],
+    "avoid": "Du trainierst sie täglich und überlastest damit Ellbogen und Handgelenke.",
+    "feel": "Im ganzen Körper, besonders vorne an den Schultern, in Brust und Handgelenken",
+    "slalom": "Ehrlich: Die Planche ist reine Kür; was ins Boot überträgt, sind Schulterstabilität, Handgelenkkraft und Rumpfspannung aus dem Weg dorthin.",
+    "caution": "Höchstens drei Einheiten pro Woche, die Handgelenke jedes Mal fünf Minuten aufwärmen.",
+    "motion": "START: straddle planche. END (hold): the legs close together, the whole body straight and horizontal about 30 cm above the floor from shoulders to toes, toes pointed, shoulders well in front of the hands, arms locked straight, glutes tight. Static hold, calm breathing."
+  },
+  {
+    "id": "sk-kreuzheben-beidbeinig",
+    "name": "Kreuzheben ohne Gewicht",
+    "alias": "Bodyweight Romanian Deadlift",
+    "family": "sk-kreuzheben-beidbeinig",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "hamstrings",
+      "gesaess_rotatoren",
+      "lws_ql"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill",
+      "einsteiger",
+      "praevention"
+    ],
+    "intro": "Mit flachem Rücken schiebst du die Hüfte nach hinten, bis die Beinrückseite zieht: Das Hüftbeugen ist die Basis der Nordic-Reihe. Das einbeinige Kreuzheben aus Kräftigen passt als Ergänzung. Weiter zur nächsten Stufe, wenn du 3 × 12 sauber schaffst.",
+    "steps": [
+      "Steh hüftbreit, die Knie leicht gebeugt, die Hände an den Oberschenkeln.",
+      "Schieb die Hüfte nach hinten und neig den flachen Oberkörper nach vorne, die Hände gleiten zu den Knien, bis es hinten an den Oberschenkeln zieht.",
+      "Schieb die Hüfte wieder nach vorne in den aufrechten Stand und spann oben das Gesäss an."
+    ],
+    "cues": [
+      "Hüfte nach hinten schieben",
+      "Rücken bleibt flach",
+      "Oben Gesäss anspannen"
+    ],
+    "avoid": "Du rundest den Rücken, um tiefer zu kommen, statt die Hüfte nach hinten zu schieben.",
+    "feel": "Hinten an den Oberschenkeln und im Gesäss",
+    "slalom": "Ein sauberes Hüftbeugen schützt den unteren Rücken beim Heben und Tragen des Boots und kräftigt die Beinrückseite, die im Sitzen ständig verkürzt ist.",
+    "motion": "START: standing tall, feet hip-width, knees slightly bent, hands on the front of the thighs. CYCLE of 4 s: 0 to 2 s the hips push back and the flat torso tilts forward to about 45 to 60 degrees from vertical, hands sliding down to the knees, shins stay vertical; 2 to 4 s the hips drive forward back to standing. Spine stays neutral, head in line."
+  },
+  {
+    "id": "sk-beinbeuger-gleiten",
+    "name": "Beinbeuger-Gleiten mit Handtuch",
+    "alias": "Hamstring Slides",
+    "family": "sk-kreuzheben-beidbeinig",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "hamstrings",
+      "gesaess_rotatoren",
+      "rumpf"
+    ],
+    "equipment": [
+      "band"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill",
+      "praevention"
+    ],
+    "intro": "Aus dem Beckenheben schiebst du die Fersen auf einem Handtuch langsam weg und ziehst sie wieder heran, das Becken bleibt oben. Weiter zur nächsten Stufe, wenn du 3 × 8 kontrolliert schaffst.",
+    "steps": [
+      "Leg dich auf den Rücken, die Fersen auf einem Handtuch auf glattem Boden, die Knie gebeugt, und heb das Becken an.",
+      "Schieb die Fersen langsam nach vorne, bis die Beine fast gestreckt sind, das Becken bleibt oben.",
+      "Zieh die Fersen mit der Beinrückseite wieder heran, ohne das Becken abzusetzen."
+    ],
+    "cues": [
+      "Becken bleibt oben",
+      "Langsam wegschieben",
+      "Mit den Fersen heranziehen"
+    ],
+    "avoid": "Das Becken sinkt beim Wegschieben auf den Boden ab.",
+    "feel": "Kräftig hinten an den Oberschenkeln und im Gesäss",
+    "slalom": "Die bremsende Kraft der Beinrückseite schützt beim Laufen über unebenes Ufer und hält das Becken stabil, wenn du im Boot mit den Beinen gegen die Fussstütze arbeitest.",
+    "caution": "Beginn mit wenigen Wiederholungen, die Übung macht leicht Muskelkater.",
+    "motion": "Smooth floor, a towel under both heels. START: lying on the back, knees bent about 90 degrees, heels on the towel, arms on the floor beside the body, hips lifted so knees, hips and shoulders form a line. CYCLE of 5 s: 0 to 3 s the heels slide slowly forward until the legs are almost straight, hips stay lifted off the floor; 3 to 5 s the heels pull back to the start. Hips stay up the whole time."
+  },
+  {
+    "id": "sk-nordic-teil",
+    "name": "Nordic Curl, halber Weg",
+    "alias": "Partial Nordic Negative",
+    "family": "sk-kreuzheben-beidbeinig",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "kniend",
+    "regions": [
+      "hamstrings",
+      "gesaess_rotatoren",
+      "lws_ql"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill",
+      "praevention"
+    ],
+    "intro": "Im Kniestand mit verankerten Fersen kippst du den geraden Körper langsam nach vorne, nur so weit, wie du die Bewegung bremsen kannst, dann fängst du dich ab und drückst dich zurück. Das ersetzt die Version mit Gummiband. Weiter zur nächsten Stufe, wenn du 3 × 5 schaffst und dabei etwa die Hälfte des Wegs kontrolliert bremst.",
+    "steps": [
+      "Knie dich auf ein Kissen und hak die Fersen unter einer schweren Bank oder einem Sofa ein, das sich nicht bewegen kann.",
+      "Spann Gesäss und Bauch an, sodass Knie, Hüfte und Kopf eine Linie bilden, und kipp langsam nach vorne.",
+      "Wenn du nicht mehr bremsen kannst, fang dich mit den Händen ab und drück dich in den Kniestand zurück."
+    ],
+    "cues": [
+      "Hüfte bleibt gestreckt",
+      "Langsam bremsen",
+      "Rechtzeitig abfangen"
+    ],
+    "avoid": "Du knickst in der Hüfte ein und schiebst das Gesäss nach hinten, statt als Linie zu kippen.",
+    "feel": "Kräftig hinten an den Oberschenkeln, im Gesäss und in den Waden",
+    "slalom": "Exzentrisch starke Beinbeuger senken das Risiko für Zerrungen bei Sprints am Ufer und beim Tragen über unebenen Grund.",
+    "caution": "Starker Muskelkater ist am Anfang normal: Beginn mit 2 × 5 zweimal pro Woche; der Anker muss absolut fest sein.",
+    "motion": "A heavy bench behind the mannequin, the heels hooked under it; a cushion under the knees. START: tall kneeling, body straight from knees to head, arms crossed in front of the chest or hands ready in front. CYCLE of 5 s: 0 to 3 s the straight body tilts forward slowly from the knees, hips staying extended, to about 45 degrees from vertical; 3 to 4 s the hands catch on the floor in front in a push-up position; 4 to 5 s a small push returns the body to tall kneeling."
+  },
+  {
+    "id": "sk-nordic-negativ",
+    "name": "Nordic Curl negativ",
+    "alias": "Nordic Curl Negative",
+    "family": "sk-kreuzheben-beidbeinig",
+    "variant": "Stufe 4",
+    "kind": "kraft",
+    "position": "kniend",
+    "regions": [
+      "hamstrings",
+      "gesaess_rotatoren",
+      "lws_ql"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill",
+      "praevention"
+    ],
+    "intro": "Du senkst den geraden Körper über den ganzen Weg so langsam wie möglich bis zum Boden ab und fängst dich mit einem Liegestütz. Weiter zum Ziel, wenn du 3 × 5 über den ganzen Weg kontrolliert schaffst.",
+    "steps": [
+      "Knie dich auf ein Kissen, die Fersen fest unter einer schweren Bank verankert, der Körper gerade.",
+      "Kipp langsam nach vorne und brems so lange wie möglich, die Hüfte bleibt gestreckt.",
+      "Fang dich kurz vor dem Boden mit den Händen ab und drück dich mit Schwung aus den Armen zurück in den Kniestand."
+    ],
+    "cues": [
+      "Bis ganz unten bremsen",
+      "Knie bis Kopf eine Linie",
+      "Mit den Armen zurück"
+    ],
+    "avoid": "Du bremst nur oben und fällst in der zweiten Hälfte ungebremst zum Boden.",
+    "feel": "Sehr kräftig hinten an den Oberschenkeln, dazu im Gesäss und in den Waden",
+    "slalom": "Die Nordic ist eines der besten Mittel gegen Zerrungen der Beinrückseite, wichtig für explosive Starts und das Laufen mit dem Boot.",
+    "caution": "Steigere die Menge langsam und mach sie nicht am Tag vor einem Rennen.",
+    "motion": "A heavy bench behind the mannequin, heels hooked under it, cushion under the knees. START: tall kneeling, body straight from knees to head, hands in front of the chest. CYCLE of 5 s: 0 to 4 s the straight body lowers slowly forward, hips extended, all the way until the chest is about 20 cm above the floor; at the end the hands catch in a push-up position; 4 to 5 s a push from the arms brings the body back up to tall kneeling."
+  },
+  {
+    "id": "sk-nordic",
+    "name": "Nordic Curl",
+    "alias": "Nordic Hamstring Curl",
+    "family": "sk-kreuzheben-beidbeinig",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "kniend",
+    "regions": [
+      "hamstrings",
+      "gesaess_rotatoren",
+      "lws_ql"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill",
+      "praevention"
+    ],
+    "intro": "Die volle Nordic: kontrolliert bis ganz unten absenken und allein mit der Beinrückseite wieder hochziehen, die Hüfte bleibt gestreckt. Ziel sind 3 × 5 bis 8.",
+    "steps": [
+      "Knie dich auf ein Kissen, die Fersen fest verankert, der Körper gerade.",
+      "Senk dich langsam ab, so weit es geht, die Hüfte bleibt gestreckt.",
+      "Zieh dich mit der Beinrückseite zurück in den Kniestand; die Hände helfen am Anfang unten mit einem kleinen Abdruck."
+    ],
+    "cues": [
+      "Hüfte bleibt gestreckt",
+      "Langsam runter",
+      "Mit den Fersen hochziehen"
+    ],
+    "avoid": "Du knickst beim Hochziehen in der Hüfte ein und machst daraus eine Verbeugung.",
+    "feel": "Sehr kräftig hinten an den Oberschenkeln, dazu im Gesäss und in den Waden",
+    "slalom": "Starke Beinbeuger schützen vor Zerrungen bei Sprints am Ufer und stabilisieren das Knie beim Laufen mit dem Boot.",
+    "caution": "Nach längerer Pause wieder mit der negativen Version beginnen.",
+    "motion": "A heavy bench behind the mannequin, heels hooked under it, cushion under the knees. START: tall kneeling, body straight, hands in front of the chest. CYCLE of 5 s: 0 to 2.5 s the straight body lowers slowly forward from the knees, hips extended, to about 20 degrees above the floor; 2.5 to 5 s the hamstrings pull the straight body back up to tall kneeling. No bending at the hips."
+  },
+  {
+    "id": "sk-kerze-beinheben",
+    "name": "Beinheben bis zur Kerze",
+    "alias": "Candlestick Raise",
+    "family": "sk-kerze-beinheben",
+    "variant": null,
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "rumpf",
+      "hueftbeuger",
+      "schulter_lat"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Du hältst dich hinter dem Kopf fest und hebst die gestreckten Beine, bis Becken und unterer Rücken abheben und du auf dem oberen Rücken stehst. Voraussetzung ist der Hollow Hold gestreckt aus Kräftigen über 30 s. Weiter zur nächsten Stufe, wenn du 3 × 8 kontrolliert schaffst.",
+    "steps": [
+      "Leg dich auf den Rücken und greif hinter dem Kopf die Beine einer schweren Bank, die sich nicht bewegt.",
+      "Heb die gestreckten Beine und roll weiter, bis Becken und unterer Rücken abheben und die Füsse zur Decke zeigen.",
+      "Senk dich Wirbel für Wirbel und dann die Beine langsam ab, ohne dass der untere Rücken ins Hohlkreuz geht."
+    ],
+    "cues": [
+      "Gewicht auf dem oberen Rücken",
+      "Langsam abrollen",
+      "Rücken bleibt rund"
+    ],
+    "avoid": "Du schwingst die Beine mit Schwung hoch und lässt sie dann fallen.",
+    "feel": "Im ganzen Bauch, vorne an den Hüften und seitlich am Rücken",
+    "slalom": "Ein Bauch, der den Rücken rund und kontrolliert hält, überträgt die Kraft der Beine sauber auf den Rumpf, das schützt die Lendenwirbelsäule beim Paddeln.",
+    "caution": "Das Gewicht liegt auf dem oberen Rücken und den Schultern, nie auf dem Nacken.",
+    "motion": "A heavy bench (or sofa) on the floor directly behind the mannequin's head. START: lying on the back, legs straight together on the floor, arms reaching overhead, hands gripping the bench legs. CYCLE of 5 s: 0 to 2 s the straight legs lift, and the pelvis and lower back roll off the floor until the body stands on the upper back and shoulders, legs vertical above the chest (candlestick); 2 to 5 s the spine rolls down slowly and the straight legs lower until the heels are just above the floor. Head stays on the floor, neck free."
+  },
+  {
+    "id": "sk-drachenfahne-hocke",
+    "name": "Drachenfahne gehockt, negativ",
+    "alias": "Tuck Dragon Flag Negative",
+    "family": "sk-kerze-beinheben",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "rumpf",
+      "hueftbeuger",
+      "schulter_lat"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Aus der Kerze senkst du den Körper mit gehockten Knien als ein Stück ab, die Hüfte knickt nicht ein. Weiter zur nächsten Stufe, wenn du 3 × 5 Negative mit je 5 s schaffst.",
+    "steps": [
+      "Roll in die Kerze und zieh die Knie zur Brust.",
+      "Senk den Körper von den Schultern bis zu den Knien als ein Stück ab, das Gewicht bleibt auf dem oberen Rücken.",
+      "Setz unten ab, roll wieder in die Kerze und beginn von vorne."
+    ],
+    "cues": [
+      "Als ein Stück absenken",
+      "Hüfte bleibt offen",
+      "Fünf Sekunden runter"
+    ],
+    "avoid": "Du knickst in der Hüfte ein und rollst Wirbel für Wirbel ab, statt gerade abzusenken.",
+    "feel": "Kräftig im ganzen Bauch, seitlich am Rücken und in den Armen",
+    "slalom": "Die Drachenfahne baut extreme Rumpfspannung auf; im Boot nutzt du davon die Fähigkeit, den Körper als Einheit zu halten.",
+    "caution": "Lass die Übung weg, wenn du Rückenschmerzen hast; ein Hohlkreuz beim Absenken heisst, dass die Stufe zu schwer ist.",
+    "motion": "A heavy bench (or sofa) on the floor directly behind the mannequin's head. START: candlestick on the upper back, hands gripping the bench legs behind the head, then the knees tuck to the chest. CYCLE of 5 s: 0 to 4.5 s the body lowers as one rigid piece pivoting at the shoulders, the line shoulders to hips to knees stays straight, knees tucked, until the hips and thighs are about 10 cm above the floor; 4.5 to 5 s set down briefly. Weight stays on the upper back and shoulders, never on the neck."
+  },
+  {
+    "id": "sk-drachenfahne-einbein",
+    "name": "Drachenfahne einbeinig, negativ",
+    "alias": "One-leg Dragon Flag Negative",
+    "family": "sk-kerze-beinheben",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "rumpf",
+      "hueftbeuger",
+      "schulter_lat"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Ein Bein bleibt gehockt, das andere ist gestreckt; so verlängerst du den Hebel Schritt für Schritt. Wechsle das gestreckte Bein bei jeder Wiederholung. Weiter zur nächsten Stufe, wenn du 3 × 4 saubere Negative schaffst.",
+    "steps": [
+      "Roll in die Kerze, zieh das rechte Knie zur Brust und streck das linke Bein lang nach oben.",
+      "Senk den Körper als ein Stück langsam ab, die Hüfte bleibt gestreckt.",
+      "Roll zurück in die Kerze und wechsle das gestreckte Bein."
+    ],
+    "cues": [
+      "Hüfte bleibt gestreckt",
+      "Langsam absenken",
+      "Bein wechseln"
+    ],
+    "avoid": "Das gestreckte Bein sinkt schneller als der Rumpf und zieht dich ins Hohlkreuz.",
+    "feel": "Kräftig im ganzen Bauch, vorne an der Hüfte und seitlich am Rücken",
+    "slalom": "Ein Rumpf, der lange Hebel kontrolliert, bleibt auch bei kräftigen Schlägen stabil, statt nachzugeben.",
+    "caution": "Bei Rückenschmerz sofort zurück zur gehockten Version.",
+    "motion": "A heavy bench (or sofa) on the floor directly behind the mannequin's head. START: candlestick, hands gripping the bench legs, right knee tucked to the chest, left leg straight up. CYCLE of 5 s: 0 to 4.5 s the body lowers as one piece pivoting at the shoulders, hips staying extended, left leg in line with the torso, until about 15 cm above the floor; 4.5 to 5 s set down. The next repetition switches legs."
+  },
+  {
+    "id": "sk-drachenfahne-negativ",
+    "name": "Drachenfahne negativ",
+    "alias": "Dragon Flag Negative",
+    "family": "sk-kerze-beinheben",
+    "variant": "Stufe 4",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "rumpf",
+      "hueftbeuger",
+      "schulter_lat"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Beide Beine gestreckt und geschlossen, der Körper ist von den Schultern bis zu den Zehen gerade und senkt sich langsam ab. Weiter zum Ziel, wenn du 3 bis 5 ganze Negative ohne Einknicken schaffst.",
+    "steps": [
+      "Roll in die Kerze, die Beine gestreckt und geschlossen.",
+      "Senk den geraden Körper so langsam wie möglich ab, die Hüfte knickt nicht ein.",
+      "Setz unten ab und roll für die nächste Wiederholung wieder hoch."
+    ],
+    "cues": [
+      "Ein gerades Brett",
+      "Hüfte nicht einknicken",
+      "So langsam wie möglich"
+    ],
+    "avoid": "Der untere Rücken hebt sich ins Hohlkreuz, sobald der Körper flacher wird.",
+    "feel": "Sehr kräftig im ganzen Bauch, seitlich am Rücken und in den Armen",
+    "slalom": "Was überträgt, ist Rumpfspannung unter einem langen Hebel; die Drachenfahne selbst ist eine Kraftprobe.",
+    "caution": "Wirst du ins Hohlkreuz gezogen, verkürze den Hebel; bei Rückenschmerz lässt du sie weg.",
+    "motion": "A heavy bench (or sofa) on the floor directly behind the mannequin's head. START: candlestick, hands gripping the bench legs, legs straight together pointing up. CYCLE of 5 s: 0 to 4.5 s the straight body lowers as one rigid line pivoting at the shoulders, no bend at the hips, until the heels are about 10 cm above the floor; 4.5 to 5 s set down. Weight on the upper back and shoulders, neck free."
+  },
+  {
+    "id": "sk-drachenfahne",
+    "name": "Drachenfahne",
+    "alias": "Dragon Flag",
+    "family": "sk-kerze-beinheben",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "rumpf",
+      "hueftbeuger",
+      "schulter_lat"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Die volle Drachenfahne: mit geradem Körper absenken und wieder hochheben, ohne in der Hüfte einzuknicken, oder knapp über dem Boden halten. Ziel sind 3 × 5 Wiederholungen oder 5 bis 10 s Halten.",
+    "steps": [
+      "Roll in die Kerze, die Beine gestreckt und geschlossen.",
+      "Senk den geraden Körper ab, bis er knapp über dem Boden schwebt.",
+      "Heb ihn als ein Stück wieder in die Kerze, ohne die Hüfte zu beugen."
+    ],
+    "cues": [
+      "Ein gerades Brett",
+      "Gewicht auf den Schultern",
+      "Hüfte bleibt gestreckt"
+    ],
+    "avoid": "Du knickst beim Hochheben in der Hüfte ein und rollst dich hoch, statt gerade zu heben.",
+    "feel": "Sehr kräftig im ganzen Bauch, seitlich am Rücken, in Armen und Schultern",
+    "slalom": "Ehrlich: Im Boot brauchst du die Drachenfahne nicht; sie macht aber den Rumpf extrem belastbar, was jede Kraftübertragung vom Paddel aufs Boot verbessert.",
+    "caution": "Höchstens zwei bis vier Mal pro Woche und nie mit Rückenschmerzen.",
+    "motion": "A heavy bench (or sofa) on the floor directly behind the mannequin's head. START: candlestick, hands gripping the bench legs, legs straight together pointing up. CYCLE of 5 s: 0 to 2.5 s the straight body lowers as one rigid line pivoting at the shoulders until the heels are about 10 cm above the floor; 2.5 to 5 s the straight body rises back to the candlestick. No bend at the hips, weight on the upper back and shoulders."
+  },
+  {
+    "id": "sk-knieheben-hang",
+    "name": "Knieheben im Hang",
+    "alias": "Hanging Knee Raise",
+    "family": "sk-knieheben-hang",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "rumpf",
+      "hueftbeuger",
+      "schulter_lat",
+      "unterarm_handgelenk"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Im aktiven Hang ziehst du die Knie kontrolliert zur Brust: die Basis für Skin the Cat und die Lever. Das Hängen aus der Klimmzug-Reihe ist die Vorstufe. Weiter zur nächsten Stufe, wenn du 3 × 10 ohne Schwung schaffst.",
+    "steps": [
+      "Häng dich im Obergriff an die Stange und zieh die Schultern nach unten.",
+      "Zieh die Knie langsam zur Brust, das Becken kippt dabei leicht nach oben.",
+      "Senk die Beine kontrolliert ab, ohne dass der Körper ins Schwingen kommt."
+    ],
+    "cues": [
+      "Knie zur Brust",
+      "Becken einrollen",
+      "Kein Schwung"
+    ],
+    "avoid": "Du schwingst mit den Beinen und nutzt den Schwung, statt mit dem Bauch zu ziehen.",
+    "feel": "Im unteren Bauch, vorne an den Hüften, in den Unterarmen und seitlich am Rücken",
+    "slalom": "Der untere Bauch rollt das Becken ein und hilft dir im Boot, die Knie aktiv gegen das Deck zu ziehen.",
+    "motion": "Bar at 2.2 m. START: active hang, overhand grip shoulder-width, arms straight, legs hanging together with the knees slightly bent to clear the floor. CYCLE of 4 s: 0 to 2 s the knees pull up to the chest, the pelvis tilts up and the thighs rise above horizontal; 2 to 4 s the legs lower slowly back to the hang. No swinging, arms stay straight."
+  },
+  {
+    "id": "sk-einrollen-kopfueber",
+    "name": "Einrollen in den Kopfüberhang",
+    "alias": "Tuck Inversion",
+    "family": "sk-knieheben-hang",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "rumpf",
+      "brust"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Aus dem Hang hockst du die Knie und rollst nach hinten, bis die Hüfte über dem Kopf ist, und wieder zurück. Weiter zur nächsten Stufe, wenn du 3 × 5 ruhig und ohne Schwung schaffst.",
+    "steps": [
+      "Häng dich im Obergriff schulterbreit an die Stange, die Schultern aktiv.",
+      "Zieh die Knie zur Brust und roll mit gestreckten Armen nach hinten, bis die Hüfte über dem Kopf ist und die Knie zwischen den Armen.",
+      "Roll langsam zurück in den Hang."
+    ],
+    "cues": [
+      "Arme bleiben gestreckt",
+      "Knie eng zur Brust",
+      "Langsam zurückrollen"
+    ],
+    "avoid": "Du beugst die Arme und ziehst dich hoch, statt mit gestreckten Armen zu rollen.",
+    "feel": "Im Bauch, seitlich am Rücken und in den Schultern",
+    "slalom": "Orientierung mit dem Kopf nach unten und ein kräftiger Bauch helfen dir, bei einer Rolle die Ruhe zu bewahren.",
+    "caution": "Leg eine Matte unter die Stange.",
+    "motion": "Bar at 2.2 m. START: active hang, overhand grip shoulder-width, arms straight. CYCLE of 5 s: 0 to 2.5 s the knees tuck to the chest and the body rotates backward with straight arms until it hangs inverted: hips above the head, knees passing between the arms close to the bar, back facing the floor; 2.5 to 5 s rotate slowly back to the hang. Arms straight, no swing."
+  },
+  {
+    "id": "sk-skin-the-cat-teil",
+    "name": "Skin the Cat, halber Weg",
+    "alias": "Partial Skin the Cat",
+    "family": "sk-knieheben-hang",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "rumpf",
+      "brust"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Aus dem Kopfüberhang senkst du die Beine weiter hinter dich, nur so weit, wie die Schultern angenehm mitgehen, und kehrst zurück. Weiter zur nächsten Stufe, wenn du 3 × 5 ruhig schaffst und die Schultern dabei schmerzfrei bleiben.",
+    "steps": [
+      "Roll mit gehockten Knien in den Kopfüberhang.",
+      "Senk die Beine langsam weiter nach hinten unten, die Arme bleiben gestreckt, bis du vorne in den Schultern eine deutliche Dehnung spürst.",
+      "Halte kurz und roll den gleichen Weg zurück in den Hang."
+    ],
+    "cues": [
+      "Nur so weit wie angenehm",
+      "Arme gestreckt",
+      "Den gleichen Weg zurück"
+    ],
+    "avoid": "Du lässt dich über die angenehme Grenze hinaus nach unten sacken.",
+    "feel": "Als Dehnung vorne an den Schultern und in der Brust, dazu im Bauch",
+    "slalom": "Mehr Beweglichkeit und Kraft in der Schulterstreckung macht das Gelenk robuster für Stützen, bei denen der Arm weit hinter den Körper gerät.",
+    "caution": "Zwickt es vorne in der Schulter, gehst du sofort zurück.",
+    "motion": "Bar at 2.2 m. START: inverted tuck hang (hips above the head, knees at the chest, arms straight). CYCLE of 5 s: 0 to 2 s the tucked body continues to rotate backward so the hips and feet lower behind the bar to about 45 degrees below horizontal, the shoulders opening into extension; 2 to 3 s brief pause; 3 to 5 s rotate back the same way to the inverted tuck and on to the hang. Arms stay straight."
+  },
+  {
+    "id": "sk-deutscher-hang",
+    "name": "Deutscher Hang",
+    "alias": "German Hang",
+    "family": "sk-knieheben-hang",
+    "variant": "Stufe 4",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "unterarm_handgelenk"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 20,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Du rollst ganz durch, bis du mit den Armen hinter dem Körper hängst, und hältst dort eine starke, aber schmerzfreie Dehnung; die Fussspitzen dürfen am Boden mithelfen. Weiter zur nächsten Stufe, wenn du 30 s ohne Schmerz hältst; das ist auch die Voraussetzung für den Back Lever.",
+    "steps": [
+      "Roll mit gehockten Knien über den Kopfüberhang weiter nach hinten, bis die Füsse hinter dir Richtung Boden zeigen.",
+      "Lass die Schultern nur so weit in die Streckung sinken, wie es sich als Dehnung anfühlt; die Fussspitzen können den Boden berühren.",
+      "Halte ruhig und roll am Ende langsam den gleichen Weg zurück."
+    ],
+    "cues": [
+      "Starke Dehnung, kein Schmerz",
+      "Arme gestreckt",
+      "Langsam hinein und hinaus"
+    ],
+    "avoid": "Du lässt dich ruckartig in die tiefste Stellung fallen.",
+    "feel": "Als kräftige Dehnung vorne an den Schultern, in der Brust und in den Oberarmen",
+    "slalom": "Die Schulter gewöhnt sich an Last in der Streckung, das schützt sie, wenn der Arm bei einer Stütze oder Rolle hinter den Körper gezogen wird.",
+    "caution": "Diese Stellung belastet Schulter und Bizepssehne extrem: Steigere Zeit und Tiefe über Wochen und hör bei Zwicken vorne in der Schulter sofort auf.",
+    "motion": "Bar at 2.2 m. START: inverted tuck hang. END (hold): the tucked body rotates further backward through the bar until it hangs behind it, face down: shoulders in deep extension, arms straight behind the body, torso about vertical with the head up, knees bent, toes lightly touching the floor behind for support. In between: about 3 s, slow. Static hold, calm breathing; exit by rotating slowly back the same way."
+  },
+  {
+    "id": "sk-skin-the-cat",
+    "name": "Skin the Cat",
+    "alias": "Skin the Cat",
+    "family": "sk-knieheben-hang",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "rumpf",
+      "brust"
+    ],
+    "equipment": [
+      "stange"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Die ganze Drehung: aus dem Hang gehockt durch den Kopfüberhang bis in den Deutschen Hang, kurz halten, und kontrolliert zurück. Ziel sind 5 × 2, dann 3 × 3 bis 5; danach kannst du die Beine gestreckt führen.",
+    "steps": [
+      "Häng dich im Obergriff schulterbreit an die Stange.",
+      "Hock die Knie und dreh dich mit gestreckten Armen ganz durch bis in den Deutschen Hang.",
+      "Halte kurz und dreh dich den gleichen Weg zurück bis in den Hang."
+    ],
+    "cues": [
+      "Arme bleiben gestreckt",
+      "Langsam durch die ganze Drehung",
+      "Den gleichen Weg zurück"
+    ],
+    "avoid": "Du fällst in den Deutschen Hang, statt langsam hineinzudrehen.",
+    "feel": "Im Bauch, seitlich am Rücken und als Dehnung vorne an den Schultern",
+    "slalom": "Orientierung mit dem Kopf nach unten und Schulterkontrolle über den ganzen Bewegungsumfang passen gut zur Rolle; die Übung selbst ist eine Turnübung.",
+    "caution": "Matte unter die Stange; nie über die schmerzfreie Schulterstreckung hinaus.",
+    "motion": "Bar at 2.2 m. START: active hang, overhand grip shoulder-width, arms straight. CYCLE of 5 s: 0 to 1.5 s tuck the knees and rotate backward with straight arms into the inverted hang; 1.5 to 2.5 s continue rotating until hanging behind the bar in the German hang (toes may lightly touch the floor); 2.5 to 3 s brief pause; 3 to 5 s rotate back the same way through the inverted hang to the start hang. Slow and controlled."
+  },
+  {
+    "id": "sk-bruecke-gestreckt",
+    "name": "Gestreckte Brücke",
+    "alias": "Straight Bridge / Reverse Plank",
+    "family": "sk-bruecke-gestreckt",
+    "variant": null,
+    "kind": "kraft",
+    "position": "sitzend",
+    "regions": [
+      "gesaess_rotatoren",
+      "hamstrings",
+      "schulter_lat",
+      "hueftbeuger"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [
+      "skill",
+      "einsteiger"
+    ],
+    "intro": "Aus dem Langsitz drückst du die Hüfte hoch, bis der Körper von den Schultern bis zu den Fersen gerade ist: Das öffnet Schultern und Hüftbeuger und kräftigt die ganze Rückseite. Beckenheben und Umgekehrter Tisch aus Kräftigen sind die Vorstufen. Weiter zur nächsten Stufe, wenn du 3 × 20 sauber schaffst.",
+    "steps": [
+      "Setz dich in den Langsitz, die Hände hinter der Hüfte am Boden, die Finger zeigen zu den Füssen.",
+      "Drück die Hüfte hoch, bis der Körper von den Schultern bis zu den Fersen gerade ist, die Arme gestreckt.",
+      "Senk die Hüfte langsam wieder ab, ohne ganz abzusitzen."
+    ],
+    "cues": [
+      "Hüfte ganz hoch",
+      "Brust öffnen",
+      "Gesäss anspannen"
+    ],
+    "avoid": "Die Hüfte bleibt hängen und die Schultern rutschen zu den Ohren hoch.",
+    "feel": "Im Gesäss, hinten an den Oberschenkeln, hinten an den Schultern und als Dehnung vorne an Schultern und Hüfte",
+    "slalom": "Nach langem Sitzen im Boot öffnet die Brücke die vordere Schulter und die Hüftbeuger und stärkt die Rückseite für eine aufrechte Haltung.",
+    "caution": "Drückt es in den Handgelenken, dreh die Finger etwas nach aussen.",
+    "motion": "START: long sitting, legs straight together, hands on the floor about 20 cm behind the hips, fingers pointing toward the feet, arms straight. CYCLE of 4 s: 0 to 2 s the hips press up until the body is one straight line from shoulders to heels (reverse plank), weight on the hands and heels, chest open, head in line; 2 to 4 s the hips lower back to just above the floor."
+  },
+  {
+    "id": "sk-bruecke-wand",
+    "name": "Rückbeuge an der Wand",
+    "alias": "Wall Bridge",
+    "family": "sk-bruecke-gestreckt",
+    "variant": "Stufe 2",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "bws_rotation",
+      "hueftbeuger",
+      "schulter_lat",
+      "gesaess_rotatoren"
+    ],
+    "equipment": [
+      "wand"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Mit dem Rücken zur Wand greifst du über Kopf an die Wand und gehst mit den Händen ein Stück nach unten in eine Rückbeuge, dann wieder hoch. Weiter zur nächsten Stufe, wenn du 3 × 10 ruhig schaffst; schmerzt es im Rücken, bleibst du bei der gestreckten Brücke.",
+    "steps": [
+      "Stell dich mit dem Rücken eine Armlänge vor eine Wand, die Füsse hüftbreit.",
+      "Streck die Arme über Kopf, beug dich nach hinten und setz die Hände an die Wand, die Hüfte schiebt nach vorne.",
+      "Geh mit den Händen ein paar Handbreit nach unten, so weit es angenehm ist, und wieder hoch in den Stand."
+    ],
+    "cues": [
+      "Hüfte nach vorne schieben",
+      "Brust öffnen, nicht nur Kreuz",
+      "Nur so tief wie angenehm"
+    ],
+    "avoid": "Du biegst dich nur im unteren Rücken, statt die Brust und die Schultern zu öffnen.",
+    "feel": "Als Dehnung vorne an Hüfte, Bauch und Schultern, dazu Arbeit im Gesäss und im oberen Rücken",
+    "slalom": "Die Brustwirbelsäule und die vordere Hüfte werden im Boot ständig gebeugt; die Rückbeuge öffnet beides gezielt.",
+    "caution": "Bei Schmerz im unteren Rücken sofort aufhören und zurück zur gestreckten Brücke.",
+    "motion": "A wall behind the mannequin. START: standing with the back to the wall, heels about 70 cm from it, feet hip-width, arms raised overhead. CYCLE of 5 s: 0 to 1.5 s the hips push forward and the upper back arches back until the hands touch the wall at about head height, fingers pointing down; 1.5 to 3 s the hands walk down the wall two or three hand-lengths, the back arching further, knees slightly bent; 3 to 5 s the hands walk back up and the mannequin returns to standing."
+  },
+  {
+    "id": "sk-bruecke-erhoeht",
+    "name": "Brücke mit Händen auf der Bank",
+    "alias": "Incline Bridge",
+    "family": "sk-bruecke-gestreckt",
+    "variant": "Stufe 3",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "bws_rotation",
+      "schulter_lat",
+      "hueftbeuger",
+      "gesaess_rotatoren"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 5,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Die Hände stehen auf einer stabilen Bank hinter dem Kopf, so drückst du dich in eine leichtere Brücke hoch. Weiter zur nächsten Stufe, wenn du 2 × 15 schaffst; nimm mit der Zeit eine niedrigere Unterlage.",
+    "steps": [
+      "Leg dich mit dem Kopf vor eine stabile Bank, die Füsse flach am Boden, die Knie gebeugt.",
+      "Setz die Hände neben dem Kopf auf die Bankkante, die Finger zeigen zu den Schultern.",
+      "Drück Hüfte und Brust hoch, bis die Arme gestreckt sind, und senk dich langsam wieder ab."
+    ],
+    "cues": [
+      "Schultern über die Hände schieben",
+      "Hüfte hoch",
+      "Knie zeigen nach vorne"
+    ],
+    "avoid": "Die Knie fallen nach aussen und die Arme bleiben gebeugt.",
+    "feel": "Als Dehnung vorne an Schultern, Brust und Hüfte, dazu Arbeit in Armen und Gesäss",
+    "slalom": "Offene Schultern und eine bewegliche Brustwirbelsäule geben dir mehr Reichweite beim Einsetzen weit vorne und beim Aufdrehen.",
+    "caution": "Prüf, dass die Bank nicht rutscht; bei Rücken- oder Handgelenkschmerz gehst du eine Stufe zurück.",
+    "motion": "A stable bench (about 45 cm high) behind the mannequin's head. START: lying on the back with the head close to the bench, knees bent, feet flat hip-width; hands on the bench edge beside the head, fingers pointing toward the shoulders, elbows up. CYCLE of 5 s: 0 to 2 s the hips and chest press up until the arms are straight and the body forms an arch, shoulders pushing toward the hands; 2 to 3 s brief hold; 3 to 5 s lower back to lying. Knees point forward."
+  },
+  {
+    "id": "sk-bruecke",
+    "name": "Volle Brücke",
+    "alias": "Full Bridge / Wheel",
+    "family": "sk-bruecke-gestreckt",
+    "variant": "Stufe 4",
+    "kind": "kraft",
+    "position": "rueckenlage",
+    "regions": [
+      "bws_rotation",
+      "schulter_lat",
+      "hueftbeuger",
+      "gesaess_rotatoren"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Aus der Rückenlage drückst du dich mit gestreckten Armen in einen Bogen, die Schultern über den Händen, die Hüfte hoch. Die Kopfbrücke lassen wir bewusst weg, sie belastet den Nacken. Weiter zum Ziel, wenn du 3 × 30 s hältst; Arme und Beine streckst du über Monate mehr.",
+    "steps": [
+      "Leg dich auf den Rücken, die Füsse flach nahe am Gesäss, die Hände neben den Ohren, die Finger zeigen zu den Füssen.",
+      "Drück Hüfte und Brust gleichzeitig hoch, bis die Arme gestreckt sind.",
+      "Schieb die Schultern über die Hände und halte; zum Schluss senk dich mit dem Kinn zur Brust langsam ab."
+    ],
+    "cues": [
+      "Schultern über die Hände",
+      "Arme strecken",
+      "Brust öffnen, nicht nur Kreuz"
+    ],
+    "avoid": "Du biegst dich hauptsächlich im unteren Rücken, weil die Schultern hinter den Händen bleiben.",
+    "feel": "Als starke Dehnung vorne an Schultern, Brust, Bauch und Hüfte, dazu Arbeit in Armen, Gesäss und Rücken",
+    "slalom": "Eine offene Brustwirbelsäule und freie Schultern helfen gegen die eingerollte Paddelhaltung und geben mehr Raum für Rotation.",
+    "caution": "Wärm Rücken, Schultern und Handgelenke vorher auf; bei Rückenproblemen erst abklären lassen.",
+    "motion": "START: lying on the back, knees bent, feet flat hip-width close to the buttocks, hands on the floor beside the ears, fingers pointing toward the feet, elbows up. END (hold): the hips and chest press up together until the arms are straight and the body forms a high arch (wheel), shoulders pushed over the hands, hips high, knees pointing forward, head hanging between the arms. In between: press up in about 2 s. Static hold, calm breathing; lower by tucking the chin."
+  },
+  {
+    "id": "sk-bruecke-wand-ab",
+    "name": "Brücke an der Wand absteigen",
+    "alias": "Wall Walking Bridge",
+    "family": "sk-bruecke-gestreckt",
+    "variant": "Ziel",
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "bws_rotation",
+      "schulter_lat",
+      "hueftbeuger",
+      "gesaess_rotatoren"
+    ],
+    "equipment": [
+      "wand"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "skill"
+    ],
+    "intro": "Du gehst mit den Händen die Wand hinunter bis in die volle Brücke am Boden, hältst kurz und gehst wieder hoch in den Stand. Ziel sind 2 × 5 ruhige Durchgänge; später kommt das Absteigen aus dem freien Stand.",
+    "steps": [
+      "Stell dich mit dem Rücken eine gute Armlänge vor die Wand und setz die Hände über Kopf an die Wand.",
+      "Geh mit den Händen Schritt für Schritt die Wand hinunter bis auf den Boden in die volle Brücke.",
+      "Halte kurz und geh mit den Händen die Wand wieder hoch bis in den Stand."
+    ],
+    "cues": [
+      "Kleine Handschritte",
+      "Hüfte bleibt vorne",
+      "Langsam und ruhig"
+    ],
+    "avoid": "Du rutschst im unteren Teil die Wand hinunter und landest auf dem Kopf.",
+    "feel": "Als starke Dehnung vorne am ganzen Körper, dazu Arbeit in Beinen, Gesäss und Armen",
+    "slalom": "Ehrlich: Die Brücke aus dem Stand brauchst du im Boot nicht; was überträgt, sind offene Schultern und eine bewegliche Brustwirbelsäule.",
+    "caution": "Nur ohne Rückenschmerz; leg eine Matte auf den Boden.",
+    "motion": "A wall behind the mannequin. START: standing with the back to the wall, heels about 80 cm from it, arms overhead; the back arches and the hands touch the wall at head height, fingers down. END (hold): the hands walk down the wall in small steps until they reach the floor next to the wall and the body is in a full bridge (arms straight, hips high, feet flat); hold a few breaths, then the hands walk back up the wall and the mannequin returns to standing. Calm breathing."
+  }
+]

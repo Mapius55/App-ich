@@ -1,0 +1,652 @@
+[
+  {
+    "id": "ks-liegestuetz-wand",
+    "name": "Liegestütz an der Wand",
+    "alias": "Wall Push-up",
+    "family": "ks-liegestuetz-wand",
+    "variant": null,
+    "kind": "kraft",
+    "position": "stehend",
+    "regions": [
+      "brust",
+      "schulter_lat"
+    ],
+    "equipment": [
+      "wand"
+    ],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "einsteiger"
+    ],
+    "intro": "Der einfachste Liegestütz: Du stützt dich schräg an der Wand ab und beugst und streckst die Arme, so lernen Brust, Schultern und Rumpf die saubere Bewegung.",
+    "steps": [
+      "Stell dich etwa eine Armlänge vor eine Wand und stütze die Hände schulterbreit auf Brusthöhe an die Wand.",
+      "Geh einen halben Schritt zurück, sodass der Körper schräg und von Kopf bis Fersen gerade ist.",
+      "Beuge die Arme, bis die Brust nahe an der Wand ist, und drück dich wieder weg."
+    ],
+    "cues": [
+      "Ellbogen etwa 45 Grad vom Körper",
+      "Körper bleibt gerade",
+      "Ausatmen beim Wegdrücken"
+    ],
+    "avoid": "Du schiebst den Kopf zur Wand vor oder lässt die Hüfte nach vorne knicken.",
+    "feel": "In der Brust, vorne an den Schultern und hinten an den Oberarmen",
+    "slalom": "Saubere Druckkraft aus Brust und Schulter brauchst du für den oberen Arm, der beim Vorwärtsschlag das Paddel nach vorne drückt.",
+    "motion": "Wall in front of the mannequin. START: standing about 70 cm from the wall, body leaning forward in one straight line from head to heels (about 15 degrees from vertical), hands on the wall at chest height, shoulder-width, arms straight, heels on the floor. CYCLE of 4 s: 0 to 2 s the elbows bend (pointing about 45 degrees out from the torso) until the chest is about 10 cm from the wall; 2 to 4 s push back to straight arms. The body stays straight; feet do not move; heels may lift slightly at the bottom."
+  },
+  {
+    "id": "ks-liegestuetz-erhoeht",
+    "name": "Liegestütz erhöht an der Bank",
+    "alias": "Incline Push-up",
+    "family": "ks-liegestuetz-wand",
+    "variant": "Hände erhöht",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "brust",
+      "schulter_lat",
+      "rumpf"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "einsteiger"
+    ],
+    "intro": "Die Hände stützen auf einer stabilen Bank oder einem Stuhl: Der Körper ist schräg, du trägst mehr Gewicht als an der Wand, aber weniger als am Boden.",
+    "steps": [
+      "Stell eine stabile Bank oder einen Stuhl mit der Rückseite an eine Wand und stütze die Hände schulterbreit auf die vordere Kante.",
+      "Geh mit den Füssen zurück, bis der Körper von Kopf bis Fersen eine schräge, gerade Linie bildet.",
+      "Senke die Brust bis knapp an die Kante und drück dich wieder hoch."
+    ],
+    "cues": [
+      "Körper bleibt ein Brett",
+      "Ellbogen etwa 45 Grad vom Körper",
+      "Ausatmen beim Hochdrücken"
+    ],
+    "avoid": "Das Becken hängt durch, sodass zuerst die Hüfte statt der Brust nach unten geht.",
+    "feel": "In der Brust, vorne an den Schultern, hinten an den Oberarmen und im Bauch",
+    "slalom": "Je mehr Gewicht du kontrolliert drückst, desto kräftiger wird der obere Arm beim Vorsetzen und Durchdrücken des Paddels.",
+    "caution": "Der Stuhl muss sicher stehen, am besten an einer Wand und auf rutschfestem Boden.",
+    "motion": "Box (bench or chair seat, about 45 cm high) in front of the mannequin, standing against a wall. START: hands on the front edge of the box, shoulder-width, arms straight and vertical under the shoulders, feet back so the body forms one straight line from head to heels at about 30 degrees to the floor, toes on the floor. CYCLE of 4 s: 0 to 2 s the elbows bend (about 45 degrees out from the torso) until the chest is about 5 cm above the box edge; 2 to 4 s push back to straight arms. The body stays straight, no sagging hips."
+  },
+  {
+    "id": "ks-liegestuetz-knie",
+    "name": "Liegestütz auf den Knien",
+    "alias": "Knee Push-up",
+    "family": "ks-liegestuetz-wand",
+    "variant": "auf Knien",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "brust",
+      "schulter_lat",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "einsteiger"
+    ],
+    "intro": "Liegestütz am Boden mit den Knien als Auflage: Der Hebel ist kürzer als beim ganzen Liegestütz, die Bewegung aber schon dieselbe.",
+    "steps": [
+      "Knie dich hin, setz die Hände etwas breiter als schulterbreit vor dir auf und wandere mit den Händen vor, bis Kopf, Rücken und Oberschenkel eine Linie bilden.",
+      "Beuge die Arme, bis die Brust knapp über dem Boden ist, die Ellbogen zeigen schräg nach hinten.",
+      "Drück dich wieder hoch, bis die Arme gestreckt sind."
+    ],
+    "cues": [
+      "Linie von Kopf bis Knie",
+      "Die Brust geht zuerst nach unten",
+      "Ausatmen beim Hochdrücken"
+    ],
+    "avoid": "Das Gesäss bleibt hoch oben und die Bewegung wird zu einem Nicken mit dem Kopf.",
+    "feel": "In der Brust, vorne an den Schultern und hinten an den Oberarmen",
+    "slalom": "Druckkraft in Brust und Trizeps hilft beim Durchdrücken des oberen Arms und bei jeder Stütze, die du mit gestrecktem Arm abfängst.",
+    "motion": "START: kneeling, hands on the mat slightly wider than shoulder-width, arms straight and vertical under the shoulders, knees behind so that head, back and thighs form one straight line (sloping about 25 degrees), lower legs on the mat, feet may be lifted. CYCLE of 4 s: 0 to 2 s the elbows bend (about 45 degrees out from the torso) until the chest is about 5 cm above the mat; 2 to 4 s push back up to straight arms. The line from head to knees stays straight."
+  },
+  {
+    "id": "ks-liegestuetz",
+    "name": "Liegestütz",
+    "alias": "Push-up",
+    "family": "ks-liegestuetz-wand",
+    "variant": "ganz",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "brust",
+      "schulter_lat",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [],
+    "intro": "Der ganze Liegestütz auf Händen und Zehen: Brust, Schultern und Trizeps drücken, der Rumpf hält den Körper als gerades Brett.",
+    "steps": [
+      "Geh in den hohen Stütz, die Hände etwas breiter als schulterbreit, die Füsse hüftbreit, der Körper eine gerade Linie.",
+      "Senke den Körper in einem Stück, bis die Brust knapp über dem Boden ist, die Ellbogen zeigen schräg nach hinten.",
+      "Drück dich wieder hoch, bis die Arme gestreckt sind."
+    ],
+    "cues": [
+      "Körper bleibt ein Brett",
+      "Ellbogen etwa 45 Grad vom Körper",
+      "Ausatmen beim Hochdrücken"
+    ],
+    "avoid": "Die Ellbogen zeigen weit zur Seite und die Schultern rutschen zu den Ohren.",
+    "feel": "In der Brust, vorne an den Schultern, hinten an den Oberarmen und im Bauch",
+    "slalom": "Ein kräftiger, stabiler Liegestütz gibt der Schulter die Basis für hohe und tiefe Stützen, die dich im Wildwasser aufrecht halten.",
+    "motion": "START: high plank: hands on the mat slightly wider than shoulder-width, arms straight and vertical, legs straight, feet hip-width, toes on the mat, body one straight line from head to heels. CYCLE of 4 s: 0 to 2 s the elbows bend (about 45 degrees out from the torso) and the whole body lowers in one piece until the chest is about 5 cm above the mat; 2 to 4 s push back up to straight arms. Hips stay in line, no sagging or piking; head in line."
+  },
+  {
+    "id": "ks-liegestuetz-eng",
+    "name": "Enger Liegestütz",
+    "alias": "Close-Grip Push-up",
+    "family": "ks-liegestuetz-wand",
+    "variant": "eng",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "brust",
+      "schulter_lat"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [],
+    "intro": "Liegestütz mit den Händen unter den Schultern und eng am Körper geführten Ellbogen: Der Trizeps übernimmt mehr Arbeit, und die Schulter bleibt in einer geschützten Stellung.",
+    "steps": [
+      "Geh in den hohen Stütz, die Hände genau unter den Schultern, die Finger zeigen nach vorne.",
+      "Senke den Körper, die Ellbogen streifen nah am Rumpf nach hinten, bis die Brust knapp über dem Boden ist.",
+      "Drück dich wieder hoch, ohne dass die Ellbogen nach aussen wandern."
+    ],
+    "cues": [
+      "Ellbogen streifen am Rumpf",
+      "Körper bleibt ein Brett",
+      "Ausatmen beim Hochdrücken"
+    ],
+    "avoid": "Die Hände stehen zu eng zusammen, dann werden Handgelenke und Ellbogen verdreht belastet.",
+    "feel": "Vor allem hinten an den Oberarmen, dazu in der Brust und vorne an den Schultern",
+    "slalom": "Der Trizeps streckt den oberen Arm beim Vorwärtsschlag, mehr Kraft hier gibt dir einen festeren Druckarm.",
+    "caution": "Wird es zu schwer, machst du die enge Version auf den Knien.",
+    "motion": "START: high plank with the hands directly under the shoulders (shoulder-width), arms straight, legs straight, feet hip-width, body one straight line. CYCLE of 4 s: 0 to 2 s the elbows bend straight backward, brushing along the sides of the torso (about 15 degrees out), until the chest is about 5 cm above the mat; 2 to 4 s push back up. The body stays straight; elbows do not flare out."
+  },
+  {
+    "id": "ks-liegestuetz-fuesse-erhoeht",
+    "name": "Liegestütz mit erhöhten Füssen",
+    "alias": "Decline Push-up",
+    "family": "ks-liegestuetz-wand",
+    "variant": "Füsse erhöht",
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "brust",
+      "schulter_lat",
+      "rumpf"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [],
+    "intro": "Die Füsse liegen auf einer Bank, der Oberkörper zeigt schräg nach unten: Mehr Gewicht auf den Armen und mehr Arbeit für die obere Brust und die vordere Schulter.",
+    "steps": [
+      "Leg die Fussspitzen auf eine stabile Bank oder einen Stuhl, die Hände etwas breiter als schulterbreit am Boden.",
+      "Halte den Körper als gerade Linie und senke ihn, bis die Brust knapp über dem Boden ist.",
+      "Drück dich wieder hoch, ohne dass das Becken durchhängt."
+    ],
+    "cues": [
+      "Körper bleibt ein Brett",
+      "Bauch fest, kein Hohlkreuz",
+      "Ausatmen beim Hochdrücken"
+    ],
+    "avoid": "Das Becken sackt nach unten und der untere Rücken fällt ins Hohlkreuz.",
+    "feel": "In der oberen Brust, vorne an den Schultern, hinten an den Oberarmen und im Bauch",
+    "slalom": "Die zusätzliche Last macht die Schultern belastbarer für harte Stützen und für das kraftvolle Vorsetzen des Paddels.",
+    "caution": "Beginne mit einer niedrigen Stufe und erhöhe erst, wenn der ganze Liegestütz sauber gelingt.",
+    "motion": "Box (bench, about 40 cm high) behind the mannequin. START: hands on the mat slightly wider than shoulder-width, arms straight and vertical, toes resting on the box, legs straight, body one straight line from head to heels sloping down toward the head (about 20 degrees). CYCLE of 4 s: 0 to 2 s the elbows bend (about 45 degrees out from the torso) until the chest is about 5 cm above the mat; 2 to 4 s push back to straight arms. The body stays straight; hips do not sag or pike."
+  },
+  {
+    "id": "ks-pike",
+    "name": "Pike-Liegestütz",
+    "alias": "Pike Push-up",
+    "family": "ks-pike",
+    "variant": null,
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "schulter_lat",
+      "brust"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 3,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [],
+    "intro": "Im umgekehrten V mit hohem Gesäss beugst du die Arme, bis der Kopf in Richtung Boden kommt: Die Schultern drücken über Kopf, eine Vorstufe zum Handstand-Liegestütz.",
+    "steps": [
+      "Geh in den hohen Stütz und schieb das Gesäss nach oben, bis der Körper ein umgekehrtes V bildet, die Beine gestreckt oder leicht gebeugt.",
+      "Beuge die Arme und senke den Kopf langsam vor den Händen Richtung Boden, die Ellbogen zeigen schräg nach hinten.",
+      "Drück dich zurück, bis die Arme gestreckt sind."
+    ],
+    "cues": [
+      "Gesäss bleibt hoch",
+      "Kopf geht vor die Hände",
+      "Langsam absenken"
+    ],
+    "avoid": "Du kippst nach vorne in einen normalen Liegestütz und das Gesäss sinkt ab.",
+    "feel": "Oben an den Schultern, hinten an den Oberarmen und im oberen Rücken",
+    "slalom": "Kräftige Schultern über Kopf halten das Gelenk stabil, wenn der Arm bei weitem Vorsetzen oder bei einer Rolle hoch über dem Kopf arbeitet.",
+    "caution": "Setz den Kopf nie mit Gewicht ab und lass die Übung weg, wenn die Schulter vorne oder oben schmerzt.",
+    "motion": "START: inverted V (pike): hands on the mat shoulder-width, arms straight, hips high, legs straight or slightly bent, feet hip-width on the toes about 80 cm behind the hands, torso and arms in one line pointing down to the floor at about 60 degrees, head between the arms. CYCLE of 4 s: 0 to 2 s the elbows bend (about 45 degrees out) and the head lowers forward toward the floor until it is about 5 cm above the mat in front of the hands (head and hands form a triangle); hips stay high; 2 to 4 s push back to straight arms. Legs and hips stay in place."
+  },
+  {
+    "id": "ks-bauchlage-w",
+    "name": "W-Heben in Bauchlage",
+    "alias": "Prone W Raise",
+    "family": "ks-bauchlage-w",
+    "variant": null,
+    "kind": "aktiv",
+    "position": "bauchlage",
+    "regions": [
+      "schulter_lat",
+      "bws_rotation"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 5,
+    "tags": [
+      "einsteiger",
+      "aufwaermen",
+      "praevention",
+      "k1",
+      "c1"
+    ],
+    "intro": "In Bauchlage ziehst du die angewinkelten Arme zu einem W nach hinten und hebst sie an: Das weckt den unteren Teil des Kapuzenmuskels und die Aussenrotatoren der Schulter.",
+    "steps": [
+      "Leg dich auf den Bauch, die Stirn auf einem gefalteten Tuch, die Arme angewinkelt neben dem Körper, die Ellbogen etwa auf Höhe der unteren Rippen.",
+      "Zieh die Schulterblätter nach hinten unten zusammen und hebe Ellbogen und Hände eine Handbreit vom Boden.",
+      "Halte kurz, die Daumen zeigen zur Decke, und senke langsam ab."
+    ],
+    "cues": [
+      "Schulterblätter nach hinten unten",
+      "Schultern weg von den Ohren",
+      "Stirn bleibt unten"
+    ],
+    "avoid": "Du ziehst die Schultern zu den Ohren hoch oder hebst den Kopf mit.",
+    "feel": "Zwischen und unter den Schulterblättern, hinten an den Schultern",
+    "slalom": "Ein kräftiger unterer Kapuzenmuskel hält das Schulterblatt bei Zug und Stütze in einer sicheren Stellung und schützt so die Schulter.",
+    "motion": "START: lying prone, forehead resting on the mat (small towel), legs straight; arms bent about 90 degrees at the elbows, upper arms about 45 degrees out from the torso, elbows near the lower ribs, forearms pointing forward and slightly out, hands about level with the shoulders, palms down: the arms form a W. CYCLE of 5 s: 0 to 1.5 s the shoulder blades squeeze back and down and elbows and hands lift together about 8 cm off the mat, thumbs turning up; 1.5 to 3 s hold; 3 to 5 s lower slowly. Head and chest stay on the mat; shoulders do not shrug."
+  },
+  {
+    "id": "ks-bauchlage-t",
+    "name": "T-Heben in Bauchlage",
+    "alias": "Prone T Raise",
+    "family": "ks-bauchlage-w",
+    "variant": "T",
+    "kind": "aktiv",
+    "position": "bauchlage",
+    "regions": [
+      "schulter_lat",
+      "bws_rotation"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 5,
+    "tags": [
+      "aufwaermen",
+      "praevention",
+      "k1",
+      "c1"
+    ],
+    "intro": "Die Arme liegen gestreckt zur Seite wie ein T und heben sich mit nach oben gedrehten Daumen an: Das kräftigt den mittleren Kapuzenmuskel und die hintere Schulter.",
+    "steps": [
+      "Leg dich auf den Bauch, die Stirn auf einem gefalteten Tuch, die Arme gestreckt zur Seite, die Daumen zeigen zur Decke.",
+      "Zieh die Schulterblätter zusammen und hebe beide Arme eine Handbreit vom Boden.",
+      "Halte kurz und senke langsam ab."
+    ],
+    "cues": [
+      "Daumen zeigen zur Decke",
+      "Schulterblätter zusammen",
+      "Schultern weg von den Ohren"
+    ],
+    "avoid": "Du hebst die Arme mit Schwung oder hebst den Oberkörper mit an.",
+    "feel": "Zwischen den Schulterblättern und hinten an den Schultern",
+    "slalom": "Die hintere Schulter und die Muskeln zwischen den Schulterblättern sind das Gegengewicht zur Brust, die beim Paddeln dauernd arbeitet.",
+    "motion": "START: lying prone, forehead resting on the mat, legs straight; arms straight out to the sides at 90 degrees from the torso (T shape), palms facing forward so the thumbs point up. CYCLE of 5 s: 0 to 1.5 s the shoulder blades squeeze together and both straight arms lift about 8 cm off the mat; 1.5 to 3 s hold; 3 to 5 s lower slowly. Head and chest stay on the mat; no shrug."
+  },
+  {
+    "id": "ks-bauchlage-y",
+    "name": "Y-Heben in Bauchlage",
+    "alias": "Prone Y Raise",
+    "family": "ks-bauchlage-w",
+    "variant": "Y",
+    "kind": "aktiv",
+    "position": "bauchlage",
+    "regions": [
+      "schulter_lat",
+      "bws_rotation"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 5,
+    "tags": [
+      "aufwaermen",
+      "praevention",
+      "k1",
+      "c1"
+    ],
+    "intro": "Die gestreckten Arme zeigen schräg nach vorne wie ein Y: Die anspruchsvollste der drei Formen, sie fordert den unteren Kapuzenmuskel am stärksten.",
+    "steps": [
+      "Leg dich auf den Bauch, die Stirn auf einem gefalteten Tuch, die Arme gestreckt schräg nach vorne zu einem Y, die Daumen zeigen zur Decke.",
+      "Zieh die Schulterblätter nach unten Richtung Gesäss und hebe beide Arme eine Handbreit an.",
+      "Halte kurz, ohne die Schultern hochzuziehen, und senke langsam ab."
+    ],
+    "cues": [
+      "Schulterblätter Richtung Gesäss",
+      "Daumen zeigen zur Decke",
+      "Lieber tiefer, dafür sauber"
+    ],
+    "avoid": "Die Schultern ziehen zu den Ohren und der Nacken übernimmt die Arbeit.",
+    "feel": "Unter den Schulterblättern, seitlich am Rücken bis hinter die Schultern",
+    "slalom": "Der untere Kapuzenmuskel stellt das Schulterblatt ein, wenn der Arm weit nach vorne oder über den Kopf geht, und schützt so die Schulter beim weiten Vorsetzen.",
+    "motion": "START: lying prone, forehead resting on the mat, legs straight; arms straight overhead in a Y, about 45 degrees out from the line of the head (about 135 degrees of shoulder elevation), thumbs pointing up. CYCLE of 5 s: 0 to 1.5 s the shoulder blades draw down and both straight arms lift about 8 cm off the mat; 1.5 to 3 s hold; 3 to 5 s lower slowly. Head and chest stay on the mat; shoulders stay away from the ears."
+  },
+  {
+    "id": "ks-aussenrotation-seitlage",
+    "name": "Aussenrotation in Seitlage",
+    "alias": "Side-Lying External Rotation",
+    "family": "ks-aussenrotation-seitlage",
+    "variant": null,
+    "kind": "aktiv",
+    "position": "seitlage",
+    "regions": [
+      "schulter_lat"
+    ],
+    "equipment": [],
+    "unilateral": true,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "einsteiger",
+      "aufwaermen",
+      "praevention",
+      "k1",
+      "c1"
+    ],
+    "intro": "In Seitlage drehst du den oberen Unterarm mit angelegtem Ellbogen langsam nach oben: Eine gezielte Aktivierung der Aussenrotatoren, die den Oberarmkopf in der Pfanne zentrieren.",
+    "steps": [
+      "Leg dich auf die rechte Seite, den Kopf auf dem rechten Arm oder einem Kissen, und klemm ein gefaltetes Tuch zwischen den linken Ellbogen und die Taille.",
+      "Beuge den linken Ellbogen im rechten Winkel, der Unterarm liegt vor dem Bauch.",
+      "Dreh den Unterarm langsam nach oben, so weit der Ellbogen am Tuch bleibt, und senke ihn langsam zurück."
+    ],
+    "cues": [
+      "Ellbogen bleibt am Tuch",
+      "Langsam, ohne Schwung",
+      "Schulter bleibt weg vom Ohr"
+    ],
+    "avoid": "Du drehst den Oberkörper nach hinten mit, statt nur den Arm im Schultergelenk zu drehen.",
+    "feel": "Hinten an der linken Schulter, unter und neben dem Schulterblatt",
+    "slalom": "Die Aussenrotatoren zentrieren die Schulter bei Stützen und kraftvollen Zügen und sind ein wichtiger Schutz vor Schulterverletzungen.",
+    "motion": "START: lying on the RIGHT side, head resting on the extended right arm (or a cushion), knees slightly bent; the left upper arm rests along the left side of the torso with a small folded towel between the left elbow and the waist; left elbow bent 90 degrees, left forearm across the belly, hand near the mat in front of the navel. CYCLE of 4 s: 0 to 1.5 s the left forearm rotates up and out around the elbow, the elbow staying on the towel, until the forearm points about 45 degrees above horizontal (about 90 degrees of rotation from the start); 1.5 to 2 s hold; 2 to 4 s lower slowly. Upper arm and torso do not move."
+  },
+  {
+    "id": "ks-aussenrotation-paddel",
+    "name": "Aussenrotation liegend mit Paddel",
+    "alias": "Side-Lying External Rotation with Paddle",
+    "family": "ks-aussenrotation-seitlage",
+    "variant": "mit Paddel",
+    "kind": "aktiv",
+    "position": "seitlage",
+    "regions": [
+      "schulter_lat"
+    ],
+    "equipment": [
+      "paddel"
+    ],
+    "unilateral": true,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 4,
+    "tags": [
+      "praevention",
+      "k1",
+      "c1"
+    ],
+    "intro": "Die gleiche Aussenrotation, jetzt hältst du das Paddel in der Mitte des Schafts als leichtes Gewicht: Das gibt den Aussenrotatoren einen sanften Widerstand.",
+    "steps": [
+      "Leg dich auf die rechte Seite, das gefaltete Tuch zwischen linkem Ellbogen und Taille, der Ellbogen im rechten Winkel.",
+      "Fass das Paddel mit der linken Hand genau in der Mitte des Schafts, sodass es im Gleichgewicht ist und parallel zum Körper liegt.",
+      "Dreh den Unterarm mit dem Paddel langsam nach oben und senke ihn ebenso langsam zurück."
+    ],
+    "cues": [
+      "Ellbogen bleibt am Tuch",
+      "Paddel bleibt parallel zum Körper",
+      "Langsam senken"
+    ],
+    "avoid": "Das Paddel kippt, du fängst es mit dem Handgelenk ab und die Schulter verliert die saubere Drehung.",
+    "feel": "Hinten an der linken Schulter, deutlicher als ohne Paddel",
+    "slalom": "Mit dem Paddel in der Hand übst du die Schulterstabilität mit genau dem Gewicht und Griff, die du im Boot hast.",
+    "caution": "Ist das Paddel zu schwer für eine ruhige Drehung, bleibst du bei der Version ohne Gewicht.",
+    "motion": "Stick (paddle) in the left hand. START: lying on the RIGHT side as in the base exercise, small towel between the left elbow and the waist, left elbow bent 90 degrees, left forearm across the belly; the left hand holds the paddle at the middle of the shaft, the shaft parallel to the long axis of the body (blades toward head and feet). CYCLE of 4 s: 0 to 1.5 s the left forearm rotates up and out around the elbow to about 45 degrees above horizontal, the paddle staying parallel to the body; 1.5 to 2 s hold; 2 to 4 s lower slowly. Upper arm and torso stay still."
+  },
+  {
+    "id": "ks-serratus-wand",
+    "name": "Serratus-Gleiten an der Wand",
+    "alias": "Serratus Wall Slide",
+    "family": "ks-serratus-wand",
+    "variant": null,
+    "kind": "aktiv",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat",
+      "brust"
+    ],
+    "equipment": [
+      "wand"
+    ],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 40,
+    "tempo": 5,
+    "tags": [
+      "einsteiger",
+      "aufwaermen",
+      "praevention"
+    ],
+    "intro": "Mit den Unterarmen an der Wand schiebst du die Arme nach oben und drückst dich dabei leicht von der Wand weg: Das aktiviert den Sägemuskel, der das Schulterblatt beim Heben des Arms richtig führt.",
+    "steps": [
+      "Stell dich vor eine Wand und leg die Unterarme schulterbreit und parallel an die Wand, die Ellbogen auf Schulterhöhe.",
+      "Drück die Unterarme leicht in die Wand, sodass die Schulterblätter auseinandergleiten.",
+      "Schieb die Unterarme langsam nach oben, bis die Arme fast gestreckt sind, und gleite mit dem gleichen Druck zurück."
+    ],
+    "cues": [
+      "Wand leicht wegdrücken",
+      "Schultern weg von den Ohren",
+      "Rippen bleiben unten"
+    ],
+    "avoid": "Du ziehst die Schultern beim Hochgleiten zu den Ohren und machst ein Hohlkreuz.",
+    "feel": "Seitlich an den Rippen unter den Achseln und unten am Schulterblatt",
+    "slalom": "Ein gut geführtes Schulterblatt lässt den Arm beim weiten Vorsetzen des Paddels frei nach vorne oben gleiten, ohne dass die Schulter einklemmt.",
+    "motion": "Wall in front of the mannequin. START: standing about 30 cm from the wall, one foot slightly in front, forearms on the wall parallel to each other, shoulder-width, elbows at shoulder height and bent 90 degrees, little-finger side of the forearms against the wall. CYCLE of 5 s: 0 to 2.5 s the forearms slide up the wall until the arms are almost straight overhead (elbows about 150 degrees), while pressing gently into the wall so the upper back rounds slightly and the shoulder blades spread; 2.5 to 5 s slide back down to the start. Torso stays upright, no arching of the lower back; head in line."
+  },
+  {
+    "id": "ks-liegestuetz-plus",
+    "name": "Liegestütz-Plus auf den Knien",
+    "alias": "Knee Push-up Plus",
+    "family": "ks-liegestuetz-plus",
+    "variant": null,
+    "kind": "kraft",
+    "position": "vierfuessler",
+    "regions": [
+      "schulter_lat",
+      "brust",
+      "rumpf"
+    ],
+    "equipment": [],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 40,
+    "tempo": 5,
+    "tags": [
+      "praevention"
+    ],
+    "intro": "Ein Liegestütz auf den Knien, an dessen Ende du den Boden noch ein Stück weiter wegschiebst: Das Plus am Schluss kräftigt den Sägemuskel zusammen mit Brust und Trizeps.",
+    "steps": [
+      "Geh in den Liegestütz auf den Knien, die Hände unter den Schultern, Kopf, Rücken und Oberschenkel in einer Linie.",
+      "Beuge die Arme, bis die Brust knapp über dem Boden ist, und drück dich wieder hoch.",
+      "Sind die Arme gestreckt, schieb den Boden noch weiter weg, bis die Schulterblätter auseinandergleiten und der obere Rücken leicht rund wird."
+    ],
+    "cues": [
+      "Oben den Boden ganz wegschieben",
+      "Linie von Kopf bis Knie",
+      "Ausatmen beim Hochdrücken"
+    ],
+    "avoid": "Du lässt das Plus weg oder machst es mit einem Buckel im unteren Rücken statt mit den Schulterblättern.",
+    "feel": "Seitlich an den Rippen unter den Achseln, in der Brust und hinten an den Oberarmen",
+    "slalom": "Druck durch einen gestreckten Arm mit fest geführtem Schulterblatt ist genau das, was eine tiefe Stütze braucht, wenn das Boot zu kippen droht.",
+    "motion": "START: knee push-up position: hands under the shoulders, arms straight, knees on the mat behind so that head, back and thighs form one straight line. CYCLE of 5 s: 0 to 2 s the elbows bend (about 45 degrees out) until the chest is about 5 cm above the mat; 2 to 3.5 s push back up to straight arms; 3.5 to 4.5 s the plus: with straight arms the thorax rises a further 3 to 4 cm as the shoulder blades glide apart and the upper back rounds slightly; 4.5 to 5 s settle back to neutral. Lower back and hips stay in line throughout."
+  },
+  {
+    "id": "ks-dips-stuhl",
+    "name": "Dips am Stuhl",
+    "alias": "Bench Dips",
+    "family": "ks-dips-stuhl",
+    "variant": null,
+    "kind": "kraft",
+    "position": "sitzend",
+    "regions": [
+      "schulter_lat",
+      "brust"
+    ],
+    "equipment": [
+      "stuhl"
+    ],
+    "unilateral": false,
+    "level": 2,
+    "seconds": 30,
+    "tempo": 4,
+    "tags": [],
+    "intro": "Mit den Händen auf einer Bankkante hinter dir senkst du das Gesäss ab und drückst dich wieder hoch: Das kräftigt vor allem den Trizeps.",
+    "steps": [
+      "Setz dich auf die Kante einer stabilen Bank, die Hände schulterbreit neben dem Gesäss, die Finger zeigen nach vorne.",
+      "Schieb das Gesäss vor die Kante, die Knie sind etwa rechtwinklig gebeugt, die Füsse flach am Boden.",
+      "Beuge die Arme, bis die Oberarme fast waagrecht sind, und drück dich wieder hoch, bis die Arme gestreckt sind."
+    ],
+    "cues": [
+      "Ellbogen zeigen nach hinten",
+      "Gesäss bleibt nah an der Bank",
+      "Nicht tiefer als Oberarm waagrecht"
+    ],
+    "avoid": "Du sinkst zu tief und die Schultern rollen nach vorne, das belastet die Vorderseite der Schulter.",
+    "feel": "Hinten an den Oberarmen, etwas vorne an den Schultern und in der Brust",
+    "slalom": "Kräftige Trizepse strecken den Druckarm beim Vorwärtsschlag und helfen dir, dich beim Einsteigen ins Boot sicher abzustützen.",
+    "caution": "Spürst du Druck oder Schmerz vorne in der Schulter, gehst du weniger tief oder ersetzt die Dips durch enge Liegestütze auf den Knien.",
+    "motion": "Box (bench, about knee height) behind the mannequin. START: hands on the front edge of the box beside the hips, shoulder-width, arms straight; buttocks just in front of the edge; knees bent about 90 degrees, feet flat on the floor hip-width; torso upright close to the box. CYCLE of 4 s: 0 to 2 s the elbows bend straight backward and the hips lower vertically until the upper arms are almost horizontal (elbows about 90 degrees), buttocks staying close to the box; 2 to 4 s push back up to straight arms. Shoulders stay down and back, chest open; feet do not move."
+  },
+  {
+    "id": "ks-paddel-auseinander",
+    "name": "Paddelschaft auseinanderziehen",
+    "alias": "Isometric Stick Pull-Apart",
+    "family": "ks-paddel-auseinander",
+    "variant": null,
+    "kind": "aktiv",
+    "position": "stehend",
+    "regions": [
+      "schulter_lat"
+    ],
+    "equipment": [
+      "paddel"
+    ],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "einsteiger",
+      "aufwaermen",
+      "praevention",
+      "k1",
+      "c1"
+    ],
+    "intro": "Du hältst das Paddel vor der Brust und versuchst, den Schaft mit beiden Händen auseinanderzuziehen, ohne dass er sich bewegt: Eine einfache isometrische Aktivierung für die hintere Schulter und die Muskeln zwischen den Schulterblättern.",
+    "steps": [
+      "Stell dich aufrecht hin und fass das Paddel etwas breiter als schulterbreit von oben, die Arme gestreckt vor der Brust auf Schulterhöhe.",
+      "Zieh die Hände kräftig nach aussen, als wolltest du den Schaft auseinanderziehen, und halte fünf Sekunden.",
+      "Löse die Spannung eine Sekunde lang und beginne von vorne."
+    ],
+    "cues": [
+      "Schulterblätter nach hinten unten",
+      "Ausatmen und halten",
+      "Schultern weg von den Ohren"
+    ],
+    "avoid": "Du ziehst die Schultern zu den Ohren und hältst die Luft an.",
+    "feel": "Hinten an den Schultern und zwischen den Schulterblättern",
+    "slalom": "Vor dem Training oder am Start weckt sie die hintere Schulter, die bei Stützen und Zügen das Gelenk sichert, und das geht auch sitzend im Boot.",
+    "motion": "Stick (paddle) in both hands. START: standing upright, feet hip-width, holding the paddle shaft with both hands slightly wider than shoulder-width, palms down, arms straight in front at shoulder height, shaft horizontal. CYCLE of 6 s: 0 to 0.5 s build tension; 0.5 to 5 s isometric hold: the hands pull outward against the shaft, the shoulder blades draw back and down, no visible movement except a slight lift of the chest; 5 to 6 s relax. Arms stay straight and the paddle stays still; no shrugging."
+  },
+  {
+    "id": "ks-paddel-zusammendruecken",
+    "name": "Paddelschaft zusammendrücken",
+    "alias": "Isometric Stick Squeeze",
+    "family": "ks-paddel-auseinander",
+    "variant": "zusammendrücken",
+    "kind": "aktiv",
+    "position": "stehend",
+    "regions": [
+      "brust",
+      "schulter_lat"
+    ],
+    "equipment": [
+      "paddel"
+    ],
+    "unilateral": false,
+    "level": 1,
+    "seconds": 30,
+    "tempo": 6,
+    "tags": [
+      "aufwaermen",
+      "k1",
+      "c1"
+    ],
+    "intro": "Die Gegenbewegung: Du drückst die Hände gegeneinander, als wolltest du den Schaft zusammenschieben, das aktiviert Brust und Sägemuskel mit wenig Belastung für das Gelenk.",
+    "steps": [
+      "Stell dich aufrecht hin und fass das Paddel schulterbreit von oben, die Arme fast gestreckt vor der Brust auf Brusthöhe.",
+      "Drück die Hände kräftig gegeneinander, als wolltest du den Schaft zusammenschieben, und schieb die Arme dabei leicht nach vorne.",
+      "Halte fünf Sekunden, löse eine Sekunde und beginne von vorne."
+    ],
+    "cues": [
+      "Arme leicht nach vorne schieben",
+      "Ausatmen und halten",
+      "Schultern weg von den Ohren"
+    ],
+    "avoid": "Du machst den ganzen Rücken rund und ziehst die Schultern hoch, statt mit Brust und Armen zu drücken.",
+    "feel": "In der Brust, vorne an den Schultern und seitlich an den Rippen",
+    "slalom": "Zusammen mit dem Auseinanderziehen bereitet sie beide Seiten der Schulter auf die ersten kräftigen Schläge vor.",
+    "motion": "Stick (paddle) in both hands. START: standing upright, feet hip-width, holding the paddle shaft with both hands shoulder-width, palms down, arms almost straight in front at chest height, shaft horizontal. CYCLE of 6 s: 0 to 0.5 s build tension; 0.5 to 5 s isometric hold: the hands press inward toward each other against the shaft while the arms reach forward about 3 cm (shoulder blades glide slightly apart), no other visible movement; 5 to 6 s relax back. The paddle stays still; torso upright; no shrugging."
+  }
+]

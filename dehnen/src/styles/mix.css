@@ -1,0 +1,115 @@
+/* Mix: build an own session. Class prefix kw-mix-. */
+
+.kw-mix-duration {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s4);
+}
+
+.kw-mix-duration > .kw-stepper {
+  justify-content: space-between;
+}
+
+.kw-mix-minutes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--s2);
+}
+
+.kw-mix-minute {
+  justify-content: center;
+  padding-inline: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.kw-mix-regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.kw-mix-arttext {
+  margin-top: calc(var(--s1) * -1);
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+.kw-mix-standing {
+  padding: var(--s2) var(--s4);
+  border-radius: var(--r-lg);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+
+/* ---------- the preview ---------- */
+
+.kw-mix-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s5) var(--s4) var(--s2) var(--s5);
+}
+
+.kw-mix-preview__head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: var(--s1);
+}
+
+.kw-mix-preview__title {
+  font-size: var(--fs-h2);
+  text-wrap: balance;
+  animation: kw-view-fade var(--dur-2) var(--ease) both;
+}
+
+.kw-mix-preview__meta {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.kw-mix-preview__missing {
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+/* an exercise from outside the chosen focus */
+.kw-mix-filler {
+  color: var(--text-faint);
+  font-weight: 600;
+}
+
+.kw-mix-preview__min {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.kw-mix-list .kw-exrow__trail {
+  margin-right: -6px;
+}
+
+.kw-mix-preview .kw-empty {
+  padding-bottom: var(--s4);
+}
+
+.kw-mix-removed {
+  margin-top: calc(var(--s1) * -1);
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+}
+
+.kw-mix-removed__undo {
+  min-height: var(--tap);
+  padding: 0 var(--s1);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kw-mix-preview__title {
+    animation: none;
+  }
+}
