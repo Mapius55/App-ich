@@ -1,9 +1,10 @@
 // Heute: the suggestion for today, quick starts, the week, the favourites.
 import { useMemo } from "react";
 import "./Home.css";
-import { byId, byIds, regionShort, ROUTINES } from "../data/index.ts";
+import { byId, byIds, ROUTINES } from "../data/index.ts";
 import { formatMinutes, longDate, plural, toDate, weekdayLong, weekdayShort } from "../format.ts";
 import { planSeconds } from "../logic/plan.ts";
+import { aboutMinutes } from "../logic/themes.ts";
 import { streak, weekSummary } from "../logic/stats.ts";
 import { exercisePath, href, routinePath } from "../router.ts";
 import { useStore } from "../store.ts";
@@ -14,7 +15,7 @@ import { Icon } from "../ui/icons.tsx";
 import { Screen } from "../ui/Screen.tsx";
 import { Section } from "../ui/Section.tsx";
 import { Thumb } from "../ui/Thumb.tsx";
-import { QuickStart } from "./QuickStart.tsx";
+import { QuickStart, QuickStartBar, useQuickStart } from "./QuickStart.tsx";
 import { isStrength, stufeName, strengthPath } from "../ui/routine-kit.tsx";
 
 /** how many built-in routines show as quick starts */
@@ -33,24 +34,32 @@ export function Home() {
   const quick = ROUTINES.filter((r) => !isStrength(r)).slice(0, QUICK);
   const path = useMemo(() => strengthPath(ROUTINES), []);
   const doneIds = useMemo(() => new Set(history.map((h) => h.source)), [history]);
+  const qs = useQuickStart();
 
   return (
-    <Screen title="Kehrwasser" eyebrow={longDate(toDate(today))} actions={<IconButton icon="settings" label="Einstellungen" href={href("/einstellungen")} />}>
-      <QuickStart />
+    <Screen
+      title="Kehrwasser"
+      eyebrow={longDate(toDate(today))}
+      actions={<IconButton icon="settings" label="Einstellungen" href={href("/einstellungen")} />}
+      footer={<QuickStartBar qs={qs} />}
+    >
+      <QuickStart qs={qs} />
 
       {quick.length > 0 && (
         <Section label="Schnellstart" action={<a href={href("/routinen")}>Alle Routinen</a>}>
           <ul className="kw-home-quick">
             {quick.map((r) => {
-              const region = r.focus[0];
+              const first = r.items.find((it) => byId(it.exercise));
               return (
                 <li key={r.id}>
                   <a className="kw-home-tile" href={href(routinePath(r.id))}>
-                    <span className="kw-home-tile__name">{r.name}</span>
-                    <span className="kw-home-tile__meta kw-num">
-                      {formatMinutes(planSeconds(r.items, settings, byId))}
-                      {region ? ` · ${regionShort(region)}` : ""}
+                    <span className="kw-home-tile__top">
+                      {first && <Thumb exercise={first.exercise} size={44} />}
+                      <Icon name="play" size={20} className="kw-home-tile__go" />
                     </span>
+                    <span className="kw-home-tile__name">{r.name}</span>
+                    {r.subtitle && <span className="kw-home-tile__sub">{r.subtitle}</span>}
+                    <span className="kw-home-tile__meta kw-num">{aboutMinutes(planSeconds(r.items, settings, byId))}</span>
                   </a>
                 </li>
               );
@@ -72,7 +81,7 @@ export function Home() {
                     <span className="kw-label">Stufe {i + 1}</span>
                     <span className="kw-home-stage__name kw-display">{stufeName(r)}</span>
                     <span className="kw-home-stage__meta kw-num">
-                      {formatMinutes(planSeconds(r.items, settings, byId))}
+                      {aboutMinutes(planSeconds(r.items, settings, byId))}
                       {done && <span className="kw-sr">, schon gemacht</span>}
                     </span>
                   </a>

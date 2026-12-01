@@ -43,7 +43,8 @@ export const TAB_PATH: Record<TabId, string> = {
 
 const ROUTE_TAB: Record<RouteName, TabId | null> = {
   home: "heute",
-  mix: "heute",
+  // mix, settings and one exercise are opened from more than one tab: they keep the tab they were opened from (see resolveTab)
+  mix: "routinen",
   settings: "heute",
   library: "uebungen",
   exercise: "uebungen",
@@ -53,6 +54,20 @@ const ROUTE_TAB: Record<RouteName, TabId | null> = {
   session: null,
   notfound: "heute",
 };
+
+/** Routes that belong to the tab they were opened from; ROUTE_TAB holds their tab for a cold start. */
+const INHERIT_TAB: ReadonlySet<RouteName> = new Set<RouteName>(["mix", "settings", "exercise"]);
+
+/**
+ * The tab a route shows as active.
+ * Mix, Einstellungen and one exercise keep the tab they were opened from (Mix from Routinen highlights Routinen, from Heute Heute);
+ * known = the tab remembered for this history entry (back and forward), from = the tab of the screen before (a new entry).
+ * Without either (a cold start, or opened from the player): the route's own tab.
+ */
+export function resolveTab(name: RouteName, known: TabId | null | undefined, from: TabId | null | undefined): TabId | null {
+  if (!INHERIT_TAB.has(name)) return ROUTE_TAB[name];
+  return known ?? from ?? ROUTE_TAB[name];
+}
 
 const hasWindow = typeof window !== "undefined";
 
@@ -154,6 +169,8 @@ function currentHash(): string {
 let index = 0;
 let current: Route = parseRoute(currentHash());
 let currentFull = currentHash();
+/** the active tab of every history entry of this visit, by index (for the routes in INHERIT_TAB) */
+const tabAt = new Map<number, TabId | null>();
 const listeners = new Set<() => void>();
 const scrollMemory = new Map<string, number>();
 let scroller: HTMLElement | null = null;
@@ -162,9 +179,14 @@ function emit(): void {
   for (const l of listeners) l();
 }
 
-function setRoute(nav: NavKind): void {
+/** fresh = a new history entry (its tab follows the screen it was opened from) */
+function setRoute(nav: NavKind, fresh = false): void {
+  const before = current;
   currentFull = currentHash();
-  current = parseRoute(currentFull, nav);
+  const next = parseRoute(currentFull, nav);
+  next.tab = resolveTab(next.name, fresh ? undefined : tabAt.get(index), fresh ? before.tab : undefined);
+  tabAt.set(index, next.tab);
+  current = next;
   emit();
 }
 
@@ -191,7 +213,7 @@ function onExternalChange(): void {
     index += 1;
     writeState(true, "#" + full);
     scrollMemory.delete(parseRoute(full).path);
-    setRoute("forward");
+    setRoute("forward", true);
     return;
   }
   if (i === index && full === currentFull) return;
@@ -204,6 +226,7 @@ if (hasWindow) {
   const i = readIndex();
   if (i === null) writeState(true, window.location.hash || "#/");
   else index = i;
+  tabAt.set(index, current.tab);
   window.addEventListener("popstate", onExternalChange);
   window.addEventListener("hashchange", onExternalChange);
 }
@@ -226,7 +249,7 @@ export function navigate(to: string, opts: NavigateOptions = {}): void {
   } else {
     index += 1;
     writeState(false, "#" + full);
-    setRoute(opts.nav ?? "forward");
+    setRoute(opts.nav ?? "forward", true);
   }
 }
 

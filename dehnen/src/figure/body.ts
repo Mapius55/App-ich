@@ -1,7 +1,7 @@
 // The body as round shapes: every part is the hull of a few spheres that sit on the skeleton.
 import type { Lr, SpotName } from "./pose.ts";
 import type { Skeleton } from "./solve.ts";
-import { add, cross, madd, mul, norm, perp, type Vec } from "./vec.ts";
+import { add, cross, dot, madd, mul, norm, perp, sub, type Vec } from "./vec.ts";
 
 export interface Sphere {
   c: Vec;
@@ -14,6 +14,8 @@ export interface Blob {
   id: string;
   part: Part;
   s: Sphere[];
+  /** the 3D drawing leaves out the last sphere, so the part ends in a clean round edge (a hem) */
+  open?: boolean;
 }
 
 export type Limb = "legL" | "legR" | "armL" | "armR";
@@ -71,7 +73,8 @@ export function bodyBlobs(sk: Skeleton, breath = 0, skip?: Partial<Record<Limb, 
       const knee = P[`knee${side}`];
       const ankle = P[`ankle${side}`];
       const mid = madd(hip, leg.thigh, 0.2);
-      out.push({ id: `thighUp${side}`, part: "shorts", s: [sp(hip, 0.09), sp(mid, 0.082)] });
+      // the leg of the shorts ends in a straight hem a little wider than the thigh below it
+      out.push({ id: `thighUp${side}`, part: "shorts", s: [sp(hip, 0.09), sp(mid, 0.089)], open: true });
       out.push({ id: `thighLow${side}`, part: "skin", s: [sp(mid, 0.08), sp(madd(knee, leg.thigh, -0.08), 0.066), sp(knee, 0.054)] });
       const sgn = side === "L" ? 1 : -1;
       const outer = mul(cross(leg.thighFront, leg.thigh), sgn);
@@ -101,7 +104,7 @@ export function bodyBlobs(sk: Skeleton, breath = 0, skip?: Partial<Record<Limb, 
       const sh = P[`shoulder${side}`];
       const el = P[`elbow${side}`];
       const wr = P[`wrist${side}`];
-      out.push({ id: `sleeve${side}`, part: "top", s: [sp(sh, 0.064), sp(madd(sh, arm.upper, 0.09), 0.056)] });
+      out.push({ id: `sleeve${side}`, part: "top", s: [sp(sh, 0.064), sp(madd(sh, arm.upper, 0.09), 0.059)], open: true });
       out.push({ id: `upperArm${side}`, part: "skin", s: [sp(madd(sh, arm.upper, 0.1), 0.05), sp(madd(sh, arm.upper, 0.19), 0.045), sp(el, 0.038)] });
       out.push({ id: `forearm${side}`, part: "skin", s: [sp(el, 0.038), sp(madd(el, arm.fore, 0.07), 0.042), sp(wr, 0.028)] });
       // biceps and the forearm muscle near the elbow, the thumb
@@ -110,7 +113,71 @@ export function bodyBlobs(sk: Skeleton, breath = 0, skip?: Partial<Record<Limb, 
       out.push({ id: `hand${side}`, part: "skin", s: [sp(wr, 0.03), sp(madd(wr, arm.hand, 0.08), 0.038), sp(madd(wr, arm.hand, 0.145), 0.028)] });
     }
   }
+  restHands(out);
   return out;
+}
+
+/** the point of the segment a–b nearest to p, as the fraction along it */
+function along(p: Vec, a: Vec, b: Vec): number {
+  const ab = sub(b, a);
+  const l2 = dot(ab, ab);
+  return l2 < 1e-9 ? 0 : Math.max(0, Math.min(1, dot(sub(p, a), ab) / l2));
+}
+
+const ARM_PART = /^(sleeve|upperArm|biceps|forearm|hand|thumb)/;
+
+/**
+ * A hand that rests on the body (on the hip, the thigh, a knee) is lifted out of it, so the palm lies on the surface
+ * instead of sinking in. Only the hand, the thumb and the wrist move, and never more than a few centimetres.
+ */
+function restHands(blobs: Blob[]): void {
+  const solid = blobs.filter((b) => !ARM_PART.test(b.id) && b.part !== "hair");
+  for (const side of ["L", "R"] as Lr[]) {
+    const hand = blobs.find((b) => b.id === `hand${side}`);
+    if (!hand) continue;
+    const thumb = blobs.find((b) => b.id === `thumb${side}`);
+    const fore = blobs.find((b) => b.id === `forearm${side}`);
+    let total: Vec = [0, 0, 0];
+    for (let round = 0; round < 3; round++) {
+      let best: Vec | null = null;
+      let bestLen = 0;
+      for (const h of hand.s) {
+        for (const b of solid) {
+          for (let i = 0; i < b.s.length; i++) {
+            for (let j = i; j < b.s.length; j++) {
+              if (j !== i && j !== i + 1 && b.s.length <= 3) continue;
+              const A = b.s[i];
+              const B = b.s[j];
+              const t = j === i ? 0 : along(h.c, A.c, B.c);
+              const q = madd(A.c, sub(B.c, A.c), t);
+              const r = A.r + (B.r - A.r) * t;
+              const d = sub(h.c, q);
+              const dist = Math.hypot(d[0], d[1], d[2]);
+              // the palm may touch and press in a little, the way a real hand does
+              const depth = r + h.r * 0.55 - dist;
+              if (depth > bestLen && dist > 1e-6) {
+                bestLen = depth;
+                best = mul(d, depth / dist);
+              }
+            }
+          }
+        }
+      }
+      if (!best) break;
+      const next = add(total, best);
+      const len = Math.hypot(next[0], next[1], next[2]);
+      const shift = len > 0.05 ? mul(next, 0.05 / len) : next;
+      const step = sub(shift, total);
+      total = shift;
+      for (const h of hand.s) h.c = add(h.c, step);
+      if (thumb) for (const q of thumb.s) q.c = add(q.c, step);
+      if (fore) {
+        const last = fore.s[fore.s.length - 1];
+        last.c = add(last.c, step);
+      }
+      if (len > 0.05) break;
+    }
+  }
 }
 
 /** Where a "feel it here" glow sits: a point on the surface and its size. */

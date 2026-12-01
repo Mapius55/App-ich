@@ -83,12 +83,10 @@
 }
 
 .kw-rt-row__sub {
-  overflow: hidden;
   color: var(--text-dim);
   font-size: var(--fs-xs);
   line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: pretty;
 }
 
 .kw-rt-row__meta {
@@ -132,6 +130,26 @@
 }
 
 /* ---------- the strength path ---------- */
+
+/* when to move up a step */
+.kw-rt-rule {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+.kw-rt-rule > .kw-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--accent);
+}
 
 .kw-rt-lead {
   margin-top: calc(var(--s1) * -1);
@@ -435,7 +453,22 @@
 }
 
 .kw-rt-nameform .kw-btn {
-  margin-top: var(--s3);
+  margin-top: var(--s1);
+}
+
+/* "52 von 60 Zeichen" under a name field; keeps its line so nothing jumps */
+.kw-rt-count {
+  min-height: 1.4em;
+  margin-top: calc(var(--s1) * -1);
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  text-align: right;
+}
+
+.kw-rt-count.is-full {
+  color: var(--text-dim);
+  font-weight: 600;
 }
 
 .kw-rt-pick {

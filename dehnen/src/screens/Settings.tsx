@@ -14,6 +14,7 @@ import { ExerciseRow } from "../ui/ExerciseRow.tsx";
 import { useToday } from "../ui/hooks.ts";
 import { Icon } from "../ui/icons.tsx";
 import { LevelDots } from "../ui/LevelDots.tsx";
+import { RhythmRows, secondsOptions, uniformDescription } from "../ui/rhythm.tsx";
 import { Screen } from "../ui/Screen.tsx";
 import { Section } from "../ui/Section.tsx";
 import { Segmented } from "../ui/Segmented.tsx";
@@ -23,9 +24,6 @@ import { Toggle } from "../ui/Toggle.tsx";
 
 const VERSION = "1.0";
 
-const HOLD = [60, 75, 90, 120, 150] as const;
-const MOVE = [30, 45, 60, 90] as const;
-const WORK = [20, 30, 40, 45, 60] as const;
 const TRANSITION = [5, 8, 10, 15, 20] as const;
 const SWITCH = [3, 5, 8, 10] as const;
 
@@ -50,12 +48,6 @@ const LEVELS = ([1, 2, 3] as const).map((l) => ({
     </span>
   ),
 }));
-
-/** the offered seconds, plus the stored value if it came from elsewhere (an imported backup) */
-function secondsOptions(values: readonly number[], current: number) {
-  const all = values.includes(current) ? [...values] : [...values, current].sort((a, b) => a - b);
-  return all.map((v) => ({ value: v, label: String(v), ariaLabel: `${v} Sekunden` }));
-}
 
 function installed(): boolean {
   try {
@@ -106,17 +98,9 @@ function Rhythm({ settings }: { settings: SettingsData }) {
           checked={settings.uniform}
           onChange={(uniform) => setSettings({ uniform })}
           label="Gleichmässig"
-          description="Jede Dehnung gleich lang, links und rechts gleich, gleiche Pause dazwischen."
+          description={uniformDescription(settings.uniform)}
         />
-        {settings.uniform ? (
-          <>
-            <Choice label="Halten" hint="Sekunden pro Seite" options={secondsOptions(HOLD, settings.holdSeconds)} value={settings.holdSeconds} onChange={(holdSeconds) => setSettings({ holdSeconds })} />
-            <Choice label="Mobilisieren" hint="Sekunden pro Seite" options={secondsOptions(MOVE, settings.moveSeconds)} value={settings.moveSeconds} onChange={(moveSeconds) => setSettings({ moveSeconds })} />
-            <Choice label="Kräftigen" hint="Sekunden pro Seite" options={secondsOptions(WORK, settings.workSeconds)} value={settings.workSeconds} onChange={(workSeconds) => setSettings({ workSeconds })} />
-          </>
-        ) : (
-          <p className="kw-set-row kw-set-note">Jede Übung läuft mit ihrer eigenen Dauer. Links und rechts bleiben gleich lang.</p>
-        )}
+        <RhythmRows settings={settings} />
         <Choice
           label="Wechsel zur nächsten Übung"
           hint="Sekunden"

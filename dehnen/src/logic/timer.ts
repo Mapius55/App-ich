@@ -114,14 +114,38 @@ export function toggle(s: PlayerState, now: number): PlayerState {
   return s.pausedAt === null ? pause(s, now) : resume(s, now);
 }
 
-/** Skip to the next step: from an exercise into the pause that follows it, from a pause (or "ready") straight into its exercise. A paused player stays paused. */
+/**
+ * Skip the exercise that is on the screen: from either side of it, or from the switch between them,
+ * straight into the running exercise that comes after (its other side and the pause before the next one are
+ * left out). From the countdown before an exercise ("ready" or "next") it starts that exercise at once.
+ * Skipping the last exercise ends the session. A paused player stays paused.
+ */
 export function next(s: PlayerState, now: number): PlayerState {
   const t = tick(s, now);
   if (t.done) return t;
+  const steps = t.plan.steps;
+  const step = steps[t.index];
+  let target = exerciseAfter(t.plan, t.index);
+  // the number of the exercise in progress: the running one, or during a side switch the one it switches within
+  let number = 0;
+  if (step.type === "exercise") number = step.index;
+  else if (step.type === "transition" && step.reason === "switch" && target !== -1) {
+    const other = steps[target];
+    if (other.type === "exercise") number = other.index;
+  }
+  if (number > 0) {
+    target = -1;
+    for (let i = t.index + 1; i < steps.length; i++) {
+      const x = steps[i];
+      if (x.type === "exercise" && x.index !== number) {
+        target = i;
+        break;
+      }
+    }
+  }
   const spent = leave(t, now);
-  const index = t.index + 1;
-  if (index >= t.plan.steps.length) return { ...t, spent, pausedAt: null, done: true };
-  return { ...t, index, startedAt: now, pausedAt: t.pausedAt === null ? null : now, spent };
+  if (target === -1) return { ...t, spent, pausedAt: null, done: true };
+  return { ...t, index: target, startedAt: now, pausedAt: t.pausedAt === null ? null : now, spent };
 }
 
 /**
@@ -187,20 +211,50 @@ export function view(s: PlayerState, now: number): PlayerView {
   };
 }
 
+/** an exercise counts as done from this share of its planned time on (both sides together) */
+export const DONE_SHARE = 0.5;
+/** a session with less exercise time than this is not saved and never counts for the streak */
+export const MIN_SAVE_SECONDS = 60;
+
+/** True once the first exercise has begun (the countdown before it does not count). */
+export function hasBegun(s: PlayerState): boolean {
+  return s.done || s.index > 0 || Object.keys(s.spent).length > 0;
+}
+
+/** True if this summary is worth a history entry (enough exercise time). */
+export function worthSaving(sum: { seconds: number }): boolean {
+  return sum.seconds >= MIN_SAVE_SECONDS;
+}
+
 /**
  * The history entry of this session (without id, at and day): the seconds really spent per exercise
  * (both sides together, pauses and skipped parts left out) and per main region.
- * completed = went through to the end.
+ * An exercise counts only once at least half of its planned time was done; one skipped earlier is left out.
+ * completed = went through to the end with at least half of the planned exercise time done.
  */
 export function summary(s: PlayerState, now: number, lookup: ExerciseLookup): Omit<HistoryEntry, "id" | "at" | "day"> {
   const spent = s.done ? s.spent : leave(s, now);
-  const perExercise = new Map<string, number>();
+  // per exercise number (an exercise can come twice in one plan): planned and done seconds
+  const planned = new Map<number, number>();
+  const done = new Map<number, number>();
+  let plannedTotal = 0;
   s.plan.steps.forEach((step, i) => {
     if (step.type !== "exercise") return;
+    planned.set(step.index, (planned.get(step.index) ?? 0) + step.seconds);
+    plannedTotal += step.seconds;
     const seconds = spent[i] ?? 0;
-    if (seconds <= 0) return;
-    perExercise.set(step.exercise, (perExercise.get(step.exercise) ?? 0) + seconds);
+    if (seconds > 0) done.set(step.index, (done.get(step.index) ?? 0) + seconds);
   });
+  const perExercise = new Map<string, number>();
+  const seen = new Set<number>();
+  for (const step of s.plan.steps) {
+    if (step.type !== "exercise" || seen.has(step.index)) continue;
+    seen.add(step.index);
+    const seconds = done.get(step.index) ?? 0;
+    const need = (planned.get(step.index) ?? 0) * DONE_SHARE;
+    if (seconds <= 0 || seconds + 1e-9 < need) continue;
+    perExercise.set(step.exercise, (perExercise.get(step.exercise) ?? 0) + seconds);
+  }
   const exercises: { id: string; seconds: number }[] = [];
   const regions: Partial<Record<Region, number>> = {};
   let total = 0;
@@ -212,5 +266,6 @@ export function summary(s: PlayerState, now: number, lookup: ExerciseLookup): Om
     const region = lookup(id)?.regions[0];
     if (region) regions[region] = (regions[region] ?? 0) + seconds;
   }
-  return { source: s.plan.source, title: s.plan.title, seconds: total, completed: s.done, exercises, regions };
+  const completed = s.done && total + 1e-9 >= plannedTotal * DONE_SHARE;
+  return { source: s.plan.source, title: s.plan.title, seconds: total, completed, exercises, regions };
 }

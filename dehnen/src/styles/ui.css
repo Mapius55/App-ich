@@ -56,19 +56,13 @@
 }
 
 .kw-btn--sm {
-  min-height: 36px;
+  min-height: var(--tap);
   padding: 0 var(--s3);
   gap: 6px;
   border-radius: var(--r-sm);
   font-size: var(--fs-xs);
 }
 
-/* 36 px to look at, 44 px to touch */
-.kw-btn--sm::after {
-  content: "";
-  position: absolute;
-  inset: -4px 0;
-}
 
 .kw-btn--lg {
   min-height: 56px;
@@ -174,7 +168,7 @@
   flex: none;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: var(--tap);
   padding: 0 14px;
   border-radius: var(--r-pill);
   box-shadow: inset 0 0 0 1px var(--hair-strong);
@@ -187,12 +181,6 @@
     background-color var(--dur-1) var(--ease),
     box-shadow var(--dur-1) var(--ease),
     color var(--dur-1) var(--ease);
-}
-
-.kw-chip::after {
-  content: "";
-  position: absolute;
-  inset: -4px 0;
 }
 
 .kw-chip.is-selected {
@@ -254,7 +242,7 @@
 .kw-seg {
   display: inline-flex;
   gap: 2px;
-  padding: 3px;
+  padding: 2px;
   border-radius: var(--r-md);
   background: var(--bg-2);
   box-shadow: inset 0 0 0 1px var(--hair);
@@ -274,7 +262,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 38px;
+  min-height: var(--tap);
   padding: 0 var(--s3);
   border-radius: 9px;
   color: var(--text-dim);
@@ -293,8 +281,15 @@
 }
 
 .kw-seg--sm .kw-seg__opt {
-  min-height: 30px;
   font-size: var(--fs-xs);
+}
+
+.kw-seg.is-disabled {
+  opacity: 0.45;
+}
+
+.kw-seg__opt:disabled {
+  cursor: default;
 }
 
 .kw-seg__opt.is-selected {
@@ -1174,4 +1169,69 @@ button.kw-exrow__main:active .kw-exrow__thumb {
   .kw-stepper__btn:active {
     transform: none;
   }
+}
+
+/* ---------- Rhythm (ui/rhythm.tsx): Gleichmässig and the seconds per kind ---------- */
+
+.kw-rhythm-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 0 var(--s4);
+}
+
+.kw-rhythm-row__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.kw-rhythm-row__label {
+  font-size: var(--fs-md);
+  line-height: 1.3;
+}
+
+.kw-rhythm-row__hint {
+  flex: none;
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+}
+
+.kw-rhythm-off {
+  padding: var(--s3) 0 var(--s4);
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.kw-rhythm-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.kw-rhythm-scope {
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.kw-rhythm-group {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--s4);
+  border-radius: var(--r-lg);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+
+.kw-rhythm-group > * + *,
+.kw-set-group > .kw-rhythm-row,
+.kw-set-group > .kw-rhythm-off {
+  border-top: 1px solid var(--hair);
+}
+
+.kw-rhythm-group > .kw-toggle {
+  padding: var(--s3) 0;
 }

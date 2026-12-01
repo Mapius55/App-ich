@@ -1,0 +1,436 @@
+{
+  "meta": {
+    "compiled": "2026-12-01",
+    "note": "Progression ladders cross-checked across the r/bodyweightfitness Recommended Routine and exercise wiki (mirrors), FitnessVolt calisthenics skill guides (their 'coaching standard' pass marks), Antranik.org, GMB, Hybrid Calisthenics, 12 Minute Athlete and others. Standards are coaching guidelines (readiness to try the next step), not hard rules; sources differ, and where they do a typical middle value is given."
+  },
+  "principles": [
+    "Train the hardest progression you can do with clean form for 3 sets of 5-8 reps; once you reach 3x8 with good form, move to the next step and restart at 3x5. If you cannot do 3x5, drop back one step (r/bodyweightfitness Recommended Routine 'level-up rule').",
+    "For static holds (support hold, L-sit, levers, planche) train sets of 10-30 s; move on when all 3 sets reach about 30 s for easier holds. Harder straight-arm skills (advanced tuck, straddle, full) are usually passed at 5-15 s clean holds.",
+    "Full-body strength 3x per week (e.g. Mon/Wed/Fri) with at least one rest day between sessions is the standard beginner/intermediate structure.",
+    "Skill work (handstand, crow, balance) is low-fatigue and can be practised more often, e.g. 5-10 minutes a day or at the start of each session while fresh.",
+    "Greasing the groove (Pavel Tsatsouline): many submaximal sets spread through the day (about 40-50% of your max, e.g. 3-5 pull-ups), never close to failure, ideally 10+ minutes apart. Good for rep capacity on pull-ups, push-ups, dips; not ideal for heavy straight-arm skills.",
+    "Holds vs reps: holds (isometrics) build position-specific strength for static skills; reps build general strength and muscle. Combine both: holds for the skill position plus dynamic work (negatives, presses, rows) for strength. Negatives (slow eccentrics, 3-10 s) bridge the gap when the full rep is not yet possible.",
+    "Tempo: controlled lowering (about 1-3 s), no bouncing, full range of motion. Stop sets about 1 rep before failure when practising technique.",
+    "Rest 90 s to 3 min between strength sets; take full rest between max-effort skill holds.",
+    "Tendons and ligaments adapt more slowly than muscles, especially in straight-arm skills (planche, front/back lever, human flag) that load the biceps tendon and elbows. Add hold time and leverage gradually and train these skills about 2-3x per week, not daily.",
+    "Always warm up 5-10 minutes: shoulder dislocates/band pull-aparts, squat sky reaches, and wrist prep (wrist circles, palms-down and palms-up rocks, finger-side rocks, knuckle/fist push-ups) before any handstand, planche, crow or push-up work.",
+    "Body positions first: hollow body, arch, scapular depression/protraction/retraction and a locked-elbow support carry over to almost every skill.",
+    "Shorten the lever to scale difficulty: tuck -> advanced tuck -> one-leg -> straddle -> full. A wider straddle is easier.",
+    "Pain is a stop signal: sharp joint pain (wrist, elbow, shoulder, knee, lower back) means reduce the lever or range or drop back a step; persistent pain needs a doctor or physiotherapist.",
+    "Learn a safe exit (bail) for every inverted or balance skill before pushing it: cartwheel out of a handstand, pillow in front for crow, mats under bars.",
+    "Train both sides evenly in unilateral skills (pistol, human flag, archer variations) and give the weaker side extra work.",
+    "Progress is slow for advanced skills: a muscle-up often takes 2-6 months from a solid pull-up base; a full planche or front lever often takes years. Intermediate steps (tuck planche, advanced tuck front lever) are worthwhile goals in themselves."
+  ],
+  "skills": [
+    {
+      "skill": "Push-up",
+      "german": "Liegestütz",
+      "equipment": ["floor", "wall", "table/bench/box for incline"],
+      "muscles": ["chest (pectoralis major)", "front deltoids", "triceps", "serratus anterior", "core"],
+      "steps": [
+        { "name": "Wall push-up", "how": "Stand an arm's length from a wall, hands on the wall at shoulder height, body straight; bend the elbows until the chest nearly touches the wall, push back.", "standard": "3 sets of 8-12 reps" },
+        { "name": "Incline push-up", "how": "Hands on a table, bench or step; body in a straight line from head to heels. Lower the surface over time to make it harder.", "standard": "3 sets of 8 reps at a low incline (knee height)" },
+        { "name": "Full push-up", "how": "Hands under the shoulders, body straight (glutes and abs tight), elbows about 45 degrees from the body, chest nearly to the floor, lock out and protract the shoulder blades at the top.", "standard": "3 sets of 8 reps (benchmark 15-20 strict reps before advanced pushing skills)" },
+        { "name": "Diamond push-up", "how": "Hands close together under the chest so thumbs and index fingers touch (or start slightly closer than normal and narrow over time). More triceps.", "standard": "3 sets of 8 reps" },
+        { "name": "Archer push-up", "how": "Wide hand position; lower toward one hand while the other arm stays nearly straight to the side. Alternates sides; bridges toward one-arm push-ups.", "standard": "3 sets of 5-8 per side" },
+        { "name": "Pseudo planche push-up", "how": "Hands turned outward/back by the hips, lean forward so the shoulders are ahead of the hands, keep the lean through the whole rep, protract at the top. More lean = harder.", "standard": "3 sets of 8 reps with shoulders clearly in front of the hands" }
+      ],
+      "mistakes": ["Hips sagging or piking", "Elbows flaring out to 90 degrees", "Shrugging the shoulders toward the ears", "Half reps (not reaching depth or not locking out)", "Head dropping forward"],
+      "safety": "Keep elbows tucked about 45 degrees to protect the shoulders. Warm up the wrists; if wrists hurt, use push-up handles, parallettes or fists to keep the wrist neutral. Pseudo planche push-ups load the wrists heavily: increase lean gradually.",
+      "sources": [
+        "https://asdjflk.github.io/r/bodyweightfitness/wiki/exercises/pushup",
+        "https://redditbwf.github.io/wiki/recommended_routine.html",
+        "https://gist.github.com/sgup/f10f1d57e54b7876495f4bafb6d697eb",
+        "https://fitnessvolt.com/calisthenics/planche/"
+      ]
+    },
+    {
+      "skill": "Pull-up",
+      "german": "Klimmzug (Obergriff)",
+      "equipment": ["pull-up bar", "box or chair to step up (negatives)", "optional resistance band"],
+      "muscles": ["latissimus dorsi", "biceps and brachialis", "rhomboids and lower/mid trapezius", "rear deltoids", "forearm/grip", "core"],
+      "steps": [
+        { "name": "Dead hang / active hang", "how": "Hang from the bar with straight arms, overhand grip slightly wider than shoulders. Progress from a passive dead hang to an active hang (shoulders pulled slightly down, away from the ears).", "standard": "Hold 30-60 s" },
+        { "name": "Scapular pulls (scap pull-ups)", "how": "From a dead hang with straight elbows, pull the shoulder blades down and back so the body rises a few centimetres, pause 3-5 s, lower under control.", "standard": "3 sets of 8-10 reps with 3-5 s pause" },
+        { "name": "Arch hang", "how": "Straight-arm hang while pulling the shoulders down and back and lifting the chest toward the bar into a slight arch; progress toward a 90-degree shoulder angle.", "standard": "3 sets of 8-10 reps or 10-15 s holds" },
+        { "name": "Feet-assisted / jumping pull-up (or band-free assisted)", "how": "Bar low enough that the feet stay on the floor or a box: pull with the arms, help only as much as needed with the legs. Alternative: a band looped over the bar, moving to lighter bands over time.", "standard": "3 sets of 8 with minimal leg help" },
+        { "name": "Negative pull-up", "how": "Jump or step up to the top (chin over bar) and lower yourself as slowly as possible to straight arms.", "standard": "Build up to 3-5 reps of 10 s descents" },
+        { "name": "Full pull-up", "how": "From straight arms, slightly hollow body, legs straight together, pull until the chin clears the bar (ideally chest toward bar), lower with control to full extension.", "standard": "3 sets of 8 strict reps (then weighted pull-ups, chest-to-bar, archer pull-ups)" }
+      ],
+      "mistakes": ["Half reps without full arm extension at the bottom", "Craning the neck to get the chin over the bar", "Kipping or violent leg swinging", "Shrugged shoulders at the bottom (no scapular engagement)", "Dropping fast on the way down"],
+      "safety": "Lower with control to protect elbows and shoulders; avoid repeatedly dropping into a dead hang. Build chest-to-bar range slowly (more elbow stress). Elbow pain (golfer's/climber's elbow) is common when volume rises too fast: increase volume gradually.",
+      "sources": [
+        "https://asdjflk.github.io/r/bodyweightfitness/wiki/exercises/pullup",
+        "https://gist.github.com/sgup/f10f1d57e54b7876495f4bafb6d697eb",
+        "https://redditbwf.github.io/wiki/recommended_routine.html",
+        "https://fitnessvolt.com/grease-the-groove-pull-ups/"
+      ]
+    },
+    {
+      "skill": "Chin-up",
+      "german": "Klimmzug im Untergriff (Chin-up)",
+      "equipment": ["pull-up bar", "box or chair", "optional resistance band"],
+      "muscles": ["biceps", "latissimus dorsi", "brachialis", "mid back", "forearms"],
+      "steps": [
+        { "name": "Underhand dead hang", "how": "Hang with palms facing you, hands shoulder-width, arms straight.", "standard": "Hold 30 s" },
+        { "name": "Scapular pulls (underhand)", "how": "Straight elbows, pull the shoulders down and back, pause, lower.", "standard": "3 sets of 8-10 reps" },
+        { "name": "Flexed-arm hang", "how": "Jump to the top with chin over the bar and hold, elbows fully bent, chest close to the bar.", "standard": "Hold 20-30 s" },
+        { "name": "Negative chin-up", "how": "Start at the top, lower as slowly as possible to straight arms.", "standard": "3-5 reps of 10 s descents" },
+        { "name": "Feet- or band-assisted chin-up", "how": "Low bar with feet on floor/box assisting, or band; reduce assistance over time.", "standard": "3 sets of 8" },
+        { "name": "Full chin-up", "how": "From straight arms, underhand grip, pull until chin over bar, lower under control.", "standard": "3 sets of 8 strict reps" }
+      ],
+      "mistakes": ["Not straightening the arms at the bottom", "Swinging", "Only the chin poking forward over the bar", "Wrists bending back (keep wrists neutral)"],
+      "safety": "Underhand grip loads the biceps tendon and elbows more; add volume gradually. Usually easier than the pull-up, so it is a good first full rep. Lower slowly.",
+      "sources": [
+        "https://asdjflk.github.io/r/bodyweightfitness/wiki/exercises/pullup",
+        "https://redditbwf.github.io/wiki/recommended_routine.html",
+        "https://www.artofmanliness.com/strength/fitness/get-stronger-by-greasing-the-groove/"
+      ]
+    },
+    {
+      "skill": "Dip",
+      "german": "Dip (Barrenstütz-Beugen)",
+      "equipment": ["parallel bars / dip bars", "two sturdy chairs or a corner of a kitchen counter as substitute", "box to step up", "optional band"],
+      "muscles": ["triceps", "lower chest", "front deltoids", "shoulder depressors (lower trapezius)"],
+      "steps": [
+        { "name": "Parallel bar support hold", "how": "Press up on the bars with locked elbows, shoulders pushed down away from the ears, body straight or slightly hollow. Use feet or a band if needed.", "standard": "3 sets of 30-60 s" },
+        { "name": "Negative dip", "how": "Step or jump into the top support, lower as slowly as possible to the bottom position (shoulders slightly below elbows), step down.", "standard": "3-5 reps of 10 s descents" },
+        { "name": "Assisted dip", "how": "Feet lightly on a box or band under the knees; full dip using the legs as little as possible.", "standard": "3 sets of 8" },
+        { "name": "Parallel bar dip", "how": "Elbows tucked, slight forward lean, lower until the shoulders are slightly below the elbows (comfortable depth), press to full lockout and depress the shoulder blades.", "standard": "3 sets of 8 (benchmark 10-15 before muscle-ups)" },
+        { "name": "Weighted dip / ring dip / straight-bar dip", "how": "Add weight on parallel bars first. Ring dips need a 60 s rings-turned-out support hold first. Straight-bar dips (chest forward over one bar) prepare for the bar muscle-up.", "standard": "3 sets of 8" }
+      ],
+      "mistakes": ["Shoulders shrugged up / rolling forward at the bottom", "Going too deep too early", "Elbows flaring out", "No lockout at the top", "Bench dips used as progression (poor carry-over, stressful shoulder position)"],
+      "safety": "Front of the shoulder is the weak point: go only as deep as is comfortable, keep shoulder blades depressed, control the descent. Master parallel bars before rings. Stop on anterior shoulder pain.",
+      "sources": [
+        "https://asdjflk.github.io/r/bodyweightfitness/wiki/exercises/dip",
+        "https://gist.github.com/sgup/f10f1d57e54b7876495f4bafb6d697eb",
+        "https://fitnessvolt.com/calisthenics/muscle-up/"
+      ]
+    },
+    {
+      "skill": "Bodyweight Squat to Pistol Squat",
+      "german": "Kniebeuge bis Pistol Squat (einbeinige Kniebeuge)",
+      "equipment": ["floor", "door frame / post for assistance", "box or chair (box pistols)", "step for low box"],
+      "muscles": ["quadriceps", "glutes", "adductors", "hamstrings", "calves", "core and hip flexors (holding the free leg)"],
+      "steps": [
+        { "name": "Assisted squat", "how": "Hold a door frame, pole or table in front of you and squat as deep as possible, using the arms for help; reduce help over time.", "standard": "3 sets of 10-15 with little arm help" },
+        { "name": "Deep bodyweight squat", "how": "Feet shoulder-width, heels down, knees tracking over the toes, hips below the knees, chest up, stand fully upright at the top.", "standard": "3 sets of 15-20 with heels flat" },
+        { "name": "Split squat / Bulgarian split squat", "how": "Staggered stance (rear foot on a bench for Bulgarian), lower the back knee toward the floor, most weight on the front leg, stay in the split stance for the whole set.", "standard": "3 sets of 8 per leg (Bulgarian)" },
+        { "name": "Assisted pistol", "how": "One leg extended forward, hold a door frame/post or TRX lightly, squat on one leg all the way down and up; use fingertips only over time.", "standard": "3 sets of 5 per leg with fingertip support" },
+        { "name": "Box pistol (knee height, then lower)", "how": "Sit down to a box on one leg with control, pause, stand without rocking. Lower the box gradually (knee height -> mid-shin step).", "standard": "3 sets of 5 per leg on a low box" },
+        { "name": "Full pistol squat", "how": "No support, free leg straight forward, arms reaching forward as counterweight, heel flat, hips to the heel, stand up without bouncing.", "standard": "1 clean rep per leg, then build to 3 sets of 5" }
+      ],
+      "mistakes": ["Heel lifting (ankle mobility)", "Knee caving inward", "Bouncing off the bottom", "Forcing depth you cannot control", "Falling backward (use counterweight / arms forward)"],
+      "safety": "Work on ankle dorsiflexion (knee-over-toe lunges, banded ankle mobilisation). Keep the knee tracking over the toes. Stop on knee pain; people with knee issues should check with a doctor first. Use a stable box or chair that will not slide. Alternative path: shrimp squats.",
+      "sources": [
+        "https://fitnessvolt.com/calisthenics/pistol-squat/",
+        "https://asdjflk.github.io/r/bodyweightfitness/wiki/exercises/squat",
+        "https://gist.github.com/sgup/f10f1d57e54b7876495f4bafb6d697eb"
+      ]
+    },
+    {
+      "skill": "Inverted Row (Australian Row)",
+      "german": "Australian Pull-up / Rudern am Körpergewicht (Umgekehrtes Rudern)",
+      "equipment": ["low bar (Smith machine, low pull-up bar)", "gymnastic rings or TRX", "sturdy table", "bedsheet in a closed door (vertical rows)"],
+      "muscles": ["mid back (rhomboids, mid trapezius)", "latissimus dorsi", "rear deltoids", "biceps", "core"],
+      "steps": [
+        { "name": "Vertical row", "how": "Stand nearly upright holding a door frame, pole or bedsheet in a closed door; lean back and pull the chest to the hands.", "standard": "3 sets of 8-12" },
+        { "name": "Incline row", "how": "Hold a high bar or rings, walk the feet forward so the body is at an angle between vertical and horizontal, straight body, pull chest to bar.", "standard": "3 sets of 8 (lower the bar or walk feet forward to progress)" },
+        { "name": "Bent-knee horizontal row", "how": "Body under a waist-high bar, knees bent, feet flat; hips up in a straight line from knees to shoulders.", "standard": "3 sets of 8-10" },
+        { "name": "Horizontal (inverted / Australian) row", "how": "Straight legs, body horizontal and rigid, arms straight at the bottom, pull chest to the bar and fully retract the shoulder blades at the top.", "standard": "3 sets of 8" },
+        { "name": "Wide row", "how": "Grip about 1.5x shoulder width (or elbows out to 90 degrees on rings); more upper back.", "standard": "3 sets of 8" },
+        { "name": "Archer row / feet-elevated row / tuck front lever row", "how": "Archer: pull to one hand while the other arm stays straight. Feet elevated adds load. Tuck front lever rows lead into front lever work.", "standard": "3 sets of 5-8 per side" }
+      ],
+      "mistakes": ["Hips sagging", "Shrugging shoulders up", "Not retracting the shoulder blades / chest not reaching the bar", "Chin poking toward the bar", "Partial range at the bottom"],
+      "safety": "Very joint-friendly. Make sure a table or improvised bar is stable and can take your weight. Keep wrists neutral.",
+      "sources": [
+        "https://asdjflk.github.io/r/bodyweightfitness/wiki/exercises/row",
+        "https://gist.github.com/sgup/f10f1d57e54b7876495f4bafb6d697eb",
+        "https://fitnessvolt.com/inverted-row/"
+      ]
+    },
+    {
+      "skill": "L-Sit",
+      "german": "L-Sitz (Winkelstütz)",
+      "equipment": ["floor", "parallettes or yoga blocks", "parallel bars / dip bars", "two sturdy chairs"],
+      "muscles": ["hip flexors", "rectus abdominis", "quadriceps (locked knees)", "triceps", "shoulder depressors (lats, lower trapezius)"],
+      "steps": [
+        { "name": "Support hold", "how": "On parallettes, dip bars or chairs: arms locked, shoulders pressed down (long neck), feet off the floor.", "standard": "3 sets of 30 s" },
+        { "name": "Foot-supported L-sit / one-foot lifts", "how": "Sit between the supports, press up so the hips lift, heels stay on the floor; lift one foot at a time.", "standard": "3 sets of 10-20 s" },
+        { "name": "Tuck L-sit", "how": "Hips and both feet off the floor, knees pulled to the chest, shoulders depressed.", "standard": "3 sets of 20-30 s" },
+        { "name": "One-leg L-sit / advanced tuck", "how": "From the tuck, straighten one leg forward and point the toes (alternate legs), or open the tuck gradually.", "standard": "3 sets of 10 s per side" },
+        { "name": "Full L-sit", "how": "Both legs straight, together and parallel to the floor, knees locked, toes pointed, chest up, shoulders down.", "standard": "10 s first, then build to 3 sets of 20-30 s (then V-sit)" }
+      ],
+      "mistakes": ["Shoulders shrugging up", "Bent knees", "Leaning back and rounding instead of pushing down", "Kicking the legs out for a one-second hold instead of building from the tuck", "Hip flexor cramps from too long sets"],
+      "safety": "Warm up wrists, especially on the floor (parallettes are easier on the wrists and give more clearance). Use stable, level chairs. Stop on wrist or shoulder pain. Compression flexibility (pike stretching) helps a lot.",
+      "sources": [
+        "https://fitnessvolt.com/calisthenics/l-sit/",
+        "https://antranik.org/progression-exercises-for-static-holds/",
+        "https://fitnessvolt.com/l-sit-exercise-guide/"
+      ]
+    },
+    {
+      "skill": "Hollow Body",
+      "german": "Hollow Body Hold (Hohlkörperspannung / Schiffchen)",
+      "equipment": ["floor or mat"],
+      "muscles": ["rectus abdominis", "transverse abdominis", "obliques", "hip flexors", "quadriceps"],
+      "steps": [
+        { "name": "Dead bug / tuck hollow", "how": "Lie on your back, lower back pressed to the floor, knees bent to 90 degrees over the hips, shoulders slightly lifted, arms reaching forward.", "standard": "3 sets of 30 s" },
+        { "name": "One-leg hollow", "how": "From the tuck, extend one leg long and low while the other stays tucked; lower back stays down.", "standard": "3 sets of 30 s per leg" },
+        { "name": "Straight-leg hollow, arms by the sides", "how": "Both legs straight and together, heels a few cm off the floor, shoulder blades off the floor, arms along the body.", "standard": "3 sets of 30 s" },
+        { "name": "Full hollow body hold", "how": "Arms straight overhead by the ears, legs straight, toes pointed, lower back glued to the floor, body forms a shallow banana shape.", "standard": "3 sets of 30-60 s (gymnastics goal: 60 s)" },
+        { "name": "Hollow body rocks", "how": "Hold the full hollow shape and rock back and forth without losing the shape.", "standard": "3 sets of 15-20 rocks" }
+      ],
+      "mistakes": ["Lower back lifting off the floor (arching)", "Legs too low for current strength", "Holding the breath", "Chin jammed to the chest / neck straining"],
+      "safety": "Raise the legs or tuck the knees as soon as the lower back lifts; arching under load stresses the lumbar spine. Look at your toes, keep the neck relaxed.",
+      "sources": [
+        "https://www.12minuteathlete.com/dragon-flag-tutorial/",
+        "https://gmb.io/hollow-body/",
+        "https://experiencelife.lifetime.life/article/break-it-down-the-hollow-body-hold/",
+        "https://redditbwf.github.io/wiki/recommended_routine.html"
+      ]
+    },
+    {
+      "skill": "Handstand",
+      "german": "Handstand",
+      "equipment": ["wall", "floor with clear space", "optional mat"],
+      "muscles": ["deltoids", "trapezius (upper, for elevation)", "triceps", "forearms and wrist flexors (balance)", "core (hollow line)", "serratus anterior"],
+      "steps": [
+        { "name": "Plank and pike hold", "how": "Solid plank and hollow body; then pike hold with hips high and hands on the floor, shoulders over the hands.", "standard": "30 s plank and 30 s pike hold" },
+        { "name": "Wall walk / wall plank", "how": "Back to the wall in a push-up position, walk the feet up the wall and the hands toward the wall a little more each session, walk back down with control.", "standard": "3-5 controlled wall walks; reach a chest-to-wall handstand and hold 10 s" },
+        { "name": "Chest-to-wall handstand", "how": "Belly facing the wall, hands 10-30 cm from it, push the floor away, shoulders elevated toward the ears, ribs in, glutes squeezed, body in a straight line.", "standard": "3 sets of 30-60 s with a straight line" },
+        { "name": "Learn to bail (cartwheel out)", "how": "From a handstand, move one hand forward/sideways and turn the hips to land on the feet sideways. Practise both sides.", "standard": "Bail safely on cue, both directions" },
+        { "name": "Kick-up / heel pulls / toe pulls", "how": "Soft kick to the wall so the heels just tap it (back-to-wall), or from chest-to-wall pull one foot then both off the wall to find balance. Fingers steer: press the fingertips when falling toward the back.", "standard": "5 controlled kick-ups in a row; 5 s balance off the wall" },
+        { "name": "Freestanding handstand (first holds)", "how": "Kick up softly (or scissor up) to balance in the middle of the room, correct with fingers and heel of the hand.", "standard": "Consistent 10 s holds" },
+        { "name": "Freestanding handstand", "how": "Straight body line, controlled entry and exit; end the hold when the back starts arching.", "standard": "30 s (then 60 s, press to handstand, handstand push-ups)" }
+      ],
+      "mistakes": ["Banana back (arched lower back, ribs flared)", "Bent arms / shoulders not open", "Training only back-to-wall (encourages arching)", "Kicking too hard and overshooting", "No bail plan, fear cutting attempts short", "Practising holds to failure"],
+      "safety": "Thorough wrist warm-up every time (wrist circles, palm rocks, finger presses); build wrist tolerance gradually and back off on sharp wrist pain. Practise in clear space with nothing behind you. Light-headedness is common initially; keep breathing. Short daily practice (5-10 min) beats long rare sessions.",
+      "sources": [
+        "https://fitnessvolt.com/calisthenics/handstand/",
+        "https://gmb.io/freestanding-handstand/",
+        "https://gmb.io/handstand/",
+        "https://redditbwf.github.io/wiki/recommended_routine.html"
+      ]
+    },
+    {
+      "skill": "Crow Pose / Frog Stand",
+      "german": "Krähe / Froschstand",
+      "equipment": ["floor", "pillow or mat in front", "optional yoga block or step under the feet", "optional parallettes"],
+      "muscles": ["anterior deltoids", "wrist flexors and forearms", "triceps", "core and hip flexors (compression)", "serratus anterior"],
+      "steps": [
+        { "name": "Squat with hands planted (frog setup)", "how": "Deep squat, hands shoulder-width on the floor, fingers spread, knees on the backs of the upper arms (low on the triceps is easiest), elbows slightly bent.", "standard": "Comfortable 20-30 s in the setup with weight on the hands" },
+        { "name": "Weight shift / one-foot lifts", "how": "Lean forward, gaze forward, shift the weight onto the hands and lift one foot, then the other, briefly. Feet may start elevated on a block.", "standard": "Lift each foot for 3-5 s" },
+        { "name": "Frog stand (bent-arm crow)", "how": "Lean forward until both feet float, knees resting on the arms, abs active. Heel of the hand presses to move forward; fingers claw to stop falling forward.", "standard": "Hold 10 s, then build to 20-30 s" },
+        { "name": "Crow with knees higher", "how": "Place the knees higher toward the armpits and squeeze them in more (more compression, less arm shelf).", "standard": "Hold 20-30 s" },
+        { "name": "Crane / straight-arm frog stand (advanced frog stand)", "how": "Straighten the arms gradually over several sessions while keeping knees on the arms; planche leans and band assistance help. Leads to tuck planche.", "standard": "Hold 10-20 s with straight arms" }
+      ],
+      "mistakes": ["Looking straight down so the chest drops", "Not leaning far enough forward (fear)", "Passive pose instead of active abs and hand control", "Raising the knees or straightening the arms too soon", "Pressing into the fingers instead of the heel of the hand"],
+      "safety": "Put a pillow in front of your face and practise falling forward deliberately; falling out of crow is generally safe. Warm up the wrists first. Arms and fingers spread wide to share wrist load.",
+      "sources": [
+        "https://antranik.org/the-crow-pose/",
+        "https://fitnessvolt.com/calisthenics/planche/",
+        "https://gmb.io/tag/hand-balancing/"
+      ]
+    },
+    {
+      "skill": "Muscle-up",
+      "german": "Muscle-up",
+      "equipment": ["pull-up bar (sturdy, with clearance above)", "low bar for transition drills", "optional gymnastic rings (ring muscle-up, false grip)", "optional band", "chalk"],
+      "muscles": ["latissimus dorsi", "biceps", "chest", "triceps", "front deltoids", "core", "forearms/grip"],
+      "steps": [
+        { "name": "Strength base: pull-ups and straight-bar dips", "how": "Strict dead-hang pull-ups and dips on a single straight bar (chest forward, hips back).", "standard": "8-10 strict pull-ups and 5-10 straight-bar dips (CrossFit-style benchmark: 10-15 of each)" },
+        { "name": "Chest-to-bar / explosive high pull-ups", "how": "Pull explosively to the lower chest/nipple line, elbows driving toward the hips; optionally with a slight hollow-to-arch swing and false grip on rings.", "standard": "3 sets of 5 chest-to-bar (ideally bar to belly)" },
+        { "name": "Low-bar transition drills", "how": "On a hip- or chest-height bar with feet on the floor, pull and roll the chest over the bar into the dip position; both elbows clear together.", "standard": "3 sets of 3-5 clean transitions" },
+        { "name": "Negative muscle-up", "how": "Start in the top support, lower slowly through the dip, the transition and the pull-up to a hang.", "standard": "2-3 sets of 3-4 reps with 3-5 s lowering" },
+        { "name": "Jumping or band-assisted muscle-up", "how": "Jump from a box or use a band to get over the bar, using only as much help as needed; focus on pulling high and turning over late.", "standard": "3 clean reps with minimal assistance" },
+        { "name": "Full (strict) muscle-up", "how": "From a still dead hang: high explosive pull, fast transition (wrists over the bar, chest over), press out of the dip to lockout.", "standard": "1 clean rep, then 3 sets of 3-5" }
+      ],
+      "mistakes": ["Pulling too low (only chin-height) - the biggest strength gap", "Turning over too early", "One elbow (chicken wing) leading", "Heavy kipping instead of strength", "Training to failure, reinforcing a low pull", "Grip slipping on rings (no false grip)"],
+      "safety": "Warm up shoulders, elbows and wrists. Lower slowly, never drop out of the top. Chicken-winging loads one elbow. Stop for elbow/shoulder pain or tearing palm skin; file calluses. Rest at least a day between muscle-up sessions while learning. Typical time: 2-6 months from 5-8 pull-ups.",
+      "sources": [
+        "https://fitnessvolt.com/calisthenics/muscle-up/",
+        "https://www.crossfit.com/essentials/crossfit-ring-training-part-3",
+        "https://barbend.com/steps-for-muscle-up",
+        "https://en.wikipedia.org/wiki/Muscle-up"
+      ]
+    },
+    {
+      "skill": "Front Lever",
+      "german": "Front Lever (Waage vorlings)",
+      "equipment": ["pull-up bar or gymnastic rings", "optional resistance band"],
+      "muscles": ["latissimus dorsi", "teres major", "rear deltoids", "rhomboids and lower trapezius", "core (rectus abdominis)", "biceps (straight-arm)", "glutes"],
+      "steps": [
+        { "name": "Strength base: pull-ups, active hang, hollow body", "how": "Strict pull-ups, scapular depression in an active hang, hollow body hold, inverted rows.", "standard": "8 strict pull-ups and 30 s hollow body" },
+        { "name": "Tuck front lever", "how": "From a hang, pull with straight arms into a horizontal position with knees tucked tight to the chest, back rounded, shoulders depressed.", "standard": "3 sets of 10-30 s (exit at about 20-30 s clean)" },
+        { "name": "Advanced tuck front lever", "how": "Same, but the back is flat/horizontal and the hips open so thighs are at 90 degrees to the torso.", "standard": "3 sets of 10-15 s with a flat back" },
+        { "name": "One-leg front lever (or half-lay)", "how": "From advanced tuck, extend one leg straight while the other stays tucked; alternate. Tall people can use a bent-knee half-lay as a bridge.", "standard": "10 s per side" },
+        { "name": "Straddle front lever", "how": "Both legs straight and spread wide; a wider straddle is easier, narrow it over time.", "standard": "3 sets of 5-10 s" },
+        { "name": "Full front lever", "how": "Body straight from shoulders to toes, legs together, horizontal, arms locked, pushing the bar down toward the hips.", "standard": "5 s clean hold, build to 10-15 s" }
+      ],
+      "mistakes": ["Hips sagging below shoulder level", "Bent elbows (turns it into a row)", "Swinging into the position", "Not depressing the shoulders / lats not engaged", "Head tipped back or chin tucked", "Progressing the lever before the back is flat"],
+      "safety": "Straight-arm work loads the elbows and biceps tendon: add hold time slowly and train about 2-3x per week. Warm up shoulders. Stop for shoulder or elbow pain and drop a step. Support with dynamic work (front lever raises, tuck front lever rows, negatives).",
+      "sources": [
+        "https://fitnessvolt.com/calisthenics/front-lever/",
+        "https://antranik.org/progression-exercises-for-static-holds/",
+        "https://asdjflk.github.io/r/bodyweightfitness/wiki/exercises/row",
+        "https://www.12minuteathlete.com/front-lever-progressions/"
+      ]
+    },
+    {
+      "skill": "Back Lever",
+      "german": "Back Lever (Waage rücklings)",
+      "equipment": ["gymnastic rings (preferred) or pull-up bar", "mats underneath"],
+      "muscles": ["posterior and anterior deltoids", "chest", "biceps (stretched under load)", "latissimus dorsi", "lower back", "glutes", "core"],
+      "steps": [
+        { "name": "Base: pull-ups and tuck inversion", "how": "Strict pull-ups and the ability to tuck/invert from a hang (toes over the head).", "standard": "5 strict pull-ups" },
+        { "name": "German hang / skin the cat", "how": "Rotate through skin the cat into the German hang (arms behind, shoulders extended) and hold where you feel a strong stretch, not pain.", "standard": "30 s German hang without pain" },
+        { "name": "Tuck back lever", "how": "From an inverted hang, lower with straight arms and knees tucked until the back is level with the floor, face down.", "standard": "3 sets of 15-30 s" },
+        { "name": "Advanced tuck back lever", "how": "Back flat, hips opened so thighs are about 90 degrees to the torso.", "standard": "10-15 s with a flat back" },
+        { "name": "One-leg back lever / straddle back lever", "how": "One leg extended (alternate) with a fully flat back, then both legs straight and spread wide; narrow the straddle over time.", "standard": "5-10 s" },
+        { "name": "Full back lever", "how": "Body straight from neck to toes, legs together, glutes squeezed, horizontal, face down.", "standard": "5 s, build to 10-15 s" }
+      ],
+      "mistakes": ["Forcing the German hang or dropping into the bottom", "Bent elbows", "Pike or sagging hips", "Rushing to longer levers before negatives and holds are solid", "Switching grip (keep one grip while learning)"],
+      "safety": "The position stretches the biceps tendon and front of the shoulder under load: build German hang tolerance over weeks, always lower in slowly, add time gradually. Usually the first and easiest lever, but the most shoulder-sensitive. Mats underneath; stop on shoulder or elbow pain.",
+      "sources": [
+        "https://fitnessvolt.com/calisthenics/back-lever/",
+        "https://antranik.org/progression-exercises-for-static-holds/",
+        "https://www.gymnasticbodies.com/exercises/german-hang/"
+      ]
+    },
+    {
+      "skill": "Human Flag",
+      "german": "Menschliche Fahne (Human Flag)",
+      "equipment": ["fixed vertical pole, stall bars or frame that cannot rotate", "alternatively parallel bars / ladder"],
+      "muscles": ["latissimus dorsi (top arm pulling)", "deltoids (bottom arm pushing)", "obliques and quadratus lumborum", "triceps", "core", "grip"],
+      "steps": [
+        { "name": "Strength base", "how": "Strong pulling and overhead pressing; side planks for lateral core.", "standard": "8 strict pull-ups and 10 pike push-ups (Antranik: 3x5 wall HSPU recommended)" },
+        { "name": "Vertical flag (support press)", "how": "Hands on the pole (top hand overhand pulling, bottom hand pushing, about shoulder-width or more apart), jump/kick up so the body is vertical beside the pole with both arms locked.", "standard": "20-30 s per side" },
+        { "name": "Tuck flag negatives", "how": "From the vertical flag with knees tucked, lower the body sideways slowly as one piece until the hips sag.", "standard": "3 reps of 3 s per side" },
+        { "name": "Tuck / one-knee tuck flag", "how": "Hold sideways with knees tucked, then with one knee tucked and the other leg straight, toes pointed.", "standard": "5 s per side" },
+        { "name": "Straddle flag", "how": "Legs straight and spread wide; bring them closer as you get stronger.", "standard": "5 s per side" },
+        { "name": "Full human flag", "how": "Body horizontal, legs together, hips level with the shoulders, bottom arm pushing and top arm pulling, both elbows locked.", "standard": "5 s per side, build to 10 s" }
+      ],
+      "mistakes": ["Bent bottom arm", "Hips sagging", "Training only one side", "Kicking into the flag instead of lowering from vertical", "Hands too close together"],
+      "safety": "Check that the pole is fixed and cannot rotate. Warm up shoulders, elbows and wrists. The bottom shoulder takes high load: increase hold time gradually; stop on shoulder or elbow pain.",
+      "sources": [
+        "https://fitnessvolt.com/calisthenics/human-flag/",
+        "https://antranik.org/human-flag-tutorial/",
+        "https://gmb.io/?p=144628",
+        "https://www.rubberbanditz.com/blog/flag-progressions"
+      ]
+    },
+    {
+      "skill": "Planche",
+      "german": "Planche (Stützwaage)",
+      "equipment": ["floor", "parallettes (easier on the wrists)", "optional resistance band", "pillow/mat in front"],
+      "muscles": ["anterior deltoids", "chest", "serratus anterior (protraction)", "biceps (straight-arm, tendon load)", "triceps", "wrist flexors", "core", "glutes and lower back"],
+      "steps": [
+        { "name": "Push-up base and wrist prep", "how": "Strict push-ups with full lockout and protraction; daily wrist conditioning.", "standard": "20 strict push-ups" },
+        { "name": "Planche lean", "how": "Push-up position with straight arms, hands turned out, lean forward until the shoulders are well ahead of the wrists, upper back slightly rounded (protracted), push the floor away.", "standard": "3 sets of 20-30 s with arms locked" },
+        { "name": "Frog stand / crane", "how": "Knees resting on the backs of the arms, lean forward until the feet float; progress to straight arms (crane).", "standard": "20-30 s" },
+        { "name": "Tuck planche", "how": "Arms locked, knees tucked to the chest, feet off the floor, hips around shoulder height, shoulders ahead of the hands, back rounded.", "standard": "3 sets of 10-30 s (common exit: about 20-30 s)" },
+        { "name": "Advanced tuck planche", "how": "Flatten the back and open the hips so thighs and torso form about a right angle; requires leaning much further forward. Often takes months.", "standard": "10-15 s with a flat back" },
+        { "name": "Straddle planche", "how": "Legs straight and spread wide, body horizontal; wider is easier.", "standard": "5-10 s" },
+        { "name": "Full planche", "how": "Legs together, body horizontal and straight, supported only on locked arms.", "standard": "5 s, then build" }
+      ],
+      "mistakes": ["Bending the elbows", "Not leaning far enough (shoulders over or behind the hands)", "Shoulder blades collapsing (no protraction)", "Training every day", "Rushing tuck to advanced tuck"],
+      "safety": "Warm up the wrists about 5 minutes every session; use parallettes or turned-out hands if wrists hurt. Straight-arm loading stresses the biceps tendon and elbows: max about 3 sessions per week, increase lean and hold time slowly, never train through pain. Pillow in front while learning. Most people need years for the full planche; the tuck planche is a solid goal on its own.",
+      "sources": [
+        "https://fitnessvolt.com/calisthenics/planche/",
+        "https://antranik.org/progression-exercises-for-static-holds/",
+        "https://gmb.io/planche/",
+        "https://www.gymnasticbodies.com/exercises/tuck-planche/"
+      ]
+    },
+    {
+      "skill": "Nordic Curl",
+      "german": "Nordic Curl (Nordischer Beinbeuger)",
+      "equipment": ["floor with pad for the knees", "anchor for the ankles (partner, heavy furniture, low bar, couch)", "resistance band", "optional box/bench to catch yourself"],
+      "muscles": ["hamstrings (eccentric)", "glutes", "calves (gastrocnemius)", "lower back (isometric)"],
+      "steps": [
+        { "name": "Romanian deadlift (bodyweight)", "how": "Stand tall, brace, push hips back with a flat back and soft knees, lean forward until a hamstring stretch, return by driving the hips forward.", "standard": "3 sets of 8-12" },
+        { "name": "Single-leg Romanian deadlift", "how": "Same hinge on one leg, free leg extending back; brace one hand if balance is an issue.", "standard": "3 sets of 8 per leg" },
+        { "name": "Hamstring slides (alternative)", "how": "From a glute bridge with heels on a towel/slider, slide the legs out under control, then pull the heels back.", "standard": "3 sets of 8" },
+        { "name": "Banded nordic negatives", "how": "Kneel with ankles anchored, band around the chest anchored in front-above, hips extended (glutes squeezed), lower slowly as far as possible, catch with hands, push back up.", "standard": "3 sets of 5-8 with a 3-5 s descent; move to lighter bands" },
+        { "name": "Nordic curl negatives (no band)", "how": "Lower the straight body (knees to head in one line) as slowly as possible to the floor, catch with a push-up, return.", "standard": "3 sets of 5 with a slow controlled descent through the full range" },
+        { "name": "Full nordic curl", "how": "Lower with control all the way and pull back up using the hamstrings, hips extended throughout.", "standard": "3 sets of 5-8" }
+      ],
+      "mistakes": ["Piking/bending at the hips (losing hip extension)", "Dropping fast at the end of the range", "Insecure ankle anchor", "Too much volume too soon"],
+      "safety": "Strong eccentric load causes heavy muscle soreness at first: start with low volume (e.g. 2x5, 2x per week). Pad the knees. Make sure the anchor cannot move. Catch yourself with the hands. Known to reduce hamstring strain risk when introduced gradually.",
+      "sources": [
+        "https://asdjflk.github.io/r/bodyweightfitness/wiki/exercises/hinge",
+        "https://gist.github.com/sgup/f10f1d57e54b7876495f4bafb6d697eb",
+        "https://en.wikipedia.org/wiki/Nordic_hamstring_curl",
+        "https://www.physio-pedia.com/Nordic_Hamstring_Curl_Exercise"
+      ]
+    },
+    {
+      "skill": "Dragon Flag",
+      "german": "Dragon Flag (Drachenfahne)",
+      "equipment": ["flat bench (gripping behind the head) or a fixed pole / sturdy furniture", "floor/mat"],
+      "muscles": ["rectus abdominis", "obliques", "transverse abdominis", "hip flexors", "latissimus dorsi (anchoring)", "glutes"],
+      "steps": [
+        { "name": "Hollow body hold", "how": "Lower back pressed to the floor, arms and legs straight and hovering. Considered essentially mandatory before dragon flags.", "standard": "30-60 s" },
+        { "name": "Lying leg raises / candlestick raises", "how": "Hold the bench behind your head, lift straight legs and continue until the hips and lower back lift into a candlestick on the upper back; lower with control.", "standard": "3 sets of 8-10" },
+        { "name": "Tuck dragon flag (negatives, then holds)", "how": "From the candlestick, knees tucked, lower the body as one piece with weight on the upper back and shoulders, hips not bending.", "standard": "3 sets of 5 slow negatives (5 s)" },
+        { "name": "One-leg tucked / straddle dragon flag negatives", "how": "One leg tucked and one straight, or both straight and spread, lowering slowly.", "standard": "3 sets of 3-5 slow negatives" },
+        { "name": "Full dragon flag negatives", "how": "Legs straight together, body straight from shoulders to toes, lower as slowly as possible without bending at the hips.", "standard": "3-5 full negatives without collapsing" },
+        { "name": "Full dragon flag", "how": "Lower and raise with a straight body, or hold the straight position just above the bench.", "standard": "3 sets of 5 reps or 5-10 s hold" }
+      ],
+      "mistakes": ["Bending at the hips (piking)", "Arching the lower back", "Resting the weight on the neck instead of the upper back/shoulders", "Lowering too fast and collapsing", "Unstable anchor"],
+      "safety": "Lower-back arching is the main warning sign that you are not ready; keep the body hollow and shorten the lever. Weight stays on the upper back and shoulders, never on the neck. Skip it if you have lower-back pain. Train 2-4 times per week at most.",
+      "sources": [
+        "https://www.12minuteathlete.com/dragon-flag-tutorial/",
+        "https://breakingmuscle.com/enter-the-dragon-flag-4-simple-progressions-for-success/",
+        "https://fitnessvolt.com/bruce-lee-dragon-flag-progression/",
+        "https://www.boxrox.com/dragon-flag-benefits-how-to-muscles-progressions/"
+      ]
+    },
+    {
+      "skill": "Skin the Cat",
+      "german": "Skin the Cat (Durchschwung / Durchdrehen am Reck oder Ringen)",
+      "equipment": ["gymnastic rings (preferred, ideally low enough to touch the floor at first) or pull-up bar", "mats"],
+      "muscles": ["latissimus dorsi", "core and hip flexors (tuck)", "biceps (stretch)", "shoulder joint mobility (extension)", "rear and front deltoids"],
+      "steps": [
+        { "name": "Active hang and hanging knee raises", "how": "Active hang with shoulders depressed; raise the knees to the chest with control.", "standard": "3 sets of 8-10 knee raises" },
+        { "name": "Low-ring German hang (feet on floor)", "how": "With low rings, feet on the floor, walk the feet through into the German hang and gently stretch the shoulders; support with the legs.", "standard": "Comfortable 20-30 s" },
+        { "name": "Tuck inversion", "how": "From a hang, tuck the knees and roll back until you hang inverted (hips over the head), then return.", "standard": "3 sets of 5" },
+        { "name": "Partial skin the cat", "how": "From the inverted tuck, continue lowering the legs behind into a partial German hang, as far as comfortable, then return.", "standard": "3 sets of 3-5" },
+        { "name": "Full skin the cat (tucked)", "how": "From the hang, tuck, rotate fully through into the German hang (feet toward the floor behind you), pause, and reverse the movement back to the hang under control.", "standard": "5 sets of 2 (r/bodyweightfitness prerequisite for front lever rows), then 3 sets of 3-5" },
+        { "name": "Straight-leg / piked skin the cat", "how": "Same movement with legs straight (piked), slower and more controlled.", "standard": "3 sets of 3-5" }
+      ],
+      "mistakes": ["Dropping into the German hang quickly", "Bending the arms", "Going past comfortable shoulder range", "Not returning under control"],
+      "safety": "The German hang places extreme stress on the shoulders and biceps: never force it, increase range and time gradually, stop at pinching at the front of the shoulder. Use low rings or a spotter. Mats underneath. Prepares for back lever.",
+      "sources": [
+        "https://www.gymnasticbodies.com/exercises/german-hang/",
+        "https://asdjflk.github.io/r/bodyweightfitness/wiki/exercises/row",
+        "https://fitnessvolt.com/calisthenics/back-lever/",
+        "https://calisthenai.duckdns.org/en/exercises/skin-the-cat"
+      ]
+    },
+    {
+      "skill": "Bridge / Wheel",
+      "german": "Brücke / Rad (Wheel)",
+      "equipment": ["floor or mat", "wall", "bench/sofa/box for incline bridges"],
+      "muscles": ["glutes", "hamstrings", "spinal erectors", "triceps", "deltoids", "quadriceps", "plus thoracic spine, hip flexor and shoulder mobility"],
+      "steps": [
+        { "name": "Glute bridge (short bridge)", "how": "Lying on the back, knees bent, feet flat; drive the hips up to a straight line from knees to shoulders, squeeze the glutes, lower.", "standard": "3 sets of 30-50" },
+        { "name": "Straight bridge", "how": "Seated, legs straight, hands beside the hips; push the hips up so the body is straight from shoulders to heels, arms straight.", "standard": "3 sets of 20-30" },
+        { "name": "Wall bridge / wall-assisted bridge", "how": "Stand with back to a wall, reach overhead and walk the hands down the wall into a back bend, then walk back up.", "standard": "3 sets of 10-30 (stay at straight bridges if it hurts)" },
+        { "name": "Incline bridge", "how": "Hands on a raised surface (bench, sofa, box), push up into a bridge; lower the surface over time.", "standard": "2 sets of 15-25" },
+        { "name": "Head bridge", "how": "From lying, push up onto the top of the head and feet, arms placed beside the head, as a stepping stone to the full bridge.", "standard": "2 sets of 15-25 (controlled, no pain)" },
+        { "name": "Full bridge (wheel)", "how": "Lying on the back, hands by the ears, fingers toward the feet; press up with straight arms into an arch, shoulders pushed over the hands, hips high.", "standard": "2 sets of 10-15 reps, or 30 s hold, with straightening arms and legs over months" },
+        { "name": "Wall walking / stand-to-stand bridge", "how": "Walk down a wall into a bridge and back up; finally drop back from standing into the bridge and stand back up.", "standard": "2 sets of 5-10" }
+      ],
+      "mistakes": ["Progressing too fast to wall/head bridges", "Bending mostly in the lower back instead of opening the shoulders and thoracic spine", "Bent arms with shoulders behind the hands", "Knees and feet splaying out", "Lack of warm-up"],
+      "safety": "Warm up spine, hips and shoulders. Back pain means go back to straight bridges; avoid head bridges if they cause neck/back pain. Warm up wrists (strong extension under load). Shoulder flexibility limits many people; open shoulders gradually. People with back problems should get clearance first. Note: GMB deliberately excludes bridges from its programs.",
+      "sources": [
+        "https://www.hybridcalisthenics.com/bridges",
+        "https://www.hybridcalisthenics.com/wheel-bridges",
+        "https://gmb.io/bridge/",
+        "https://www.doyouyoga.com/3-steps-to-progress-from-bridge-to-full-wheel-89228/"
+      ]
+    }
+  ]
+}

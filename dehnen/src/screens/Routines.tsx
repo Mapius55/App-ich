@@ -119,7 +119,7 @@ export function Routines() {
   );
 
   return (
-    <Screen title="Routinen" eyebrow={plural(ROUTINES.length + own.length, "Ablauf", "Abläufe")}>
+    <Screen title="Routinen" eyebrow={plural(ROUTINES.length + own.length, "Routine", "Routinen")}>
       <a className="kw-rt-mix kw-surface" href={href("/mix")}>
         <span className="kw-rt-mix__icon" aria-hidden="true">
           <Icon name="shuffle" size={22} />
@@ -168,7 +168,15 @@ function StrengthSection({ routines, settings }: { routines: Routine[]; settings
   const { steps, more } = strengthPath(routines);
   return (
     <Section label={GROUP_LABEL.kraft} action={steps.length > 0 && <span className="kw-num">{plural(steps.length, "Stufe", "Stufen")}</span>}>
-      <p className="kw-rt-lead">Leichte Kraft mit dem eigenen Körper, Stufe für Stufe vom Einstieg bis fordernd. Zwei, drei Mal pro Woche reichen.</p>
+      <p className="kw-rt-lead">Leichte Kraft mit dem eigenen Körper, zwei, drei Mal pro Woche. Jede Stufe macht die Übungen etwas schwerer: längere Hebel, ein Bein statt zwei, mehr Kontrolle.</p>
+      {steps.length > 1 && (
+        <p className="kw-rt-rule">
+          <Icon name="info" size={18} />
+          <span>
+            Fang bei Stufe 1 an. Geh eine Stufe weiter, wenn du alle Übungen sauber und ruhig atmend bis zum Schluss schaffst. Meist ist das nach fünf bis sechs Mal so weit.
+          </span>
+        </p>
+      )}
       {steps.length > 0 && (
         <ol className="kw-rt-path">
           {steps.map((r, i) => (

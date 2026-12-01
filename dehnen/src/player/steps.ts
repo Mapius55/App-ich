@@ -1,8 +1,9 @@
 // Small pure helpers of the player: what a step shows, what follows it, how far a gate pole is filled,
-// which cue a change of step deserves, and "+15 s" that keeps left and right equal.
+// which cue a change of step deserves, "+15 s" that keeps left and right equal, and the short lines
+// read from the floor: how to move (hold or repeat) and how to get into position.
 import { addTime, tick } from "../logic/timer.ts";
 import type { PlayerState } from "../logic/timer.ts";
-import type { SessionPlan, SessionStep, Side } from "../types.ts";
+import type { ExerciseText, SessionPlan, SessionStep, Side } from "../types.ts";
 
 export type ExerciseStep = Extract<SessionStep, { type: "exercise" }>;
 
@@ -88,4 +89,32 @@ export function extend(s: PlayerState, seconds: number, now: number): { state: P
   const steps = state.plan.steps.slice();
   steps[twin] = { ...steps[twin], seconds: steps[twin].seconds + added };
   return { state: { ...state, plan: { ...state.plan, steps, seconds: state.plan.seconds + added } }, both: true };
+}
+
+/**
+ * One short line under the name: hold still or move, and how fast.
+ * Stretches and static holds (plank, side plank, wall sit) say "Halten"; everything else repeats at its tempo.
+ */
+export function modeLabel(e: Pick<ExerciseText, "kind" | "tempo" | "motion">): string {
+  if (e.kind === "statisch" || /static hold/i.test(e.motion)) return "Halten";
+  if (typeof e.tempo === "number" && Number.isFinite(e.tempo) && e.tempo > 0) return `Langsam wiederholen, ca. ${Math.round(e.tempo)} s pro Wdh.`;
+  return "Langsam wiederholen";
+}
+
+/** a setup line longer than this is cut at its first "und" */
+export const SETUP_MAX = 48;
+
+/**
+ * The first step of an exercise shortened to its first clause, to read from the floor while getting into position:
+ * "Leg dich auf die rechte Seite, das untere Bein gebeugt, ..." gives "Leg dich auf die rechte Seite".
+ */
+export function setupLine(text: string, max = SETUP_MAX): string {
+  const t = text.trim();
+  let line = t.split(/[.;:,](?:\s|$)/)[0]?.trim() ?? "";
+  if (line.length > max) {
+    const cut = line.search(/\s(?:und|sodass|bis)\s/);
+    if (cut > 0) line = line.slice(0, cut);
+  }
+  line = line.replace(/[\s,;:]+$/, "");
+  return line || t;
 }

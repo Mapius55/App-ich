@@ -36,6 +36,13 @@
   line-height: 1.45;
 }
 
+.kw-mix-standing {
+  padding: var(--s2) var(--s4);
+  border-radius: var(--r-lg);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+
 /* ---------- the preview ---------- */
 
 .kw-mix-preview {
@@ -61,6 +68,18 @@
 .kw-mix-preview__meta {
   color: var(--text-dim);
   font-size: var(--fs-sm);
+}
+
+.kw-mix-preview__missing {
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+/* an exercise from outside the chosen focus */
+.kw-mix-filler {
+  color: var(--text-faint);
+  font-weight: 600;
 }
 
 .kw-mix-preview__min {

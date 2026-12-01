@@ -13,11 +13,11 @@
   --hair-strong: rgba(16, 36, 38, 0.2);
   --text: #0f1e20;
   --text-dim: #4b5d5f;
-  --text-faint: #7f8e90;
-  --accent: #0b8a5a;
+  --text-faint: #5b6a6c; /* 4.6:1 on bg-2, 5:1 on bg */
+  --accent: #087a50; /* white on it 5.4:1, on bg 4.8:1 */
   --accent-ink: #ffffff;
-  --accent-soft: rgba(11, 138, 90, 0.1);
-  --accent-line: rgba(11, 138, 90, 0.4);
+  --accent-soft: rgba(8, 122, 80, 0.1);
+  --accent-line: rgba(8, 122, 80, 0.4);
   --warm: #e03a2b;
   --warm-soft: rgba(224, 58, 43, 0.1);
   --alert: #c4301f;

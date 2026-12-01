@@ -14,7 +14,7 @@ const r = (id: string, name: string, subtitle: string, description: string, focu
 export const ROUTINES: Routine[] = [
   r(
     "seitliche-huefte",
-    "Seitliche Hüfte",
+    "Hüfte und Flanke, ganze Linie",
     "Dein Schwerpunkt: aussen an der Hüfte bis in die Flanke",
     "Erst lockern, dann halten, am Schluss aktiv ansteuern. Die ganze seitliche Linie von der Aussenseite des Oberschenkels über die Hüfte bis in die Flanke.",
     ["huefte_seitlich", "lws_ql"],
@@ -23,7 +23,7 @@ export const ROUTINES: Routine[] = [
   ),
   r(
     "seitliche-huefte-kurz",
-    "Seitliche Hüfte kurz",
+    "Hüfte aussen kurz",
     "Drei Dehnungen, wenn wenig Zeit ist",
     "Die drei wirksamsten Dehnungen für die seitliche Hüfte: stehend, kniend und liegend.",
     ["huefte_seitlich"],

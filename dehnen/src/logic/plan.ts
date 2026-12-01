@@ -12,8 +12,8 @@ export interface PlanInput {
   items: RoutineItem[];
 }
 
-/** the first countdown ("get into position") is never shorter than this */
-export const MIN_READY_SECONDS = 5;
+/** the first countdown ("get into position": put the phone down, read, lie down) is never shorter than this */
+export const MIN_READY_SECONDS = 10;
 
 function whole(n: number | undefined, min: number, fallback: number): number {
   if (typeof n !== "number" || !Number.isFinite(n)) return Math.max(min, Math.round(fallback));
@@ -41,17 +41,17 @@ export const MIN_HOLD_SECONDS = 60;
 
 /** seconds of the countdown before the first exercise */
 export function readySeconds(settings: Settings): number {
-  return Math.max(MIN_READY_SECONDS, whole(settings.transitionSeconds, 0, 8));
+  return Math.max(MIN_READY_SECONDS, whole(settings.transitionSeconds, 0, 12));
 }
 
 /** seconds to change position between two exercises */
 export function gapSeconds(settings: Settings): number {
-  return whole(settings.transitionSeconds, 0, 8);
+  return whole(settings.transitionSeconds, 0, 12);
 }
 
 /** seconds to switch sides within one exercise */
 export function sideSwitchSeconds(settings: Settings): number {
-  return whole(settings.switchSeconds, 0, 5);
+  return whole(settings.switchSeconds, 0, 8);
 }
 
 /** Seconds one exercise takes as a whole: both sides and the switch between them if it is unilateral. */

@@ -16,20 +16,22 @@ export interface SegmentedProps<T extends string | number> {
   /** a value that is not among the options selects nothing */
   value: T | null;
   onChange: (value: T) => void;
-  /** md 44, sm 36 px high */
+  /** both 44 px high to touch; sm has the smaller type */
   size?: "sm" | "md";
+  /** shown but not changeable (with a note nearby that says why) */
+  disabled?: boolean;
   /** stretch over the full width with equal segments (default true) */
   block?: boolean;
   className?: string;
 }
 
-export function Segmented<T extends string | number>({ label, options, value, onChange, size = "md", block = true, className }: SegmentedProps<T>) {
+export function Segmented<T extends string | number>({ label, options, value, onChange, size = "md", block = true, disabled, className }: SegmentedProps<T>) {
   const ref = useRef<HTMLDivElement>(null);
   const selected = options.findIndex((o) => o.value === value);
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-    if (!step || options.length === 0) return;
+    if (!step || options.length === 0 || disabled) return;
     e.preventDefault();
     const from = selected < 0 ? (step > 0 ? -1 : 0) : selected;
     const next = (from + step + options.length) % options.length;
@@ -40,11 +42,11 @@ export function Segmented<T extends string | number>({ label, options, value, on
   };
 
   return (
-    <div ref={ref} role="radiogroup" aria-label={label} className={`kw-seg kw-seg--${size}${block ? " kw-seg--block" : ""}${className ? " " + className : ""}`} onKeyDown={onKey}>
+    <div ref={ref} role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} className={`kw-seg kw-seg--${size}${block ? " kw-seg--block" : ""}${disabled ? " is-disabled" : ""}${className ? " " + className : ""}`} onKeyDown={onKey}>
       {options.map((o, i) => {
         const on = i === selected;
         return (
-          <button key={String(o.value)} type="button" role="radio" aria-checked={on} aria-label={o.ariaLabel} tabIndex={on || (selected < 0 && i === 0) ? 0 : -1} className={`kw-seg__opt${on ? " is-selected" : ""}`} onClick={() => onChange(o.value)}>
+          <button key={String(o.value)} type="button" role="radio" aria-checked={on} aria-label={o.ariaLabel} tabIndex={on || (selected < 0 && i === 0) ? 0 : -1} disabled={disabled} className={`kw-seg__opt${on ? " is-selected" : ""}`} onClick={() => onChange(o.value)}>
             {o.label}
           </button>
         );

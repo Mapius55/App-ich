@@ -1,11 +1,12 @@
-// The first start: three short steps, one question each, every one skippable.
+// The first start: three short steps, one question each.
 // 1 welcome and the boat, 2 where it pinches, 3 what is at hand. "Los" saves the answers and opens Heute.
-// A skipped step keeps what the settings already hold.
+// Steps 2 and 3 start with a suggestion for canoe slalom that is marked as such; "Überspringen" ends the whole onboarding
+// and keeps what is chosen so far (the suggestion where nothing was tapped).
 import { useEffect, useRef, useState } from "react";
 import "../styles/onboarding.css";
 import { navigate } from "../router.ts";
 import { getState, setOnboarded, setSettings } from "../store.ts";
-import { EQUIPMENT, EQUIPMENT_LABEL, REGION_LABEL, REGIONS } from "../types.ts";
+import { DEFAULT_SETTINGS, EQUIPMENT, EQUIPMENT_LABEL, REGION_LABEL, REGIONS } from "../types.ts";
 import type { Discipline, Equipment, Region } from "../types.ts";
 import { Button, IconButton } from "../ui/Button.tsx";
 import { Chip } from "../ui/Chip.tsx";
@@ -15,11 +16,23 @@ import { Segmented } from "../ui/Segmented.tsx";
 
 const STEPS = 3;
 
+/** the four words of the app, in plain words */
+const WORDS: [string, string][] = [
+  ["Dehnen", "ruhig halten, lang werden lassen"],
+  ["Mobilisieren", "in Bewegung lockern"],
+  ["Aktivieren", "kleine Muskeln wecken, ohne Gewicht"],
+  ["Kräftigen", "leichte Kraft mit dem eigenen Körper"],
+];
+
 const BOATS = [
   { value: "k1" as Discipline, label: "K1", ariaLabel: "Kajak, K1" },
   { value: "c1" as Discipline, label: "C1", ariaLabel: "Canadier, C1" },
   { value: "beide" as Discipline, label: "Beide" },
 ];
+
+function same<T>(a: readonly T[], b: readonly T[]): boolean {
+  return a.length === b.length && a.every((x) => b.includes(x));
+}
 
 function toggled<T>(list: readonly T[], item: T, on: boolean, order: readonly T[]): T[] {
   const next = on ? [...list.filter((x) => x !== item), item] : list.filter((x) => x !== item);
@@ -58,18 +71,8 @@ export function Onboarding() {
     } else finish({ discipline: boat, focus, equipment });
   };
 
-  /** skip the question of this step: its answer stays as it was */
-  const skip = () => {
-    if (step === 0) setBoat(initial.discipline);
-    if (step === 1) setFocus(initial.focus);
-    if (step === 2) {
-      setEquipment(initial.equipment);
-      finish({ discipline: boat, focus, equipment: initial.equipment });
-      return;
-    }
-    setNav("forward");
-    setStep(step + 1);
-  };
+  /** skip the rest: what is chosen so far is saved, Heute opens */
+  const skip = () => finish({ discipline: boat, focus, equipment });
 
   const prev = () => {
     setNav("back");
@@ -102,7 +105,15 @@ export function Onboarding() {
                 <Eddy />
                 <p className="kw-label kw-label--accent">Für Kanuslalom</p>
                 <p className="kw-onb-word kw-display">Kehrwasser</p>
-                <p className="kw-onb-lead">Dehnen, Mobilisieren und Aktivieren, dazu leichtes Kräftigen. Im ruhigen, gleichmässigen Rhythmus, mit einer Figur, die dir jede Übung zeigt.</p>
+                <p className="kw-onb-lead">Im ruhigen, gleichmässigen Rhythmus, mit einer Figur, die dir jede Übung zeigt.</p>
+                <dl className="kw-onb-words">
+                  {WORDS.map(([word, meaning]) => (
+                    <div key={word} className="kw-onb-words__row">
+                      <dt>{word}</dt>
+                      <dd>{meaning}</dd>
+                    </div>
+                  ))}
+                </dl>
                 <p className="kw-onb-quiet">
                   <Icon name="music" size={20} />
                   Kein Ton, deine Musik läuft weiter
@@ -123,9 +134,10 @@ export function Onboarding() {
                 Wo zwickt es?
               </h1>
               <p className="kw-onb-lead">Diese Bereiche bekommen in deinen Vorschlägen mehr Gewicht. Wähle so viele du willst.</p>
+              <Suggested on={same(focus, initial.focus)} fresh={same(initial.focus, DEFAULT_SETTINGS.focus)} empty={focus.length === 0} />
               <div className="kw-onb-chips" role="group" aria-label="Wo zwickt es?">
                 {REGIONS.map((r) => (
-                  <Chip key={r} selected={focus.includes(r)} onChange={(on) => setFocus((f) => toggled(f, r, on, REGIONS))}>
+                  <Chip key={r} icon={focus.includes(r) ? "check" : undefined} selected={focus.includes(r)} onChange={(on) => setFocus((f) => toggled(f, r, on, REGIONS))}>
                     {REGION_LABEL[r]}
                   </Chip>
                 ))}
@@ -139,9 +151,10 @@ export function Onboarding() {
                 Was hast du zur Hand?
               </h1>
               <p className="kw-onb-lead">Übungen ohne Hilfsmittel kommen immer vor. Was du hier wählst, kommt dazu.</p>
+              <Suggested on={same(equipment, initial.equipment)} fresh={same(initial.equipment, DEFAULT_SETTINGS.equipment)} empty={equipment.length === 0} />
               <div className="kw-onb-chips" role="group" aria-label="Was hast du zur Hand?">
                 {EQUIPMENT.map((q) => (
-                  <Chip key={q} selected={equipment.includes(q)} onChange={(on) => setEquipment((l) => toggled(l, q, on, EQUIPMENT))}>
+                  <Chip key={q} icon={equipment.includes(q) ? "check" : undefined} selected={equipment.includes(q)} onChange={(on) => setEquipment((l) => toggled(l, q, on, EQUIPMENT))}>
                     {EQUIPMENT_LABEL[q]}
                   </Chip>
                 ))}
@@ -158,6 +171,18 @@ export function Onboarding() {
         </footer>
       </div>
     </div>
+  );
+}
+
+/** says plainly that the green chips are a suggestion, not something you chose */
+function Suggested({ on, fresh, empty }: { on: boolean; fresh: boolean; empty: boolean }) {
+  if (empty) return <p className="kw-onb-hint">Nichts gewählt. Tippe an, was für dich passt.</p>;
+  if (!on) return <p className="kw-onb-hint">Deine Auswahl. Tippe zum Ändern.</p>;
+  return (
+    <p className="kw-onb-hint kw-onb-hint--suggested">
+      <Icon name="check" size={16} />
+      {fresh ? "Vorschlag für Kanuslalom. Tippe zum Abwählen." : "Deine bisherige Auswahl. Tippe zum Ändern."}
+    </p>
   );
 }
 

@@ -38,6 +38,14 @@ export function secondsLine(e: ExerciseText, item: RoutineItem, settings: Settin
   return e.unilateral ? `2 × ${s}` : s;
 }
 
+/** "Seitliche Hüfte, Hüftbeuger und Flanke"; more than three: "Seitliche Hüfte, Hüftbeuger und 2 weitere" */
+export function focusTitle(names: readonly string[]): string {
+  if (names.length === 0) return "";
+  if (names.length === 1) return names[0]!;
+  if (names.length > 3) return `${names[0]}, ${names[1]} und ${names.length - 2} weitere`;
+  return `${names.slice(0, -1).join(", ")} und ${names[names.length - 1]}`;
+}
+
 /** "12 Min · 9 Übungen" */
 export function routineMeta(items: readonly RoutineItem[], settings: Settings): string {
   const n = knownItems(items).length;
@@ -162,6 +170,24 @@ export function RoutineRow({ routine, settings, lead, name, className }: Routine
   );
 }
 
+/** the longest name of a routine; lists wrap it to two lines */
+export const NAME_MAX = 60;
+
+/** "52 von 60 Zeichen" once a name comes close to NAME_MAX, otherwise null */
+export function nameCount(name: string): string | null {
+  return name.length >= NAME_MAX - 12 ? `${name.length} von ${NAME_MAX} Zeichen` : null;
+}
+
+/** The counter under a name field, shown once the name comes close to the limit. */
+export function NameCount({ name, id }: { name: string; id?: string }) {
+  const text = nameCount(name);
+  return (
+    <p id={id} className={cx("kw-rt-count kw-num", name.length >= NAME_MAX && "is-full")} aria-live="polite">
+      {text ?? ""}
+    </p>
+  );
+}
+
 export interface NameSheetProps {
   open: boolean;
   onClose: () => void;
@@ -174,7 +200,7 @@ export interface NameSheetProps {
   onSubmit: (name: string) => void;
 }
 
-/** A sheet that asks for a name: a field and one button. */
+/** A sheet that asks for a name: a field (with a counter near the limit) and one button. */
 export function NameSheet({ open, onClose, title, initial = "", text, submitLabel, onSubmit }: NameSheetProps) {
   return (
     <Sheet open={open} onClose={onClose} title={title}>
@@ -186,6 +212,7 @@ export function NameSheet({ open, onClose, title, initial = "", text, submitLabe
 function NameForm({ initial, text, submitLabel, onSubmit }: { initial: string; text?: ReactNode; submitLabel: string; onSubmit: (name: string) => void }) {
   const [name, setName] = useState(initial);
   const field = useId();
+  const count = useId();
   const input = useRef<HTMLInputElement>(null);
   // the sheet takes the focus first; the field takes it right after
   useEffect(() => {
@@ -213,11 +240,13 @@ function NameForm({ initial, text, submitLabel, onSubmit }: { initial: string; t
         type="text"
         value={name}
         onChange={(ev) => setName(ev.target.value)}
-        maxLength={40}
+        maxLength={NAME_MAX}
+        aria-describedby={count}
         placeholder="Zum Beispiel Nach dem Training"
         autoComplete="off"
         enterKeyHint="done"
       />
+      <NameCount name={name} id={count} />
       <Button type="submit" variant="primary" size="lg" block disabled={name.trim() === ""}>
         {submitLabel}
       </Button>

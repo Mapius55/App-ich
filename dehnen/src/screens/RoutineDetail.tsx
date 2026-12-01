@@ -5,7 +5,7 @@ import { useId, useMemo, useRef, useState } from "react";
 import "../styles/routines.css";
 import { byId, EXERCISES, kindLabel, regionShort, routineById, search } from "../data/index.ts";
 import { plural } from "../format.ts";
-import { buildPlan, planSeconds } from "../logic/plan.ts";
+import { buildPlan, planSeconds, stepSeconds } from "../logic/plan.ts";
 import { exercisePath, href, navigate, routinePath, useRoute } from "../router.ts";
 import { deleteRoutine, newId, saveRoutine, setSession, useStore } from "../store.ts";
 import type { ExerciseText, Kind, Routine, RoutineItem, Settings } from "../types.ts";
@@ -14,8 +14,9 @@ import { Tag } from "../ui/Chip.tsx";
 import { Empty } from "../ui/Empty.tsx";
 import { ExerciseRow } from "../ui/ExerciseRow.tsx";
 import { Icon } from "../ui/icons.tsx";
-import { knownItems, routineRegions, secondsLine, uniformNote } from "../ui/routine-kit.tsx";
+import { knownItems, NAME_MAX, NameCount, routineRegions, secondsLine, uniformNote } from "../ui/routine-kit.tsx";
 import type { KnownItem } from "../ui/routine-kit.tsx";
+import { RhythmSheet } from "../ui/rhythm.tsx";
 import { Screen } from "../ui/Screen.tsx";
 import { Section } from "../ui/Section.tsx";
 import { Sheet } from "../ui/Sheet.tsx";
@@ -36,7 +37,7 @@ export function RoutineDetail() {
     return (
       <Screen back="/routinen" title="Routine">
         <Empty icon="routines" title="Diese Routine gibt es nicht" action={<Button href={href("/routinen")}>Alle Routinen</Button>}>
-          Vielleicht wurde sie gelöscht. Unter Routinen findest du alle Abläufe.
+          Vielleicht wurde sie gelöscht. Unter Routinen findest du alle anderen.
         </Empty>
       </Screen>
     );
@@ -49,6 +50,7 @@ function Detail({ routine, own, startEditing }: { routine: Routine; own: boolean
   const [editing, setEditing] = useState(startEditing);
   const [picking, setPicking] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [rhythm, setRhythm] = useState(false);
 
   const known = useMemo(() => knownItems(routine.items), [routine.items]);
   const seconds = planSeconds(routine.items, settings, byId);
@@ -109,7 +111,7 @@ function Detail({ routine, own, startEditing }: { routine: Routine; own: boolean
       footer={footer}
     >
       {editing ? (
-        <EditView routine={routine} known={known} settings={settings} onPick={() => setPicking(true)} onDelete={() => setConfirming(true)} />
+        <EditView routine={routine} known={known} settings={settings} onPick={() => setPicking(true)} onDelete={() => setConfirming(true)} onRhythm={() => setRhythm(true)} />
       ) : (
         <>
           <div className="kw-rt-head">
@@ -137,13 +139,13 @@ function Detail({ routine, own, startEditing }: { routine: Routine; own: boolean
             )}
           </div>
 
-          <Section label="Ablauf" action={<span className="kw-num">{plural(known.length, "Übung", "Übungen")}</span>}>
+          <Section label="Übungen" action={<span className="kw-num">{known.length}</span>}>
             <p className="kw-rt-note">
               <Icon name="timer" size={18} />
               <span className="kw-grow">{note ?? "Jede Übung mit ihrer eigenen Dauer"}</span>
-              <a className="kw-rt-note__link" href={href("/einstellungen")}>
+              <button type="button" className="kw-rt-note__link" aria-haspopup="dialog" onClick={() => setRhythm(true)}>
                 Ändern
-              </a>
+              </button>
             </p>
             {known.length > 0 ? (
               <ol className="kw-list kw-rt-items">
@@ -197,6 +199,18 @@ function Detail({ routine, own, startEditing }: { routine: Routine; own: boolean
 
       {own && <PickSheet open={picking} onClose={() => setPicking(false)} routine={routine} />}
 
+      <RhythmSheet
+        open={rhythm}
+        onClose={() => setRhythm(false)}
+        settings={settings}
+        kinds={kinds}
+        offNote={
+          own
+            ? "Jede Übung läuft mit den Sekunden, die du beim Bearbeiten dieser Routine einstellst."
+            : "Jede Übung läuft mit ihrer vorgeschlagenen Dauer. Eigene Sekunden pro Übung stellst du in einer Kopie dieser Routine ein."
+        }
+      />
+
       <Sheet
         open={confirming}
         onClose={() => setConfirming(false)}
@@ -220,8 +234,9 @@ function Detail({ routine, own, startEditing }: { routine: Routine; own: boolean
 
 // ---------- edit mode ----------
 
-function EditView({ routine, known, settings, onPick, onDelete }: { routine: Routine; known: KnownItem[]; settings: Settings; onPick: () => void; onDelete: () => void }) {
+function EditView({ routine, known, settings, onPick, onDelete, onRhythm }: { routine: Routine; known: KnownItem[]; settings: Settings; onPick: () => void; onDelete: () => void; onRhythm: () => void }) {
   const nameId = useId();
+  const countId = useId();
   const subId = useId();
   const [name, setName] = useState(routine.name);
   const [subtitle, setSubtitle] = useState(routine.subtitle);
@@ -261,7 +276,8 @@ function EditView({ routine, known, settings, onPick, onDelete }: { routine: Rou
             className="kw-rt-field kw-rt-field--name"
             type="text"
             value={name}
-            maxLength={40}
+            maxLength={NAME_MAX}
+            aria-describedby={countId}
             autoComplete="off"
             enterKeyHint="done"
             onChange={(ev) => {
@@ -273,6 +289,7 @@ function EditView({ routine, known, settings, onPick, onDelete }: { routine: Rou
               if (!name.trim()) setName(routine.name);
             }}
           />
+          <NameCount name={name} id={countId} />
         </div>
         <div className="kw-rt-formrow">
           <label className="kw-label" htmlFor={subId}>
@@ -299,15 +316,15 @@ function EditView({ routine, known, settings, onPick, onDelete }: { routine: Rou
         {settings.uniform ? (
           <p className="kw-rt-note">
             <Icon name="info" size={18} />
-            <span className="kw-grow">Gleichmässig ist an: jede Übung dauert gleich lang. Die Sekunden hier gelten erst, wenn du es ausschaltest.</span>
-            <a className="kw-rt-note__link" href={href("/einstellungen")}>
+            <span className="kw-grow">Gleichmässig ist an, darum dauert jede Übung so lang wie angezeigt. Eigene Sekunden pro Übung gehen, wenn du Gleichmässig ausschaltest.</span>
+            <button type="button" className="kw-rt-note__link" aria-haspopup="dialog" onClick={onRhythm}>
               Ändern
-            </a>
+            </button>
           </p>
         ) : (
           <p className="kw-rt-note">
             <Icon name="timer" size={18} />
-            <span className="kw-grow">Sekunden je Übung, bei beidseitigen je Seite.</span>
+            <span className="kw-grow">Sekunden je Übung, bei beidseitigen je Seite. Eine Dehnung hält mindestens {settings.minHold} Sek.</span>
           </p>
         )}
 
@@ -319,7 +336,7 @@ function EditView({ routine, known, settings, onPick, onDelete }: { routine: Rou
                 k={k}
                 first={i === 0}
                 last={i === known.length - 1}
-                dim={settings.uniform}
+                settings={settings}
                 onUp={() => move(i, -1)}
                 onDown={() => move(i, 1)}
                 onRemove={() => remove(k)}
@@ -345,16 +362,18 @@ interface EditRowProps {
   k: KnownItem;
   first: boolean;
   last: boolean;
-  dim: boolean;
+  settings: Settings;
   onUp: () => void;
   onDown: () => void;
   onRemove: () => void;
   onSeconds: (seconds: number) => void;
 }
 
-function EditRow({ k, first, last, dim, onUp, onDown, onRemove, onSeconds }: EditRowProps) {
+function EditRow({ k, first, last, settings, onUp, onDown, onRemove, onSeconds }: EditRowProps) {
   const { e, item } = k;
-  const value = item.seconds ?? e.seconds;
+  // what really plays: with "Gleichmässig" on the seconds per kind, otherwise this item's own (a stretch never below the shortest hold)
+  const value = stepSeconds(e, item, settings);
+  const values = e.kind === "statisch" ? SECONDS.filter((v) => v >= settings.minHold) : SECONDS;
   return (
     <li className="kw-rt-edit">
       <div className="kw-rt-edit__move">
@@ -364,14 +383,18 @@ function EditRow({ k, first, last, dim, onUp, onDown, onRemove, onSeconds }: Edi
       <Thumb exercise={e.id} size={52} />
       <div className="kw-rt-edit__text">
         <span className="kw-rt-edit__name">{e.name}</span>
-        <Stepper
-          className={dim ? "kw-rt-edit__secs is-idle" : "kw-rt-edit__secs"}
-          label={`Sekunden für ${e.name}${e.unilateral ? ", je Seite" : ""}`}
-          value={value}
-          onChange={onSeconds}
-          values={SECONDS}
-          format={(v) => (e.unilateral ? `2 × ${v} Sek` : `${v} Sek`)}
-        />
+        {settings.uniform ? (
+          <span className="kw-rt-edit__fixed kw-num">{secondsLine(e, item, settings)}</span>
+        ) : (
+          <Stepper
+            className="kw-rt-edit__secs"
+            label={`Sekunden für ${e.name}${e.unilateral ? ", je Seite" : ""}`}
+            value={value}
+            onChange={onSeconds}
+            values={values}
+            format={(v) => (e.unilateral ? `2 × ${v} Sek` : `${v} Sek`)}
+          />
+        )}
       </div>
       <IconButton icon="close" label={`${e.name} entfernen`} onClick={onRemove} />
     </li>
