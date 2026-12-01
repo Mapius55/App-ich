@@ -181,8 +181,8 @@
   background: var(--accent-soft);
   color: var(--text);
   transition:
-    background-color var(--dur-2) var(--ease),
-    color var(--dur-2) var(--ease);
+    background-color var(--dur-1) var(--ease),
+    color 80ms linear;
 }
 
 .kw-player-kicker {
