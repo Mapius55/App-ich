@@ -161,7 +161,9 @@ export function checkBody(sk: Skeleton, props: readonly Prop[]): Finding[] {
   let low = Infinity;
   for (const b of bodyBlobs(sk)) for (const s of b.s) low = Math.min(low, s.c[1] - s.r - supportAt(s.c[0], s.c[2], props));
   if (low < -0.02) out.push({ level: "warn", text: `the body is ${cm(-low)} cm inside the floor or a prop (y too low, or a reaching limb goes too deep)` });
-  if (low > 0.03) out.push({ level: "warn", text: `the body floats ${cm(low)} cm above the floor (y too high)` });
+  // hanging from a bar or supported on parallel bars is meant to be off the floor
+  const offFloor = props.some((p) => p.type === "bar" || p.type === "bars" || p.type === "pole");
+  if (low > 0.03 && !offFloor) out.push({ level: "warn", text: `the body floats ${cm(low)} cm above the floor (y too high)` });
   return out;
 }
 

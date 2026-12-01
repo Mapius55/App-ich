@@ -485,6 +485,11 @@ export function mirrorProp(p: Prop): Prop {
       return { ...p, at: [-p.at[0], p.at[1]] };
     case "band":
       return { ...p, a: mirrorTarget(p.a), b: mirrorTarget(p.b) };
+    case "bar":
+    case "bars":
+      return { ...p, x: p.x !== undefined ? -p.x : p.x };
+    case "pole":
+      return { ...p, at: [-p.at[0], p.at[1]] };
   }
 }
 

@@ -126,7 +126,13 @@ export type Prop =
   /** a foam roller lying on the floor: centre [x, z], axis along "x" or "z". The body rests on it. */
   | { type: "roller"; at: readonly [number, number]; axis: "x" | "z"; length?: number; radius?: number }
   /** a strap between two points */
-  | { type: "band"; a: Target; b: Target };
+  | { type: "band"; a: Target; b: Target }
+  /** a pull-up bar: a horizontal bar along X at height `height` (default 2.2 m), centred at x = `x` (default 0), at z = `z`, with two posts at its ends. Hands grab it with wrist targets like [x, height, z]. */
+  | { type: "bar"; z: number; height?: number; x?: number; width?: number }
+  /** parallel bars (dip bars): two bars along Z at x = ±gap/2 (gap default 0.5), height default 1.0 m, centred at z = `z`, length default 1.0 m. */
+  | { type: "bars"; z: number; height?: number; gap?: number; length?: number; x?: number }
+  /** a vertical pole (the post of a pull-up frame, for the human flag) at [x, z], height default 2.4 m. */
+  | { type: "pole"; at: readonly [number, number]; height?: number };
 
 export interface Keyframe {
   pose: Pose;

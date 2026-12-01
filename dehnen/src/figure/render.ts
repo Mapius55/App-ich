@@ -158,6 +158,24 @@ export function propBlobs(props: readonly Prop[], sk: Skeleton): { id: string; k
       }
     } else if (p.type === "band") {
       out.push({ id: `band${i}`, kind: "blade", s: [{ c: resolvePoint(p.a, sk, props), r: 0.009 }, { c: resolvePoint(p.b, sk, props), r: 0.009 }] });
+    } else if (p.type === "bar") {
+      const h = p.height ?? 2.2;
+      const x = p.x ?? 0;
+      const half = (p.width ?? 1.2) / 2;
+      out.push({ id: `bar${i}`, kind: "prop", s: [{ c: [x - half, h, p.z], r: 0.017 }, { c: [x + half, h, p.z], r: 0.017 }] });
+      for (const sx of [-1, 1]) out.push({ id: `post${i}${sx}`, kind: "propDark", s: [{ c: [x + sx * half, 0.02, p.z], r: 0.025 }, { c: [x + sx * half, h + 0.04, p.z], r: 0.025 }] });
+    } else if (p.type === "bars") {
+      const h = p.height ?? 1.0;
+      const x = p.x ?? 0;
+      const g = (p.gap ?? 0.5) / 2;
+      const half = (p.length ?? 1.0) / 2;
+      for (const sx of [-1, 1]) {
+        const bx = x + sx * g;
+        out.push({ id: `rail${i}${sx}`, kind: "prop", s: [{ c: [bx, h, p.z - half], r: 0.02 }, { c: [bx, h, p.z + half], r: 0.02 }] });
+        for (const sz of [-1, 1]) out.push({ id: `leg${i}${sx}${sz}`, kind: "propDark", s: [{ c: [bx, 0.02, p.z + sz * (half - 0.08)], r: 0.022 }, { c: [bx, h, p.z + sz * (half - 0.08)], r: 0.022 }] });
+      }
+    } else if (p.type === "pole") {
+      out.push({ id: `pole${i}`, kind: "propDark", s: [{ c: [p.at[0], 0.02, p.at[1]], r: 0.026 }, { c: [p.at[0], p.height ?? 2.4, p.at[1]], r: 0.026 }] });
     } else if (p.type === "roller") {
       const r = p.radius ?? 0.075;
       const half = (p.length ?? 0.45) / 2 - r * 0.5;

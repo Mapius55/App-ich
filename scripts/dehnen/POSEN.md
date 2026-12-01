@@ -103,3 +103,11 @@ Regeln für die Dateien: Importe mit Endung (`from "../../figure/bases.ts"`), Ty
 - Halten (Unterarmstütz, Seitstütz, Wandsitz, Hollow Hold): `hold(weg-hinein, gehaltene-position)`.
 - Wiederholungen (Beckenheben, Kniebeuge, Liegestütz): `flow(tempo, [unten, oben], 1, 0.3)`: eine Wiederholung pro Runde, mit kurzem Halt oben und unten. Hauptpose (`main`) = die anstrengende Stellung.
 - Spots zeigen, wo die Muskeln **arbeiten** (z.B. `hipSideL` und `gluteL` beim Seitstütz mit Beinheben, `belly` beim Unterarmstütz).
+
+## Stange, Barren, Pfosten (Calisthenics)
+
+- `{ type: "bar", z: 0, height?: 2.2, x?: 0, width?: 1.2 }`: Klimmzugstange quer (entlang X) auf Höhe `height`, mit zwei Pfosten. Hände greifen mit `wrist: [±0.25, 2.2, 0]` (Ziel = Punkt auf der Stange). Für Rudern oder Stütz an einer tiefen Stange `height: 1.0`.
+- `{ type: "bars", z: 0, height?: 1.0, gap?: 0.5, length?: 1.0 }`: Barren mit zwei Holmen entlang Z bei x = ±gap/2. Stütz: `wrist: [±0.25, 1.03, 0]`.
+- `{ type: "pole", at: [x, z], height?: 2.4 }`: senkrechter Pfosten (Human Flag).
+- Hängen oder Stützen: Pose mit festem `y` (Höhe der Beckenmitte), Hände als Greifziele auf dem Gerät. Beispiel Klimmzug: unten `y: 1.02`, oben `y: 1.48`, Wrist-Ziele bleiben gleich, dann bleiben die Hände an der Stange. Die Prüfung meldet dann kein «floats».
+- Beispiel: Kopf/Hände über der Stange beim Klimmzug oben: Kinn über Stangenhöhe heisst Beckenmitte etwa 1.45 bis 1.5 m bei einer Stange auf 2.2 m.
