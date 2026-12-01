@@ -24,8 +24,8 @@ import { Toggle } from "../ui/Toggle.tsx";
 
 const VERSION = "1.0";
 
-const TRANSITION = [5, 8, 10, 15, 20] as const;
-const SWITCH = [3, 5, 8, 10] as const;
+const TRANSITION = [8, 10, 12, 15, 20] as const;
+const SWITCH = [5, 8, 10, 12] as const;
 
 const SIDES = [
   { value: "L" as Side, label: "Links" },
