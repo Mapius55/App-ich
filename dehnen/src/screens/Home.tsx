@@ -31,7 +31,7 @@ export function Home() {
   const run = useMemo(() => streak(history, today), [history, today]);
   const favs = useMemo(() => byIds(favorites), [favorites]);
   // quick starts are stretching and mobility; strength has its own path below
-  const quick = ROUTINES.filter((r) => !isStrength(r)).slice(0, QUICK);
+  const quick = ROUTINES.filter((r) => !isStrength(r) && !r.tags.includes("skill")).slice(0, QUICK);
   const path = useMemo(() => strengthPath(ROUTINES), []);
   const doneIds = useMemo(() => new Set(history.map((h) => h.source)), [history]);
   const qs = useQuickStart();

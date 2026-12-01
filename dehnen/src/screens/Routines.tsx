@@ -15,17 +15,18 @@ import { isStrength, NameSheet, RoutineRow, strengthPath, stufeName } from "../u
 import { Screen } from "../ui/Screen.tsx";
 import { Section } from "../ui/Section.tsx";
 
-type GroupId = "paddeln" | "schwerpunkt" | "kraft" | "kurz" | "tag";
+type GroupId = "paddeln" | "schwerpunkt" | "kraft" | "skill" | "kurz" | "tag";
 
 const GROUP_LABEL: Record<GroupId, string> = {
   paddeln: "Rund ums Paddeln",
   schwerpunkt: "Schwerpunkt",
   kraft: "Kräftigen und Aktivieren",
+  skill: "Calisthenics lernen",
   kurz: "Kurz",
   tag: "Morgens und abends",
 };
 
-const GROUP_ORDER: GroupId[] = ["paddeln", "schwerpunkt", "kraft", "kurz", "tag"];
+const GROUP_ORDER: GroupId[] = ["paddeln", "schwerpunkt", "kraft", "skill", "kurz", "tag"];
 
 /** a routine that shows fewer minutes than this is short */
 const SHORT_MINUTES = 8;
@@ -39,6 +40,7 @@ const SHORT_MINUTES = 8;
  * Short ones (under 8 minutes) form their own group when there are at least two.
  */
 function groupOf(r: Routine): GroupId {
+  if (r.tags.includes("skill")) return "skill";
   if (isStrength(r)) return "kraft";
   const broad = r.focus.length >= 3;
   const daily = r.tags.includes("morgen") || r.tags.includes("abend");
@@ -54,7 +56,7 @@ function grouped(list: readonly Routine[], settings: Settings): { id: GroupId; r
   for (const r of list) {
     const g = groupOf(r);
     // strength keeps its path, the daily ones stay together
-    if (g !== "kraft" && g !== "tag" && Math.round(planSeconds(r.items, settings, byId) / 60) < SHORT_MINUTES) short.push(r);
+    if (g !== "kraft" && g !== "skill" && g !== "tag" && Math.round(planSeconds(r.items, settings, byId) / 60) < SHORT_MINUTES) short.push(r);
     map.get(g)!.push(r);
   }
   if (short.length >= 2) {
@@ -137,7 +139,7 @@ export function Routines() {
         g.id === "kraft" ? (
           <StrengthSection key={g.id} routines={g.routines} settings={settings} />
         ) : (
-          <Section key={g.id} label={GROUP_LABEL[g.id]} action={g.id === "kurz" ? <span>unter 8 Min</span> : undefined}>
+          <Section key={g.id} label={GROUP_LABEL[g.id]} action={g.id === "kurz" ? <span>unter 8 Min</span> : g.id === "skill" ? <span>Lernpfade</span> : undefined}>
             <ul className="kw-list">
               {g.routines.map((r) => (
                 <li key={r.id}>

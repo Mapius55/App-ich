@@ -86,6 +86,8 @@ export function stufeName(r: Routine): string {
 
 /** True for a strength and activation routine: at least 60 % of kinds "kraft" or "aktiv", with at least one "kraft". */
 export function isStrength(r: Routine): boolean {
+  // the calisthenics learning paths have their own group
+  if (r.tags.includes("skill")) return false;
   return kindShare(r.items, ["kraft", "aktiv"]) >= 0.6 && kindShare(r.items, ["kraft"]) > 0;
 }
 
