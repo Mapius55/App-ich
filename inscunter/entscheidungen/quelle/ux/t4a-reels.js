@@ -65,7 +65,7 @@
 
   /** Die Schluss-Station: ruhige, gesetzte Fläche mit den Daten der Aktivität und dem nächsten Treffen. */
   function schluss(o) {
-    const m = { ...LADINA, war: 'DAS WAR · SA 28. NOV', titel: 'Skitour\nDreibündenstein', zeilen: [['WO', 'Brambrüesch ob Chur'], ['DAUER', '4 Stunden · 780 Höhenmeter'], ['NIVEAU', 'mittel, mit Fellen']], dabei: ['LD', 'NC', 'LB', 'AC'], ...o };
+    const m = { ...LADINA, war: 'DAS WAR · SA 28. NOV', titel: 'Skitour\nDreibündenstein', zeilen: [['WO', 'Brambrüesch ob Chur'], ['DAUER', '4 Stunden · 780 Höhenmeter'], ['FÜR WEN', 'wer schon mit Fellen ging']], dabei: ['LD', 'NC', 'LB', 'AC'], ...o };
     let s = kap(24, 80, m.war, { fill: INK3 }) + txt(24, 122, m.titel, { size: 30, weight: 780, ls: -1, lh: 33 });
     m.zeilen.forEach(([k, v], i) => { s += kap(24, 212 + i * 30, k, { fill: INK3 }) + txt(110, 212 + i * 30, v, { size: 15 }); });
     const yd = 212 + m.zeilen.length * 30 + 4;
@@ -204,7 +204,7 @@
   SCREENS.T4A_er3 = () => phone(
     kap(24, 80, 'SCHRITT 3 VON 3', { fill: INK3 }) + txt(24, 128, 'Der Schluss', { size: 30, weight: 780, ls: -1 })
     + txt(24, 158, 'Aus dem Treffen übernommen. Tippe, um zu ändern.', { size: 14, fill: INK2 })
-    + [['WAS', 'Capuns kochen'], ['WO', 'Chur'], ['DAUER', '3 Stunden'], ['NIVEAU', 'alle können mit']].map(([k, v], i) => kap(24, 214 + i * 40, k, { fill: INK3 }) + txt(110, 214 + i * 40, v, { size: 16 }) + hair(24, 228 + i * 40, 366)).join('')
+    + [['WAS', 'Capuns kochen'], ['WO', 'Chur'], ['DAUER', '3 Stunden'], ['FÜR WEN', 'alle können mit']].map(([k, v], i) => kap(24, 214 + i * 40, k, { fill: INK3 }) + txt(110, 214 + i * 40, v, { size: 16 }) + hair(24, 228 + i * 40, 366)).join('')
     + kap(24, 378, 'DABEI', { fill: INK3 }) + ['MR', 'NC', 'MT', 'GD', 'LB'].map((p, i) => person(121 + i * 27, 374, 11, p, INK, W)).join('')
     + kap(24, 450, 'NÄCHSTES TREFFEN', { fill: INK3 }) + txt(24, 486, 'So 6. Dez · 17:00', { size: 26, weight: 780, ls: -0.8 })
     + txt(24, 510, 'steht so bei der Gruppe', { size: 13, fill: INK3 })
@@ -255,8 +255,8 @@
     + `<rect x="24" y="690" width="165" height="50" rx="25" fill="${G3}"/><rect x="201" y="690" width="165" height="50" rx="25" fill="${G2}"/>`
     + [0, 1, 2, 3, 4].map((i) => `<circle cx="${50 + i * 72.5}" cy="800" r="12" fill="${G3}"/>`).join(''), { bg: G });
   SCREENS.T4A_dabei = () => phone(schluss({ art: 'dabei', wo: 'ab Chur · 5 gehen · noch 1 Platz' }), TAG);
-  SCREENS.T4A_schlussLeer = () => phone(schluss({ art: 'leer', ini: 'FB', name: 'Flurin B.', war: 'DAS WAR · DO 26. NOV', titel: 'Der Motor\nläuft wieder', zeilen: [['WO', 'Domat/Ems'], ['DAUER', 'drei Abende'], ['NIVEAU', 'zuschauen erlaubt']], dabei: ['FB', 'GD', 'LB', 'MT'], gross: 'Noch nichts geplant.', klein: 'Die Schrauber sehen, dass du mitkommen würdest.', zahl: '5 von 7' }), TAG);
-  SCREENS.T4A_schlussOhne = () => phone(schluss({ art: 'ohne', ini: 'SC', name: 'Seraina C.', war: 'SO IST ES · IM NOVEMBER', titel: 'Gitarre,\nseit einem Jahr', zeilen: [['WO', 'Chur'], ['NIVEAU', 'Anfang, drei Akkorde']], dabei: ['SC'], gross: 'Seraina sucht Leute\nzum Zusammenspielen.', klein: 'Seraina sieht, wer mitmachen würde. Mehr nicht.', zahl: '6 von 7' }), TAG);
+  SCREENS.T4A_schlussLeer = () => phone(schluss({ art: 'leer', ini: 'FB', name: 'Flurin B.', war: 'DAS WAR · DO 26. NOV', titel: 'Der Motor\nläuft wieder', zeilen: [['WO', 'Domat/Ems'], ['DAUER', 'drei Abende'], ['FÜR WEN', 'zuschauen erlaubt']], dabei: ['FB', 'GD', 'LB', 'MT'], gross: 'Noch nichts geplant.', klein: 'Die Schrauber sehen, dass du mitkommen würdest.', zahl: '5 von 7' }), TAG);
+  SCREENS.T4A_schlussOhne = () => phone(schluss({ art: 'ohne', ini: 'SC', name: 'Seraina C.', war: 'SO IST ES · IM NOVEMBER', titel: 'Gitarre,\nseit einem Jahr', zeilen: [['WO', 'Chur'], ['FÜR WEN', 'wer drei Akkorde kann']], dabei: ['SC'], gross: 'Seraina sucht Leute\nzum Zusammenspielen.', klein: 'Seraina sieht, wer mitmachen würde. Mehr nicht.', zahl: '6 von 7' }), TAG);
   /** Nur der kleine Weg, als Streifen: die drei Wege der Entscheidung zum nächsten Treffen. */
   const wegStreifen = (o) => svg(390, 92, `<rect x="0" y="0" width="390" height="92" rx="12" fill="${NIGHT}"/>` + weg({ ...LADINA, ink: W, y: 44, i: 1, ...o }));
   SCREENS.T4A_ntWegA = () => wegStreifen({ leer: true, datum: '', nah: null });

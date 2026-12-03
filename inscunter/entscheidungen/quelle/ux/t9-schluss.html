@@ -1,4 +1,179 @@
+<style>
+.t9-zahlen { display: grid; grid-template-columns: repeat(3, 46mm); gap: 0 10mm; margin: 0 0 12mm; }
+.t9-zahlen > div { border-top: 1.2pt solid var(--ink); padding-top: 2.4mm; }
+.t9-zahlen .zahl { font-size: 30pt; }
+.t9-zahlen .zahl + p { font-size: 9pt; }
+.t9-ein { font-size: 10.5pt; line-height: 1.45; color: var(--ink-2); max-width: 210mm; margin: 0 0 4mm; }
+.t9-zuerst table td, .t9-zuerst table th { font-size: 8.2pt; line-height: 1.36; vertical-align: top; }
+.t9-zuerst table td { padding-top: 1.5mm; padding-bottom: 1.5mm; }
+.t9-zuerst table td:first-child { color: var(--red-text); font-weight: 650; width: 8mm; }
+.t9-zuerst table td:nth-child(2) { width: 30mm; }
+.t9-zuerst table td:nth-child(3) { color: var(--ink-2); }
+.t9-zuerst table td:nth-child(4) { width: 19mm; color: var(--ink-2); white-space: nowrap; }
+.t9-zuerst table td:nth-child(5), .t9-zuerst table th:nth-child(5) { width: 10mm; text-align: right; color: var(--ink-3); }
+.t9-sitzung .q { padding: 2.2mm 0 1.8mm; }
+.t9-sitzung .q__t { font-size: 9.4pt; margin-bottom: 0.6mm; }
+.t9-sitzung .q__o { font-size: 8pt; line-height: 1.4; }
+.t9-sitzung .q__n { font-size: 12pt; }
+.t9-bogen { margin: 2mm -4mm 0; }
+.t9-bogen svg { display: block; width: 100%; height: auto; }
+.t9-steps li { font-size: 8.6pt; line-height: 1.42; color: var(--ink-2); margin-bottom: 2.4mm; }
+.t9-steps li b { color: var(--ink); }
+.t9-drei { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 6mm; margin: 0 0 5mm; }
+.t9-drei > div { border-top: 1.2pt solid var(--ink); padding-top: 2mm; }
+.t9-drei .zahl { font-size: 22pt; }
+.t9-drei .zahl + p { font-size: 7.8pt; line-height: 1.4; margin: 0; }
+.t9-wer h2, .t9-boxen h2 { font-size: 10.5pt; margin: 0 0 1.6mm; }
+.t9-wer p, .t9-boxen p { font-size: 8.6pt; line-height: 1.45; color: var(--ink-2); margin: 0 0 2mm; }
+.t9-tab td, .t9-tab th { font-size: 8.2pt; line-height: 1.4; vertical-align: top; }
+.t9-tab td { padding-top: 2mm; padding-bottom: 2mm; }
+.t9-tab td:first-child { font-weight: 650; color: var(--ink); width: 36mm; }
+.t9-tab td:nth-child(2) { color: var(--ink); width: 50mm; }
+.t9-tab td:nth-child(3) { color: var(--ink-2); }
+.t9-tab td:nth-child(4) { color: var(--ink-3); width: 62mm; }
+.t9-tab ul { margin: 0; padding: 0 0 0 3.6mm; }
+.t9-tab li { margin: 0 0 0.8mm; }
+.t9-boxen { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10mm; }
+.t9-boxen > div { border-top: 1.2pt solid var(--ink); padding-top: 2.6mm; }
+.end .t9-ende-mark { display: flex; align-items: center; gap: 10mm; margin-bottom: 6mm; }
+</style>
+
+<script>
+(function warte() {
+  if (!window.__info) return setTimeout(warte, 30);
+  document.querySelectorAll('[data-info]').forEach((el) => { el.textContent = window.__info[el.dataset.info]; });
+})();
+</script>
+
+<!-- =============================== Schluss =============================== -->
+
+<section class="page page--ground teil" data-teil="Schluss">
+  <p class="eyebrow">Schluss</p>
+  <h1>Entscheiden, prüfen, dann bauen</h1>
+  <p class="lead">Hier stehen alle Entscheidungen in einer Tabelle, mit Platz für deine Wahl. Dazu kommt, in welcher Reihenfolge wir sie treffen sollten und wie wir die Skizzen mit echten Menschen prüfen, bevor die erste Zeile Code entsteht. Am Ende stehen alle Quellen.</p>
+  <div class="t9-zahlen">
+    <div><p class="zahl" data-info="entscheide"></p><p>Entscheidungen, jede mit Frage, Wegen und Empfehlung</p></div>
+    <div><p class="zahl" data-info="studien"></p><p>Studien und Berichte, jede nachgeschlagen</p></div>
+    <div><p class="zahl" data-info="seiten"></p><p>Seiten, alles Skizze, nichts davon gebaut</p></div>
+  </div>
+</section>
+
+<!-- =============================== Was zuerst =============================== -->
+
+<section class="page" data-k="Wie es weitergeht" id="weiter">
+  <h1>Was zuerst entschieden werden muss</h1>
+  <p class="t9-ein">Manche Fragen tragen andere. Wer sie zuerst klärt, muss später weniger umwerfen. Die Tabelle zählt, mit wie vielen anderen Entscheidungen eine zusammenhängt. Rechts steht mein Vorschlag für fünf Sitzungen.</p>
+  <div class="cols" style="grid-template-columns: 1fr 92mm; gap: 10mm">
+    <div class="col t9-zuerst"><div data-zuerst="10"></div>
+      <p class="small mt">«Profil wächst» hat die meisten Verbindungen, weil das Profil vieles zeigt, was anderswo entsteht: Treffen, Reels, Freunde, Zahlen. Darum kommt es in den Sitzungen erst spät. Zuerst wird entschieden, was es zeigen soll.</p>
+    </div>
+    <div class="col t9-sitzung">
+      <div class="q"><span class="q__n">1</span><div><p class="q__t">Der Grundsatz</p><p class="q__o">Leitidee, Mass der Linie, Belohnung und Stupsen (Teil 1 und 2). Sie legen fest, was überhaupt erlaubt ist. Alles andere wird an ihnen gemessen.</p></div></div>
+      <div class="q"><span class="q__n">2</span><div><p class="q__t">Das Treffen</p><p class="q__o">Zusagen, Plätze, Treffpunkt, Erinnerung, Wer war dabei, Einladen (Teil 3). Der Kern der App. Reel und Profil zeigen später, was hier entsteht.</p></div></div>
+      <div class="q"><span class="q__n">3</span><div><p class="q__t">Der Aufbau</p><p class="q__o">Drei Orte und was daran hängt (Teil 5). Erst wenn klar ist, was ein Treffen ist, lässt sich sagen, wo es in der App wohnt.</p></div></div>
+      <div class="q"><span class="q__n">4</span><div><p class="q__t">Reel und Profil</p><p class="q__o">Kleiner Weg, Aufhänger, Schluss, Wer sieht was, Profil wächst (Teil 4). Danach der erste Test mit Skizzen (Seite <span data-seite-von="testen"></span>).</p></div></div>
+      <div class="q"><span class="q__n">5</span><div><p class="q__t">Aussehen und Haltung</p><p class="q__o">Teil 6 und Teil 7. Die Haltung muss stehen, bevor sich zum ersten Mal Fremde über die App treffen.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" data-k="Wie es weitergeht">
+  <h1>Wie alle Entscheidungen zusammenhängen</h1>
+  <p class="t9-ein">Jeder Punkt ist eine Entscheidung, in der Reihenfolge des Hefts. Jeder Bogen heisst «hängt zusammen mit». Je grösser ein Punkt, desto mehr hängt an ihm; gefüllt sind die, an denen am meisten hängt. Mehr als die Hälfte der Bögen verbindet zwei verschiedene Teile, am dichtesten «Draussen» mit «Video und Profil»: Was am Treffen geschieht, lebt im Reel und im Profil weiter.</p>
+  <div class="t9-bogen mt-auto" data-zusammenhang></div>
+</section>
+
+<!-- =============================== Übersicht =============================== -->
+
 <section class="page" data-k="Alle Entscheidungen" data-uebersicht id="uebersicht"></section>
-<section class="page" data-k="Wie es weitergeht" id="weiter"><h1>Wie es weitergeht</h1><p id="testen">folgt</p></section>
-<section class="page" data-k="Quellen" data-studien-liste id="quellen"><h1>Quellen</h1><p class="lead">Probe.</p><p hidden><span data-studie="lindgaard2006,tuch2012,hekkert2003,kahneman2011,willis2006,treisman1980,cerf2009,zajonc1968,johnson2003,schultz1997,berridge1998,ferster1957,sherman2016,baughan2022,lukoff2021,allcott2020,webb2006,gollwitzer2006,epley2014,white2019,osc2015,maier2022,pernice2016,fitts1954"></span></p></section>
-<section class="page" data-k="Bildnachweis" id="bildnachweis"><h1>Bildnachweis</h1><div data-bildnachweis></div></section>
+
+<!-- =============================== Prüfen mit Menschen =============================== -->
+
+<section class="page" data-k="Prüfen mit Menschen" id="testen">
+  <h1>Bevor gebaut wird: Menschen zusehen, nicht sie fragen</h1>
+  <p class="t9-ein">Jede Zeile «Fühlt» und «Denkt» in diesem Heft ist eine Vermutung. Niemand ausser uns hat die Skizzen gesehen. Das ändert ein Nachmittag: die Skizzen als klickbare Bilder auf ein Telefon, und Menschen zusehen, wie sie damit etwas erledigen.</p>
+  <div class="cols" style="grid-template-columns: 1fr 112mm; gap: 12mm">
+    <div class="col">
+      <h2>Eine Stunde pro Person</h2>
+      <ol class="steps t9-steps">
+        <li><b>Fünf Sekunden.</b> Das erste Reel fünf Sekunden zeigen, dann wegnehmen. «Was war das? Für wen ist es?» Wie jemand das Aussehen nach 50 Millisekunden beurteilt, gleicht schon dem Urteil nach 500<span data-studie="lindgaard2006"></span>. Ob man auch versteht, worum es geht, zeigt erst diese Frage (<span data-nr="aufhaenger"></span>).</li>
+        <li><b>Aufgaben statt Fragen.</b> «Du hast am Samstag frei. Such dir etwas, wo du mitgehen kannst.» «Zeig Nina, was du am Sonntag gemacht hast.» «Lade zu einer Lismi-Runde ein.» «Wer kommt am Samstag mit?» «Jemand stört dich. Sorg dafür, dass er dich nicht mehr sieht.»</li>
+        <li><b>Laut denken, nicht helfen.</b> Die Person sagt, was sie sucht und was sie sieht. Wir schweigen. Hängt sie länger als eine Minute fest, schreiben wir die Stelle auf und gehen zur nächsten Aufgabe.</li>
+        <li><b>Fragen erst am Schluss.</b> «Was hat dich gestört? Was hast du gesucht und nicht gefunden?» Ob jemand am Samstag mitkäme, fragen wir nicht: Zwischen Wollen und Tun bleibt eine Lücke<span data-studie="webb2006"></span>.</li>
+        <li><b>Aufschreiben.</b> Pro Aufgabe: allein geschafft, mit Hilfe, nicht geschafft. Dazu die Stelle, an der jemand zögerte, und seine Worte. In der Übersicht ab Seite <span data-seite-von="uebersicht"></span> bekommt jede betroffene Entscheidung ein Zeichen: hält, ändern oder offen.</li>
+      </ol>
+    </div>
+    <div class="col">
+      <div class="t9-drei">
+        <div><p class="zahl">31 %</p><p>der Bedienungsprobleme findet eine einzelne Person im Schnitt, fünf finden etwa 85 Prozent<span data-studie="nielsen2000"></span>.</p></div>
+        <div><p class="zahl">55 %</p><p>fanden fünf Leute, die zufällig schlecht passten. Andere fünf fanden fast alles<span data-studie="faulkner2003"></span>.</p></div>
+        <div><p class="zahl">3 × 5</p><p>Drei kleine Runden, dazwischen ändern, bringen mehr als eine grosse mit fünfzehn<span data-studie="nielsen2000"></span>.</p></div>
+      </div>
+      <div class="t9-wer">
+        <h2>Wer mitmacht</h2>
+        <p>Zwei Gruppen, die die App verschieden brauchen: wer ein Treffen leitet und wer mitgeht. Bei zwei Gruppen braucht es drei bis vier Leute je Gruppe<span data-studie="nielsen2000"></span>, also sechs bis acht pro Runde.</p>
+        <p>Darunter: jemand, der nur Feed-Apps kennt; jemand über 60; eine Frau, die allein zu Fremden ginge; jemand ohne Bergerfahrung, etwa aus einer Lismi-Runde. Aus Graubünden, und nicht aus unserem Freundeskreis: Freunde sind höflich.</p>
+      </div>
+      <div class="warn mt-auto" style="margin-bottom:0">Bildschirm und Stimme werden nur mit schriftlicher Einwilligung aufgenommen. Rechtlich prüfen, auch wie lange wir die Aufnahmen behalten.</div>
+    </div>
+  </div>
+</section>
+
+<section class="page" data-k="Prüfen mit Menschen">
+  <h1>Drei Arten von Versuch, und welche Frage wohin gehört</h1>
+  <table class="t9-tab">
+    <thead><tr><th>Versuch</th><th>Was er klären kann</th><th>Offene Fragen aus dem Heft</th><th>Aufwand</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Skizzen in der Hand</td><td>Ob man findet und versteht, was gemeint ist.</td><td><ul>
+        <li>Finden Leute, die nur Feed-Apps kennen, «Treffen» und «Ich» ohne Erklärung? (Teil 5)</li>
+        <li>Wird «Später» als stiller Merkzettel verstanden? (Teil 3)</li>
+        <li>Welches der drei Profile zieht Menschen am meisten an? (Teil 4)</li>
+        <li>Erkennen Leute «Angebot» in der Zeile als bezahlt? Schützt «neu hier» die Neuen? (Teil 7)</li></ul></td>
+        <td>Sechs bis acht Leute, je eine Stunde. Drei Runden, dazwischen ändern.</td></tr>
+      <tr><td>2 · Ein echtes Treffen</td><td>Ob es draussen trägt: mit Kälte, Handschuhen und wenig Zeit am Treffpunkt.</td><td><ul>
+        <li>Tippt die Leitung am Treffpunkt «Alle da?», oder vergisst sie es im Trubel? (Teil 3)</li>
+        <li>Hilft «Bin zurück», oder fühlt es sich wie Aufsicht an? (Teil 3)</li>
+        <li>Wie viele sagen Ja, wenn sie auf einem Reel zu sehen sind? (Teil 3)</li>
+        <li>Reicht die Erinnerung am Vorabend, auch für 06:42? Werden Plätze im Auto genutzt? (Teil 3, 7)</li></ul></td>
+        <td>Eine echte Gruppe mit ihrer Leitung, drei Treffen. Das geht noch ohne App: ausgedruckte Bildschirme, die Erinnerung von Hand verschickt.</td></tr>
+      <tr><td>3 · Viele Menschen über Monate</td><td>Was nur Zahlen zeigen.</td><td><ul>
+        <li>Wie viele, die zusagen, kommen wirklich?</li>
+        <li>Wie lange bleibt es in Chur leer, bis genug Leute einladen? (Teil 5)</li>
+        <li>Kommen Leute nach einer Pause öfter zurück als nach dem Löschen? (Teil 7)</li>
+        <li>Trägt sich die App ohne Werbung? (Teil 7)</li></ul></td>
+        <td>Erst nach dem Bau. Hunderte Leute, mindestens eine Saison.</td></tr>
+    </tbody>
+  </table>
+  <div class="t9-boxen mt-auto">
+    <div>
+      <h2>Was wir zählen, und was nie</h2>
+      <p>Gezählt werden Treffen, zu denen jemand wirklich kam, und wie viele danach wieder mitgehen. Nie als Ziel gezählt werden Minuten in der App, Öffnungen am Tag oder Wischbewegungen. Die App ist gut, wenn man sie weglegt und hingeht (<span data-nr="leitidee"></span>, <span data-nr="erfolg"></span>).</p>
+    </div>
+    <div>
+      <h2>Warum wir selbst messen</h2>
+      <p>Von Psychologie-Studien, die nachgemacht wurden, zeigten 97 Prozent im Original ein deutliches Ergebnis, in der Wiederholung nur 36 Prozent, und die Effekte waren im Schnitt halb so gross<span data-studie="osc2015"></span>. Rechnet man ein, dass Fehlschläge seltener veröffentlicht werden, bleibt für die durchschnittliche Wirkung kleiner Stupser kein Beleg<span data-studie="maier2022"></span>. Die Studien in diesem Heft zeigen eine Richtung. Ob sie für inscunter stimmt, zeigt erst der Versuch.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =============================== Quellen =============================== -->
+
+<section class="page" data-k="Quellen" data-studien-liste id="quellen">
+  <h1>Quellen</h1>
+  <p class="t9-ein">Alle Studien und Berichte, auf die das Heft verweist, nach Themen geordnet. «Wie sicher» sagt, wie belastbar ein Befund ist und, wo es zählt, was davon gelesen wurde: die ganze Arbeit, die Zusammenfassung oder nur ein Bericht darüber. Die letzte Spalte nennt die Seiten, auf denen die Studie gebraucht wird.</p>
+</section>
+
+<!-- =============================== Bildnachweis =============================== -->
+
+<section class="page" data-k="Bildnachweis" id="bildnachweis">
+  <h1>Bildnachweis</h1>
+  <p class="t9-ein">Alle Fotos stammen von Wikimedia Commons und stehen unter freien Lizenzen. Sie sind Beispiele für die Skizzen und zeigen nicht die Orte, die im Text genannt werden.</p>
+  <div data-bildnachweis></div>
+</section>
+
+<!-- =============================== Ende =============================== -->
+
+<section class="page page--night end page--nonum">
+  <div class="t9-ende-mark"><span data-mark="84" data-neg></span><span data-wordmark="30" data-neg></span></div>
+  <p>UX-HANDBUCH · FASSUNG 1 · DEZEMBER 2026</p>
+</section>

@@ -450,7 +450,7 @@ async function mount() {
 
   // Übersicht aller Entscheidungen: so viele Seiten, wie es braucht.
   const ueb = document.querySelector('[data-uebersicht]');
-  const rowsPerPage = 15; const uebPages = [];
+  const rowsPerPage = 14; const uebPages = [];
   if (ueb) {
     const n = Math.max(1, Math.ceil(entscheide.length / rowsPerPage));
     for (let i = 0; i < n; i++) {
@@ -484,7 +484,7 @@ async function mount() {
     p.insertAdjacentHTML('beforeend', e.haengt.map((id) => {
       const x = entscheide.find((y) => y.id === id);
       if (!x) { haengtFehler.push(`${e.id} → ${id}`); return `<span class="st--fehlt">?${id}</span>`; }
-      return `<span><i>${x.nr}</i>${x.kurz || x.id}, Seite ${x.seite}</span>`;
+      return `<span><i>${x.nr}</i>${x.kurz || x.id}, S. ${x.seite}</span>`;
     }).join(''));
   });
   window.__entscheide = entscheide.map((e) => ({ nr: e.nr, id: e.id, kurz: e.kurz, seite: e.seite, haengt: e.haengt, teil: (e.el.closest('.page') || {}).dataset ? e.el.closest('.page').dataset.k : '' }));
@@ -509,9 +509,9 @@ async function mount() {
     const maxGrad = Math.max(1, ...entscheide.map((e) => e.grad));
     const boegen = kanten.map(([a, b]) => { const w = b.x - a.x; const h = Math.min(228, 26 + Math.sqrt(w) * 9.2); return `<path d="M${f1(a.x)} ${base}C${f1(a.x + w * 0.18)} ${f1(base - h * 1.3)} ${f1(b.x - w * 0.18)} ${f1(base - h * 1.3)} ${f1(b.x)} ${base}" fill="none" stroke="${INK}" stroke-width="0.9" opacity="0.34"/>`; }).join('');
     const punkte = entscheide.map((e) => { const r = 2.6 + 4.6 * (e.grad / maxGrad); return `<circle cx="${f1(e.x)}" cy="${base}" r="${f1(r)}" fill="${e.grad >= maxGrad * 0.6 ? INK : '#fff'}" stroke="${INK}" stroke-width="1"/>`
-      + `<text transform="translate(${f1(e.x - 2)} ${base + 14}) rotate(58)" font-size="8.6" fill="${INK}" font-weight="${e.grad >= maxGrad * 0.6 ? 650 : 400}"><tspan fill="${INK3}" font-weight="650">${e.nr}</tspan> ${esc(e.kurz || e.id)}</text>`; }).join('');
-    const kopf = gruppen.map((g) => `<path d="M${f1(g.a - 4)} 366H${f1(g.b + 4)}" stroke="${INK}" stroke-width="1"/>` + caps((g.a + g.b) / 2, 382, (g.teil.split(' · ')[1] || g.teil).toUpperCase(), { anchor: 'middle', fill: INK3, size: 8.4, ls: 0.9 })).join('');
-    zb.innerHTML = svg(W, 392, `<path d="M${x0 - 14} ${base}H${x1 + 14}" stroke="${HAIR}" stroke-width="1"/>` + boegen + punkte + kopf);
+      + `<text transform="translate(${f1(e.x - 2)} ${base + 13}) rotate(72)" font-size="7.6" fill="${INK}" font-weight="${e.grad >= maxGrad * 0.6 ? 650 : 400}"><tspan fill="${INK3}" font-weight="650">${e.nr}</tspan> ${esc(e.kurz || e.id)}</text>`; }).join('');
+    let rechts = -1e9; const kopf = gruppen.map((g) => { const name = (g.teil.split(' · ')[1] || g.teil).toUpperCase(); const m = (g.a + g.b) / 2; const w = name.length * 6.6; const tief = m - w / 2 < rechts + 8; if (!tief) rechts = m + w / 2; return `<path d="M${f1(g.a - 4)} 366H${f1(g.b + 4)}" stroke="${INK}" stroke-width="1"/>` + caps(m, tief ? 396 : 382, name, { anchor: 'middle', fill: INK3, size: 8.4, ls: 0.9 }); }).join('');
+    zb.innerHTML = svg(W, 404, `<path d="M${x0 - 14} ${base}H${x1 + 14}" stroke="${HAIR}" stroke-width="1"/>` + boegen + punkte + kopf);
   }
   // Was zuerst entschieden werden muss: die Entscheidungen, an denen am meisten hängt.
   const zu = document.querySelector('[data-zuerst]');
