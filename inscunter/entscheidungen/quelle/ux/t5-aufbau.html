@@ -1,0 +1,517 @@
+<style>
+.t5-fest { flex: none; }
+.t5-stapel .weg { margin-bottom: 2.2mm; }
+.t5-stapel .weg:last-child { margin-bottom: 0; }
+.t5-stapel .weg h2 { font-size: 10pt; margin-bottom: 0.8mm; }
+.t5-stapel .weg p { margin-bottom: 1.1mm; }
+.t5-stapel .weg p:last-child { margin-bottom: 0; }
+.t5-stapel .small, .t5-stapel .warn, .t5-stapel .note { margin: 2.2mm 0 0; }
+.t5-karte { display: grid; grid-template-columns: repeat(3, 1fr) 1.05fr; gap: 0 7mm; flex: none; }
+.t5-karte .phone { width: 38mm; flex: none; margin: 0 0 2.4mm; }
+.t5-karte h2 { font-size: 11pt; margin: 0 0 1.4mm; }
+.t5-karte dl { margin: 0; font-size: 7.9pt; line-height: 1.4; color: var(--ink-2); }
+.t5-karte dt { font-size: 6.2pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin: 1.6mm 0 0.4mm; }
+.t5-karte dt.rot { color: var(--red-text); }
+.t5-karte dd { margin: 0; }
+.t5-nie h2 { font-size: 11pt; margin: 0 0 2mm; }
+.t5-nie ul { margin: 0; padding: 0; list-style: none; font-size: 8pt; line-height: 1.42; color: var(--ink-2); }
+.t5-nie li { border-top: 0.35pt solid var(--line); padding: 1.5mm 0; }
+.t5-nie li b { color: var(--ink); font-weight: 650; }
+.t5-pfade { font-size: 7.9pt; }
+.t5-pfade td { padding-top: 1.3mm; padding-bottom: 1.3mm; }
+.t5-wege4 .phone { width: 26mm; margin: 1.6mm 0 1.4mm; }
+.t5-wege4 .weg h2 { font-size: 10pt; margin-bottom: 0.6mm; }
+.t5-wege4 .weg p { font-size: 8pt; line-height: 1.4; margin-bottom: 1mm; }
+.t5-wege3 .weg h2 { font-size: 10pt; margin-bottom: 0.6mm; }
+.t5-wege3 .weg p { font-size: 8pt; line-height: 1.4; margin-bottom: 1mm; }
+.t5-wege3 .phones { gap: 4mm; margin: 1.6mm 0 1.4mm; }
+.t5-wege3 .phone { margin: 0; width: 28mm; flex-basis: 28mm; }
+.t5-liste td, .t5-liste th { font-size: 7.7pt; line-height: 1.38; }
+.t5-liste td { padding-top: 1.25mm; padding-bottom: 1.25mm; }
+.t5-liste td:first-child { width: 52mm; }
+.t5-liste td:nth-child(2) { width: 104mm; color: var(--ink); }
+.t5-liste td:nth-child(3) { color: var(--ink-2); }
+.t5-liste tr.t5-gruppe td { font-size: 7.6pt; font-weight: 650; color: var(--ink); padding: 2.6mm 0 1mm; border-bottom: 0.8pt solid var(--ink); }
+.t5-liste tr.t5-gruppe td i { font-style: normal; font-weight: 500; color: var(--ink-3); margin-left: 2mm; }
+.t5-fluss { display: grid; grid-template-columns: repeat(5, 34mm); gap: 0 4mm; }
+.t5-fluss .phone { width: 34mm; margin: 0; }
+.t5-fluss figcaption b i { font-style: normal; color: var(--red-text); margin-right: 1.2mm; }
+.t5-vor td, .t5-vor th { font-size: 7.8pt; line-height: 1.38; }
+.t5-vor td { padding-top: 1.4mm; padding-bottom: 1.4mm; }
+.t5-vor td:first-child { width: 30mm; font-weight: 650; }
+.t5-vor td:nth-child(2) { width: 44mm; color: var(--ink-2); }
+.t5-vor td:nth-child(3) { color: var(--ink); }
+.t5-summe { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm 7mm; align-content: start; }
+.t5-summe > div { border-top: 0.35pt solid var(--line); padding-top: 1.6mm; min-width: 0; }
+.t5-summe p { margin: 0; font-size: 9.4pt; line-height: 1.4; color: var(--ink-2); }
+.t5-summe .t5-summe__n { font-size: 6.4pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red-text); margin-bottom: 0.8mm; }
+.t5-offen { border-top: 1.2pt solid var(--ink); padding-top: 2.6mm; }
+.t5-offen h2 { font-size: 10.5pt; margin: 0 0 2mm; }
+.t5-offen ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6mm 7mm; margin: 0; padding-left: 4mm; font-size: 8pt; line-height: 1.4; color: var(--ink-2); }
+</style>
+
+<section class="page page--ground teil" data-teil="Teil 5 · Aufbau und Wege">
+  <p class="eyebrow">Teil 5</p>
+  <h1>Aufbau und Wege</h1>
+  <p class="lead">Wo etwas liegt, wie man hinkommt und wann sich die App von selbst meldet. Du hast geschrieben, sie sei «fast ein wenig zu kompliziert zum Navigieren». Darum steht hier zuerst die ganze App auf einer Seite.</p>
+  <div class="teil__bild" data-teilbild="5"></div>
+</section>
+
+<!-- =============================== Die ganze App =============================== -->
+
+<section class="page" data-k="Die ganze App" id="app-karte">
+  <h1>Die ganze App auf einer Seite: drei Orte</h1>
+  <div class="t5-karte">
+    <div>
+      <figure class="phone" data-screen="T4A_s1"></figure>
+      <h2>Entdecken</h2>
+      <dl>
+        <dt>Hier liegt</dt><dd>Reels aus deiner Gegend und deinen Gruppen, höchstens sieben am Tag (<span data-nr="reel-ende"></span>).</dd>
+        <dt class="rot">Der eine Schritt</dt><dd>«Ich komm mit» am Schluss eines Reels.</dd>
+        <dt>Von hier</dt><dd>Zur Seite durchs Reel, in die andere Richtung ins Profil, nach oben zum nächsten Reel (<span data-nr="reel-kreuz"></span>).</dd>
+      </dl>
+    </div>
+    <div>
+      <figure class="phone" data-screen="T5_treffen"></figure>
+      <h2>Treffen</h2>
+      <dl>
+        <dt>Hier liegt</dt><dd>Dein nächstes Treffen mit dem Berg. Darunter, was in deiner Gegend offen ist, Tag für Tag. Das Gespräch jeder Runde.</dd>
+        <dt class="rot">Der eine Schritt</dt><dd>«Selbst einladen», wenn nichts passt.</dd>
+        <dt>Von hier</dt><dd>In ein Treffen, von dort zu allen, die kommen.</dd>
+      </dl>
+    </div>
+    <div>
+      <figure class="phone" data-screen="PR_ich"></figure>
+      <h2>Ich</h2>
+      <dl>
+        <dt>Hier liegt</dt><dd>Dein Profil mit der Landschaft, deine nächsten Abenteuer, Freunde, Gespräche zu zweit, Einstellungen.</dd>
+        <dt class="rot">Der eine Schritt</dt><dd>«Zeig, wie es war», wenn ein Treffen vorbei ist.</dd>
+        <dt>Von hier</dt><dd>Zu Freunden und ihren Profilen.</dd>
+      </dl>
+    </div>
+    <div class="t5-nie">
+      <h2>Was es mit Absicht nicht gibt</h2>
+      <ul>
+        <li><b>Kein Plus in der Leiste.</b> Man fängt dort an, wo es hingehört (<span data-nr="erstellen-ort"></span>).</li>
+        <li><b>Keine Glocke, kein Postfach.</b> Was geschieht, steht beim Treffen.</li>
+        <li><b>Kein Zähler,</b> weder in der App noch am App-Zeichen.</li>
+        <li><b>Kein Menü hinter drei Strichen.</b> Was es gibt, steht unten oder in einem der drei Orte.</li>
+        <li><b>Keine Suche als eigener Ort.</b> Gesucht wird unter «Treffen».</li>
+      </ul>
+      <table class="t5-pfade" style="margin-top:3mm">
+        <thead><tr><th>Du willst</th><th>Schritte</th></tr></thead>
+        <tbody>
+          <tr><td>Bei einem Reel mitkommen</td><td>Zur Seite bis zum Schluss, ein Tipp</td></tr>
+          <tr><td>Wissen, wann es morgen losgeht</td><td>Öffnen. Es steht da (<span data-nr="start"></span>)</td></tr>
+          <tr><td>Sehen, wer am Samstag kommt</td><td>«Treffen», ein Tipp aufs Treffen</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Drei Wörter unten. Eines ist fett.</div>
+    <div><b>Fühlt</b>Übersicht. Hier kann man sich nicht verlaufen.</div>
+    <div><b>Denkt</b>«Hier die Reels, hier meine Treffen, hier ich.»</div>
+    <div><b>Tut</b>Findet den Samstag mit einem Tipp, ohne zu suchen.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Versteckte Navigation wurde am Telefon in 57 Prozent der Fälle benutzt, die sichtbare in 86 Prozent. Mit versteckter fanden Leute über 20 Prozent weniger Inhalte<span data-studie="pernice2016"></span>. Was es gibt, steht darum sichtbar da, und es ist wenig.</div>
+  </div>
+</section>
+
+<section class="page" data-k="Die ganze App">
+  <h1>Unten drei Orte, jeder mit Wort</h1>
+  <div class="wege wege--4 t5-wege4 t5-fest">
+    <div class="weg">
+      <p class="weg__b">Weg A</p><h2>Fünf Zeichen, in der Mitte ein Plus</h2>
+      <figure class="phone" data-screen="T5_navA"></figure>
+      <p>Das Muster der üblichen Feed-Apps, grau und ohne Namen.</p>
+      <p class="loest"><b>Löst aus:</b> Man kennt es sofort, und man sieht sofort, woher es kommt. Was die Zeichen heissen, muss man erraten.</p>
+    </div>
+    <div class="weg weg--empf">
+      <p class="weg__b">Weg B · Empfehlung</p><h2>Drei Orte, jeder mit Wort</h2>
+      <figure class="phone" data-screen="T5_navB"></figure>
+      <p>Entdecken, Treffen, Ich. Der aktive Ort ist fett, bei Entdecken steht daneben «3 von 7».</p>
+      <p class="loest"><b>Löst aus:</b> Nichts zu erraten. Wer neu ist, liest es einmal und weiss es.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg C</p><h2>Die Linie als Leiste</h2>
+      <figure class="phone" data-screen="T5_navC"></figure>
+      <p>Unsere frühere Idee: links hinter dir, in der Mitte jetzt, rechts vor dir.</p>
+      <p class="loest"><b>Löst aus:</b> Schön, und genau das, was du «fast zu viel» genannt hast.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg D</p><h2>Ein Knopf, alles dahinter</h2>
+      <figure class="phone" data-screen="T5_navD"></figure>
+      <p>Ruhig wie nichts sonst. Ein Tipp öffnet alles.</p>
+      <p class="loest"><b>Löst aus:</b> Was man nicht sieht, benutzt man seltener. Jeder Wechsel kostet einen Tipp mehr.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Entdecken», «Treffen», «Ich».</div>
+    <div><b>Fühlt</b>«Ich weiss, wo ich bin.»</div>
+    <div><b>Denkt</b>«Bei Treffen steht mein Samstag.»</div>
+    <div><b>Tut</b>Tippt auf «Treffen», ohne zu suchen.</div>
+    <div class="wirkung__m"><b>Dahinter</b>In der ersten Sitzung waren Zeichen mit Wort am besten, Zeichen allein schlechter. Mit Übung schloss sich die Lücke<span data-studie="wiedenbeck1999"></span>. Nur wenige Zeichen versteht fast jeder, etwa Haus und Lupe<span data-studie="harley2014"></span>. Wer neu ist, hat diese Übung noch nicht.</div>
+  </div>
+  <div class="entscheid" data-id="orte" data-kurz="Drei Orte" data-ziel="Dass niemand suchen muss: Jeder Ort hat ein Wort, und es sind so wenige, dass man sie nach einem Tag kennt." data-studien="wiedenbeck1999,pernice2016,budiu2015" data-haengt="neu-gewohnt,linie-mass,reel-kreuz,erstellen-ort,start" data-frage="Wie kommt man von einem Teil der App zum anderen?" data-wege="A Fünf Zeichen, in der Mitte ein Plus · B Drei Orte, jeder mit Wort · C Die Linie als Leiste · D Ein Knopf, alles dahinter" data-empf="B. Entdecken, Treffen, Ich.">Drei, weil die App drei Dinge tut: zeigen, was draussen war, verabreden, was kommt, und dich zeigen. Eine feste Leiste ist am leichtesten zu finden, taugt aber nur für wenige Punkte<span data-studie="budiu2015"></span>; drei lassen grosse Flächen für kalte Finger (<span data-nr="draussen-lesbar"></span>). Dagegen spricht: Wörter brauchen Platz, auch auf Französisch oder Romanisch. Annahme: Drei passen dann noch.</div>
+</section>
+
+<section class="page" data-k="Die ganze App">
+  <h1>Wo die App aufgeht</h1>
+  <div class="cols t5-fest" style="grid-template-columns: 80mm 1fr; gap: 10mm">
+    <div class="phones" style="gap:6mm">
+      <figure class="phone phone--s" style="width:37mm; flex-basis:37mm" data-screen="T4A_s1"><figcaption><b>An gewöhnlichen Tagen</b>Entdecken, das erste Reel.</figcaption></figure>
+      <figure class="phone phone--s" style="width:37mm; flex-basis:37mm" data-screen="T5_morgen"><figcaption><b>Freitagabend, Weg B</b>Morgen ist Skitour.</figcaption></figure>
+    </div>
+    <div class="col t5-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Immer bei «Entdecken»</h2>
+        <p>Wie bei den üblichen Feed-Apps: zuerst der Strom.</p>
+        <p class="loest"><b>Löst aus:</b> Wer wegen Samstag aufmacht, landet bei den Reels und bleibt dort hängen.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · Empfohlen</p><h2>Bei «Treffen», wenn eines naht, sonst bei «Entdecken»</h2>
+        <p>Ab dem Vortag eines Treffens, zu dem du zugesagt hast, geht die App bei «Treffen» auf, das Treffen über den ganzen Bildschirm. Sonst bei «Entdecken».</p>
+        <p class="loest"><b>Löst aus:</b> Man findet sofort, weswegen man gekommen ist, und kann wieder gehen.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Immer bei «Treffen»</h2>
+        <p>Die App ist zuerst ein Kalender.</p>
+        <p class="loest"><b>Löst aus:</b> Ruhig und klar. Aber wer neu ist, sieht eine leere Liste statt dem, was staunen lässt.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Morgen. SA 06:42.» Den Berg, wer kommt, Ladinas Satz.</div>
+    <div><b>Fühlt</b>Vorfreude.</div>
+    <div><b>Denkt</b>«Bus um 06:18. Gut.»</div>
+    <div><b>Tut</b>Schliesst die App wieder.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Kurze, gewohnheitsmässige Blicke aufs Telefon ziehen oft weitere Nutzung nach sich<span data-studie="oulasvirta2012"></span>. Bereut wurden vor allem Feeds, die man aus Gewohnheit nachschaut<span data-studie="cho2021"></span>.</div>
+  </div>
+  <p class="schleife"><i>Die Schleife</i><b>Auslöser</b>Der Gedanke an Samstag. <b>Erwartung</b>«Gilt es noch?» <b>Belohnung</b>Es steht alles da, auch Ladinas Satz. <b>Vorhersehbar</b>Ja. <b>Ende</b>Ja, nach einem Blick (Dopamin-Regel 1).</p>
+  <div class="entscheid" data-id="start" data-kurz="Öffnen" data-ziel="Dass die App dort aufgeht, wo man gerade hinwill: beim Treffen, wenn eines naht, sonst bei dem, was neu ist." data-studien="oulasvirta2012,cho2021,lyngs2020" data-haengt="orte,naechstes-treffen,erinnerung,reel-ende,dopamin-haltung" data-frage="Wo geht die App auf?" data-wege="A Immer bei «Entdecken» · B Bei «Treffen», wenn eines naht · C Immer bei «Treffen»" data-empf="B. «Naht» heisst: ab dem Vortag.">So zeigt der erste Blick auf das, was draussen wartet. Ganz ohne Strom geht es nicht: Ohne Newsfeed wurde 73 Prozent weniger gescrollt, doch manche bekamen Angst, etwas zu verpassen<span data-studie="lyngs2020"></span>. «Entdecken» bleibt einen Tipp entfernt. Dagegen spricht: Wechselt der Ort, kann das verwirren. Unten steht darum immer fett, wo man ist.</div>
+</section>
+
+<!-- =============================== Finden und anfangen =============================== -->
+
+<section class="page" data-k="Finden und anfangen">
+  <h1>Ein Treffen finden: erst wann, dann was</h1>
+  <div class="cols t5-fest" style="grid-template-columns: 118mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:4mm">
+      <figure class="phone phone--xs" data-screen="T5_findA"><figcaption><b>A · Suchen und filtern</b>Als Schema.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T5_findB"><figcaption><b>B · Auf der Karte</b>Als Schema.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T5_tage"><figcaption><b>C · Nach Tagen</b>Ein Tipp auf «FR».</figcaption></figure>
+    </div>
+    <div class="col t5-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Suchen und filtern</h2>
+        <p class="loest"><b>Löst aus:</b> Wer weiss, was er will, findet es. Wer noch nicht weiss, worauf er Lust hat, steht vor Filtern.</p></div>
+      <div class="weg"><p class="weg__b">Weg B</p><h2>Auf der Karte</h2>
+        <p class="loest"><b>Löst aus:</b> Man sieht, was nah ist. Aber am Telefon verdecken sich die Nadeln, und die wichtigste Frage fehlt: wann. Eine Karte gibt es im einzelnen Treffen, für den Treffpunkt (<span data-nr="treffpunkt"></span>).</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg C · Empfohlen</p><h2>Nach Tagen</h2>
+        <p>Erst ein Tag, dann, was es an diesem Tag gibt. Gesucht wird mit einem Wort oben rechts, Filter gibt es keine.</p>
+        <p class="loest"><b>Löst aus:</b> «Am Freitag habe ich Zeit.» Die Frage, die man sich wirklich stellt.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Freitag», drei Treffen. «Mehr gibt es am Freitag nicht.»</div>
+    <div><b>Fühlt</b>Überblick, kein Zuviel.</div>
+    <div><b>Denkt</b>«Spielabend bei Mirjam. Warum nicht.»</div>
+    <div><b>Tut</b>Tippt hinein.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Wie lange man in echten Oberflächen sucht, bestimmt das Suchen mit den Augen, nicht die Zahl der Möglichkeiten an sich<span data-studie="liu2020"></span>. Eine kurze Liste für einen Tag liest man mit einem Blick. Zu viel Auswahl schadet vor allem, wenn die eigene Vorliebe noch unklar ist<span data-studie="chernev2015"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="finden" data-kurz="Finden" data-ziel="Dass man ein Treffen über die Frage findet, die man sich stellt: Wann habe ich Zeit?" data-studien="liu2020,chernev2015,guess2023" data-haengt="orte,spontan,draussen-heisst,treffpunkt,profil-stufen" data-frage="Wie findet man ein offenes Treffen?" data-wege="A Suchen und filtern · B Auf der Karte · C Nach Tagen" data-empf="C, dazu Suchen mit einem Wort.">Geordnet wird nach Zeit und Nähe, die eigenen Gruppen zuerst. Nicht nach Zusagen und nicht nach dem Licht im Profil: Wie bekannt jemand ist, ändert nicht, wie oft sein Treffen gezeigt wird. Mit einem rein zeitlich geordneten Feed verbrachten Leute deutlich weniger Zeit auf Facebook und Instagram<span data-studie="guess2023"></span>. Hier ist das kein Verlust, sondern der Zweck. Weiter weg steht am Ende, mit der Reisezeit. Rechtlich prüfen: was «in deiner Gegend» über den Wohnort verrät.</div>
+</section>
+
+<section class="page" data-k="Finden und anfangen">
+  <h1>Anfangen dort, wo es hingehört</h1>
+  <div class="wege t5-wege3 t5-fest" style="grid-template-columns: 1fr 1.55fr 1fr">
+    <div class="weg">
+      <p class="weg__b">Weg A</p><h2>Ein Plus in der Mitte der Leiste</h2>
+      <div class="phones"><figure class="phone phone--xs" data-screen="T5_plusA"></figure></div>
+      <p>Ein Knopf für alles, was man macht. Als Schema.</p>
+      <p class="loest"><b>Löst aus:</b> Die Mitte der App wird das Hochladen. Zeigen wird wichtiger als Hingehen.</p>
+    </div>
+    <div class="weg weg--empf">
+      <p class="weg__b">Weg B · Empfehlung</p><h2>Dort, wo man gerade daran denkt</h2>
+      <div class="phones">
+        <figure class="phone phone--xs" data-screen="T5_treffen"><figcaption>«Selbst einladen» unter «Treffen»</figcaption></figure>
+        <figure class="phone phone--xs" data-screen="T3B_zeigen"><figcaption>«Zeig, wie es war» am Tag danach</figcaption></figure>
+      </div>
+      <p>Einladen steht dort, wo man Treffen sucht. Zeigen kommt am Tag nach einem Treffen von selbst und liegt sonst unter «Ich».</p>
+      <p class="loest"><b>Löst aus:</b> Beim Planen plant man, nach dem Tag zeigt man.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg C</p><h2>Ein schwebender Knopf</h2>
+      <div class="phones"><figure class="phone phone--xs" data-screen="T5_floatC"></figure></div>
+      <p>Ein runder Knopf über jedem Bildschirm. Als Schema.</p>
+      <p class="loest"><b>Löst aus:</b> Immer erreichbar, immer im Weg. Er deckt zu, was darunter liegt.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Am Freitag ist nichts, darunter «Selbst einladen».</div>
+    <div><b>Fühlt</b>«Wenn nichts passt, mach ich es.»</div>
+    <div><b>Denkt</b>«Dann lade ich zum Jassen ein.»</div>
+    <div><b>Tut</b>Tippt und beantwortet vier Fragen (<span data-nr="einladen"></span>).</div>
+    <div class="wirkung__m"><b>Dahinter</b>Wer an echten Treffen teilnahm, machte danach in der ganzen Gemeinschaft mehr mit<span data-studie="sessions2010"></span>. Darum steht Einladen dort, wo man Treffen sucht. Dass ein Plus in der Mitte Zeigen wichtiger macht als Hingehen, ist eine Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="erstellen-ort" data-kurz="Erstellen" data-ziel="Dass Einladen und Zeigen dort beginnen, wo man gerade daran denkt, und die Mitte der App das Treffen bleibt." data-studien="sessions2010,wiedenbeck1999" data-haengt="orte,einladen,zeigen,erste-einladung,aufhaenger" data-frage="Wo fängt man etwas Neues an?" data-wege="A Ein Plus in der Mitte der Leiste · B Dort, wo man gerade daran denkt · C Ein schwebender Knopf" data-empf="B.">Eine Einladung beginnt unter «Treffen», ein Reel nach dem Treffen (<span data-nr="zeigen"></span>) oder unter «Ich». Ein Plus ohne Wort wäre ein Zeichen zum Erraten (<span data-nr="orte"></span>). Dagegen spricht: Wer gewohnt ist, unten in der Mitte hochzuladen, sucht zuerst dort. Annahme: Wörter führen ihn nach einem Blick weiter.</div>
+</section>
+
+<!-- =============================== Wann sich die App meldet =============================== -->
+
+<section class="page" data-k="Wann sich die App meldet">
+  <h1>Mitteilungen: Menschen und Termine sofort, alles andere einmal am Tag</h1>
+  <div class="cols t5-fest" style="grid-template-columns: 116mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:5mm">
+      <figure class="phone phone--xs" data-screen="T5_koeder"><figcaption><b>Weg A · so nie</b>Lockrufe und ein Zähler. Als Schema.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T5_plan"><figcaption><b>Weg B · sofort</b>Ein Termin, mit allem drin.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T5_abend"><figcaption><b>Weg B · einmal am Tag</b>Was nicht eilt, gebündelt.</figcaption></figure>
+    </div>
+    <div class="col t5-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Wie üblich</h2>
+        <p>Jede Regung meldet sich sofort, am App-Zeichen steht ein Zähler.</p>
+        <p class="loest"><b>Löst aus:</b> Ein Griff zum Telefon, dann noch einer.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · Empfohlen</p><h2>Drei Stufen</h2>
+        <p>Sofort nur, was ein Mensch dir schreibt, und Termine, die dich betreffen. Einmal am Tag das Übrige. Nie: Lockrufe.</p>
+        <p class="loest"><b>Löst aus:</b> Wenn inscunter vibriert, ist es wichtig. Das lernt man schnell.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Nur Termine</h2>
+        <p>Die Erinnerung am Vorabend und Änderungen, sonst nichts.</p>
+        <p class="loest"><b>Löst aus:</b> Ganz still. Aber wer nicht nachschaut, erfährt nicht, dass Nina auch kommt.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Freitag, 19 Uhr: «Morgen 06:42, Talstation Brambrüesch.»</div>
+    <div><b>Fühlt</b>Bescheid wissen, ohne aufzumachen.</div>
+    <div><b>Denkt</b>«Bus 1 um 06:18.»</div>
+    <div><b>Tut</b>Stellt den Wecker. Öffnet die App nicht.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Wer Mitteilungen gebündelt dreimal am Tag bekam, fühlte sich aufmerksamer, weniger gestresst und besser gelaunt. Ganz ohne: kaum Vorteile, mehr Unruhe<span data-studie="fitz2019"></span>. Schon der Ton einer Mitteilung verschlechterte die Aufmerksamkeit deutlich<span data-studie="stothart2015"></span>.</div>
+  </div>
+  <p class="schleife"><i>Die Schleife</i><b>Auslöser</b>Das Telefon vibriert. <b>Erwartung</b>«Ein Mensch oder ein Termin.» <b>Belohnung</b>Die Auskunft selbst. <b>Vorhersehbar</b>Ja. <b>Ende</b>Ja, ohne die App (Dopamin-Regel 5).</p>
+  <div class="entscheid" data-id="mitteilungen" data-kurz="Mitteilungen" data-ziel="Dass jede Mitteilung einen Grund hat, den man beim Lesen versteht, und kein Anlass zum Nachschauen ist." data-studien="fitz2019,shirazi2014,dekker2024" data-haengt="erinnerung,unterwegs,chat,reel-rueckmeldung,dopamin-haltung" data-frage="Wann meldet sich die App von selbst?" data-wege="A Wie üblich, sofort und mit Zähler · B Drei Stufen · C Nur Termine" data-empf="B. Sofort: Menschen und Termine. Einmal am Tag: der Rest. Nie: Lockrufe.">Wichtig sind Leuten Nachrichten von Menschen und Hinweise auf Termine, vieles andere gilt als unwichtig<span data-studie="shirazi2014"></span>. Ganz still hilft nicht: Ohne Mitteilungen blieb die Bildschirmzeit gleich, die Angst, etwas zu verpassen, stieg<span data-studie="dekker2024"></span>. Jede Mitteilung ist ein ganzer Satz. Die Zeit des Bündels wählt man selbst. Die Liste steht auf der nächsten Seite.</div>
+</section>
+
+<section class="page" data-k="Wann sich die App meldet" id="mitteilungen-liste">
+  <h1>Jede Mitteilung, die es gibt</h1>
+  <table class="t5-liste">
+    <thead><tr><th>Wann</th><th>Was auf dem Sperrbildschirm steht</th><th>Warum so</th></tr></thead>
+    <tbody>
+      <tr class="t5-gruppe"><td colspan="3">Sofort<i>Ein Mensch oder ein Termin, der dich betrifft</i></td></tr>
+      <tr><td>Jemand schreibt dir, in der Runde oder zu zweit</td><td>«Luca: Fahre ab Domat/Ems, 06:15 beim Bahnhof.»</td><td>Ein Mensch wartet vielleicht. Während eines Treffens wartet es bis zum Rückweg (<span data-nr="unterwegs"></span>).</td></tr>
+      <tr><td>Dein Treffen ändert sich oder fällt aus</td><td>«Ladina verschiebt: neu Sa 12. Dez, 06:42. Dein Platz bleibt.»</td><td>Es betrifft deinen Tag (<span data-nr="ausfall"></span>).</td></tr>
+      <tr><td>Vorabend, 19 Uhr</td><td>«Morgen 06:42, Talstation Brambrüesch. Bus 1 ab Bahnhof 06:18. Ladina: Schnee trägt.»</td><td><span data-nr="erinnerung"></span>. «Jetzt los» zur Abfahrt nur zum Einschalten.</td></tr>
+      <tr><td>Du leitest, jemand sagt kurzfristig ab</td><td>«Andri kann morgen nicht. Ihr seid zu viert.»</td><td>Wer leitet, muss es wissen, bevor alle am Treffpunkt stehen.</td></tr>
+      <tr class="t5-gruppe"><td colspan="3">Einmal am Tag, gebündelt<i>Zur Zeit, die du wählst. Vorschlag 18:30. Nur wenn es etwas gibt</i></td></tr>
+      <tr><td>Neue Zusagen bei deinem Treffen</td><td>«Nina und Andri kommen am Samstag auch mit.»</td><td>Schön zu wissen, eilt nicht. Keine Mitteilung für jeden neuen Punkt (<span data-nr="erinnerung"></span>).</td></tr>
+      <tr><td>Jemand möchte dich auf einem Reel zeigen</td><td>«Luca fragt, ob du auf seinem Reel zu sehen sein willst.»</td><td>Schweigen heisst: Es bleibt bei der Runde (<span data-nr="zeigen"></span>).</td></tr>
+      <tr><td>Dein Reel hat jemanden nach draussen gebracht</td><td>«Dein Spielabend brachte zwei nach draussen.»</td><td>Bild und Namen statt Zahlen (<span data-nr="reel-rueckmeldung"></span>).</td></tr>
+      <tr><td>Ihr habt beide «Gern wieder» gesagt</td><td>«Nina und du: gern wieder. Ihr seht jetzt eure nächsten Abenteuer.»</td><td>Nur wenn es gegenseitig ist (<span data-nr="freunde-werden"></span>).</td></tr>
+      <tr><td>Die Runde lädt wieder ein</td><td>«Ladina lädt wieder ein: Sa 12. Dez, gleiche Zeit.»</td><td><span data-nr="nochmal"></span>.</td></tr>
+      <tr class="t5-gruppe"><td colspan="3">Nie<i>Auch nicht als Einstellung zum Einschalten</i></td></tr>
+      <tr><td>Jemand folgt dir</td><td>Keine Mitteilung, auch keine Zahl.</td><td>Follower bauen nur den Himmel (<span data-nr="folgen-freunde"></span>).</td></tr>
+      <tr><td>Neues zum Anschauen</td><td>Kein «12 neue Reels», kein «Schau mal wieder rein», kein «Du warst 3 Tage nicht da».</td><td>Das wären Köder (Dopamin-Regel 5).</td></tr>
+      <tr><td>Wer was tut</td><td>Nicht, wer dein Profil angeschaut hat, nicht, wer gerade aktiv ist.</td><td>Wer schaut, soll unbeobachtet schauen.</td></tr>
+      <tr><td>Am App-Zeichen</td><td>Kein Zähler.</td><td>Ein Zähler ist eine Mitteilung, die nie aufhört.</td></tr>
+    </tbody>
+  </table>
+  <p class="note mt-auto">In einer Woche mit einem Treffen sind das etwa fünf Mitteilungen, dazu, was Menschen schreiben. Das ist ein Entwurf, keine Messung. Was mit Werbung und Angeboten ist, steht in Teil 7.</p>
+</section>
+
+<section class="page" data-k="Wann sich die App meldet">
+  <h1>Das Gespräch gehört zum Treffen</h1>
+  <div class="cols t5-fest" style="grid-template-columns: 112mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:4mm">
+      <figure class="phone phone--xs" data-screen="T5_chatStd"><figcaption><b>A · Eigener Ort</b>Als Schema.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T5_chat"><figcaption><b>B · Am Treffen</b>Die Runde schreibt.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T5_chatC"><figcaption><b>C · Nur die Leitung</b>Die anderen lesen.</figcaption></figure>
+    </div>
+    <div class="col t5-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Ein eigener Ort für alle Gespräche</h2>
+        <p class="loest"><b>Löst aus:</b> Ein zweites Postfach. Man schaut nach, ob jemand geschrieben hat, und die Zahl daneben zieht.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · Empfohlen</p><h2>Das Gespräch hängt am Treffen</h2>
+        <p>Ab der Zusage schreibt die Runde miteinander, eine Woche nach dem Treffen wird es still. Unter Freunden geht ein Gespräch zu zweit, im Profil und unter «Ich». Fremde können niemandem schreiben.</p>
+        <p class="loest"><b>Löst aus:</b> Man redet über Samstag, weil man am Samstag zusammen ist.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Nur die Leitung schreibt</h2>
+        <p class="loest"><b>Löst aus:</b> Ordentlich. Aber Luca kann nicht anbieten, jemanden mitzunehmen (<span data-nr="anreise"></span>).</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Die Runde», vier Beiträge. Keine Haken, keine Zahl.</div>
+    <div><b>Fühlt</b>Dazugehören, schon vor dem ersten Treffen.</div>
+    <div><b>Denkt</b>«Dann fahre ich mit Luca.»</div>
+    <div><b>Tut</b>Schreibt einen Satz und legt das Telefon weg.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Nachrichten von Menschen sind Leuten wichtig<span data-studie="shirazi2014"></span>. Mitteilungen wurden meist innert Minuten angesehen, oft aus sozialem Druck<span data-studie="pielot2014"></span>. Darum zeigt das Gespräch nicht, wer gelesen hat und wer gerade schreibt. Dass das den Druck senkt, ist eine Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="chat" data-kurz="Gespräch" data-ziel="Dass Schreiben dem Treffen dient: verabreden, mitnehmen, sich freuen. Ohne zweites Postfach und ohne Druck, sofort zu antworten." data-studien="shirazi2014,pielot2014" data-haengt="treffen-form,anreise,mitnehmen,mitteilungen,freunde-werden" data-frage="Wo und mit wem schreibt man?" data-wege="A Ein eigener Ort für alle Gespräche · B Das Gespräch hängt am Treffen · C Nur die Leitung schreibt" data-empf="B, dazu zu zweit unter Freunden.">So gibt es keinen Ort, an dem Nachrichten sich stapeln, und keinen Weg, auf dem Fremde jemanden anschreiben. Wer leitet, kann jemanden aus der Runde nehmen, und alle können einen Beitrag melden. Dagegen spricht: Wer vor der Zusage etwas fragen will, ist noch nicht in der Runde. Dafür gibt es im Treffen «Ladina fragen», nur für sie sichtbar. Rechtlich prüfen: Melden, Sperren und wie lange Gespräche gespeichert werden.</div>
+</section>
+
+<!-- =============================== Der erste Start =============================== -->
+
+<section class="page" data-k="Der erste Start">
+  <h1>Der erste Start: gleich ein Reel, das Konto beim Mitkommen</h1>
+  <div class="cols t5-fest" style="grid-template-columns: 186mm 1fr; gap: 8mm">
+    <div class="t5-fluss">
+      <figure class="phone" data-screen="T5_intro"><figcaption><b><i>1</i>Öffnen</b>Eine Sekunde das Zeichen.</figcaption></figure>
+      <figure class="phone" data-screen="T4A_s1"><figcaption><b><i>2</i>Das erste Reel</b>Ohne Frage, ohne Konto.</figcaption></figure>
+      <figure class="phone" data-screen="T4A_schluss"><figcaption><b><i>3</i>Am Schluss</b>«Ich komm mit».</figcaption></figure>
+      <figure class="phone" data-screen="T4C_name"><figcaption><b><i>4</i>Fast dabei</b>Name und Gemeinde.</figcaption></figure>
+      <figure class="phone" data-screen="T5_nummer"><figcaption><b><i>5</i>Deine Nummer</b>Der Code kommt per SMS.</figcaption></figure>
+    </div>
+    <div class="col t5-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Erst das Konto</h2>
+        <p class="loest"><b>Löst aus:</b> Man soll sich festlegen, bevor man weiss, wofür.</p></div>
+      <div class="weg"><p class="weg__b">Weg B</p><h2>Eine Einführung in drei Bildern</h2>
+        <p class="loest"><b>Löst aus:</b> Man wischt sie weg und hat sie vergessen.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg C · Empfohlen</p><h2>Gleich ein Reel</h2>
+        <p>Die Reihe links. Das Konto entsteht, wenn jemand wissen muss, wer kommt.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Nach einer Sekunde ein Reel aus der Gegend.</div>
+    <div><b>Fühlt</b>Neugier. Kein Formular.</div>
+    <div><b>Denkt</b>«Das ist ja bei uns.»</div>
+    <div><b>Tut</b>Wischt zur Seite bis zum Schluss.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Einführungen beim ersten Start soll man meist weglassen; in Tests verbesserten sie die Leistung nicht<span data-studie="kendrick2020"></span>. Wer nur stöbert, nicht mitgezählt: 18 Prozent nennen als Grund für einen Abbruch, dass sie ein Konto anlegen mussten<span data-studie="baymard2026"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="erster-start" data-kurz="Erster Start" data-ziel="Dass der erste Eindruck ein Tag draussen ist und kein Formular, und das Konto dann kommt, wenn sein Nutzen klar ist." data-studien="kendrick2020,baymard2026,huang2021" data-haengt="profil-anlegen,aufhaenger,erste-zusage,nachweis,start" data-frage="Was sieht man beim allerersten Öffnen, und wann braucht es ein Konto?" data-wege="A Erst das Konto · B Eine Einführung in drei Bildern · C Gleich ein Reel" data-empf="C. Das Konto entsteht beim ersten «Ich komm mit».">Ob jemand eine Anmeldung abschliesst, hing in einer ersten Auswertung davon ab, wie klar der Nutzen schon war<span data-studie="malheiros2013"></span>. Beim ersten «Ich komm mit» ist er klar: Ladina will wissen, wer kommt. Dagegen spricht ein grosser Feldversuch: Wer gleich am Anfang um eine Anmeldung gebeten wurde, meldete sich um 58 Prozent häufiger an, und kurzfristig kauften nicht weniger<span data-studie="huang2021"></span>. Das war ein Laden, keine Verabredung. Wir nehmen es als Grund, in Chur beide Fassungen zu vergleichen.</div>
+</section>
+
+<section class="page" data-k="Der erste Start">
+  <h1>Ein Mensch hinter jedem Punkt</h1>
+  <div class="cols t5-fest" style="grid-template-columns: 126mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:5mm">
+      <figure class="phone phone--s" style="width:38mm; flex-basis:38mm" data-screen="T4C_name"><figcaption><b>Weg A</b>Name und Gemeinde, sonst nichts.</figcaption></figure>
+      <figure class="phone phone--s" style="width:38mm; flex-basis:38mm" data-screen="T5_nummer"><figcaption><b>Weg B</b>Nummer und Code, kein Passwort.</figcaption></figure>
+      <figure class="phone phone--s" style="width:38mm; flex-basis:38mm" data-screen="T5_mail"><figcaption><b>Weg C</b>E-Mail, Passwort und ein Link.</figcaption></figure>
+    </div>
+    <div class="col t5-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Nichts prüfen</h2>
+        <p class="loest"><b>Löst aus:</b> Am leichtesten. Aber ein Mensch kann zehn Punkte setzen, und Plätze sind knapp.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · Empfohlen</p><h2>Telefonnummer mit Code</h2>
+        <p>Einmal die Nummer, ein Code per SMS. Die Nummer sieht niemand, auch nicht die Leitung.</p>
+        <p class="loest"><b>Löst aus:</b> Eine Nummer, ein Mensch. Wer absagt und wieder zusagt, ist derselbe.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>E-Mail und Passwort</h2>
+        <p class="loest"><b>Löst aus:</b> Vertraut. Aber Adressen hat man beliebig viele, und das Passwort fehlt einem am Treffpunkt.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Ein Feld, darunter «zehn Ziffern». Vier Ziffern, die das Telefon selbst einträgt.</div>
+    <div><b>Fühlt</b>Kurz, aber ernst gemeint.</div>
+    <div><b>Denkt</b>«Gut, dass nicht jeder einfach zusagt.»</div>
+    <div><b>Tut</b>Tippt die Nummer und «Bestätigen».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Formulare gingen schneller und mit weniger Anläufen, wenn Vorgaben vorher dastanden statt erst als Fehler<span data-studie="seckler2014"></span>. Darum steht «zehn Ziffern» unter dem Feld und nicht in einer roten Meldung.</div>
+  </div>
+  <div class="entscheid" data-id="nachweis" data-kurz="Nachweis" data-ziel="Dass hinter jedem Punkt auf einem Berg ein Mensch steht, ohne dass jemand mehr von ihm erfährt als den Namen." data-studien="seckler2014,malheiros2013" data-haengt="erster-start,profil-anlegen,plaetze,wer-war-dabei,alter" data-frage="Wie zeigt sich, dass ein echter Mensch zusagt?" data-wege="A Nichts prüfen · B Telefonnummer mit Code · C E-Mail und Passwort" data-empf="B.">Plätze sind knapp (<span data-nr="plaetze"></span>), und ein Gipfel zählt nur, wenn ein anderer Mensch bestätigt (<span data-nr="wer-war-dabei"></span>). Beides braucht eine Person, die nicht beliebig oft auftaucht. Eine Nummer ist das einfachste Zeichen dafür, das wir kennen. Annahme. Dagegen spricht: Eine Telefonnummer ist persönlich, und nicht alle haben eine eigene. Was für Kinder gilt, steht in Teil 7 (<span data-nr="alter"></span>). Rechtlich prüfen: Speichern der Nummer, Datenschutz, der Anbieter der SMS.</div>
+</section>
+
+<!-- =============================== Wenn etwas fehlt =============================== -->
+
+<section class="page" data-k="Wenn etwas fehlt">
+  <h1>Wenn nichts da ist: ehrlich leer, mit einem Schritt nach draussen</h1>
+  <div class="cols t5-fest" style="grid-template-columns: 138mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:6mm">
+      <figure class="phone phone--s" style="width:37mm; flex-basis:37mm" data-screen="T5_leerE"><figcaption><b>Entdecken</b>Keine neuen Reels. Dafür Freitag.</figcaption></figure>
+      <figure class="phone phone--s" style="width:37mm; flex-basis:37mm" data-screen="T5_leerT"><figcaption><b>Treffen</b>Nichts offen. Weiter weg, oder selbst.</figcaption></figure>
+      <figure class="phone phone--s" style="width:37mm; flex-basis:37mm" data-screen="T4C_neu"><figcaption><b>Ich, am ersten Tag</b>Noch kein Gipfel, aber der Samstag.</figcaption></figure>
+    </div>
+    <div class="col t5-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Leer, mit einem Satz</h2>
+        <p class="loest"><b>Löst aus:</b> «Hier ist noch nichts.» Ehrlich, aber eine Sackgasse.</p></div>
+      <div class="weg"><p class="weg__b">Weg B</p><h2>Auffüllen</h2>
+        <p class="loest"><b>Löst aus:</b> Es sieht belebt aus, und man schaut Fremden aus Zürich zu, statt rauszugehen.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg C · Empfohlen</p><h2>Ehrlich leer, mit einem Schritt</h2>
+        <p>Ein Satz, warum nichts da ist. Darunter das Nächste, was man tun kann: ein Treffen, das ansteht, eines weiter weg, oder selbst einladen.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Heute nichts Neues.» Darunter Freitag, Spielabend.</div>
+    <div><b>Fühlt</b>Fertig, nicht abgeschnitten.</div>
+    <div><b>Denkt</b>«Dann eben Freitag.»</div>
+    <div><b>Tut</b>Sagt zu oder legt das Telefon weg.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Mit dem Hinweis «alles gelesen» sank die Zeit mit schon Gesehenem von 35,9 auf 19,1 Minuten<span data-studie="zhang2022"></span>. Der Griff zum Handy endete oft, wenn man auf schon Gesehenes stiess<span data-studie="tran2019"></span>. Leer ist ein Ende, kein Fehler.</div>
+  </div>
+  <div class="entscheid" data-id="leer" data-kurz="Leer" data-ziel="Dass eine leere Stelle sagt, warum sie leer ist, und auf einen Schritt nach draussen zeigt." data-studien="zhang2022,tran2019" data-haengt="reel-ende,start,finden,erste-einladung,profil-anlegen" data-frage="Was zeigt die App, wenn es nichts gibt?" data-wege="A Leer, mit einem Satz · B Auffüllen · C Ehrlich leer, mit einem Schritt" data-empf="C.">Am Anfang wird es oft leer sein: Mit wenigen Leuten gibt es an manchen Tagen kein neues Reel (Teil 4). Aufgefüllt wird nicht, auch nicht mit Treffen, zu denen man nicht hinkommt; weiter weg steht immer mit Reisezeit. Das neue Profil zeigt schon den Samstag (<span data-nr="profil-anlegen"></span>). Dagegen spricht: Leere Bildschirme lassen eine neue App tot wirken. Darum laden in Chur am Anfang jede Woche die Gründer selbst ein. Annahme.</div>
+</section>
+
+<section class="page" data-k="Wenn etwas fehlt">
+  <h1>Ohne Netz und beim Laden</h1>
+  <div class="cols t5-fest" style="grid-template-columns: 138mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:6mm">
+      <figure class="phone phone--s" style="width:35mm; flex-basis:35mm" data-screen="T5_fehler"><figcaption><b>Weg A</b>Die übliche Meldung. Als Schema.</figcaption></figure>
+      <figure class="phone phone--s" style="width:35mm; flex-basis:35mm" data-screen="T5_offline"><figcaption><b>Weg B, an der Talstation</b>Kein Netz. Alles da, mit dem Stand.</figcaption></figure>
+      <figure class="phone phone--s" style="width:35mm; flex-basis:35mm" data-screen="T5_laden"><figcaption><b>Beim Laden</b>Die Form dessen, was kommt.</figcaption></figure>
+    </div>
+    <div class="col t5-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Eine Fehlermeldung</h2>
+        <p class="loest"><b>Löst aus:</b> Am Treffpunkt, ohne Empfang, steht man ohne Uhrzeit und Ort da.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · Empfohlen</p><h2>Das Treffen liegt auf dem Telefon</h2>
+        <p>Mit der Zusage speichert die App, was man fürs Treffen braucht: Zeit, Ort, das Bild vom Treffpunkt, wer kommt, die Notfallnummern. Oben steht, von wann der Stand ist.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Alles ohne Netz</h2>
+        <p class="loest"><b>Löst aus:</b> Auch Reels und Karten. Viel Speicher für wenig: Draussen braucht man nur das Treffen.</p></div>
+      <p class="small">Beim Laden zeigt die App Platzhalter in der Form dessen, was kommt, statt eines Drehrads. Dauert es länger als zwei Sekunden, steht da, worauf man wartet.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Kein Netz · Stand 05:50». Trotzdem alles.</div>
+    <div><b>Fühlt</b>Verlass.</div>
+    <div><b>Denkt</b>«Bus 1, 06:18. Ich bin richtig.»</div>
+    <div><b>Tut</b>Geht los.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Beim Suchen nach Information hielten Leute etwa 2 Sekunden Warten aus; wer sah, dass geladen wird, wartete deutlich länger<span data-studie="nah2004"></span>. Eine Seite mit Platzhaltern wirkte schneller als eine mit Ladezeichen, in einer kleinen Studie<span data-studie="mejtoft2018"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="offline" data-kurz="Ohne Netz" data-ziel="Dass das Wichtigste für ein Treffen immer da ist, auch ohne Empfang, und Warten nie leer aussieht." data-studien="nah2004,mejtoft2018" data-haengt="unterwegs,treffpunkt,anreise,zurueck,start" data-frage="Was zeigt die App ohne Netz?" data-wege="A Eine Fehlermeldung · B Das Treffen liegt auf dem Telefon · C Alles ohne Netz" data-empf="B, beim Laden Platzhalter statt Drehrad.">Ein Treffen beginnt oft dort, wo das Netz schwach wird. Was bei der Zusage gespeichert wird, ist klein: Text, ein Bild, ein paar Kreise. Neues aus dem Gespräch kommt, sobald wieder Netz da ist. Dass man der App draussen mehr traut, wenn sie ohne Netz gleich aussieht, ist eine Annahme. Rechtlich prüfen: die Notfallnummern in jedem Land mit Treffen.</div>
+</section>
+
+<section class="page" data-k="Wenn etwas fehlt" id="linie-vorlesen">
+  <h1>Die Linie, vorgelesen</h1>
+  <div class="cols t5-fest" style="grid-template-columns: 39mm 1fr; gap: 9mm">
+    <figure class="phone phone--s" data-screen="T5_fokus" style="width:39mm"><figcaption><b>Mit Bildschirmleser</b>Der Rahmen liegt ums Treffen.</figcaption></figure>
+    <div class="col">
+      <table class="t5-vor">
+        <thead><tr><th>Ort der Linie</th><th>Was man sieht</th><th>Was man hört</th></tr></thead>
+        <tbody>
+          <tr><td>Nächstes Treffen</td><td>Ein Berg, vier Kreise, ein roter Punkt</td><td>«Samstag, 6 Uhr 42. Skitour Dreibündenstein. Ladina, Nina, Luca und Andri kommen, du auch. Zwei Plätze frei.»</td></tr>
+          <tr><td>Weg im Reel</td><td>Eine feine Linie mit Marken, ein kleiner Gipfel</td><td>«Bild 2 von 5. Am Schluss: das nächste Treffen, Samstag.»</td></tr>
+          <tr><td>Landschaft im Profil</td><td>Berge, Licht, Punkte auf Gipfeln</td><td>«Ladina D. 23 Treffen draussen, das letzte am 28. November. Viermal mit dir. Rund 800 folgen.»</td></tr>
+          <tr><td>Zeichen und Knopf</td><td>Ein roter Punkt mit Wort</td><td>«Ich komm mit. Knopf. Ladina sieht deinen Namen.»</td></tr>
+        </tbody>
+      </table>
+      <div class="wege" style="margin-top:3.4mm; gap:7mm">
+        <div class="weg"><p class="weg__b">Weg A</p><h2 style="font-size:10pt">Die Zeichnung beschreiben</h2><p class="loest"><b>Löst aus:</b> «Eine Bergkette mit vier Kreisen und einem roten Punkt.» Man hört ein Bild und weiss nichts.</p></div>
+        <div class="weg weg--empf"><p class="weg__b">Weg B · Empfohlen</p><h2 style="font-size:10pt">Sagen, was sie bedeutet</h2><p class="loest"><b>Löst aus:</b> Wann, was, wer, was frei ist. Dieselbe Reihenfolge wie im Bild.</p></div>
+        <div class="weg"><p class="weg__b">Weg C</p><h2 style="font-size:10pt">Überspringen</h2><p class="loest"><b>Löst aus:</b> Die Linie gilt als Schmuck. Wer nicht sieht, erfährt nicht, wer kommt.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Hört: «Samstag, 6 Uhr 42 …»</div>
+    <div><b>Fühlt</b>Gleich viel zu wissen wie alle.</div>
+    <div><b>Denkt</b>«Zwei Plätze frei.»</div>
+    <div><b>Tut</b>Tippt zweimal auf «Ich komm mit».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Nichts Wichtiges allein über Farbe mitteilen<span data-studie="apple2025"></span>. Reines Rot wirkt für einen Teil der Rot-Grün-Schwachen stumpf oder fast schwarz<span data-studie="okabe2008"></span>. Darum steht neben jedem roten Punkt ein Wort, und vorgelesen wird «du», nie «roter Punkt».</div>
+  </div>
+  <div class="entscheid" data-id="vorlesen" data-kurz="Vorlesen" data-ziel="Dass, wer nicht sieht, aus der Linie dasselbe erfährt wie alle: wann, was, wer, was frei ist." data-studien="apple2025,okabe2008" data-haengt="linie-mass,rot,draussen-lesbar,reel-weg,profil-form" data-frage="Was hört, wer die Linie nicht sieht?" data-wege="A Die Zeichnung beschreiben · B Sagen, was sie bedeutet · C Überspringen" data-empf="B.">Die Linie ist eine Zeichnung von Daten. Wer sie nicht sieht, bekommt die Daten als Satz. Stellt jemand die Schrift grösser, wächst die Schrift, der Berg nicht. Vor dem Bau prüfen wir es mit Menschen, die mit Bildschirmleser leben. Rechtlich prüfen: welche Regeln zur Barrierefreiheit für eine private App gelten.</div>
+</section>
+
+<!-- =============================== Teil 5 in Sätzen =============================== -->
+
+<section class="page" data-k="Teil 5 in Sätzen">
+  <h1>Teil 5 in Sätzen, wenn du allen Empfehlungen folgst</h1>
+  <div class="t5-summe">
+    <div><p class="t5-summe__n"><span data-nr="orte"></span> · Weg B</p><p>Unten drei Orte mit Wort: Entdecken, Treffen, Ich. Kein Plus, kein Menü.</p></div>
+    <div><p class="t5-summe__n"><span data-nr="start"></span> · Weg B</p><p>Ab dem Vortag eines Treffens geht die App beim Treffen auf, sonst bei «Entdecken».</p></div>
+    <div><p class="t5-summe__n"><span data-nr="finden"></span> · Weg C</p><p>Treffen findet man nach Tagen. Geordnet nach Zeit und Nähe, nie nach Bekanntheit.</p></div>
+    <div><p class="t5-summe__n"><span data-nr="erstellen-ort"></span> · Weg B</p><p>Einladen unter «Treffen», Zeigen am Tag danach oder unter «Ich».</p></div>
+    <div><p class="t5-summe__n"><span data-nr="mitteilungen"></span> · Weg B</p><p>Sofort nur Menschen und Termine, einmal am Tag der Rest, nie Lockrufe, kein Zähler.</p></div>
+    <div><p class="t5-summe__n"><span data-nr="chat"></span> · Weg B</p><p>Die Runde schreibt im Treffen, Freunde zu zweit. Fremde können niemandem schreiben.</p></div>
+    <div><p class="t5-summe__n"><span data-nr="erster-start"></span> · Weg C</p><p>Zuerst ein Reel. Das Konto entsteht beim ersten «Ich komm mit».</p></div>
+    <div><p class="t5-summe__n"><span data-nr="nachweis"></span> · Weg B</p><p>Eine Nummer mit Code, kein Passwort. Die Nummer sieht niemand.</p></div>
+    <div><p class="t5-summe__n"><span data-nr="leer"></span> · Weg C</p><p>Leer heisst ehrlich leer, mit einem Schritt nach draussen. Aufgefüllt wird nicht.</p></div>
+    <div><p class="t5-summe__n"><span data-nr="offline"></span> · Weg B</p><p>Das Treffen liegt seit der Zusage auf dem Telefon. Beim Laden Platzhalter.</p></div>
+    <div><p class="t5-summe__n"><span data-nr="vorlesen"></span> · Weg B</p><p>Die Linie wird als Satz vorgelesen: wann, was, wer, was frei ist.</p></div>
+  </div>
+  <div class="t5-offen mt-auto">
+    <h2>Was nur ein Versuch mit Menschen klärt</h2>
+    <ol>
+      <li>Finden Leute, die nur Feed-Apps kennen, «Treffen» und «Ich» ohne Erklärung?</li>
+      <li>Verwirrt es, dass die App am Vortag eines Treffens woanders aufgeht?</li>
+      <li>Reicht «nach Tagen» auch, wenn jemand ein bestimmtes Hobby sucht?</li>
+      <li>Wo suchen Leute zuerst, wenn sie etwas zeigen wollen?</li>
+      <li>Fehlen die Mitteilungen, die nicht kommen? Wer schaltet das Bündel ab?</li>
+      <li>Wirkt ein Gespräch ohne Lesehaken unhöflich oder entspannt?</li>
+      <li>Wie viele brechen bei der Nummer ab, verglichen mit einem Konto am Anfang?</li>
+      <li>Wie lange bleibt es in Chur leer, bis genug Leute einladen?</li>
+    </ol>
+  </div>
+</section>
