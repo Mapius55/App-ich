@@ -15,15 +15,15 @@ SCREENS.A1 = () => {
     + caps(238, 160, 'SA 5. DEZ · 06:42', { anchor: 'middle' }) + `<path d="M238 168V184" stroke="${INK}" stroke-width="1"/>`
     + caps(366, 350, 'SO 10:00', { anchor: 'end', fill: INK3 })
     + crowd(d, [[100, 'LD'], [130, 'NC'], [158, 'LB'], [184, 'AC']], 12, INK, WHITE)
-    + dot(30, 440, 14, RED, 'du') + caps(30, 500, 'JETZT', { anchor: 'middle', fill: INK3 })
+    + dot(30, 440, 14, INK, 'du') + caps(30, 500, 'JETZT', { anchor: 'middle', fill: INK3 })
     + caps(24, 536, 'DEINE EINLADUNG FÜR SAMSTAG', { fill: INK3 })
     + txt(24, 580, 'Skitour\nDreibündenstein', { size: 38, weight: 750, ls: -1.3, lh: 40 })
-    + txt(24, 652, 'Talstation Brambrüesch · Niveau mittel', { size: 15, fill: INK2 })
+    + txt(24, 652, 'Talstation Brambrüesch · 4 Std · 780 Hm', { size: 15, fill: INK2 })
     + txt(24, 674, '4 gehen schon. 2 Plätze sind frei.', { size: 15, fill: INK2 })
     + dot(52, 730, 27, RED, 'cta') + txt(92, 727, 'Ich komm mit', { size: 21, weight: 700, ls: -0.3 })
     + txt(92, 748, 'Dein Punkt geht mit auf die Linie.', { size: 12.5, fill: INK3 })
     + txt(366, 734, 'Später', { size: 15, weight: 600, fill: INK2, anchor: 'end' })
-    + miniLine(798, INK3, RED),
+    + miniLine(798, INK3, INK3),
   );
 };
 
@@ -46,10 +46,10 @@ SCREENS.A4 = () => {
     + txt(24, 546, 'Mitnehmen', { size: 12.5, fill: INK3 })
     + item(24, 572, 'Felle', true) + item(120, 572, 'LVS, Schaufel, Sonde', true) + item(24, 598, 'Harscheisen', false) + item(160, 598, 'Tee für alle', false)
     + `<path d="M24 620H366" stroke="${HAIR}" stroke-width="1"/>`
-    + txt(24, 648, 'Dabei', { size: 12.5, fill: INK3 }) + txt(24, 670, '4 Stunden, 780 Höhenmeter, Niveau mittel', { size: 15, weight: 600 })
+    + txt(24, 648, 'Dabei', { size: 12.5, fill: INK3 }) + txt(24, 670, '4 Stunden, 780 Höhenmeter, Tempo zum Reden', { size: 15, weight: 600 })
     + txt(24, 692, 'Am Berg ist die App still: nur Treffpunkt, Leute, Notfall.', { size: 13.5, fill: INK2 })
     + `<path d="M24 714H366" stroke="${HAIR}" stroke-width="1"/>`
-    + dot(48, 772, 24, RED, 'cta4') + txt(84, 769, 'Du bist dabei', { size: 20, weight: 700, ls: -0.3 }) + txt(84, 790, 'mit Ladina, Nina, Luca und Andri', { size: 12.5, fill: INK3 })
+    + `<circle cx="48" cy="772" r="21" fill="none" stroke="${INK}" stroke-width="1.6"/>` + tick(48, 772, true) + txt(84, 769, 'Du bist dabei', { size: 20, weight: 700, ls: -0.3 }) + txt(84, 790, 'mit Ladina, Nina, Luca und Andri', { size: 12.5, fill: INK3 })
     + txt(366, 776, 'Absagen', { size: 14, weight: 600, fill: INK2, anchor: 'end' }),
   );
 };
@@ -64,9 +64,9 @@ SCREENS.A2 = () => {
     + stroke(d, { w: 10, profile: byHeight(722, 610), taper: [false, false], fill: WHITE })
     + caps(286, 588, 'DO 18:15 · KLETTERHALLE', { anchor: 'middle', fill: WHITE })
     + crowd(d, [[176, 'LB'], [204, 'MR'], [232, 'FB']], 11, WHITE, INK)
-    + dot(40, 696, 12.5, RED, 'du2') + caps(40, 748, 'DU', { anchor: 'middle', fill: WHITE, opacity: 0.8 })
+    + `<circle cx="40" cy="696" r="12" fill="none" stroke="${WHITE}" stroke-width="1.6" stroke-dasharray="3.5 3.5" opacity="0.85"/>` + caps(40, 748, 'DU', { anchor: 'middle', fill: WHITE, opacity: 0.8 })
     + dot(50, 796, 24, RED, 'cta2') + txt(86, 793, 'Ich komm mit', { size: 20, weight: 700, fill: WHITE, ls: -0.3 })
-    + txt(86, 813, 'Noch 3 Plätze · Niveau Einstieg', { size: 12.5, fill: WHITE, opacity: 0.8 }),
+    + txt(86, 813, 'Noch 3 Plätze · zum ersten Mal willkommen', { size: 12.5, fill: WHITE, opacity: 0.8 }),
     { bg: '#0B1826', ink: WHITE },
   );
 };
@@ -83,9 +83,9 @@ SCREENS.A3 = () => {
     + clipTo(sel, 404, img('r02', 186, 240, 130, 170))
     + stroke(past, { w: 9, profile: byHeight(404, 262), taper: [false, false], fill: INK })
     + stroke(next, { w: 5, profile: 'gleich', taper: [true, false], fill: INK, opacity: 0.32 })
-    + dot(152, 282, 9.5, RED, 'm1') + dot(262, 238, 9.5, RED, 'm2')
+    + `<circle cx="152" cy="282" r="8" fill="${WHITE}" stroke="${INK}" stroke-width="2.4"/><circle cx="262" cy="238" r="8" fill="${WHITE}" stroke="${INK}" stroke-width="2.4"/>`
     + caps(52, 426, '12. SEP', { anchor: 'middle', fill: INK3 }) + caps(152, 426, '17. OKT', { anchor: 'middle', fill: INK3 }) + caps(262, 426, '28. NOV', { anchor: 'middle' }) + caps(366, 426, 'SA', { anchor: 'end', fill: INK3 })
-    + txt(24, 462, 'Ihr wart 2 Mal zusammen draussen.', { size: 14, weight: 600, fill: '#C93F2B' })
+    + txt(24, 462, 'Ihr wart 2 Mal zusammen draussen.', { size: 14, weight: 600 })
     + `<path d="M24 486H366" stroke="${HAIR}" stroke-width="1"/>`
     + caps(24, 516, 'SA 28. NOV · AUF DER LINIE') + txt(24, 548, 'Skitour Brambrüesch', { size: 24, weight: 700, ls: -0.5 })
     + txt(24, 572, 'mit Nina, Luca, Andri und dir', { size: 15, fill: INK2 })
@@ -103,7 +103,7 @@ SCREENS.B1 = () => {
   return phone(
     img('r02', 0, 0, 390, 844) + shade(0, 150, 'rgba(11,24,38,.5)', 'rgba(11,24,38,0)') + shade(540, 844, 'rgba(11,24,38,0)', 'rgba(11,24,38,.92)')
     + wordmark(24, 60, 24, WHITE, '#FF7A66')
-    + stroke(route, { w: 7, profile: 'gleich', fill: WHITE, wobble: 1.6 }) + dot(356, 384, 11, RED, 'ziel')
+    + stroke(route, { w: 7, profile: 'gleich', fill: WHITE, wobble: 1.6 }) + `<circle cx="356" cy="384" r="10" fill="${WHITE}"/>`
     + caps(346, 362, 'DREIBÜNDENSTEIN', { anchor: 'end', fill: WHITE }) + caps(30, 624, 'START', { fill: WHITE })
     + `<circle cx="374" cy="392" r="3.4" fill="#fff"/><circle cx="374" cy="406" r="3.4" fill="#fff" opacity=".45"/><circle cx="374" cy="420" r="3.4" fill="#fff" opacity=".45"/>`
     + txt(24, 690, 'SA 06:42', { size: 54, weight: 800, fill: WHITE, ls: -2.4 })

@@ -242,3 +242,10 @@ table.sl tr.sl__g td { font-size: 7.6pt; font-weight: 650; color: var(--ink); pa
 .entscheid__ziel b { display: block; font-size: 5.9pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 0.4mm; }
 .entscheid__zs { margin-top: 0.6mm; }
 .entscheid__zs i { color: var(--ink); font-size: 6.4pt; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+
+/* Breitere Spalte «Dahinter» und die Zeile «Die Schleife» (Auslöser, Erwartung, Belohnung, Vorhersehbar, Ende). */
+.wirkung.wirkung--breit { grid-template-columns: 1fr 0.9fr 0.9fr 1fr 2fr; }
+.schleife { font-size: 7.4pt; line-height: 1.45; color: var(--ink-2); margin: 2mm 0 0; }
+.schleife b { font-size: 6.2pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin: 0 1.2mm 0 2.6mm; }
+.schleife i { font-style: normal; font-size: 6.2pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red-text); }
+.schleife + .entscheid { margin-top: 3mm; }

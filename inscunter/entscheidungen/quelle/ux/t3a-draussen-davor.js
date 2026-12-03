@@ -18,7 +18,8 @@
     const inner = o.foto ? img(...o.foto) : `<rect x="0" y="0" width="390" height="${base + 4}" fill="${GROUND}"/>`;
     return { d, svg: clipTo(m, base + 2, inner) + stroke(d, { w: o.w ?? 12, profile: byHeight(base, py), taper: [false, false], fill: INK }) };
   }
-  const knopf = (label, sub, rechts, y = 772) => dot(48, y, 24, RED, 'k' + label) + txt(84, y - 3, label, { size: 20, weight: 700, ls: -0.3 })
+  /** Der Knopf unten. Rot nur, wenn er der nächste Schritt ist; sonst ein Ring mit Haken (Ein-Rot-Regel, Teil 6). */
+  const knopf = (label, sub, rechts, y = 772, rot = true) => (rot ? dot(48, y, 24, RED, 'k' + label) : ring(48, y, 21, INK) + tick(48, y, true)) + txt(84, y - 3, label, { size: 20, weight: 700, ls: -0.3 })
     + txt(84, y + 18, sub, { size: 12.5, fill: INK3 }) + (rechts ? txt(366, y + 4, rechts, { size: 14, weight: 600, fill: INK2, anchor: 'end' }) : '');
 
   // ====================== Das Übliche: die Karte ======================
@@ -69,15 +70,15 @@
     const b = berg({ py: 182 });
     const yr = yAt(b.d, 176) - 19;
     const unten = {
-      vor: knopf('Ich komm mit', 'Dein Punkt geht mit auf die Linie.', 'Später', 758),
-      nach: knopf('Du bist dabei', 'mit Maria, Ursina und Elsbeth', 'Absagen', 758),
+      vor: knopf('Ich komm mit', 'Dein Punkt kommt an den Berg.', 'Später', 758),
+      nach: knopf('Du bist dabei', 'mit Maria, Ursina und Elsbeth', 'Absagen', 758, false),
       spaeter: knopf('Ich komm mit', 'Vorgemerkt. Nur du siehst das.', 'Vergessen', 758),
     }[state];
     return phone(
       caps(24, 78, 'LISMI-RUNDE THUSIS', { fill: INK3 }) + txt(24, 110, 'Lismi-Runde', { size: 25, weight: 750, ls: -0.7 })
       + b.svg + crowd(b.d, [[86, 'MT'], [116, 'UC'], [146, 'EB']], 12, INK, WHITE)
       + (state === 'nach' ? dot(176, yr, 13, RED, 'ichl') : '')
-      + (state === 'spaeter' ? `<circle cx="176" cy="${yr}" r="12" fill="none" stroke="${RED}" stroke-width="2.2" stroke-dasharray="4.5 4"/>` : '')
+      + (state === 'spaeter' ? `<circle cx="176" cy="${yr}" r="12" fill="none" stroke="${INK3}" stroke-width="2.2" stroke-dasharray="4.5 4"/>` : '')
       + caps(236, 158, 'DO 14:00', { anchor: 'middle' })
       + caps(366, 396, state === 'nach' ? '4 GEHEN' : '3 GEHEN', { anchor: 'end', fill: INK3 })
       + lab(24, 432, 'Treffpunkt') + txt(24, 456, 'Café beim Bahnhof, 14:00', { size: 17, weight: 650, ls: -0.2 })
@@ -126,7 +127,7 @@
       caps(24, 78, 'SCHRAUBER DOMAT/EMS', { fill: INK3 }) + txt(24, 110, 'Schrauber-Abend', { size: 25, weight: 750, ls: -0.7 })
       + b.svg + crowd(b.d, [[84, 'FB'], [114, 'AC'], [144, 'GD'], [174, 'MR']], 12, INK, WHITE)
       + caps(236, 126, 'DO 19:00', { anchor: 'middle' })
-      + dot(36, 404, 12.5, RED, 'weg') + caps(56, 408, 'DU', { fill: INK3 })
+      + ring(36, 404, 11, INK3, '3.5 3.5') + caps(56, 408, 'DU', { fill: INK3 })
       + txt(24, 478, 'Abgesagt.', { size: 46, weight: 800, ls: -1.7 })
       + txt(24, 512, 'Flurin weiss es. Mirjam rückt nach.', { size: 17, weight: 650, ls: -0.2 })
       + txt(24, 535, 'Du musst nichts erklären.', { size: 14, fill: INK2 })
@@ -154,7 +155,7 @@
       + txt(24, 633, '1 Platz ist noch frei.', { size: 13.5, fill: INK2 })
       + hair(24, 654, 366)
       + lab(24, 682, 'Für alle') + txt(24, 705, 'Andri bringt Getränke. Znüni ist noch offen.', { size: 14 })
-      + knopf('Du lädst ein', 'Dorfplatz Domat/Ems, 19:00', '', 776),
+      + knopf('Du lädst ein', 'Dorfplatz Domat/Ems, 19:00', '', 776, false),
     );
   };
 
@@ -228,7 +229,7 @@
       + hair(24, 604, 366)
       + lab(24, 632, 'Dein Plan') + txt(24, 656, '06:05 aus dem Haus. 06:18 Bus. 06:42 da.', { size: 15, weight: 650, ls: -0.2 })
       + hair(24, 680, 366)
-      + knopf('Ich nehme den Bus', 'Erinnerung um 06:00, wenn du willst.', '', 762),
+      + knopf('Ich nehme den Bus', 'Erinnerung um 06:00, wenn du willst.', '', 762, false),
     );
   };
 
@@ -247,10 +248,10 @@
       + rows
       + hair(24, 458, 366) + lab(24, 484, 'Für alle')
       + ring(36, yo - 5, 12, INK, '3.5 3.5') + txt(58, yo, o.offen, { size: 15.5, weight: 600 })
-      + dot(272, yo - 5, 9, RED, 'bring' + o.kopf) + txt(288, yo, 'Ich bringe es', { size: 13, weight: 650 })
+      + ring(272, yo - 5, 8.5, INK) + txt(288, yo, 'Ich bringe es', { size: 13, weight: 650 })
       + hair(24, yo + 22, 366)
       + txt(24, yo + 50, o.note[0], { size: 14.5, weight: 650 }) + txt(24, yo + 71, o.note[1], { size: 13.5, fill: INK2 })
-      + knopf('Du bist dabei', o.sub, '', 772),
+      + knopf('Du bist dabei', o.sub, '', 772, false),
     );
   }
   SCREENS.T3A_mit_ski = () => packliste({
@@ -297,7 +298,7 @@
       + txt(24, 652, 'Die App urteilt nicht.', { size: 15, weight: 650 })
       + txt(24, 673, 'Ladina entscheidet für die Gruppe, du für dich.', { size: 13.5, fill: INK2 })
       + hair(24, 696, 366)
-      + knopf('Du bist dabei', 'Sa 06:42 · Bus 1 ab Bahnhof 06:18', 'Absagen', 768),
+      + knopf('Du bist dabei', 'Sa 06:42 · Bus 1 ab Bahnhof 06:18', 'Absagen', 768, false),
     );
   };
 
@@ -332,7 +333,7 @@
       + hair(24, 456, 366)
       + o.rows.map(([a, v], i) => { const y = 486 + i * 36; return txt(24, y, a, { size: 14.5, fill: INK3 }) + txt(366, y, v, { size: 15.5, weight: 600, anchor: 'end' }) + hair(24, y + 14, 366); }).join('')
       + txt(24, 662, o.frei, { size: 15, weight: 650 }) + txt(24, 683, o.frei2, { size: 13.5, fill: INK2 })
-      + knopf('Ich komm mit', 'Dein Punkt geht mit auf die Linie.', 'Später', 768),
+      + knopf('Ich komm mit', 'Dein Punkt kommt an den Berg.', 'Später', 768),
     );
   }
   SCREENS.T3A_niv_ski = () => niveau({
