@@ -1,0 +1,206 @@
+/* Start: das Zeichen im Negativ auf dem Dunkelblau des Handbuchs (#1B2A3A). */
+
+.ob-intro {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #1b2a3a;
+  color: #ffffff;
+  padding: 24px var(--gutter-r) 20px var(--gutter-l);
+  overflow-y: auto;
+}
+
+/* Rund ums Zeichen bleibt viel Luft: mindestens ein Punkt-Durchmesser, hier deutlich mehr. */
+.ob-intro__mark {
+  flex: 1;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0 12px;
+}
+
+.ob-intro__mark .mark {
+  width: min(62vw, 240px);
+  height: auto;
+  overflow: visible;
+}
+
+.ob-intro__name {
+  margin-bottom: 18px;
+}
+
+.ob-intro__claim {
+  font: 750 40px/1.02 var(--font-display);
+  letter-spacing: -0.03em;
+  max-width: 10em;
+  text-wrap: balance;
+}
+
+.ob-intro__sub {
+  margin-top: 14px;
+  max-width: 21em;
+  font-size: 17px;
+  line-height: 1.45;
+  color: #c6d2de;
+}
+
+.ob-intro__actions {
+  margin-top: 28px;
+}
+
+.ob-intro__start {
+  background: #ffffff;
+  color: #1b2a3a;
+  min-height: 52px;
+}
+
+.ob-intro__note {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: #c6d2de;
+}
+
+/* Handbuch, Seite 29: Der Punkt kommt den Grat hoch und bleibt stehen.
+   Erst erscheint der Berg von links nach rechts, dann steigt der Mensch
+   in drei kleinen Schritten die linke Flanke hinauf. */
+.mark--draw .mark__grat,
+.mark--draw .mark__begleiter {
+  clip-path: inset(0 100% 0 0);
+  animation: mark-reveal 900ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.mark--draw .mark__begleiter {
+  animation-delay: 500ms;
+}
+
+.mark--draw .mark__dot {
+  opacity: 0;
+  transform: translate(-30px, 44px);
+  animation: mark-climb 1300ms cubic-bezier(0.3, 0.5, 0.25, 1) 700ms forwards;
+}
+
+@keyframes mark-reveal {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes mark-climb {
+  0% {
+    opacity: 0;
+    transform: translate(-30px, 44px);
+  }
+  12% {
+    opacity: 1;
+  }
+  30% {
+    transform: translate(-19px, 30px);
+  }
+  38% {
+    transform: translate(-17px, 25px);
+  }
+  62% {
+    transform: translate(-7px, 11px);
+  }
+  70% {
+    transform: translate(-5px, 6px);
+  }
+  92% {
+    transform: translate(0.6px, -0.8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark--draw .mark__grat,
+  .mark--draw .mark__begleiter,
+  .mark--draw .mark__dot {
+    animation: none;
+    clip-path: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Schritte */
+
+.ob {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.ob__progress {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+  padding: 0 6px;
+}
+
+.ob__bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.ob__bar[data-on="true"] {
+  background: var(--ink);
+}
+
+.ob__count {
+  min-width: 44px;
+  text-align: center;
+  font: 600 13px/1 var(--font-ui);
+  color: var(--ink-3);
+}
+
+.ob__title {
+  margin-top: 10px;
+}
+
+.ob__lead {
+  margin-top: 8px;
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+
+.ob__avatar {
+  margin-bottom: 4px;
+}
+
+.ob__label {
+  margin: 26px 0 10px;
+}
+
+.ob__label:first-of-type {
+  margin-top: 0;
+}
+
+.ob__handle {
+  position: relative;
+}
+
+.ob__handle > span {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  font-size: 17px;
+  color: var(--ink-3);
+}
+
+.ob__handle .input {
+  padding-left: 32px;
+}
+
+.ob__foot {
+  flex: none;
+  padding: 10px var(--gutter-r) 12px var(--gutter-l);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}

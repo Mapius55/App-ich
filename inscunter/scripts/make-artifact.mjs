@@ -1,0 +1,62 @@
+// Baut aus `dist/` die Seite für ein claude.ai-Artifact: ein HTML-Fragment
+// mit eingebettetem CSS, daneben `app.js` und die Medien als eigene Dateien.
+// Aufruf: npm run artifact
+
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const dist = join(root, "dist");
+const out = join(root, "artifact");
+
+if (!existsSync(join(dist, "app.js"))) {
+  console.error("dist/app.js fehlt. Zuerst `npm run build` ausführen.");
+  process.exit(1);
+}
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(join(out, "media"), { recursive: true });
+
+const css = readdirSync(dist)
+  .filter((f) => f.endsWith(".css"))
+  .map((f) => readFileSync(join(dist, f), "utf8"))
+  .join("\n");
+
+// Nur Medien mitnehmen, die die App wirklich zeigt.
+const credits = JSON.parse(readFileSync(join(root, "src/data/media-credits.json"), "utf8"));
+const map = JSON.parse(readFileSync(join(root, "src/data/map.json"), "utf8"));
+const wanted = new Set([map.file]);
+for (const c of credits) {
+  wanted.add(c.file);
+  if (c.poster) wanted.add(c.poster);
+}
+
+const files = { "app.js": "app.js" };
+let bytes = 0;
+for (const name of [...wanted].sort()) {
+  const from = join(dist, "media", name);
+  if (!existsSync(from)) {
+    console.warn(`Fehlt: media/${name}`);
+    continue;
+  }
+  copyFileSync(from, join(out, "media", name));
+  files[`media/${name}`] = `media/${name}`;
+  bytes += statSync(from).size;
+}
+copyFileSync(join(dist, "app.js"), join(out, "app.js"));
+bytes += statSync(join(dist, "app.js")).size;
+
+const page = `<title>inscunter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
+<style>
+${css}
+</style>
+<div id="root"></div>
+<script src="app.js"></script>
+`;
+
+writeFileSync(join(out, "inscunter.html"), page);
+writeFileSync(join(out, "files.json"), JSON.stringify(files, null, 2));
+console.log(`artifact/inscunter.html (${(page.length / 1024).toFixed(0)} KB), ${Object.keys(files).length} Dateien, ${(bytes / 1048576).toFixed(1)} MB`);

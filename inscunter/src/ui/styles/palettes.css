@@ -1,0 +1,136 @@
+/* Farbwelten aus dem Logo-Handbuch. Erzeugt von scripts/make-palettes.py, nicht von Hand ändern.
+   Bergweg ist die Standardfarbe und folgt dem Hell/Dunkel des Geräts (base.css).
+   Die anderen Farbwelten gelten fest, hell oder dunkel, wie im Handbuch. */
+
+/* Sternennacht: Grund #0B1020, Linie #C9D4E6, Punkt #FFD36E */
+:root[data-palette="sternennacht"] {
+  --bg: #0b1020;
+  --surface: #181e2e;
+  --surface-2: #1e2434;
+  --line: #313748;
+  --ink: #C9D4E6;
+  --ink-2: #9fa9ba;
+  --ink-3: #858d9f;
+  --red: #FFD36E;
+  --red-fill: #FFD36E;
+  --on-red: #0B1020;
+  --on-ink: #0b1020;
+  --logo-line: #C9D4E6;
+  --logo-dot: #FFD36E;
+  --scrim: rgba(3, 6, 12, 0.66);
+  color-scheme: dark;
+}
+
+/* Schneestange: Grund #F3F6F8, Linie #1F2B37, Punkt #D9530C */
+:root[data-palette="schneestange"] {
+  --bg: #eceff1;
+  --surface: #fafbfc;
+  --surface-2: #d8dbde;
+  --line: #c3c8cc;
+  --ink: #1F2B37;
+  --ink-2: #454f59;
+  --ink-3: #566069;
+  --red: #D9530C;
+  --red-fill: #cc4e0b;
+  --on-red: #FFFFFF;
+  --on-ink: #eceff1;
+  --logo-line: #1F2B37;
+  --logo-dot: #D9530C;
+  --scrim: rgba(11, 24, 38, 0.55);
+  color-scheme: light;
+}
+
+/* Gletschermilch: Grund #86BCB9, Linie #12343B, Punkt #9C2F1C */
+:root[data-palette="gletschermilch"] {
+  --bg: #82b7b5;
+  --surface: #c9e1e0;
+  --surface-2: #77aaa9;
+  --line: #6c9d9d;
+  --ink: #12343B;
+  --ink-2: #12343b;
+  --ink-3: #183b41;
+  --red: #9C2F1C;
+  --red-fill: #9C2F1C;
+  --on-red: #FFFFFF;
+  --on-ink: #82b7b5;
+  --logo-line: #12343B;
+  --logo-dot: #9C2F1C;
+  --scrim: rgba(11, 24, 38, 0.55);
+  color-scheme: light;
+}
+
+/* Haltestelle: Grund #F2C230, Linie #1F2328, Punkt #B3261E */
+:root[data-palette="haltestelle"] {
+  --bg: #ebbc30;
+  --surface: #f9e4a2;
+  --surface-2: #d7ad2f;
+  --line: #c29d2e;
+  --ink: #1F2328;
+  --ink-2: #333229;
+  --ink-3: #49432a;
+  --red: #B3261E;
+  --red-fill: #B3261E;
+  --on-red: #FFFFFF;
+  --on-ink: #ebbc30;
+  --logo-line: #1F2328;
+  --logo-dot: #B3261E;
+  --scrim: rgba(11, 24, 38, 0.55);
+  color-scheme: light;
+}
+
+/* Schiefer nach Regen: Grund #3C444B, Linie #CFD6DB, Punkt #F0B552 */
+:root[data-palette="schiefer"] {
+  --bg: #3c444b;
+  --surface: #464e55;
+  --surface-2: #4b5359;
+  --line: #596168;
+  --ink: #CFD6DB;
+  --ink-2: #cfd6db;
+  --ink-3: #c1c8cd;
+  --red: #F0B552;
+  --red-fill: #F0B552;
+  --on-red: #3C444B;
+  --on-ink: #3c444b;
+  --logo-line: #CFD6DB;
+  --logo-dot: #F0B552;
+  --scrim: rgba(3, 6, 12, 0.66);
+  color-scheme: dark;
+}
+
+/* Arvenstube: Grund #7D5232, Linie #F4ECE2, Punkt #FFB089 */
+:root[data-palette="arvenstube"] {
+  --bg: #7d5232;
+  --surface: #855d3e;
+  --surface-2: #896144;
+  --line: #957155;
+  --ink: #F4ECE2;
+  --ink-2: #f4ece2;
+  --ink-3: #f3ebe1;
+  --red: #FFB089;
+  --red-fill: #ffc8ac;
+  --on-red: #7D5232;
+  --on-ink: #7d5232;
+  --logo-line: #F4ECE2;
+  --logo-dot: #FFB089;
+  --scrim: rgba(3, 6, 12, 0.66);
+  color-scheme: dark;
+}
+
+/* Alpenrose: Grund #F2F5F1, Linie #1F3A2C, Punkt #D6336C */
+:root[data-palette="alpenrose"] {
+  --bg: #ebeeea;
+  --surface: #f9fbf9;
+  --surface-2: #d7dcd7;
+  --line: #c2cac4;
+  --ink: #1F3A2C;
+  --ink-2: #3b5346;
+  --ink-3: #4c6256;
+  --red: #D6336C;
+  --red-fill: #D6336C;
+  --on-red: #FFFFFF;
+  --on-ink: #ebeeea;
+  --logo-line: #1F3A2C;
+  --logo-dot: #D6336C;
+  --scrim: rgba(11, 24, 38, 0.55);
+  color-scheme: light;
+}

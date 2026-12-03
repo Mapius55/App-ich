@@ -1,0 +1,13 @@
+{
+  "file": "karte.jpg",
+  "zoom": 12,
+  "tileSize": 256,
+  "x0": 2151,
+  "y0": 1441,
+  "cols": 8,
+  "rows": 6,
+  "width": 2048,
+  "height": 1536,
+  "layer": "ch.swisstopo.pixelkarte-grau",
+  "attribution": "© swisstopo"
+}

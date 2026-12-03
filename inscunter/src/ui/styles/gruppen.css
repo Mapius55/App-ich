@@ -1,0 +1,131 @@
+/* Gruppen: Übersicht, einzelne Gruppe, Gruppe gründen (Präfix grp-). */
+
+/* Der erste Abschnitt sitzt direkt unter der Leiste. */
+.grp > .section:first-child {
+  margin-top: 10px;
+}
+
+/* ---------- Zeile ---------- */
+
+.grp-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 800 22px/1 var(--font-display);
+  text-transform: uppercase;
+}
+
+.grp-thumb > .media {
+  position: absolute;
+  inset: 0;
+}
+
+.grp-end {
+  flex: none;
+  display: grid;
+  gap: 3px;
+  justify-items: end;
+  text-align: right;
+}
+
+.grp-end__count {
+  font: 650 15px/1.2 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.grp-end__kind {
+  font: 500 12px/1.2 var(--font-ui);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* ---------- Eine Gruppe ---------- */
+
+.grp-cover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.grp-cover > * {
+  position: absolute;
+  inset: 0;
+}
+
+.grp-head {
+  padding-top: 18px;
+}
+
+.grp-head .h1 {
+  margin-top: 6px;
+}
+
+.grp-about {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.grp-facts {
+  margin-top: 14px;
+}
+
+.grp-rule {
+  margin-top: 8px;
+}
+
+.grp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.grp-actions > .btn {
+  flex: 1 1 150px;
+}
+
+.grp-join {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.grp-action {
+  margin-top: 12px;
+}
+
+.grp-sheet-action {
+  margin-top: 16px;
+}
+
+/* ---------- Gruppe gründen ---------- */
+
+.grp-hint {
+  margin-top: 8px;
+}
+
+.grp-note {
+  margin-top: 20px;
+}
+
+.grp .textarea[aria-invalid="true"] {
+  border-color: var(--ink);
+  border-style: dashed;
+}
+
+.grp-bar {
+  flex: none;
+  padding: 10px var(--gutter-r) max(12px, env(safe-area-inset-bottom, 0px)) var(--gutter-l);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}

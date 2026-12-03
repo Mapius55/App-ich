@@ -1,0 +1,334 @@
+/* Entdecken: Suche, Karte, Treffen in der Nähe, Orte (Präfix ent-). */
+
+/* ---------- Suche und Filter ---------- */
+
+.ent-search {
+  margin-top: 4px;
+}
+
+.ent-search .input {
+  padding-right: 48px;
+}
+
+.ent-search .input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ent-search .ent-search__clear {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  color: var(--ink-2);
+}
+
+/* Etwas Luft oben und unten, damit der Fokusrahmen der Knöpfe nicht abgeschnitten wird. */
+.ent-filter {
+  margin-top: 6px;
+  margin-bottom: -4px;
+  padding-block: 4px;
+}
+
+.ent-places {
+  margin-block: -4px;
+  padding-block: 4px;
+}
+
+/* ---------- Karte ---------- */
+
+.ent-mapwrap {
+  position: relative;
+  margin-top: 12px;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.ent-map {
+  height: 340px;
+  max-width: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ent-map::-webkit-scrollbar {
+  display: none;
+}
+
+.ent-map:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ent-map {
+    cursor: grab;
+  }
+
+  .ent-map[data-grabbing="true"],
+  .ent-map[data-grabbing="true"] button {
+    cursor: grabbing;
+  }
+}
+
+.ent-map__canvas {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--surface);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Das Kartenbild ist grau auf weiss. `multiply` färbt das Weiss in die
+   Fläche der App ein, so passt die Karte zu den Farben darum herum. */
+.ent-map__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Im Dunkelmodus wird die Karte umgekehrt: helle Linien auf der dunklen Fläche. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ent-map__img {
+    filter: invert(1);
+    mix-blend-mode: screen;
+  }
+}
+
+:root[data-theme="dark"] .ent-map__img {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+
+/* Treffen: roter Punkt. Die Tippfläche ist 44 px, der Punkt selbst 18 px plus Rand. */
+.ent-pin {
+  position: absolute;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.ent-pin__dot {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--red);
+}
+
+/* Mehrere Treffen an einer Stelle: etwas grösser, mit Zahl */
+.ent-pin__dot--n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: var(--red-fill);
+  color: var(--on-red);
+  font: 700 12px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.ent-pin[aria-pressed="true"] {
+  z-index: 3;
+}
+
+.ent-pin[aria-pressed="true"] .ent-pin__dot {
+  outline: 3px solid var(--ink);
+}
+
+/* Ort: dunkles Quadrat mit Namen daneben */
+.ent-place {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0 4px 0 14px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Sitzt an derselben Stelle ein Treffen, rückt der Ort rechts neben den roten Punkt. */
+.ent-place--beside {
+  margin-left: 2px;
+}
+
+.ent-place__sq {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--surface);
+  border-radius: 3px;
+  background: var(--ink);
+}
+
+.ent-place__label {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  font: 600 12px/1.25 var(--font-ui);
+}
+
+.ent-place:active .ent-place__label {
+  background: var(--surface-2);
+}
+
+/* Feste Teile über der Karte */
+.ent-zoom {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.ent-zoom .iconbtn {
+  border-radius: 0;
+}
+
+.ent-zoom .iconbtn + .iconbtn {
+  border-top: 1px solid var(--line);
+}
+
+.ent-zoom .iconbtn[aria-disabled="true"] {
+  cursor: default;
+  background: none;
+}
+
+.ent-zoom .iconbtn[aria-disabled="true"] svg {
+  opacity: 0.35;
+}
+
+.ent-legend,
+.ent-map__credit {
+  position: absolute;
+  bottom: 0;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  pointer-events: none;
+}
+
+.ent-legend {
+  left: 0;
+  display: flex;
+  gap: 12px;
+  padding: 4px 9px;
+  border-top-right-radius: 6px;
+  color: var(--ink);
+  font: 600 12px/1.3 var(--font-ui);
+}
+
+.ent-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ent-legend__sq {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.ent-map__credit {
+  right: 0;
+  padding: 3px 7px;
+  border-top-left-radius: 6px;
+  color: var(--ink-2);
+  font: 500 11px/1.3 var(--font-ui);
+}
+
+.ent-map__note {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 64px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* ---------- Unter der Karte ---------- */
+
+.ent-here {
+  margin-top: 10px;
+}
+
+.ent-here__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 2px 0 14px;
+}
+
+.ent-here__where {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ent-more {
+  margin: 4px 0 0 -10px;
+}
+
+.ent-placecard {
+  display: block;
+  width: 220px;
+  color: var(--ink);
+  text-align: left;
+}
+
+.ent-placecard:active {
+  background: var(--surface-2);
+}
+
+.ent-placecard__img {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.ent-placecard__img > * {
+  position: absolute;
+  inset: 0;
+}
+
+.ent-placecard__body {
+  display: block;
+  padding: 10px 12px 12px;
+}
+
+.ent-placecard__body > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ent-placecard__body .meta {
+  margin-top: 2px;
+}

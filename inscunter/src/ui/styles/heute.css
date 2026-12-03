@@ -1,0 +1,243 @@
+.hx-date {
+  margin-top: 6px;
+  margin-bottom: 6px;
+}
+
+.hx-gap {
+  margin: 4px 0 12px;
+}
+
+/* Die nächste Abmachung: der Countdown ist das Bild. */
+.hx-next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 16px 14px 14px;
+  border-radius: var(--r-card);
+  background: var(--ink);
+  color: var(--on-ink);
+  text-align: left;
+}
+
+.hx-next .eyebrow,
+.hx-next .meta {
+  color: var(--on-ink);
+  opacity: 0.86;
+}
+
+.hx-next__label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hx-count {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 6px 0 8px;
+}
+
+.hx-count__part {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.hx-count__n {
+  font: 800 60px/0.9 var(--font-display);
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.04em;
+}
+
+.hx-count__u {
+  font: 700 18px/1 var(--font-display);
+}
+
+.hx-count__word {
+  font: 800 40px/1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.hx-next__title {
+  font: 700 19px/1.2 var(--font-display);
+}
+
+.hx-more {
+  margin-top: 8px;
+}
+
+/* Einladung des Tages */
+.hx-inv__open {
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+}
+
+.hx-inv__cover {
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: var(--surface-2);
+}
+
+.hx-inv__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 14px 4px;
+}
+
+.hx-inv__when {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.hx-inv__wd {
+  font: 800 58px/0.82 var(--font-display);
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.hx-inv__date {
+  font: 600 15px/1.25 var(--font-ui);
+  color: var(--ink-2);
+}
+
+.hx-inv__title {
+  font: 700 23px/1.12 var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.hx-inv__why {
+  margin-top: 8px;
+}
+
+.hx-inv__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hx-inv__actions--card {
+  padding: 12px 14px 14px;
+}
+
+.hx-inv__actions .btn {
+  flex: 1 1 auto;
+}
+
+.hx-inv__actions .btn--go {
+  flex: 2 1 auto;
+}
+
+/* Wochenende: der Wochentag als grosse Buchstaben */
+.hx-days {
+  display: grid;
+  gap: 10px;
+}
+
+.hx-day {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 4px;
+  padding: 12px 6px 6px 12px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+.hx-day__head {
+  padding-top: 2px;
+}
+
+.hx-day__wd {
+  display: block;
+  font: 800 52px/0.84 var(--font-display);
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.hx-day__date {
+  display: block;
+  margin-top: 6px;
+  font: 600 13px/1 var(--font-ui);
+  color: var(--ink-3);
+}
+
+.hx-day[data-today="true"] .hx-day__date::after {
+  content: " · heute";
+}
+
+.hx-day__list {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.hx-day__none {
+  padding: 8px 6px 12px;
+}
+
+.hx-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 48px;
+  padding: 7px 6px;
+  border-radius: 8px;
+  text-align: left;
+  color: var(--ink);
+  min-width: 0;
+}
+
+.hx-item:active {
+  background: var(--surface-2);
+}
+
+.hx-item + .hx-item {
+  border-top: 1px solid var(--bg);
+}
+
+.hx-item__time {
+  flex: none;
+  width: 44px;
+  font: 700 15px/1.25 var(--font-display);
+}
+
+.hx-item__main {
+  min-width: 0;
+  display: grid;
+}
+
+.hx-item__title {
+  font: 650 16px/1.25 var(--font-ui);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hx-item__sub {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hx-end {
+  margin-top: 28px;
+}
+
+.hx-end__line {
+  margin-top: 16px;
+  text-align: center;
+}
