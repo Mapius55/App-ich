@@ -1,0 +1,502 @@
+<style>
+.t3b-fest { flex: none; }
+.t3b-stapel .weg { margin-bottom: 2.4mm; }
+.t3b-stapel .weg:last-child { margin-bottom: 0; }
+.t3b-stapel .weg h2 { font-size: 10pt; margin-bottom: 0.8mm; }
+.t3b-stapel .weg p { margin-bottom: 1.2mm; }
+.t3b-stapel .weg p:last-child { margin-bottom: 0; }
+.t3b-stapel .small, .t3b-stapel .warn { margin: 2.4mm 0 0; }
+.t3b-hoehe .draw { margin: 1.2mm 0 1.6mm; }
+.t3b-hoehe .draw svg { width: 46mm; }
+.t3b-summe { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.4mm 7mm; align-content: start; }
+.t3b-offen { border-top: 1.2pt solid var(--ink); padding-top: 2.6mm; }
+.t3b-offen h2 { font-size: 10.5pt; margin: 0 0 2mm; }
+.t3b-offen ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6mm 7mm; margin: 0; padding-left: 4mm; font-size: 8pt; line-height: 1.4; color: var(--ink-2); }
+.t3b-summe > div { border-top: 0.35pt solid var(--line); padding-top: 1.6mm; min-width: 0; }
+.t3b-summe p { margin: 0; font-size: 8.6pt; line-height: 1.4; color: var(--ink-2); }
+.t3b-summe .t3b-summe__n { font-size: 6.4pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red-text); margin-bottom: 0.8mm; }
+</style>
+
+<!-- =============================== Ankommen =============================== -->
+
+<section class="page" data-k="Ankommen">
+  <h1>Ankommen: Wer ist da?</h1>
+  <div class="cols t3b-fest" style="grid-template-columns: 92mm 1fr; gap: 10mm">
+    <div class="phones">
+      <figure class="phone phone--s" data-screen="T3B_binda"><figcaption><b>Serainas Telefon, 06:40</b>Zwei sind da. Ein Tipp: «Ich bin da».</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3B_alleda"><figcaption><b>Ladinas Telefon, 06:44</b>Sie sieht, wer fehlt, und geht los.</figcaption></figure>
+    </div>
+    <div class="col t3b-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Die Zusage zählt</h2>
+        <p>Wer zugesagt hat, gilt als dabei. Am Treffpunkt ist nichts zu tun.</p>
+        <p class="loest"><b>Löst aus:</b> Ruhe am Morgen. Im Profil stehen dann aber auch Treffen, zu denen man nie kam.</p></div>
+      <div class="weg"><p class="weg__b">Weg B</p><h2>Jede tippt «Ich bin da»</h2>
+        <p>Ein Tipp am Treffpunkt. Stimmt nur, solange niemand schummelt.</p>
+        <p class="loest"><b>Löst aus:</b> Ein kleines Ankommen. Aber tippen kann man es auch vom Sofa.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg C · empfohlen</p><h2>Eine andere Person bestätigt</h2>
+        <p>Meist wer einlädt: «Alle da?», ein Blick auf die Kreise, dann «Wir gehen los». Wer fehlt, tippt sie an. «Ich bin da» hilft ihr dabei.</p>
+        <p class="loest"><b>Löst aus:</b> Bei der Leitung Überblick: «Luca fehlt noch.» Bei allen: Der Gipfel im Profil ist verdient.</p></div>
+      <p class="small"><b>Kein Standort.</b> Weder «Ich bin da» noch «Alle da?» lesen ihn. Wer gefehlt hat, sieht nur die Leitung (<span data-nr="absagen"></span>).</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Zwei Punkte am Anstieg, zwei gestrichelte Kreise, unten den eigenen.</div>
+    <div><b>Fühlt</b>Ankommen. Die anderen gibt es wirklich.</div>
+    <div><b>Denkt</b>«Da vorne steht Ladina.»</div>
+    <div><b>Tut</b>Tippt «Ich bin da» und steckt das Telefon ein.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Zusagen heisst nicht kommen: Bei Gratis-Anlässen erscheinen laut einer Plattform 40 bis 50 Prozent<span data-studie="meetup"></span>. Darum zählt, wer da war. Den Standort braucht es dafür nicht; fast alle wollen ihn nur teilen, wenn sie es selbst auslösen<span data-studie="patil2012"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="wer-war-dabei" data-kurz="Wer war dabei" data-ziel="Dass im Profil nur steht, was wirklich war, ohne dass die App jemandem folgt." data-studien="meetup,patil2012,tsai2010" data-haengt="profil-stufen,absagen,zusage,unterwegs" data-frage="Wer zählt als dabei?" data-wege="A Die Zusage zählt · B Jede tippt «Ich bin da» · C Eine andere Person bestätigt" data-empf="C, mit «Ich bin da» als Hilfe.">Ein Treffen baut erst einen Gipfel, wenn mindestens eine andere Person bestätigt, dass man dabei war (<span data-nr="profil-stufen"></span>). Vergisst die Leitung es, bestätigen sich die anderen am Abend gegenseitig.</div>
+</section>
+
+<!-- =============================== Unterwegs =============================== -->
+
+<section class="page" data-k="Unterwegs">
+  <h1>Unterwegs: Die App wird still</h1>
+  <div class="cols t3b-fest" style="grid-template-columns: 146mm 1fr; gap: 9mm">
+    <div class="phones">
+      <figure class="phone phone--s" data-screen="T3B_gps"><figcaption><b>A · Karte mit allen</b>Wo jede gerade ist. Schema.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3B_still"><figcaption><b>B · Still</b>Treffpunkt, Notfall, Kamera für dich.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3B_notfall"><figcaption><b>B · Notfall</b>Die Nummern gross, der Ort zum Durchsagen.</figcaption></figure>
+    </div>
+    <div class="col t3b-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Eine Karte mit allen Standorten</h2>
+        <p>Jede sieht, wo die anderen sind. Hilft beim Suchen, verlangt aber den Standort, die ganze Zeit.</p>
+        <p class="loest"><b>Löst aus:</b> Erst Sicherheit, dann Blicke aufs Telefon: «Wo ist Luca jetzt?»</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Still: Treffpunkt, Notfall, Kamera</h2>
+        <p>Ab «Wir gehen los» zeigt die App nur noch drei Dinge. Ihre Mitteilungen warten bis zum Rückweg. In Räumen heisst es «Ihr seid zusammen».</p>
+        <p class="loest"><b>Löst aus:</b> Das Telefon darf in den Rucksack. «Ihr seid draussen.»</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Alles wie immer</h2>
+        <p>Reels, Mitteilungen, Profile, wie zu Hause.</p>
+        <p class="loest"><b>Löst aus:</b> In der Pause wischt einer. Dann zwei.</p></div>
+      <div class="warn"><b>Rechtlich prüfen:</b> Die App ruft niemanden an und ersetzt keine Rettung. Den Ort liest sie nur bei offenem Notfall-Bildschirm und speichert ihn nicht. Nummern 144, 1414, 112 prüfen.</div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Ihr seid draussen.» Darunter drei Zeilen.</div>
+    <div><b>Fühlt</b>Erlaubnis, das Telefon wegzulegen.</div>
+    <div><b>Denkt</b>«Da ist nichts, was ich verpasse.»</div>
+    <div><b>Tut</b>Steckt es ein. Holt es für ein Foto wieder hervor.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Wer beim Essen das Telefon auf dem Tisch hatte, war abgelenkter und genoss es weniger<span data-studie="dwyer2018"></span>. Schon das Vibrieren einer Mitteilung stört die Aufmerksamkeit<span data-studie="stothart2015"></span>. Wer fotografiert, um zu teilen, ist weniger bei der Sache<span data-studie="barasch2018"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="unterwegs" data-kurz="Unterwegs" data-ziel="Dass die App beim Treffen in den Rucksack darf und im Notfall trotzdem hilft." data-studien="dwyer2018,stothart2015,barasch2018" data-haengt="wer-war-dabei,zurueck,zeigen,dopamin-haltung" data-frage="Was zeigt die App, während man zusammen draussen ist?" data-wege="A Karte mit allen Standorten · B Still: Treffpunkt, Notfall, Kamera · C Alles wie immer" data-empf="B.">Wenn die Leute zusammen sind, hat die App ihr Ziel erreicht. Ab «Wir gehen los» tritt sie zurück, bis jemand «Bin zurück» tippt. Eine Karte mit allen wäre hilfreich und gefährlich zugleich.</div>
+</section>
+
+<!-- =============================== Rückweg =============================== -->
+
+<section class="page" data-k="Rückweg">
+  <h1>Rückweg: Sind alle unten?</h1>
+  <div class="cols t3b-fest" style="grid-template-columns: 44mm 1fr; gap: 10mm">
+    <div class="col">
+      <figure class="phone phone--s" data-screen="T3B_zurueck"><figcaption><b>Serainas Telefon, 11:12</b>Drei sind zurück, Luca ist noch im Abstieg.</figcaption></figure>
+    </div>
+    <div class="col">
+      <div class="wege" style="gap:7mm">
+        <div class="weg"><p class="weg__b">Weg A</p><h2>Nichts</h2>
+          <p>Das Treffen endet, wenn es endet.</p>
+          <p class="loest"><b>Löst aus:</b> Wer früher geht, geht still. Am Abend fragt sich die Leitung: «Ist Luca gut heimgekommen?»</p></div>
+        <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Jede tippt «Bin zurück»</h2>
+          <p>Bis zur abgemachten Zeit. Die Leitung sieht, wer noch fehlt, und ruft selbst an. Sonst passiert nichts.</p>
+          <p class="loest"><b>Löst aus:</b> «Ich bin unten.» Ein Abschluss, und die Leitung kann loslassen.</p></div>
+        <div class="weg"><p class="weg__b">Weg C</p><h2>Die App merkt es am Standort</h2>
+          <p>Bequem. Aber dann folgt die App jedem Heimweg, und wer keinen Akku mehr hat, gilt als vermisst.</p>
+          <p class="loest"><b>Löst aus:</b> Ein falsches Gefühl von Aufsicht: «Die App passt ja auf.»</p></div>
+      </div>
+      <div class="warn" style="margin:4mm 0 0"><b>Rechtlich prüfen:</b> Wer «Bin zurück» anbietet, weckt die Erwartung, dass jemand aufpasst. Die App schlägt darum nie selbst Alarm und sagt das schon beim Einladen. Die Zeit legt die Leitung fest. In Werkstatt, Café und Halle fällt der Schritt weg.</div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Unten?» Drei Punkte im Tal, Lucas Kreis noch am Hang.</div>
+    <div><b>Fühlt</b>Geschafft. Und: Man denkt aneinander.</div>
+    <div><b>Denkt</b>«Luca kommt sicher gleich.»</div>
+    <div><b>Tut</b>Tippt «Bin zurück».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Ein Viertel der Befragten hatte das Teilen des Standorts schon bereut, manche, weil ihnen nachgestellt wurde<span data-studie="patil2012"></span>. Wer nachstellt, kennt das Opfer meist<span data-studie="morgan2022"></span>. Ein laufender Standort verrät also auch Bekannten zu viel. Ein Tipp sagt genug.</div>
+  </div>
+  <div class="entscheid" data-id="zurueck" data-kurz="Rückweg" data-ziel="Dass die Leitung weiss, wer unten ist, ohne dass die App jemandem folgt." data-studien="patil2012,morgan2022,tsai2010" data-haengt="unterwegs,wer-war-dabei,danach,verhaeltnisse" data-frage="Wie weiss die Gruppe, dass alle zurück sind?" data-wege="A Gar nicht · B Jede tippt «Bin zurück» · C Die App merkt es am Standort" data-empf="B, die Zeit legt die Leitung fest.">Ein Tipp ist ehrlich und folgt niemandem. Die Verantwortung bleibt bei Menschen, wie bei den Verhältnissen (<span data-nr="verhaeltnisse"></span>).</div>
+</section>
+
+<!-- =============================== Danach =============================== -->
+
+<section class="page" data-k="Danach">
+  <h1>Danach: Wie war’s?</h1>
+  <div class="cols t3b-fest" style="grid-template-columns: 146mm 1fr; gap: 9mm">
+    <div class="phones">
+      <figure class="phone phone--s" data-screen="T3B_danachNichts"><figcaption><b>A · Nichts</b>Am Sonntag ist es, als wäre nichts gewesen.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3B_sterne"><figcaption><b>B · Sterne</b>Ein Urteil über Tag und Menschen. Schema.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3B_danach"><figcaption><b>C · Bild, Satz, «Gern wieder»</b>Für die Runde. Sonst sieht es niemand.</figcaption></figure>
+    </div>
+    <div class="col t3b-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Nichts</h2>
+        <p>Die App schweigt nach dem Treffen.</p>
+        <p class="loest"><b>Löst aus:</b> Ruhe. Aber das Ende fehlt, und gerade das bleibt am meisten.</p></div>
+      <div class="weg"><p class="weg__b">Weg B</p><h2>Sterne für Treffen und Menschen</h2>
+        <p>Wie bei Fahrdiensten. Gibt Zahlen für die Suche.</p>
+        <p class="loest"><b>Löst aus:</b> Prüfen statt Erinnern. «Vier Sterne für Nina? Was gibt sie mir?»</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg C · empfohlen</p><h2>Ein Bild, ein Satz, «Gern wieder»</h2>
+        <p>Wer will, legt ein Bild und einen Satz in die Runde. Dazu still «Gern wieder» bei Menschen, die man wiedersehen möchte.</p>
+        <p class="loest"><b>Löst aus:</b> «Der Schnee trug bis zum Grat.» Das Treffen bekommt ein Ende, das man selbst schreibt.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Wie war’s?» Ein Bild, einen Satz von Ladina.</div>
+    <div><b>Fühlt</b>Müde und warm.</div>
+    <div><b>Denkt</b>«Gern wieder, mit Nina.»</div>
+    <div><b>Tut</b>Tippt bei Nina «Gern wieder». Legt das Telefon weg.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Im Rückblick zählen der stärkste Moment und das Ende<span data-studie="kahneman1993"></span>. Menschen unterschätzen, wie sehr das Gegenüber sie mochte<span data-studie="boothby2018"></span>; ein stilles «Gern wieder» hilft, weil niemand ein Nein liest.</div>
+  </div>
+  <p class="schleife"><i>Die Schleife</i><b>Auslöser</b>«Bin zurück». <b>Erwartung</b>«Wie war es für die anderen?» <b>Belohnung</b>Bild und Satz aus der Runde. <b>Vorhersehbar</b>Ja, einmal. <b>Ende</b>Ja, nach 14 Tagen.</p>
+  <div class="entscheid" data-id="danach" data-kurz="Danach" data-ziel="Dass das Treffen ein gutes Ende hat und niemand bewertet wird." data-studien="kahneman1993,boothby2018,eisenberger2003" data-haengt="freunde-werden,zeigen,nochmal,wer-war-dabei" data-frage="Was fragt die App nach dem Treffen?" data-wege="A Nichts · B Sterne für Treffen und Menschen · C Ein Bild, ein Satz, «Gern wieder»" data-empf="C.">Menschen bekommen keine Sterne. Bild und Satz sieht nur die Runde, das «Gern wieder» nur die beiden, und erst, wenn es gegenseitig ist (<span data-nr="freunde-werden"></span>). Wer nichts sagt, sagt nichts falsch.</div>
+</section>
+
+<!-- =============================== Zeigen =============================== -->
+
+<section class="page" data-k="Zeigen, wie es war">
+  <h1>Zeig, wie es war: Aus dem Treffen wird ein Reel</h1>
+  <div class="cols t3b-fest" style="grid-template-columns: 92mm 1fr; gap: 10mm">
+    <div class="phones">
+      <figure class="phone phone--s" data-screen="T3B_zeigen"><figcaption><b>Lucas Telefon, Sonntag</b>Das stärkste Bild zuerst.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3B_frage"><figcaption><b>Ninas Telefon</b>Sie ist zu sehen.</figcaption></figure>
+    </div>
+    <div class="col t3b-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Jede zeigt sofort, was sie will</h2>
+        <p>Wie überall. Schnell und lebendig. Wer auf dem Bild ist, erfährt es zuletzt.</p>
+        <p class="loest"><b>Löst aus:</b> Am Gipfel denkt man schon ans Teilen: «Gibt das ein gutes Reel?»</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Erst die Runde, allen erst mit Ja</h2>
+        <p>Am Tag danach wählt man Bilder, die Runde sieht sie gleich. Allen zeigt die App das Reel erst, wenn alle Ja sagen, die darauf zu sehen sind.</p>
+        <p class="loest"><b>Löst aus:</b> Bei Nina: «Ich werde gefragt.» Bei Luca: etwas Geduld.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Nur für die Runde</h2>
+        <p>Nichts wird öffentlich. Dann lädt aber auch kein Reel zum nächsten Treffen ein.</p>
+        <p class="loest"><b>Löst aus:</b> Vertrautheit. Und: «Warum sieht das niemand?»</p></div>
+      <p class="small">Am Schluss steht der Tag (<span data-nr="reel-schluss"></span>), das erste Bild schlägt die App vor (<span data-nr="aufhaenger"></span>). <b>Rechtlich prüfen:</b> Recht am eigenen Bild, und wer für Kinder Ja sagt.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Vier Bilder, das erste mit «zuerst». Darunter den Tag.</div>
+    <div><b>Fühlt</b>Stolz, ohne Eile.</div>
+    <div><b>Denkt</b>«Nina ist gut drauf. Sie soll es entscheiden.»</div>
+    <div><b>Tut</b>Zeigt es der Runde und wartet auf Ninas Ja.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Wer fotografiert, um zu teilen, geniesst weniger<span data-studie="barasch2018"></span>, wer nebenbei aufzeichnet, erinnert sich schlechter<span data-studie="tamir2018"></span>. Fotos für sich schärfen meist den Blick<span data-studie="diehl2016"></span>. Also am Treffen für sich, am Tag danach für andere.</div>
+  </div>
+  <p class="schleife"><i>Die Schleife</i><b>Auslöser</b>Der Tag danach. <b>Erwartung</b>«Sagt Nina Ja?» <b>Belohnung</b>Das Reel geht hinaus, am Schluss das nächste Treffen. <b>Vorhersehbar</b>Ja. <b>Ende</b>Ja, mit der letzten Antwort.</p>
+  <div class="entscheid" data-id="zeigen" data-kurz="Zeigen" data-ziel="Dass aus jedem Treffen eine Einladung wird, ohne dass jemand ungefragt zu sehen ist." data-studien="barasch2018,tamir2018,diehl2016" data-haengt="reel-schluss,aufhaenger,unterwegs,danach" data-frage="Wie wird aus einem Treffen ein Reel?" data-wege="A Jede zeigt sofort, was sie will · B Erst die Runde, allen erst mit Ja · C Nur für die Runde" data-empf="B.">So lädt jedes Treffen zum nächsten ein, und niemand ist ungefragt zu sehen. Wer allein auf dem Bild ist, braucht kein Ja.</div>
+</section>
+
+<!-- =============================== Nochmal =============================== -->
+
+<section class="page" data-k="Nochmal">
+  <h1>Nochmal: dieselbe Runde, nächste Woche</h1>
+  <div class="cols t3b-fest" style="grid-template-columns: 44mm 1fr; gap: 10mm">
+    <div class="col">
+      <figure class="phone phone--s" data-screen="T3B_nochmal"><figcaption><b>Ladinas Telefon</b>Heute und der 12., gleich hoch.</figcaption></figure>
+    </div>
+    <div class="col">
+      <div class="wege" style="gap:7mm">
+        <div class="weg"><p class="weg__b">Weg A</p><h2>Neu einladen</h2>
+          <p>Wie beim ersten Mal, mit allen vier Fragen.</p>
+          <p class="loest"><b>Löst aus:</b> «Mache ich das wieder?» Die Hürde ist jedes Mal gleich gross.</p></div>
+        <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Ein Tipp: gleiche Zeit, gleicher Ort</h2>
+          <p>Die Runde von heute sieht es einen Tag lang zuerst. Ein Platz bleibt trotzdem für jemand Neues (<span data-nr="plaetze"></span>).</p>
+          <p class="loest"><b>Löst aus:</b> Bei Ladina: «Das war einfach.» Bei der Runde: «Am 12. wieder.»</p></div>
+        <div class="weg"><p class="weg__b">Weg C</p><h2>Automatisch jede Woche</h2>
+          <p>Eine Reihe, die von selbst weiterläuft.</p>
+          <p class="loest"><b>Löst aus:</b> Bequem, bis es zur Pflicht wird. Wer einmal fehlt, sieht eine Lücke.</p></div>
+      </div>
+      <p class="small" style="margin:4mm 0 0; max-width:150mm"><b>Keine Serie.</b> Die App zählt keine Wochen in Folge und zeigt keine Lücken. Jede Wiederholung ist eine neue Entscheidung, auch wenn sie nur einen Tipp kostet.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Zwei gleich hohe Gipfel: heute und den 12.</div>
+    <div><b>Fühlt</b>Lust, es zu wiederholen.</div>
+    <div><b>Denkt</b>«Gleiche Zeit, gleicher Ort. Das merke ich mir.»</div>
+    <div><b>Tut</b>Tippt «Nochmal am 12.».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Gewohnheit entsteht durch Wiederholung im gleichen Zusammenhang; ein ausgelassener Tag schadete kaum<span data-studie="lally2010"></span>. Zum parkrun kam man meist über jemanden, den man kannte<span data-studie="wiltshire2018"></span>. Die Runde von heute ist dieser Jemand.</div>
+  </div>
+  <div class="entscheid" data-id="nochmal" data-kurz="Nochmal" data-ziel="Dass aus einem guten Treffen ein wiederkehrendes wird, ohne dass es zur Pflicht wird." data-studien="lally2010,wiltshire2018,hall2019" data-haengt="danach,plaetze,einladen,freunde-werden" data-frage="Wie wird aus einem Treffen ein nächstes?" data-wege="A Neu einladen · B Ein Tipp: gleiche Zeit, gleicher Ort · C Automatisch jede Woche" data-empf="B.">Vom Bekannten zum Freund braucht es viele gemeinsame Stunden<span data-studie="hall2019"></span>, Wiederholen muss darum leicht sein. Von selbst läuft trotzdem nichts.</div>
+</section>
+
+<!-- =============================== Einladen =============================== -->
+
+<section class="page" data-k="Einladen">
+  <h1>Einladen: vier Fragen, vier Bildschirme</h1>
+  <div class="cols t3b-fest" style="grid-template-columns: 158mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:6mm">
+      <figure class="phone phone--xs" data-screen="T3B_anl1"><figcaption><b>1 · Was und wann</b>Ein Titel, ein Tag, eine Uhrzeit.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T3B_anl2"><figcaption><b>2 · Wo</b>Ein Foto, ein Kreis, ein Strich.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T3B_anl3"><figcaption><b>3 · Wie viele, für wen</b>Plätze, Dauer, Angaben.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T3B_anl4"><figcaption><b>4 · So sehen es andere</b>Die Vorschau, dann «Einladen».</figcaption></figure>
+    </div>
+    <div class="col t3b-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Ein Formular</h2>
+        <p>Alle Felder auf einer Seite. Schnell für Geübte.</p>
+        <p class="loest"><b>Löst aus:</b> Beim ersten Mal ein Berg aus Feldern: «Muss ich das alles wissen?»</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Vier Fragen, je ein Bildschirm</h2>
+        <p>Pflicht sind Zeit, Ort, Dauer und «So kommt man hin». Am Schluss sieht man das Treffen mit den Augen der anderen.</p>
+        <p class="loest"><b>Löst aus:</b> «Das sind ja nur vier Fragen.»</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Erst Bild und Satz, Rest später</h2>
+        <p>Wie ein Beitrag. Am leichtesten.</p>
+        <p class="loest"><b>Löst aus:</b> Einladungen ohne Zeit und Ort. Viele fragen dann nicht nach.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Eine Frage pro Bildschirm, grosse Schrift, unten «Weiter».</div>
+    <div><b>Fühlt</b>Machbar, auch beim ersten Mal.</div>
+    <div><b>Denkt</b>«So sieht es also aus, wenn andere es sehen.»</div>
+    <div><b>Tut</b>Tippt «Einladen».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Formulare, die Vorgaben vorher nennen statt erst als Fehler, wurden schneller und zufriedener ausgefüllt<span data-studie="seckler2014"></span>. Jede der vier Fragen sagt, was Pflicht ist. Dass eine Frage pro Bildschirm die Hürde beim ersten Mal senkt, ist eine Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="einladen" data-kurz="Einladen" data-ziel="Dass schon beim ersten Mal eine vollständige Einladung entsteht, mit allem, was andere zum Zusagen brauchen." data-studien="seckler2014,chernev2015" data-haengt="treffpunkt,anreise,niveau,plaetze,zeichnen" data-frage="Wie lädt man ein?" data-wege="A Ein Formular · B Vier Fragen, je ein Bildschirm · C Erst Bild und Satz, Rest später" data-empf="B.">Hier kommt zusammen, was Teil 3 entschieden hat: Treffpunkt mit Kreis (<span data-nr="treffpunkt"></span>), Anreise (<span data-nr="anreise"></span>), Angaben statt Stufen (<span data-nr="niveau"></span>), ein Platz für jemand Neues (<span data-nr="plaetze"></span>). Die Liste zum Mitnehmen ist freiwillig.</div>
+</section>
+
+<section class="page" data-k="Einladen">
+  <h1>Den Treffpunkt einzeichnen: ein Kreis, ein Strich</h1>
+  <div class="cols t3b-fest" style="grid-template-columns: 146mm 1fr; gap: 9mm">
+    <div class="phones">
+      <figure class="phone phone--s" data-screen="T3B_zeichA"><figcaption><b>A · Nur ein Kreis</b>Wo man sich trifft.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3B_zeichB"><figcaption><b>B · Kreis und Strich</b>Dazu der Weg, eine Farbe, eine Dicke.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3B_zeichC"><figcaption><b>C · Alles</b>Wie ein übliches Story-Werkzeug. Schema.</figcaption></figure>
+    </div>
+    <div class="col t3b-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Nur ein Kreis</h2>
+        <p>Ein Tipp ins Foto. Schnell und eindeutig. Den Weg muss man sich denken.</p>
+        <p class="loest"><b>Löst aus:</b> «Da ist es.» Am Fluss reicht das oft nicht: «Und wo geht es ins Wasser?»</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Kreis und ein Strich</h2>
+        <p>Dazu ein weisser Strich mit dem Finger, eine Farbe, eine Dicke, und «Zurück». Derselbe Strich zeigt im Reel den Weg (<span data-nr="reel-weg"></span>).</p>
+        <p class="loest"><b>Löst aus:</b> «Unter der Brücke durch, dann links.» Wer einlädt, ist die, die den Weg kennt.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Ein ganzes Zeichenwerkzeug</h2>
+        <p>Farben, Aufkleber, Schrift.</p>
+        <p class="loest"><b>Löst aus:</b> Spielen statt zeigen. Jedes Treffen sieht anders aus, keines nach inscunter.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Den Einstieg am Fluss, einen weissen Kreis, einen Strich flussab.</div>
+    <div><b>Fühlt</b>Der Ort wird vertraut, bevor man dort ist.</div>
+    <div><b>Denkt</b>«Parkplatz, Brücke, Kiesbank. Finde ich.»</div>
+    <div><b>Tut</b>Sagt zu, ohne nachzufragen.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Zu Fuss orientieren sich Menschen vor allem an Merkpunkten<span data-studie="may2003"></span>, ein Strich durchs Foto zeigt sie. Was nach Handschrift aussieht, wirkt menschlicher<span data-studie="izadi2020"></span>. Unruhe im Bild senkt das erste Gefallen<span data-studie="reinecke2013"></span>: Eine Farbe und eine Dicke halten es ruhig.</div>
+  </div>
+  <div class="entscheid" data-id="zeichnen" data-kurz="Einzeichnen" data-ziel="Dass der Treffpunkt auf einen Blick klar ist und jedes Treffen wie aus einer Hand aussieht." data-studien="may2003,izadi2020,reinecke2013" data-haengt="treffpunkt,reel-weg,hand-satz,einladen" data-frage="Womit zeichnet man ins Foto?" data-wege="A Nur ein Kreis · B Kreis und ein Strich · C Ein ganzes Zeichenwerkzeug" data-empf="B.">Der Strich ist der Pinsel aus dem Logo-Handbuch. Er reicht für Ort und Weg, und alles bleibt wie aus einer Hand (<span data-nr="hand-satz"></span>).</div>
+</section>
+
+<section class="page" data-k="Einladen">
+  <h1>Wenn noch niemand zusagt</h1>
+  <div class="cols t3b-fest" style="grid-template-columns: 44mm 1fr; gap: 10mm">
+    <div class="col">
+      <figure class="phone phone--s" data-screen="T3B_niemand"><figcaption><b>Flurins Telefon, Donnerstag</b>Fünf Plätze sind frei. Er kann selbst fragen.</figcaption></figure>
+    </div>
+    <div class="col">
+      <div class="wege" style="gap:7mm">
+        <div class="weg"><p class="weg__b">Weg A</p><h2>Nichts Besonderes</h2>
+          <p>Das Treffen steht da wie jedes andere.</p>
+          <p class="loest"><b>Löst aus:</b> Bei Flurin, nach zwei Tagen: «Niemand will mit mir.» Er lädt nicht wieder ein.</p></div>
+        <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Ein Satz für Neue, und selbst fragen</h2>
+          <p>Andere lesen «Flurin lädt zum ersten Mal ein». Flurin kann Leute direkt fragen, mit ein paar eigenen Worten.</p>
+          <p class="loest"><b>Löst aus:</b> Bei anderen: «Dann bin ich nicht der einzige Neue.» Bei Flurin: etwas zu tun statt zu warten.</p></div>
+        <div class="weg"><p class="weg__b">Weg C</p><h2>Die App wirbt dafür</h2>
+          <p>Mitteilungen an alle in der Nähe, die Schrauben mögen.</p>
+          <p class="loest"><b>Löst aus:</b> Kurz Aufmerksamkeit, dann Ärger über Werbung. Was die App bewirbt, wird zur Frage der Reichweite.</p></div>
+      </div>
+      <div class="cols cols--2" style="gap:8mm; margin-top:4mm; flex:none">
+        <p class="small" style="margin:0"><b>So nie:</b> «Niemand hat zugesagt.» <b>So:</b> «Fünf Plätze sind frei.» Fällt das Treffen mangels Leuten aus, verschwindet es still, ohne Spur im Profil.</p>
+        <p class="small" style="margin:0">Wie oft ein Treffen gezeigt wird, hängt nicht davon ab, wie bekannt die Person ist, die einlädt. Wo Treffen gezeigt werden: Teil 5.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Du gehst.» Fünf leere Kreise, sein Punkt allein am Anstieg.</div>
+    <div><b>Fühlt</b>Etwas Bammel, aber kein Urteil.</div>
+    <div><b>Denkt</b>«Ich frage Gian.»</div>
+    <div><b>Tut</b>Schreibt Gian zwei Sätze.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Zum parkrun kamen Leute zum ersten Mal meist über jemanden, den sie kannten<span data-studie="wiltshire2018"></span>. Menschen unterschätzen, wie gern andere mit ihnen reden<span data-studie="schroeder2022"></span>, und wer ein paar Mal anspricht, erwartet weniger Ablehnung<span data-studie="sandstrom2022"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="erste-einladung" data-kurz="Erste Einladung" data-ziel="Dass niemand nach dem ersten Einladen aufgibt, nur weil noch niemand zugesagt hat." data-studien="wiltshire2018,schroeder2022,sandstrom2022" data-haengt="einladen,ansturm,plaetze,erste-zusage" data-frage="Was passiert, wenn noch niemand zusagt?" data-wege="A Nichts Besonderes · B Ein Satz für Neue, und selbst fragen · C Die App wirbt dafür" data-empf="B.">Wer zum ersten Mal einlädt, braucht einen nächsten Schritt, keinen Zähler. Ein persönliches Wort holt eher jemanden als eine Mitteilung an viele.</div>
+</section>
+
+<!-- =============================== Für alle =============================== -->
+
+<section class="page" data-k="Für alle">
+  <h1>Für alle: derselbe Bildschirm für jedes Interesse</h1>
+  <div class="phones" style="gap:9mm; flex:none">
+    <figure class="phone" data-screen="T3B_trSki"><figcaption><b>Skitour</b>4 Stunden, 780 Höhenmeter.</figcaption></figure>
+    <figure class="phone" data-screen="T3B_trPass"><figcaption><b>Ausfahrt über den Pass</b>5 Stunden, Kinder willkommen.</figcaption></figure>
+    <figure class="phone" data-screen="T3B_trTon"><figcaption><b>Töpfern am Abend</b>2 Stunden, ohne Vorkenntnis.</figcaption></figure>
+    <figure class="phone" data-screen="T3B_trSpiel"><figcaption><b>Spielabend</b>3 Stunden, Kinder ab 10.</figcaption></figure>
+  </div>
+  <div class="cols" style="grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 9mm; flex:none; margin-top:4mm">
+    <p class="lead" style="font-size:10.5pt; margin:0">Eine Skitour und ein Spielabend bekommen denselben Aufbau, denselben Berg, denselben Knopf.</p>
+    <p class="small" style="margin:0"><b>Gleich für alle:</b> Aufbau, Schrift, der Berg mit den Menschen darauf, «Ich komm mit».</p>
+    <p class="small" style="margin:0"><b>Anders:</b> das Foto, die Angaben, wer kommt.</p>
+    <p class="small" style="margin:0"><b>Nie gefragt:</b> wie sportlich oder wie wichtig ein Treffen ist. Das sagen die Angaben selbst (<span data-nr="niveau"></span>).</p>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Vier Treffen, gleich gebaut.</div>
+    <div><b>Fühlt</b>Mein Hobby zählt hier genauso.</div>
+    <div><b>Denkt</b>«Töpfern am Mittwoch. Warum nicht?»</div>
+    <div><b>Tut</b>Schaut auch Treffen an, die nicht seine sind.</div>
+    <div class="wirkung__m"><b>Dahinter</b>An Tagen mit mehr Kontakten zu losen Bekannten fühlten sich Leute glücklicher und zugehöriger<span data-studie="sandstrom2014"></span>. Gezählt wurde die Begegnung, nicht ihr Anlass. Dass gleiche Form Gleichwert vermittelt, ist eine Annahme.</div>
+  </div>
+</section>
+
+<section class="page" data-k="Für alle">
+  <h1>Wie hoch ist ein Gipfel?</h1>
+  <div class="draw" data-draw="T3B_gerecht" style="margin:0 0 3mm; flex:none; width:205mm"></div>
+  <div class="wege wege--4 t3b-hoehe" style="flex:none">
+    <div class="weg"><p class="weg__b">Weg A</p><h2>Alle gleich hoch</h2>
+      <div class="draw" data-draw="T3B_hoeheA"></div>
+      <p class="loest"><b>Löst aus:</b> Gerecht auf den ersten Blick. Aber ein Kaffee und ein Tag am Berg sehen gleich aus.</p></div>
+    <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Nach gemeinsamen Stunden</h2>
+      <div class="draw" data-draw="T3B_hoeheB"></div>
+      <p class="loest"><b>Löst aus:</b> «Das war ein langer Tag zusammen.» Jede Stunde zählt gleich, egal wofür.</p></div>
+    <div class="weg"><p class="weg__b">Weg C</p><h2>Nach Anstrengung</h2>
+      <div class="draw" data-draw="T3B_hoeheC"></div>
+      <p class="loest"><b>Löst aus:</b> Wer Sport treibt, bekommt Berge, wer strickt, Hügel. Genau das Ungerechte, das du befürchtest.</p></div>
+    <div class="weg"><p class="weg__b">Weg D</p><h2>Nach Zahl der Leute</h2>
+      <div class="draw" data-draw="T3B_hoeheD"></div>
+      <p class="loest"><b>Löst aus:</b> Grosse Anlässe gewinnen, die Runde zu dritt verschwindet.</p></div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht (Weg B)</b>Bei Maria vier ruhige, gleiche Gipfel, bei Ladina vier höhere.</div>
+    <div><b>Fühlt</b>Fair. Es misst Zeit miteinander.</div>
+    <div><b>Denkt</b>«Zwei Stunden sind zwei Stunden.»</div>
+    <div><b>Tut</b>Vergleicht nicht. Es gibt nichts zu gewinnen.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Vom Bekannten zum Freund braucht es etwa 40 bis 60 gemeinsame Stunden<span data-studie="hall2019"></span>. Ohne sachlichen Massstab vergleicht man sich mit anderen<span data-studie="festinger1954"></span>; Stunden gelten für jedes Hobby gleich.</div>
+  </div>
+  <div class="entscheid" data-id="gipfel-hoehe" data-kurz="Gipfelhöhe" data-ziel="Dass kein Hobby mehr zählt als ein anderes und die Landschaft trotzdem etwas sagt." data-studien="hall2019,festinger1954,sandstrom2014" data-haengt="profil-stufen,profil-form,draussen-heisst,wer-war-dabei" data-frage="Wie hoch ist ein Gipfel?" data-wege="A Alle gleich hoch · B Nach gemeinsamen Stunden · C Nach Anstrengung · D Nach Zahl der Leute" data-empf="B, gekappt bei einem Tag.">So steht es schon beim Profil (<span data-nr="profil-stufen"></span>): Kein Gipfel ist mehr als etwa zweieinhalbmal so hoch wie ein anderer (Arbeitszahl). Höhenmeter stehen in den Angaben, nicht im Berg.</div>
+</section>
+
+<section class="page" data-k="Für alle">
+  <h1>Was heisst hier draussen?</h1>
+  <div class="cols t3b-fest" style="grid-template-columns: 146mm 1fr; gap: 9mm">
+    <div class="phones">
+      <figure class="phone phone--s" data-screen="T3B_drA"><figcaption><b>A · Nur unter freiem Himmel</b>Lismi und Spiele fallen weg.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3B_drB"><figcaption><b>B · Jedes Treffen gleich</b>Drei Abende, gleich gross.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3B_drC"><figcaption><b>C · Drinnen blasser</b>Alles da, aber nicht gleich.</figcaption></figure>
+    </div>
+    <div class="col t3b-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Nur unter freiem Himmel</h2>
+        <p>Treffen in Räumen gibt es nicht. Klar und nah am Wort.</p>
+        <p class="loest"><b>Löst aus:</b> Bei Maria: «Mit der Lismi-Runde bin ich hier falsch.» Die App wäre für Sportliche.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Jedes Treffen, gleich gezeigt</h2>
+        <p>Draussen heisst: aus dem Haus und unter Menschen. Ob unter freiem Himmel, steht als Angabe da.</p>
+        <p class="loest"><b>Löst aus:</b> «Hier zählt auch der Spielabend.» Wer nur Berge sucht, filtert.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Alle, drinnen blasser</h2>
+        <p>Alles da, aber Räume treten zurück.</p>
+        <p class="loest"><b>Löst aus:</b> Eine leise Rangordnung: «Mein Abend ist zweite Klasse.»</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Lismi-Runde, Spielabend, Skitour, gleich gross untereinander.</div>
+    <div><b>Fühlt</b>Willkommen, auch ohne Ski.</div>
+    <div><b>Denkt</b>«Freitag Spiele, Samstag vielleicht die Tour.»</div>
+    <div><b>Tut</b>Sagt zum Spielabend zu.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Wer zwei Stunden pro Woche in der Natur war, berichtete öfter gute Gesundheit<span data-studie="white2019"></span>: ein Grund, Treffen unter freiem Himmel leicht zu machen, kein Grund, andere zurückzusetzen. Starke Beziehungen hingen deutlich mit längerem Leben zusammen<span data-studie="holtlunstad2010"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="draussen-heisst" data-kurz="Draussen heisst" data-ziel="Dass die App für alle ist und das Draussen trotzdem ihr Herz bleibt." data-studien="white2019,holtlunstad2010,kroencke2023" data-haengt="gipfel-hoehe,interessen-zeigen,verhaeltnisse,leitidee" data-frage="Was zählt als Treffen?" data-wege="A Nur unter freiem Himmel · B Jedes Treffen, gleich gezeigt · C Alle, drinnen blasser" data-empf="B.">Du hast es am Anfang gesagt: nicht nur für Wanderer, für alle. Draussen heisst darum: weg vom Bildschirm, hin zu Menschen. Begegnungen in echt taten Befragten am besten<span data-studie="kroencke2023"></span>. Unter freiem Himmel kommen die Verhältnisse dazu (<span data-nr="verhaeltnisse"></span>).</div>
+</section>
+
+<!-- =============================== Heute und abgesagt =============================== -->
+
+<section class="page" data-k="Heute und abgesagt">
+  <h1>Spontan: Heute noch</h1>
+  <div class="cols t3b-fest" style="grid-template-columns: 44mm 1fr; gap: 10mm">
+    <div class="col">
+      <figure class="phone phone--s" data-screen="T3B_heute"><figcaption><b>Donnerstag, 16:10</b>Zwei Treffen für heute. Um Mitternacht ist die Liste weg.</figcaption></figure>
+    </div>
+    <div class="col">
+      <div class="wege" style="gap:7mm">
+        <div class="weg"><p class="weg__b">Weg A</p><h2>Nur Geplantes</h2>
+          <p>Treffen brauchen einen Tag Vorlauf. Ruhig und verlässlich.</p>
+          <p class="loest"><b>Löst aus:</b> Um 16 Uhr frei, und nichts zu finden.</p></div>
+        <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Heute noch, bis Mitternacht</h2>
+          <p>Treffen für denselben Tag stehen in einer eigenen kurzen Liste. Einladen geht in einer Minute.</p>
+          <p class="loest"><b>Löst aus:</b> «18:15 Bouldern. Das geht noch.»</p></div>
+        <div class="weg"><p class="weg__b">Weg C</p><h2>Wer ist gerade draussen?</h2>
+          <p>Eine Anzeige, wer jetzt wo unterwegs ist.</p>
+          <p class="loest"><b>Löst aus:</b> Neugier, und bei manchen das Gefühl, beobachtet zu werden. Wer allein am Berg ist, steht auf der Karte.</p></div>
+      </div>
+      <p class="small" style="margin:4mm 0 0; max-width:150mm">Eine Uhrzeit und ein Ort, an dem man sein wird, sagen weniger als ein Punkt, der sich bewegt, und nur denen, die das Treffen sehen. Annahme: Spontane Treffen holen auch Leute, die nicht planen können, etwa nach der Schicht.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Heute noch», zwei Zeilen, zwei Uhrzeiten.</div>
+    <div><b>Fühlt</b>Der Abend ist noch offen.</div>
+    <div><b>Denkt</b>«Bouldern um 18:15, mit Andri.»</div>
+    <div><b>Tut</b>Sagt zu und packt die Kletterschuhe.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Befragte fanden die Gefahren des Standort-Teilens grösser als den Nutzen und wollten bestimmen, wer ihn sieht<span data-studie="tsai2010"></span>. Wer nachstellt, taucht oft dort auf, wo das Opfer ist<span data-studie="morgan2022"></span>. Darum gibt es «heute», aber kein «jetzt hier».</div>
+  </div>
+  <div class="entscheid" data-id="spontan" data-kurz="Spontan" data-ziel="Dass man auch kurzfristig Leute findet, ohne dass die App zeigt, wo jemand gerade ist." data-studien="tsai2010,morgan2022,patil2012" data-haengt="zusage,einladen,unterwegs,plaetze" data-frage="Gibt es Treffen für heute?" data-wege="A Nur Geplantes · B Heute noch, bis Mitternacht · C Wer ist gerade draussen?" data-empf="B.">Eine kurze Liste für heute reicht. Wo jemand gerade ist, zeigt die App nie, auch nicht Freunden.</div>
+</section>
+
+<section class="page" data-k="Heute und abgesagt">
+  <h1>Wenn es ausfällt: ein Satz und ein neues Datum</h1>
+  <div class="cols t3b-fest" style="grid-template-columns: 44mm 1fr; gap: 10mm">
+    <div class="col">
+      <figure class="phone phone--s" data-screen="T3B_absage"><figcaption><b>Serainas Telefon, Freitag 17:20</b>Ladinas Satz, ein neues Datum, der Platz bleibt.</figcaption></figure>
+    </div>
+    <div class="col">
+      <div class="wege" style="gap:7mm">
+        <div class="weg"><p class="weg__b">Weg A</p><h2>Löschen und melden</h2>
+          <p>Das Treffen verschwindet, alle bekommen eine Mitteilung.</p>
+          <p class="loest"><b>Löst aus:</b> «Und jetzt?» Die Vorfreude ist weg, ohne Ersatz.</p></div>
+        <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Ein Satz, ein neues Datum, der Platz bleibt</h2>
+          <p>Wer einlädt, sagt in einem Satz, warum, und schlägt ein Datum vor. Wer dabei war, hat den Platz zwei Tage lang sicher.</p>
+          <p class="loest"><b>Löst aus:</b> «Schade. Dann am 12.» Die Vorfreude bekommt ein neues Ziel.</p></div>
+        <div class="weg"><p class="weg__b">Weg C</p><h2>Verschieben, ohne zu fragen</h2>
+          <p>Alle Zusagen gelten für das neue Datum.</p>
+          <p class="loest"><b>Löst aus:</b> «Am 12. kann ich nicht. Jetzt muss ich absagen.» Wer nicht reagiert, fehlt.</p></div>
+      </div>
+      <p class="small" style="margin:4mm 0 0; max-width:150mm">Absagen darf auch, wer einlädt, ohne Rechtfertigung (<span data-nr="absagen"></span>). Satz und Datum sind freiwillig. <b>Rechtlich prüfen:</b> Kostet ein Treffen etwas, wie das Geld zurückkommt.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Samstag fällt aus.» Der alte Gipfel blass, daneben der 12.</div>
+    <div><b>Fühlt</b>Enttäuscht, aber gehalten.</div>
+    <div><b>Denkt</b>«Neuschnee. Richtig so.»</div>
+    <div><b>Tut</b>Tippt «Ich komm am 12. mit».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Auf ein Erlebnis zu warten ist selbst angenehm, mehr als das Warten auf eine Sache<span data-studie="kumar2014"></span>. Ein neues Datum rettet diese Vorfreude. Wer ungefragt umgebucht wird, wehrt sich eher<span data-studie="brehm1966"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="ausfall" data-kurz="Ausfall" data-ziel="Dass ein Ausfall die Runde nicht auflöst, sondern zum nächsten Termin führt." data-studien="kumar2014,brehm1966,vanboven2007" data-haengt="absagen,verhaeltnisse,nochmal,plaetze" data-frage="Was passiert, wenn wer einlädt absagt?" data-wege="A Löschen und melden · B Ein Satz, ein neues Datum, der Platz bleibt · C Verschieben, ohne zu fragen" data-empf="B.">Vorfreude ist oft stärker als die Erinnerung danach<span data-studie="vanboven2007"></span>. Wer sie mit einem neuen Datum hält, hält meist auch die Runde.</div>
+</section>
+
+<!-- =============================== Zusammenfassung =============================== -->
+
+<section class="page" data-k="Teil 3 in Sätzen">
+  <h1>Teil 3 in Sätzen, wenn du allen Empfehlungen folgst</h1>
+  <div class="t3b-summe">
+    <div><p class="t3b-summe__n"><span data-nr="treffen-form"></span> · Weg B</p><p>Ein Treffen ist ein Berg, auf dem die Menschen stehen, die kommen.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="zusage"></span> · Weg A</p><p>Es gibt nur «Ich komm mit». «Später» merkt sich das Treffen still für dich.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="plaetze"></span> · Weg C</p><p>Bis einen Tag vorher bleibt ein Platz für jemand Neues.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="absagen"></span> · Weg A</p><p>Absagen geht mit einem Tipp, ohne Grund und ohne Zahl im Profil.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="treffpunkt"></span> · Weg C</p><p>Der Treffpunkt ist ein Foto mit einem Kreis, dazu der Link zur Karte.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="anreise"></span> · Weg C</p><p>Die App schlägt die Verbindung vor, Mitfahren bietet an, wer will.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="mitnehmen"></span> · Weg B und C</p><p>Eine eigene Liste zum Abhaken, dazu, wer was für alle bringt.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="verhaeltnisse"></span> · Weg C</p><p>Ein Mensch sagt, ob es geht, darunter die Quellen. Die App urteilt nie.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="niveau"></span> · Weg C</p><p>Messbare Angaben und ein Satz. Menschen tragen keine Stufe.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="erinnerung"></span> · Weg B</p><p>Eine Erinnerung am Vorabend, mit allem drin. Die zweite nur zum Einschalten.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="wer-war-dabei"></span> · Weg C</p><p>Ein Treffen zählt, wenn eine andere Person bestätigt, dass man da war.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="unterwegs"></span> · Weg B</p><p>Unterwegs ist die App still: Treffpunkt, Notfall, Kamera.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="zurueck"></span> · Weg B</p><p>«Bin zurück» tippt jede selbst. Die App schlägt nie Alarm.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="danach"></span> · Weg C</p><p>Danach ein Bild, ein Satz und still «Gern wieder». Keine Sterne.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="zeigen"></span> · Weg B</p><p>Ein Reel sieht erst die Runde, alle erst, wenn jede auf dem Bild Ja sagt.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="nochmal"></span> · Weg B</p><p>Nochmal geht mit einem Tipp. Eine Serie, die von selbst läuft, gibt es nicht.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="einladen"></span> · Weg B</p><p>Einladen sind vier Fragen, je ein Bildschirm, am Schluss die Vorschau.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="zeichnen"></span> · Weg B</p><p>Ins Foto zeichnet man einen Kreis und einen Strich, in einer Farbe.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="erste-einladung"></span> · Weg B</p><p>Wer zum ersten Mal einlädt, wird so gezeigt und kann selbst fragen.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="gipfel-hoehe"></span> · Weg B</p><p>Ein Gipfel ist so hoch wie die gemeinsamen Stunden, egal wofür.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="draussen-heisst"></span> · Weg B</p><p>Jedes Treffen zählt gleich. Draussen heisst: aus dem Haus, zu Menschen.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="spontan"></span> · Weg B</p><p>«Heute noch» gilt bis Mitternacht. Wo jemand gerade ist, zeigt die App nie.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="ausfall"></span> · Weg B</p><p>Fällt ein Treffen aus, kommt ein Satz, ein neues Datum, und der Platz bleibt.</p></div>
+  </div>
+  <div class="t3b-offen mt-auto">
+    <h2>Was nur ein Versuch mit Menschen klärt</h2>
+    <ol>
+      <li>Wird «Später» als stiller Merkzettel verstanden, oder sucht man das «Vielleicht»?</li>
+      <li>Tippt die Leitung am Treffpunkt wirklich «Alle da?», oder vergisst sie es im Trubel?</li>
+      <li>Wie viele sagen Ja, wenn sie auf einem Reel zu sehen sind, und wie viele schweigen?</li>
+      <li>Wirkt eine Lismi-Runde neben einer Skitour klein, obwohl die Stunden stimmen?</li>
+      <li>Hilft «Bin zurück» der Leitung, oder fühlt es sich wie Aufsicht an?</li>
+      <li>Holt «Flurin lädt zum ersten Mal ein» Leute, oder schreckt es ab?</li>
+      <li>Reicht eine Erinnerung am Vorabend, auch bei Treffen am frühen Morgen?</li>
+      <li>Kommt «Heute noch» bei Leuten mit Schichtarbeit an?</li>
+    </ol>
+  </div>
+</section>

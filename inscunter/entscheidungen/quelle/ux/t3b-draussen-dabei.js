@@ -133,19 +133,15 @@
 
   // ====================== Danach ======================
 
-  SCREENS.T3B_danachNichts = () => {
-    const past = ridge([{ x: -30, y: 342, k: 't' }, { x: 30, y: 338, k: 't' }, { x: 150, y: 220, k: 'g' }, { x: 236, y: 342, k: 't' }, { x: 300, y: 340, k: 't' }]);
-    return phone(
-      caps(24, 80, 'SO 6. DEZ', { fill: INK3 })
-      + stroke(past, { w: 10, profile: byHeight(342, 220), taper: [false, false], fill: INK, opacity: 0.35 })
-      + stroke('M300 340C330 340 360 340 420 340', { w: 5, profile: 'gleich', taper: [false, false], fill: INK, opacity: 0.35 })
-      + dot(292, 316, 14, RED, 'dn') + caps(150, 370, 'GESTERN', { anchor: 'middle', fill: INK3 })
-      + txt(24, 476, 'Sonntag.', { size: 62, weight: 800, ls: -2.6 })
-      + txt(24, 514, 'Niemand hat gefragt, wie es war.', { size: 15, fill: INK2 })
-      + hair(24, 700, 366)
-      + caps(24, 734, 'VOR DIR', { fill: INK3 }) + txt(24, 760, 'Noch nichts.', { size: 17, weight: 650 }),
-    );
-  };
+  /** Weg A: nichts. Der Sonntag danach, ohne Linie und ohne Punkt: Das Treffen ist einfach vorbei. */
+  SCREENS.T3B_danachNichts = () => phone(
+    caps(24, 80, 'SO 6. DEZ', { fill: INK3 })
+    + txt(24, 236, 'Sonntag.', { size: 62, weight: 800, ls: -2.6 })
+    + txt(24, 274, 'Gestern warst du auf dem Dreibündenstein.', { size: 15, fill: INK2 })
+    + txt(24, 298, 'Niemand hat gefragt, wie es war.', { size: 15, fill: INK2 })
+    + hair(24, 700, 366)
+    + caps(24, 734, 'VOR DIR', { fill: INK3 }) + txt(24, 760, 'Noch nichts.', { size: 17, weight: 650 }),
+  );
 
   SCREENS.T3B_danach = () => {
     const d = ridge([{ x: -30, y: 332, k: 't' }, { x: 26, y: 328, k: 't' }, { x: 196, y: 150, k: 'g' }, { x: 292, y: 332, k: 't' }, { x: 430, y: 332, k: 't' }]);
@@ -199,50 +195,36 @@
     );
   };
 
-  // ====================== Was zählt ======================
+  // ====================== Zeigen, wie es war ======================
 
-  /** Das eigene Profil von Seraina, mit oder ohne Zahl. Gipfel folgt auf Gipfel, ohne Lücke. */
-  function profil(zahl) {
-    const base = 432, top = 348;
-    const d = ridge([{ x: -24, y: base, k: 't' }, { x: 14, y: base - 2, k: 't' }, { x: 78, y: top, k: 'g' }, { x: 116, y: base - 2, k: 't' }, { x: 180, y: top, k: 'g' }, { x: 218, y: base - 2, k: 't' }, { x: 282, y: top, k: 'g' }, { x: 322, y: base, k: 't' }, { x: 430, y: base, k: 't' }]);
-    const sel = ridge([{ x: 218, y: base - 2, k: 't' }, { x: 282, y: top, k: 'g' }, { x: 322, y: base, k: 't' }]);
+  /** Lucas Telefon am Sonntag: Bilder wählen, das stärkste zuerst. Der Schluss mit den Daten kommt von selbst. Kein Rot. */
+  SCREENS.T3B_zeigen = () => {
+    const bild = (x, n, name, lab) => img(name, x, 236, 80, 112, 'clip-path="inset(0 round 6)"') + txt(x + 6, 366, n, { size: 12, weight: 700, fill: n === '1' ? INK : INK3 }) + (lab ? caps(x + 18, 366, lab, { size: 8.5 }) : '');
     return phone(
-      caps(24, 80, 'DEINE LINIE · DO 3. DEZ', { fill: INK3 })
-      + (zahl ? txt(24, 176, '3 Mal\ndraussen', { size: 54, weight: 800, ls: -2.2, lh: 54 }) + txt(24, 264, 'mit 7 Menschen · nur du siehst das', { size: 14, fill: INK2 })
-        : txt(24, 176, 'Hinter\ndir', { size: 54, weight: 800, ls: -2.2, lh: 54 }))
-      + clipTo(sel, base + 2, img('r07', 208, 330, 124, 110))
-      + stroke(d, { w: 9, profile: byHeight(base, top), taper: [false, false], fill: INK })
-      + dot(348, base - 18, 12, RED, 'pf' + zahl)
-      + caps(78, 458, '14. NOV', { anchor: 'middle', fill: INK3 }) + caps(180, 458, '28. NOV', { anchor: 'middle', fill: INK3 }) + caps(282, 458, 'HEUTE', { anchor: 'middle' })
-      + txt(24, 540, 'Bouldern nach Feierabend', { size: 20, weight: 700, ls: -0.4 })
-      + txt(24, 566, 'mit Andri, Mirjam und Flurin', { size: 14.5, fill: INK2 })
-      + hair(24, 700, 366)
-      + caps(24, 734, 'VOR DIR', { fill: INK3 }) + txt(24, 760, 'Sa 06:42 · Skitour Dreibündenstein', { size: 17, weight: 650, ls: -0.2 }),
-    );
-  }
-  SCREENS.T3B_zaehlA = () => profil(false);
-  SCREENS.T3B_zaehlB = () => profil(true);
-
-  /** Der Standard, als Schema: Punkte, Stufe, Serie, Rangliste. */
-  SCREENS.T3B_punkte = () => {
-    const abz = (x, y, on) => `<path d="M${x} ${y - 24}L${x + 21} ${y - 12}V${y + 12}L${x} ${y + 24}L${x - 21} ${y + 12}V${y - 12}Z" fill="${on ? INK3 : G}"/>` + star(x, y, 10, on ? '#fff' : G2);
-    const rang = (y, n, w, ich) => txt(30, y + 5, n, { size: 14, weight: 700, fill: ich ? INK2 : INK3 }) + `<circle cx="78" cy="${y}" r="14" fill="${ich ? INK3 : G2}"/>` + bar(102, y - 5, w, ich ? INK3 : G2, 10) + txt(360, y + 5, ich ? '2 340' : '', { size: 13, weight: 650, fill: INK2, anchor: 'end' }) + (ich ? '' : bar(316, y - 5, 44, G, 10));
-    return phone(
-      `<circle cx="52" cy="104" r="28" fill="${G2}"/>` + bar(94, 88, 150, INK3, 12) + bar(94, 110, 100, G)
-      + txt(24, 196, '2 340', { size: 50, weight: 800, fill: INK2, ls: -2 }) + txt(170, 196, 'Punkte', { size: 16, weight: 600, fill: INK3 })
-      + box(24, 216, 342, 12, 6, G) + box(24, 216, 232, 12, 6, INK3) + txt(366, 250, 'noch 160 bis Stufe 8', { size: 12, fill: INK3, anchor: 'end' })
-      + hair(24, 272, 366)
-      + txt(24, 304, 'Abzeichen', { size: 15, weight: 650, fill: INK2 })
-      + abz(52, 352, true) + abz(112, 352, true) + abz(172, 352, true) + abz(232, 352, false) + abz(292, 352, false) + abz(352, 352, false)
-      + hair(24, 400, 366)
-      + `<path d="M40 470C28 452 40 440 44 424C58 438 66 452 60 470C56 482 44 482 40 470Z" fill="${INK3}"/>`
-      + txt(78, 458, '12 Wochen in Folge', { size: 19, weight: 750, fill: INK2, ls: -0.4 }) + txt(78, 480, 'Verlier deine Serie nicht. Noch 2 Tage.', { size: 12.5, fill: INK3 })
-      + hair(24, 510, 366)
-      + txt(24, 542, 'Rangliste Chur', { size: 15, weight: 650, fill: INK2 })
-      + rang(582, '1', 170) + rang(624, '2', 140) + rang(666, '3', 190) + txt(30, 704, '…', { size: 14, fill: INK3 }) + rang(738, '14', 120, true)
-      + box(24, 782, 342, 40, 20, G) + bar(120, 797, 150, G2, 10),
+      caps(24, 80, 'SA 5. DEZ · SKITOUR DREIBÜNDENSTEIN', { fill: INK3 })
+      + txt(24, 176, 'Zeig, wie\nes war.', { size: 44, weight: 800, ls: -1.7, lh: 46 })
+      + bild(24, '1', 'r13-3', 'ZUERST') + bild(110, '2', 'r02') + bild(196, '3', 'r13-2') + bild(282, '4', 'r10')
+      + `<rect x="24" y="396" width="342" height="104" rx="10" fill="${NIGHT}"/>`
+      + caps(40, 424, 'AM SCHLUSS, VON SELBST', { fill: WHITE, opacity: 0.7 })
+      + txt(40, 456, 'Sa 5. Dez · 06:42 bis 10:40', { size: 17, weight: 700, fill: WHITE, ls: -0.2 })
+      + txt(40, 480, '780 Höhenmeter · mit Ladina, Nina, Andri', { size: 13, fill: WHITE, opacity: 0.85 })
+      + person(40, 548, 13, 'NC', INK, WHITE) + person(64, 548, 13, 'AC', INK, WHITE)
+      + txt(88, 545, 'Nina und Andri sind zu sehen.', { size: 14, weight: 600 }) + txt(88, 565, 'Sie werden gefragt.', { size: 13, fill: INK3 })
+      + knopf(48, 742, 'Der Runde zeigen', 'Allen erst, wenn beide Ja sagen.'),
     );
   };
+
+  /** Ninas Telefon: Sie ist zu sehen und entscheidet. Schweigen heisst: bleibt bei der Runde. */
+  SCREENS.T3B_frage = () => phone(
+    caps(24, 80, 'VON LUCA · SO 10:12', { fill: INK3 })
+    + txt(24, 166, 'Du bist\nzu sehen.', { size: 50, weight: 800, ls: -2, lh: 50 })
+    + img('r13-3', 24, 244, 342, 236, 'clip-path="inset(0 round 10)"')
+    + `<circle cx="252" cy="372" r="30" fill="none" stroke="${WHITE}" stroke-width="3"/>`
+    + txt(24, 528, 'Luca möchte das Reel allen zeigen.', { size: 16, weight: 650, ls: -0.2 })
+    + txt(24, 552, 'Sagst du nichts, bleibt es bei der Runde.', { size: 14, fill: INK2 })
+    + knopf(48, 690, 'Ja, allen zeigen')
+    + wahl(48, 762, 'Nur der Runde'),
+  );
 
   // ====================== Einladen (Telefon von Flurin: er ist der rote Punkt) ======================
 
@@ -404,12 +386,12 @@
     return s;
   }
   SCREENS.T3B_gerecht = () => svg(1000, 262,
-    caps(0, 12, 'WEG C: DIE HÖHE ZEIGT DIE ANSTRENGUNG', { fill: INK3 }) + caps(540, 12, 'WEG A: JEDER GIPFEL IST GLEICH HOCH', {})
+    caps(0, 12, 'WEG C: DIE HÖHE ZEIGT DIE ANSTRENGUNG', { fill: INK3 }) + caps(540, 12, 'WEG B: DIE HÖHE ZEIGT DIE GEMEINSAMEN STUNDEN', {})
     + `<path d="M500 0V262" stroke="${HAIR}" stroke-width="1"/>`
-    + txt(0, 44, 'Ladina, vier Skitouren im November', { size: 12.5, weight: 600 }) + monat(0, 130, [76, 84, 70, 80], 3, 7)
-    + txt(0, 176, 'Maria, vier Lismi-Runden im November', { size: 12.5, weight: 600 }) + monat(0, 244, [9, 11, 8, 10], 5, 7)
-    + txt(540, 44, 'Ladina, vier Skitouren im November', { size: 12.5, weight: 600 }) + monat(540, 130, [50, 50, 50, 50], 3, 7)
-    + txt(540, 176, 'Maria, vier Lismi-Runden im November', { size: 12.5, weight: 600 }) + monat(540, 244, [50, 50, 50, 50], 5, 7),
+    + txt(0, 44, 'Ladina, vier Skitouren im November, je 4 bis 5 Stunden', { size: 12.5, weight: 600 }) + monat(0, 130, [76, 84, 70, 80], 3, 7)
+    + txt(0, 176, 'Maria, vier Lismi-Runden im November, je 2 Stunden', { size: 12.5, weight: 600 }) + monat(0, 244, [9, 11, 8, 10], 5, 7)
+    + txt(540, 44, 'Ladina, vier Skitouren im November, je 4 bis 5 Stunden', { size: 12.5, weight: 600 }) + monat(540, 130, [62, 70, 58, 66], 3, 7)
+    + txt(540, 176, 'Maria, vier Lismi-Runden im November, je 2 Stunden', { size: 12.5, weight: 600 }) + monat(540, 244, [30, 30, 30, 30], 5, 7),
   );
 
   function hoehen(hs) {
@@ -425,36 +407,28 @@
   SCREENS.T3B_hoeheC = () => hoehen([62, 20, 12, 8]);
   SCREENS.T3B_hoeheD = () => hoehen([40, 26, 33, 60]);
 
-  /** Dieselbe Woche in drei Lesarten von «draussen». Kein Knopf, kein Rot: Antippen öffnet ein Treffen. */
+  /** Dieselbe Woche in drei Lesarten von «draussen». Eine Liste in Satzschrift, keine Berge (Linie nur an vier Orten). Kein Rot. */
   function woche(mode) {
-    const base = 412, top = 300; const px = [92, 202, 312];
-    const fotos = [null, 'r08', 'r02']; const drin = [true, true, false];
+    const drin = [true, true, false];
     const zeigt = (i) => mode !== 'A' || !drin[i];
-    let s = '';
-    if (mode === 'A') s += stroke(`M-30 ${base}H430`, { w: 5, profile: 'gleich', taper: [false, false], fill: INK, opacity: 0.3 });
-    px.forEach((p, i) => {
-      if (!zeigt(i)) return;
-      const d = ridge([{ x: p - 78, y: base, k: 't' }, { x: p - 62, y: base - 2, k: 't' }, { x: p, y: top, k: 'g' }, { x: p + 36, y: base, k: 't' }]);
-      const blass = mode === 'C' && drin[i];
-      if (fotos[i]) s += clipTo(d, base + 2, img(fotos[i], p - 70, top - 10, 116, 128) + (blass ? `<rect x="${p - 70}" y="${top - 10}" width="116" height="128" fill="#fff" opacity=".55"/>` : ''));
-      s += stroke(d, { w: blass ? 5 : 9, profile: byHeight(base, top), taper: [false, false], fill: INK, opacity: blass ? 0.45 : 1 });
-      const n = [5, 5, 4][i]; for (let j = 0; j < n; j++) { const xx = p - 16 - j * 13; s += `<circle cx="${xx}" cy="${f1(yAt(d, xx) - 10)}" r="5" fill="${INK}" opacity="${blass ? 0.45 : 1}"/>`; }
-    });
-    const row = (y, t, titel, sub, i) => {
-      if (!zeigt(i)) return txt(24, y, t, { size: 22, weight: 800, ls: -0.7, fill: G2 }) + txt(138, y, titel, { size: 17, weight: 650, fill: G2 }) + hair(24, y + 22, 366);
-      const blass = mode === 'C' && drin[i];
-      return txt(24, y, t, { size: 22, weight: 800, ls: -0.7, opacity: blass ? 0.5 : 1 }) + txt(138, y, titel, { size: 17, weight: 650, ls: -0.2, opacity: blass ? 0.5 : 1 })
-        + (mode === 'C' ? caps(366, y - 2, sub, { anchor: 'end', fill: drin[i] ? INK3 : INK, size: 9.5 }) : '') + hair(24, y + 22, 366);
+    const leute = [['MT', 'SC', 'NC', 'GD'], ['MR', 'AC', 'SC'], ['LD', 'NC', 'LB', 'AC']];
+    const row = (y, t, titel, ort, i) => {
+      if (!zeigt(i)) return txt(24, y, t, { size: 15, weight: 700, fill: G2 }) + txt(24, y + 30, titel, { size: 24, weight: 750, ls: -0.6, fill: G2 }) + hair(24, y + 84, 366);
+      const op = mode === 'C' && drin[i] ? 0.45 : 1;
+      return txt(24, y, t, { size: 15, weight: 700, opacity: op })
+        + (mode === 'C' ? caps(366, y - 1, drin[i] ? 'DRINNEN' : 'DRAUSSEN', { anchor: 'end', fill: drin[i] ? INK3 : INK, size: 9.5 }) : '')
+        + txt(24, y + 30, titel, { size: 24, weight: 750, ls: -0.6, opacity: op })
+        + txt(24, y + 54, ort, { size: 13.5, fill: INK2, opacity: op })
+        + `<g opacity="${op}">` + leute[i].map((ini, j) => person(352 - j * 22, y + 48, 11, ini, INK, WHITE)).join('') + '</g>'
+        + hair(24, y + 84, 366);
     };
     return phone(
       caps(24, 80, 'DO 3. DEZ', { fill: INK3 })
       + txt(24, 172, 'Diese\nWoche', { size: 56, weight: 800, ls: -2.3, lh: 56 })
-      + s
-      + caps(px[0], 440, 'DO', { anchor: 'middle', fill: zeigt(0) ? INK : G2 }) + caps(px[1], 440, 'FR', { anchor: 'middle', fill: zeigt(1) ? INK : G2 }) + caps(px[2], 440, 'SA', { anchor: 'middle' })
-      + row(540, 'DO 14:00', 'Lismi-Runde', 'DRINNEN', 0)
-      + row(602, 'FR 19:30', 'Spielabend', 'DRINNEN', 1)
-      + row(664, 'SA 06:42', 'Skitour', 'DRAUSSEN', 2)
-      + (mode === 'A' ? txt(24, 760, 'Treffen in Räumen gibt es hier nicht.', { size: 13.5, fill: INK3 }) : ''),
+      + row(300, 'DO 14:00', 'Lismi-Runde', 'Café beim Bahnhof, Thusis', 0)
+      + row(410, 'FR 19:30', 'Spielabend', 'Bei Mirjam, Chur', 1)
+      + row(520, 'SA 06:42', 'Skitour Dreibündenstein', 'Talstation Brambrüesch', 2)
+      + (mode === 'A' ? txt(24, 680, 'Treffen in Räumen gibt es hier nicht.', { size: 13.5, fill: INK3 }) : ''),
     );
   }
   SCREENS.T3B_drA = () => woche('A');
@@ -463,22 +437,18 @@
 
   // ====================== Spontan und abgesagt ======================
 
+  /** «Heute noch»: Treffen am selben Tag, als Liste in Satzschrift. Kein Standort, keine Live-Anzeige. */
   SCREENS.T3B_heute = () => {
-    const base = 432, top = 356;
-    const d = ridge([{ x: -30, y: base, k: 't' }, { x: 80, y: base - 2, k: 't' }, { x: 160, y: top, k: 'g' }, { x: 200, y: base, k: 't' }, { x: 222, y: base - 2, k: 't' }, { x: 290, y: top, k: 'g' }, { x: 330, y: base, k: 't' }, { x: 430, y: base, k: 't' }]);
-    const m1 = ridge([{ x: 80, y: base - 2, k: 't' }, { x: 160, y: top, k: 'g' }, { x: 200, y: base, k: 't' }]);
-    const row = (y, t, titel, sub) => txt(24, y, t, { size: 26, weight: 800, ls: -0.8 }) + txt(118, y - 8, titel, { size: 16.5, weight: 650, ls: -0.2 }) + txt(118, y + 12, sub, { size: 13, fill: INK2 }) + hair(24, y + 32, 366);
+    const row = (y, t, titel, sub, frei, leute) => txt(24, y, t, { size: 30, weight: 800, ls: -1 }) + txt(122, y - 10, titel, { size: 17, weight: 650, ls: -0.2 })
+      + txt(122, y + 12, sub, { size: 13, fill: INK2 }) + txt(122, y + 34, frei, { size: 13, fill: INK3 })
+      + leute.map((ini, j) => person(352 - j * 22, y + 28, 11, ini, INK, WHITE)).join('') + hair(24, y + 58, 366);
     return phone(
       caps(24, 80, 'DO 3. DEZ · 16:10', { fill: INK3 })
       + txt(24, 172, 'Heute\nnoch', { size: 62, weight: 800, ls: -2.6, lh: 60 })
-      + clipTo(m1, base + 2, img('r07', 70, 340, 140, 100))
-      + stroke(d, { w: 8.5, profile: byHeight(base, top), taper: [false, false], fill: INK })
-      + crowd(d, [[118, 'AC'], [140, 'MR']], 9.5, INK, WHITE) + crowd(d, [[264, 'FB']], 9.5, INK, WHITE)
-      + dot(36, base - 20, 13, RED, 'heu')
-      + caps(160, 340, '18:15', { anchor: 'middle' }) + caps(290, 340, '19:00', { anchor: 'middle' })
-      + row(528, '18:15', 'Bouldern nach Feierabend', 'Kletterhalle Chur')
-      + row(604, '19:00', 'Schrauber-Abend', 'Domat/Ems')
-      + knopf(48, 754, 'Selbst einladen', 'Gilt bis Mitternacht.'),
+      + row(330, '18:15', 'Bouldern nach Feierabend', 'Kletterhalle Chur', '2 Plätze frei', ['AC', 'MR'])
+      + row(430, '19:00', 'Schrauber-Abend', 'Werkstatt Domat/Ems', '4 Plätze frei', ['FB'])
+      + txt(24, 560, 'Um Mitternacht verschwindet die Liste.', { size: 13.5, fill: INK3 })
+      + knopf(48, 742, 'Selbst einladen', 'Für heute, in einer Minute.'),
     );
   };
 
