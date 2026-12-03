@@ -3,3 +3,4 @@ dist
 artifact
 *.local
 __pycache__
+entscheidungen/quelle/_*.html

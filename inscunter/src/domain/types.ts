@@ -173,7 +173,22 @@ export interface Settings {
   layout: LayoutId;
 }
 
-export type PaletteId = "bergweg" | "sternennacht" | "schneestange" | "gletschermilch" | "haltestelle" | "schiefer" | "arvenstube" | "alpenrose";
+export type PaletteId =
+  | "bergweg"
+  | "schneestange"
+  | "haltestelle"
+  | "arvenstube"
+  | "schiefer"
+  | "gletschermilch"
+  | "laerchen"
+  | "foehnfenster"
+  | "hochnebel"
+  | "sternennacht"
+  | "alpenrose"
+  | "granit"
+  | "sgraffito"
+  | "rheinschlucht"
+  | "maiensaess";
 
 /** treffen: Treffen zuerst. reels: Reels als Einladung. draussen: Karte und Wochenende zuerst. */
 export type LayoutId = "treffen" | "reels" | "draussen";

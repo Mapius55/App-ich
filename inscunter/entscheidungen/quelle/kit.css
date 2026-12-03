@@ -1,0 +1,244 @@
+/* Entscheidungs-Hefte: Satz wie im Logo-Handbuch. A4 quer, Inter, viel Weiss,
+   rote Zeile über jeder Seite, feine Linien in Tabellen. */
+
+@page { size: 297mm 210mm; margin: 0; }
+
+:root {
+  --ink: #1b2a3a;
+  --ink-2: #3d5670;
+  --ink-3: #5d7186;
+  --line: #d6dfe7;
+  --ground: #edf2f6;
+  --red: #e2553f;
+  --red-text: #c93f2b;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; }
+body { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; color: var(--ink); font-size: 9.6pt; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+
+.page { width: 297mm; height: 210mm; padding: 17mm 19mm 14mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; display: flex; flex-direction: column; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+.page--ground { background: var(--ground); }
+.page--night { background: var(--ink); color: #fff; }
+
+.eyebrow { font-size: 6.6pt; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red-text); margin: 0 0 2.2mm; }
+h1 { font-size: 19pt; line-height: 1.15; font-weight: 650; letter-spacing: -0.012em; margin: 0 0 7mm; text-wrap: balance; }
+h2 { font-size: 11.5pt; line-height: 1.25; font-weight: 650; margin: 0 0 1.6mm; }
+p { margin: 0 0 2.6mm; }
+.lead { font-size: 12pt; line-height: 1.42; font-weight: 500; max-width: 108mm; margin-bottom: 4mm; }
+.small { font-size: 8pt; color: var(--ink-2); }
+.note { font-size: 7.4pt; color: var(--ink-3); }
+b, strong { font-weight: 650; }
+.num { position: absolute; right: 12mm; bottom: 8mm; font-size: 6.6pt; color: var(--ink-3); }
+.foot { position: absolute; left: 19mm; bottom: 8mm; font-size: 6.6pt; color: var(--ink-3); letter-spacing: 0.04em; }
+
+.cols { display: grid; gap: 12mm; flex: 1; min-height: 0; }
+.cols--2 { grid-template-columns: 1fr 1fr; }
+.cols--text-fig { grid-template-columns: 96mm 1fr; }
+.cols--fig-text { grid-template-columns: 1fr 92mm; }
+.cols--3 { grid-template-columns: repeat(3, 1fr); gap: 9mm; }
+.cols--4 { grid-template-columns: repeat(4, 1fr); gap: 8mm; }
+.col { min-width: 0; }
+
+/* Tabelle wie «Warum dieser Name» */
+table { border-collapse: collapse; width: 100%; font-size: 8.6pt; line-height: 1.42; }
+caption, .tcap { text-align: left; font-size: 6.4pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); padding: 0 0 1.6mm; border-bottom: 0.35pt solid var(--line); }
+th { text-align: left; font-size: 6.4pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); padding: 0 3mm 1.6mm 0; border-bottom: 0.35pt solid var(--line); vertical-align: bottom; }
+td { padding: 2mm 3mm 2mm 0; border-bottom: 0.35pt solid var(--line); vertical-align: top; }
+td:first-child { font-weight: 650; white-space: nowrap; padding-right: 5mm; }
+td:last-child, th:last-child { padding-right: 0; }
+.tcenter td:not(:first-child), .tcenter th:not(:first-child) { text-align: center; }
+
+ol.steps { margin: 0; padding: 0 0 0 5mm; }
+ol.steps li { margin: 0 0 2.2mm; padding-left: 1mm; }
+ul.plain { margin: 0; padding: 0 0 0 4mm; }
+ul.plain li { margin: 0 0 1.6mm; }
+
+.warn { background: #fdeeea; border-left: 1.4pt solid var(--red); padding: 2.6mm 4mm; font-size: 8.2pt; margin: 0 0 5mm; }
+.tag { display: inline-block; font-size: 6.4pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; background: var(--ink); padding: 0.7mm 2mm; border-radius: 1mm; vertical-align: 0.4mm; margin-right: 1.5mm; }
+.tag--red { background: var(--red-text); }
+.quote { font-size: 10.5pt; line-height: 1.4; font-weight: 500; margin: 0 0 1mm; }
+.who { font-size: 7.4pt; color: var(--ink-3); margin: 0 0 4mm; }
+
+/* Telefone: 50 mm breit = 106 mm hoch. --l 58 mm = 123 mm, --s 42 mm = 89 mm, --xs 34 mm = 72 mm. */
+.phones { display: flex; gap: 8mm; align-items: flex-start; }
+.phones--mitte { justify-content: center; }
+.phones--weit { justify-content: space-between; }
+.phone { margin: 0; flex: 0 0 50mm; width: 50mm; }
+.phone--l { flex-basis: 58mm; width: 58mm; }
+.phone--s { flex-basis: 42mm; width: 42mm; }
+.phone--xs { flex-basis: 34mm; width: 34mm; }
+.phone svg { display: block; width: 100%; height: auto; }
+.phone figcaption { margin-top: 2.4mm; font-size: 7.8pt; line-height: 1.4; color: var(--ink-2); }
+.phone figcaption b { color: var(--ink); display: block; font-size: 8.4pt; }
+.shot { margin: 0; }
+.shot img { display: block; width: 100%; border-radius: 3.2mm; border: 0.5pt solid var(--line); }
+.shot figcaption { margin-top: 2.4mm; font-size: 8pt; line-height: 1.4; color: var(--ink-2); }
+.shot figcaption b { color: var(--ink); display: block; font-size: 8.6pt; }
+
+.draw svg { display: block; width: 100%; height: auto; }
+.legend { font-size: 8.4pt; line-height: 1.42; }
+.legend li { margin-bottom: 1.8mm; }
+
+/* Umschlag */
+.cover { justify-content: center; }
+.cover .eyebrow { margin-bottom: 14mm; }
+.cover__mark { display: flex; align-items: center; gap: 12mm; margin-bottom: 16mm; }
+.cover h1 { font-size: 30pt; letter-spacing: -0.02em; max-width: 190mm; margin-bottom: 6mm; }
+.cover p { font-size: 11.5pt; max-width: 130mm; color: var(--ink-2); }
+.end { align-items: center; justify-content: center; text-align: center; }
+.end p { color: #c6d2de; font-size: 7pt; letter-spacing: 0.08em; margin-top: 6mm; }
+
+/* Punkte in der Vergleichstabelle */
+.mk { display: inline-block; width: 3.4mm; height: 3.4mm; border-radius: 50%; border: 0.9pt solid var(--ink); vertical-align: -0.5mm; }
+.mk--full { background: var(--ink); }
+.mk--half { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+.mk--red { background: var(--red); border-color: var(--red); }
+.key { font-size: 7.4pt; color: var(--ink-3); margin-top: 3mm; }
+.key .mk { width: 2.6mm; height: 2.6mm; margin: 0 1mm 0 3mm; }
+.key .mk:first-child { margin-left: 0; }
+
+.q { border-top: 0.35pt solid var(--line); padding: 3mm 0 2.4mm; display: grid; grid-template-columns: 9mm 1fr; gap: 0 2mm; }
+.q:last-child { border-bottom: 0.35pt solid var(--line); }
+.q__n { font-size: 13pt; font-weight: 650; color: var(--red-text); line-height: 1.1; }
+.q__t { font-weight: 650; font-size: 10pt; margin: 0 0 1mm; }
+.q__o { font-size: 8.4pt; color: var(--ink-2); margin: 0; }
+
+/* ---------- Bausteine für das grosse Heft ---------- */
+
+.grow { flex: 1; min-height: 0; }
+.mt { margin-top: 5mm; }
+.mt-auto { margin-top: auto; }
+.w-text { max-width: 150mm; }
+.red { color: var(--red-text); }
+.dim { color: var(--ink-3); }
+
+/* Entscheidung: steht unten auf der Seite. Text kommt aus data-frage, data-wege, data-empf. */
+.entscheid, .entscheid-muster { margin-top: auto; border-top: 1.2pt solid var(--ink); padding-top: 2.6mm; display: grid; grid-template-columns: 84mm 1fr; gap: 0 10mm; }
+.entscheid__nr { grid-column: 1 / -1; font-size: 6.6pt; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red-text); margin: 0 0 1.4mm; }
+.entscheid__frage { font-size: 11.5pt; line-height: 1.25; font-weight: 650; margin: 0; text-wrap: balance; }
+.entscheid__wege { grid-column: 2; font-size: 8.2pt; margin: 0 0 1.6mm; display: flex; flex-wrap: wrap; gap: 0.8mm 5mm; }
+.entscheid__wege .mk { width: 2.8mm; height: 2.8mm; margin-right: 1.4mm; border-width: 0.7pt; }
+.entscheid__empf { grid-column: 2; font-size: 8.4pt; line-height: 1.42; margin: 0; }
+.entscheid__empf b { margin-right: 0.6mm; }
+
+/* Wege nebeneinander: Buchstabe, Name, Text, darunter oft eine Skizze. */
+.wege { display: grid; gap: 8mm; grid-template-columns: repeat(3, 1fr); }
+.wege--2 { grid-template-columns: repeat(2, 1fr); }
+.wege--4 { grid-template-columns: repeat(4, 1fr); gap: 7mm; }
+.wege--5 { grid-template-columns: repeat(5, 1fr); gap: 6mm; }
+.weg { border-top: 0.35pt solid var(--line); padding-top: 2.2mm; min-width: 0; }
+.weg__b { font-size: 6.6pt; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 0.8mm; }
+.weg h2 { font-size: 10.5pt; margin-bottom: 1.2mm; }
+.weg p { font-size: 8.2pt; line-height: 1.42; color: var(--ink-2); margin-bottom: 1.6mm; }
+.weg .phone { margin-top: 2.6mm; }
+.weg--empf { border-top: 1.2pt solid var(--red); }
+.weg--empf .weg__b { color: var(--red-text); }
+
+/* Dafür und dagegen */
+.pm { display: grid; grid-template-columns: 1fr 1fr; gap: 0 9mm; font-size: 8.4pt; line-height: 1.42; }
+.pm h2 { font-size: 6.4pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); border-bottom: 0.35pt solid var(--line); padding-bottom: 1.4mm; margin-bottom: 1.8mm; }
+.pm ul { margin: 0; padding: 0; list-style: none; }
+.pm li { margin: 0 0 1.6mm; padding-left: 4mm; position: relative; }
+.pm li::before { content: "+"; position: absolute; left: 0; font-weight: 650; }
+.pm .minus li::before { content: "\2212"; color: var(--red-text); }
+
+/* Inhaltsverzeichnis */
+.toc { columns: 3; column-gap: 11mm; font-size: 8.2pt; line-height: 1.3; }
+.toc__teil { font-size: 6.4pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red-text); margin: 3.4mm 0 1.2mm; break-after: avoid; }
+.toc__teil:first-child { margin-top: 0; }
+.toc__k { display: grid; grid-template-columns: 6mm 1fr 7mm; margin: 0; padding: 0.95mm 0; border-bottom: 0.35pt solid var(--line); break-inside: avoid; }
+.toc__k span:first-child { color: var(--ink-3); }
+.toc__k span:last-child { text-align: right; color: var(--ink-3); }
+
+/* Teil-Trenner */
+.teil { justify-content: flex-end; }
+.teil .eyebrow { margin-bottom: 4mm; }
+.teil h1 { font-size: 34pt; letter-spacing: -0.025em; line-height: 1.04; max-width: 200mm; margin-bottom: 6mm; }
+.teil .lead { max-width: 150mm; color: var(--ink-2); margin-bottom: 10mm; }
+.teil__bild { margin: 0 -19mm; }
+.teil__bild svg { display: block; width: 100%; height: auto; }
+.teil__liste { columns: 3; column-gap: 11mm; font-size: 8.4pt; margin: 0 0 6mm; padding: 0; list-style: none; max-width: 240mm; }
+.teil__liste li { padding: 1mm 0; border-bottom: 0.35pt solid var(--line); break-inside: avoid; }
+
+/* Übersicht aller Entscheidungen */
+table.ueb { font-size: 7.4pt; line-height: 1.32; }
+table.ueb td { padding: 1.35mm 3mm 1.35mm 0; }
+table.ueb td:first-child { white-space: nowrap; padding-right: 3mm; color: var(--red-text); width: 8mm; }
+table.ueb td:nth-child(4) { width: 60mm; }
+table.ueb td:nth-child(2) { font-weight: 650; width: 58mm; }
+table.ueb td:nth-child(3) { width: 56mm; color: var(--ink-2); }
+table.ueb td:nth-child(5) { width: 17mm; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+table.ueb td:nth-child(6) { text-align: right; color: var(--ink-3); width: 9mm; }
+table.ueb th:nth-child(6) { text-align: right; }
+.ueb__wahl { width: 30mm; border-left: 0.35pt solid var(--line); }
+
+/* Zitat des Auftrags */
+.wort { font-size: 15pt; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 1.4mm; text-wrap: balance; }
+.wort--s { font-size: 11pt; }
+.heisst { font-size: 8.4pt; color: var(--ink-2); margin: 0 0 5mm; padding-left: 4mm; border-left: 1.2pt solid var(--red); }
+
+/* Farbfelder */
+.farben { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4mm; }
+.farbe { border-radius: 1.6mm; padding: 3mm 3.4mm 2.6mm; min-height: 24mm; display: flex; flex-direction: column; justify-content: space-between; font-size: 7.2pt; line-height: 1.3; border: 0.35pt solid rgba(27,42,58,.14); }
+.farbe b { font-size: 8.4pt; display: block; }
+.farbe i { display: inline-block; width: 3mm; height: 3mm; border-radius: 50%; vertical-align: -0.5mm; margin-right: 1mm; }
+
+/* Zahl gross, wie eine Messung */
+.zahl { font-size: 26pt; font-weight: 700; letter-spacing: -0.03em; line-height: 1; margin: 0 0 1mm; }
+.zahl + p { font-size: 8pt; color: var(--ink-2); }
+
+/* Ablauf in Schritten quer über die Seite */
+.ablauf { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6mm; counter-reset: s; }
+.ablauf > * { border-top: 1.2pt solid var(--ink); padding-top: 2mm; font-size: 8.2pt; line-height: 1.42; counter-increment: s; min-width: 0; }
+.ablauf > *::before { content: counter(s); display: block; font-size: 13pt; font-weight: 650; color: var(--red-text); line-height: 1.1; margin-bottom: 1mm; }
+.ablauf b { display: block; font-size: 9pt; }
+
+table.bn { font-size: 7.4pt; line-height: 1.32; }
+table.bn td { padding: 1.3mm 3mm 1.3mm 0; }
+table.bn td:first-child { font-weight: 650; }
+
+/* Wirkung: was ein Bildschirm im Menschen auslöst. Fünf Spalten: Sieht, Fühlt, Denkt, Tut, Dahinter. */
+.wirkung { display: grid; grid-template-columns: repeat(4, 1fr) 1.2fr; gap: 0 6mm; border-top: 0.35pt solid var(--line); padding-top: 2mm; font-size: 7.8pt; line-height: 1.4; color: var(--ink-2); }
+.wirkung--4 { grid-template-columns: repeat(4, 1fr); }
+.wirkung > div { min-width: 0; }
+.wirkung b { display: block; font-size: 6.4pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 0.8mm; }
+.wirkung__m { color: var(--ink); border-left: 1.2pt solid var(--red); padding-left: 3mm; }
+.wirkung + .entscheid { margin-top: 4mm; }
+.wirkung__titel { font-size: 6.4pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red-text); margin: 0 0 1.2mm; }
+/* Eine Zeile pro Weg: was er auslöst. */
+.loest { font-size: 7.8pt; line-height: 1.4; color: var(--ink); border-left: 1.2pt solid var(--red); padding-left: 2.6mm; margin: 0 0 1.6mm; }
+.weg p.loest { color: var(--ink); font-size: 7.8pt; }
+.loest b { font-weight: 650; }
+
+/* ---------- Studien: Verweise, «Gestützt auf», Quellenliste ---------- */
+.st { font-size: 0.64em; font-weight: 650; color: var(--ink-2); vertical-align: super; line-height: 0; margin-left: 0.12em; letter-spacing: 0; font-style: normal; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.st--fehlt { color: #d00000; font-weight: 800; }
+.entscheid__st { grid-column: 2; font-size: 6.9pt; line-height: 1.45; color: var(--ink-2); margin: 1.5mm 0 0; display: flex; flex-wrap: wrap; gap: 0 4.5mm; }
+.entscheid__st > b { font-size: 5.9pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); align-self: center; }
+.entscheid__st i { font-style: normal; font-size: 5.6pt; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red-text); margin-right: 1.2mm; }
+.foot--st { max-width: 250mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0; }
+.foot--st b { font-weight: 650; color: var(--ink-2); }
+table.sl { width: 100%; border-collapse: collapse; font-size: 6.7pt; line-height: 1.36; table-layout: fixed; }
+table.sl th { text-align: left; font-size: 5.9pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); padding: 0 3mm 1.4mm 0; border-bottom: 0.8pt solid var(--ink); }
+table.sl td { vertical-align: top; padding: 1.5mm 3mm 1.5mm 0; border-bottom: 0.35pt solid var(--line); color: var(--ink-2); overflow-wrap: break-word; }
+table.sl th:nth-child(1) { width: 8mm; } table.sl th:nth-child(2) { width: 60mm; } table.sl th:nth-child(3) { width: 70mm; }
+table.sl th:nth-child(4) { width: 58mm; } table.sl th:nth-child(5) { width: 42mm; } table.sl th:nth-child(6) { width: 19mm; }
+table.sl td:first-child { color: var(--red-text); font-weight: 650; font-variant-numeric: tabular-nums; }
+table.sl td:nth-child(2) b { display: block; color: var(--ink); font-weight: 650; }
+table.sl td:nth-child(3) { color: var(--ink); }
+.sl__t { display: block; }
+.sl__wo { display: block; color: var(--ink-3); }
+.sl__wo i { font-style: normal; font-size: 5.4pt; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red-text); margin-left: 1.6mm; }
+table.sl td.sl__s { color: var(--ink-3); font-variant-numeric: tabular-nums; padding-right: 0; }
+table.sl tr.sl__g td { font-size: 7.6pt; font-weight: 650; color: var(--ink); padding: 3.2mm 0 1.2mm; border-bottom: 0.8pt solid var(--ink); }
+.sl__weiter { font-size: 9pt; font-weight: 650; margin: 0 0 4mm; color: var(--ink-3); }
+
+/* Entscheidung: links Frage und Ziel, rechts Wege, Empfehlung, Studien, Zusammenhang */
+.entscheid__l { grid-column: 1; min-width: 0; }
+.entscheid__r { grid-column: 2; min-width: 0; }
+.entscheid__ziel { font-size: 7.6pt; line-height: 1.42; color: var(--ink-2); margin: 1.8mm 0 0; text-wrap: pretty; }
+.entscheid__ziel b { display: block; font-size: 5.9pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 0.4mm; }
+.entscheid__zs { margin-top: 0.6mm; }
+.entscheid__zs i { color: var(--ink); font-size: 6.4pt; letter-spacing: 0; font-variant-numeric: tabular-nums; }

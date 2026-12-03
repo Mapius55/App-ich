@@ -1,0 +1,425 @@
+<style>
+.t3a-fest { flex: none; }
+.t3a-stapel .weg { margin-bottom: 2.4mm; }
+.t3a-stapel .weg:last-child { margin-bottom: 0; }
+.t3a-stapel .weg h2 { font-size: 10pt; margin-bottom: 0.8mm; }
+.t3a-stapel .weg p { margin-bottom: 1.2mm; }
+.t3a-stapel .weg p:last-child { margin-bottom: 0; }
+.t3a-ablauf .loest { margin: 1.4mm 0 0; }
+.t3a-eng td { padding-top: 1.5mm; padding-bottom: 1.5mm; font-size: 8.2pt; }
+.t3a-nie td:first-child { color: var(--red-text); }
+</style>
+
+<section class="page page--ground teil" data-teil="Teil 3 · Draussen">
+  <p class="eyebrow">Teil 3</p>
+  <h1>Draussen</h1>
+  <p class="lead">Ein Treffen von der Einladung bis zum Heimweg. Der längste Teil, weil hier deine grösste Sorge liegt: wie das Draussen gerecht in die App kommt, ohne wie ein Kalendereintrag auszusehen.</p>
+  <div class="teil__bild" data-teilbild="3"></div>
+</section>
+
+<section class="page" data-k="Draussen als Kalendereintrag">
+  <h1>Das Problem: In den meisten Apps ist draussen ein Kalendereintrag</h1>
+  <div class="cols t3a-fest" style="grid-template-columns: 52mm 1fr">
+    <div class="col">
+      <figure class="phone" data-screen="T3A_karte"><figcaption><b>Das Übliche, als Schema</b>Bild, Datum, Ort, eine Zahl, ein Knopf.</figcaption></figure>
+    </div>
+    <div class="col">
+      <p class="lead" style="max-width:150mm">Wer tippt, hat einen Termin. Bis dahin sagt die App nichts mehr.</p>
+      <p class="w-text">So ist auch der Prototyp gebaut. Das Treffen ist dort gut beschrieben, aber es bleibt ein Eintrag. Was vor dem Tipp Mut macht und was nach dem Tipp passiert, kommt nicht vor.</p>
+      <table class="mt">
+        <thead><tr><th>Zeit</th><th>Was die Karte zeigt</th><th>Was fehlt</th></tr></thead>
+        <tbody>
+          <tr><td>Vor dem Tipp</td><td>Datum, Ort, Zahl der Teilnehmenden.</td><td>Wer die Leute sind. Wie du hinkommst. Was du brauchst. Ob es für dich passt.</td></tr>
+          <tr><td>Zwischen Tipp und Termin</td><td>Nichts. Vielleicht eine Erinnerung.</td><td>Dass eine Gruppe entsteht: wer dazukommt, wer fährt, wer was bringt.</td></tr>
+          <tr><td>Am Treffen selbst</td><td>Dieselbe Karte wie vorher.</td><td>Eine App, die still ist und nur zeigt, wo die anderen stehen.</td></tr>
+          <tr><td>Danach</td><td>«Bewerte das Event.»</td><td>Was bleibt: mit wem du wo warst, und wann es das nächste Mal ist.</td></tr>
+        </tbody>
+      </table>
+      <p class="small mt">Diese Hälfte von Teil 3 geht den Weg bis zum Treffpunkt durch, mit zehn Entscheidungen. Die zweite Hälfte behandelt das Dabeisein, das Danach und das Einladen.</p>
+    </div>
+  </div>
+  <div class="wirkung mt-auto">
+    <div><b>Sieht</b>Ein Bild, ein Datum, «12 Teilnehmende», einen Knopf.</div>
+    <div><b>Fühlt</b>Abstand. Das ist ein Angebot, hier lädt niemand ein.</div>
+    <div><b>Denkt</b>«Was kostet das? Wer sind die 12?»</div>
+    <div><b>Tut</b>Merkt es sich vielleicht. Geht selten hin.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Gewohntes ist leicht, bringt aber seine Erwartung mit: Eine Karte mit Knopf heisst buchen. Und nach dem Tipp fehlt der Plan mit Ort und Uhrzeit. Annahme.</div>
+  </div>
+</section>
+
+<section class="page" data-k="Sechs Abschnitte" id="sechs-abschnitte">
+  <h1>Ein Treffen hat sechs Abschnitte, wie das Zeichen</h1>
+  <div class="draw" data-draw="T3A_sechs" style="margin:0 -3mm 4mm"></div>
+  <div class="ablauf t3a-ablauf">
+    <div><b>Einladung</b>Ein Reel oder eine blasse Linie auf deinem Start.<p class="loest">Neugier. Gleich danach: «Kenne ich da jemanden?»</p></div>
+    <div><b>Zusage</b>Ein Tipp. Dein Punkt geht auf die Linie.<p class="loest">Ein kleiner Ruck. «Jetzt gilt es.»</p></div>
+    <div><b>Gemeinsame Strecke</b>Die App zeigt, wer dazukommt, wer fährt, wer was bringt.<p class="loest">Vorfreude wächst. Am Abend davor etwas Bammel.</p></div>
+    <div><b>Gipfel</b>Die App ist still. Nur Treffpunkt, Leute, Notfall.<p class="loest">Ankommen. Dann mittendrin, ohne Telefon.</p></div>
+    <div><b>Rückweg</b>Die App fragt einmal: ein Foto, ein Satz.<p class="loest">Müde und zufrieden. Keine Lust auf Formulare.</p></div>
+    <div><b>Bleibt</b>Ein Gipfel im Profil. Ein roter Punkt, wo ihr euch begegnet seid.<p class="loest">Erinnerung. «Nächstes Mal wieder.»</p></div>
+  </div>
+  <p class="small mt-auto w-text">Die nächsten Seiten behandeln die Abschnitte 1 bis 3. Die Abschnitte 4 bis 6 stehen in der zweiten Hälfte dieses Teils. Die roten Randzeilen sind Annahmen. Wie sich die Gefühle über ein ganzes Treffen verteilen, zeigt die Gefühlskurve in Teil 2, Seite <span data-seite-von="gefuehlskurve"></span>.</p>
+</section>
+
+<section class="page" data-k="Wie ein Treffen aussieht">
+  <h1>Wie sieht ein Treffen aus?</h1>
+  <div class="cols t3a-fest" style="grid-template-columns: 146mm 1fr; gap: 9mm">
+    <div class="phones">
+      <figure class="phone phone--s" data-screen="T3A_karte"><figcaption><b>A · Karte</b>Wie heute, als Schema.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="A4"><figcaption><b>B · Berg</b>Die Menschen stehen auf dem Anstieg.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="B1"><figcaption><b>C · Fenster</b>Der Ort füllt alles, der Weg ist eingezeichnet.</figcaption></figure>
+    </div>
+    <div class="col t3a-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Die Karte</h2>
+        <p>Bild oben, Angaben darunter, Knopf unten. Jede kennt es, niemand muss etwas lernen. Aber das Treffen sieht aus wie ein Angebot.</p>
+        <p class="loest"><b>Löst aus:</b> Die Fragen einer Kundin. «Was kostet das? Lohnt es sich?»</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Der Berg mit den Menschen darauf</h2>
+        <p>Der Anstieg ist die Zeit bis zum Treffen. Wer zugesagt hat, steht darauf. Geht auch ohne Foto. Muss einmal erklärt werden.</p>
+        <p class="loest"><b>Löst aus:</b> Die Fragen eines Gastes. «Ladina, Nina, Luca, Andri. Passe ich dazu?»</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Das Foto als Fenster</h2>
+        <p>Der Ort füllt den Bildschirm, ein weisser Strich zeigt den Weg. Stark, wenn das Foto gut ist. Wer mitkommt, steht nur im Text.</p>
+        <p class="loest"><b>Löst aus:</b> Lust auf den Ort. «Da will ich hin.» Die Menschen kommen erst im zweiten Gedanken.</p></div>
+    </div>
+  </div>
+  <div class="wirkung mt-auto">
+    <div><b>Sieht (Weg B)</b>Einen Berg, vier Punkte mit Initialen auf dem Anstieg, den eigenen Punkt noch unten.</div>
+    <div><b>Fühlt</b>Hier lädt jemand ein. Es ist eine Gruppe, kein Angebot.</div>
+    <div><b>Denkt</b>«Die gehen am Samstag. Und ich?»</div>
+    <div><b>Tut</b>Schaut, wer die vier sind. Tippt auf den Punkt.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Wo schon Menschen sind, geht man leichter hin. Das einzige Rot ist der eigene Punkt, also ist klar, was zu tun ist. Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="treffen-form" data-frage="Wie sieht ein Treffen aus?" data-wege="A Karte wie heute · B Berg mit den Menschen · C Foto als Fenster" data-empf="B, mit dem Strich aus C.">Nur B zeigt zuerst die Menschen und kommt ohne Foto aus. Wo ein Foto da ist, steckt es im Berg, und wer einlädt, kann den Weg hineinzeichnen.</div>
+</section>
+
+<section class="page" data-k="Zusagen">
+  <h1>Zusagen: ein Tipp, und dein Punkt geht auf die Linie</h1>
+  <div class="cols t3a-fest" style="grid-template-columns: 146mm 1fr; gap: 9mm">
+    <div class="phones">
+      <figure class="phone phone--s" data-screen="T3A_zusage1"><figcaption><b>Vorher</b>Drei gehen. Dein Punkt unten ist der Knopf.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3A_zusage2"><figcaption><b>Nach dem Tipp</b>Dein Punkt steht bei den anderen.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3A_zusage3"><figcaption><b>«Später»</b>Ein gestrichelter Kreis, den nur du siehst.</figcaption></figure>
+    </div>
+    <div class="col t3a-stapel">
+      <div class="weg weg--empf"><p class="weg__b">Weg A · empfohlen</p><h2>Nur «Ich komm mit»</h2>
+        <p>Ein Tipp gilt. «Später» merkt das Treffen nur für dich vor. Wer unsicher ist, kann das der Gruppe nicht zeigen.</p>
+        <p class="loest"><b>Löst aus:</b> Ein kleiner Ruck: «Jetzt gilt es.» Wer einlädt, liest eine Zahl, die stimmt.</p></div>
+      <div class="weg"><p class="weg__b">Weg B</p><h2>Ja und vielleicht</h2>
+        <p>Wie im Kalender. Niemand muss sich festlegen. Die Zahl sagt dann wenig.</p>
+        <p class="loest"><b>Löst aus:</b> «Vielleicht» fühlt sich höflich an und kostet nichts. Wer einlädt, denkt: «Kommen jetzt drei oder sieben?»</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Ja, vielleicht, nein</h2>
+        <p>Jede antwortet. Gut für feste Gruppen. Für offene Einladungen zu viel verlangt.</p>
+        <p class="loest"><b>Löst aus:</b> Ein Nein vor allen kostet Überwindung. «Muss ich mich jetzt erklären?»</p></div>
+      <p class="small" style="margin:2.4mm 0 0"><b>Reiz und Belohnung.</b> Der Punkt, der auf die Linie geht, ist der eine Moment, in dem die App etwas feiert. Er kommt einmal, ist berechenbar und zeigt auf Donnerstag um 14 Uhr, nicht auf den nächsten Bildschirm (Dopamin-Regeln 2 und 6, Seite <span data-seite-von="dopamin-regeln"></span>).</p>
+    </div>
+  </div>
+  <div class="wirkung mt-auto">
+    <div><b>Sieht</b>Den eigenen roten Punkt neben drei anderen. Darunter «Café beim Bahnhof, 14:00».</div>
+    <div><b>Fühlt</b>Dazugehören. Etwas Vorfreude, etwas Bammel.</div>
+    <div><b>Denkt</b>«Ich bin dabei. Donnerstag, 14 Uhr.»</div>
+    <div><b>Tut</b>Legt das Telefon weg.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Verbindlichkeit: Was man sichtbar zugesagt hat, hält man eher. Mit Ort und Uhrzeit wird aus dem Wunsch ein Wenn-dann-Plan. Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="zusage" data-frage="Wie sagt man zu?" data-wege="A Nur «Ich komm mit» · B Ja und vielleicht · C Ja, vielleicht, nein" data-empf="A.">Wer einlädt, muss sich auf die Zahl verlassen können, und «Mitmachen soll leicht sein». «Später» bleibt als stiller Merkzettel. Wie die allererste Zusage leichter wird, fragt <span data-nr="erste-zusage"></span> in Teil 2.</div>
+</section>
+
+<section class="page" data-k="Plätze und Absagen">
+  <h1>Wer bekommt den Platz, wenn es eng wird?</h1>
+  <div class="cols t3a-fest" style="grid-template-columns: 44mm 1fr; gap: 10mm">
+    <div class="col">
+      <figure class="phone phone--s" data-screen="T3A_plaetze"><figcaption><b>Weg C, am Freitagmorgen</b>Fünf gehen, ein Kreis bleibt offen, zwei warten am Fuss des Bergs.</figcaption></figure>
+    </div>
+    <div class="col">
+      <div class="wege wege--4" style="gap:6mm">
+        <div class="weg"><p class="weg__b">Weg A</p><h2>Wer zuerst tippt</h2>
+          <p>Einfach und für alle durchschaubar. Bevorzugt, wer oft ins Telefon schaut.</p>
+          <p class="loest"><b>Löst aus:</b> Bei den Schnellen ein kleiner Sieg. Bei den anderen: «Immer dieselben sind schneller.»</p></div>
+        <div class="weg"><p class="weg__b">Weg B</p><h2>Wer einlädt, wählt</h2>
+          <p>Gut, wenn eine Gruppe zusammenpassen muss. Macht aus einer Einladung eine Bewerbung.</p>
+          <p class="loest"><b>Löst aus:</b> Wer wartet, fühlt sich geprüft: «Bin ich denen gut genug?»</p></div>
+        <div class="weg weg--empf"><p class="weg__b">Weg C · empfohlen</p><h2>Ein Platz für jemand Neues</h2>
+          <p>Bis 24 Stunden vorher bleibt ein Platz frei für jemanden, der noch nie mit dieser Gruppe draussen war. Danach geht er an die Warteliste. Sonst: wer zuerst tippt. Stammleute können sich zurückgesetzt fühlen.</p>
+          <p class="loest"><b>Löst aus:</b> Bei Neuen: «Der Platz ist für mich gedacht.»</p></div>
+        <div class="weg"><p class="weg__b">Weg D</p><h2>Das Los</h2>
+          <p>Gerecht im Ergebnis. Aber niemand kann planen, bis gezogen ist.</p>
+          <p class="loest"><b>Löst aus:</b> Hoffen wie bei einer Verlosung. Das ist die unberechenbare Belohnung, die wir nicht wollen (Dopamin-Regel 2).</p></div>
+      </div>
+      <div class="cols cols--2" style="gap:8mm; margin-top:4mm; flex:none">
+        <p class="small" style="margin:0"><b>Knappheit ehrlich zeigen.</b> «2 Plätze frei» ist wahr und hilft beim Entscheiden. Ein Countdown, ein blinkendes «Nur noch 2» oder erfundene Enge bestehen den ersten der drei Tests nicht (Seite <span data-seite-von="drei-tests"></span>).</p>
+        <p class="small" style="margin:0"><b>Warten ohne Rangnummer.</b> Wer wartet, steht als Punkt am Fuss des Bergs. Niemand liest «Platz 7 von 9». Du siehst nur, ob du als Nächste gefragt wirst.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wirkung mt-auto">
+    <div><b>Sieht</b>Fünf Punkte auf dem Anstieg, einen gestrichelten Kreis, unten zwei, die warten.</div>
+    <div><b>Fühlt</b>Als Neue: willkommen. Als Wartende: nicht abgewiesen, nur noch nicht dran.</div>
+    <div><b>Denkt</b>«Die halten einen Platz für jemanden wie mich frei.»</div>
+    <div><b>Tut</b>Sagt zum ersten Mal zu.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Zugehörigkeit: Menschen wollen dazugehören, Ausschluss schmerzt. Knappheit wirkt stark, darum zeigen wir sie nur, wenn sie stimmt. Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="plaetze" data-frage="Wer bekommt den Platz, wenn es eng wird?" data-wege="A Wer zuerst tippt · B Wer einlädt, wählt · C Ein Platz bleibt für jemand Neues · D Das Los" data-empf="C.">Es ist die einzige Regel, die Neuen die Tür aufhält, ohne dass jemand über Menschen urteilen muss. Gerecht heisst hier: Wer noch niemanden kennt, hat trotzdem eine Chance.</div>
+</section>
+
+<section class="page" data-k="Plätze und Absagen">
+  <h1>Absagen: ein Tipp, ohne Erklärung</h1>
+  <div class="cols t3a-fest" style="grid-template-columns: 92mm 1fr; gap: 10mm">
+    <div class="phones">
+      <figure class="phone phone--s" data-screen="T3A_absage"><figcaption><b>Lucas Telefon</b>Kein Vorwurf, kein Feld für den Grund. Unten steht schon das nächste Mal.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3A_absage_host"><figcaption><b>Flurins Telefon</b>Er sieht, dass es kurzfristig war. Sonst sieht das niemand.</figcaption></figure>
+    </div>
+    <div class="col t3a-stapel">
+      <div class="weg weg--empf"><p class="weg__b">Weg A · empfohlen</p><h2>Ein Tipp, ohne Grund</h2>
+        <p>Bis zum Treffen jederzeit. Der Platz geht an die Nächste, die wartet. Sie wird gefragt, nicht eingetragen. Das Risiko später Absagen trägt, wer einlädt.</p>
+        <p class="loest"><b>Löst aus:</b> Erleichterung statt Ausrede: «Ich darf absagen, ohne mich zu erklären.»</p></div>
+      <div class="weg"><p class="weg__b">Weg B</p><h2>Mit Grund</h2>
+        <p>Ein Feld oder eine Auswahl: krank, Arbeit, Wetter. Wer einlädt, versteht mehr. Wer absagt, muss sich rechtfertigen.</p>
+        <p class="loest"><b>Löst aus:</b> Scham. «Was schreibe ich, damit es nicht faul klingt?» Manche erscheinen dann lieber einfach nicht.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Zuverlässigkeit im Profil</h2>
+        <p>Eine Zahl zeigt, wie oft jemand erschienen ist. Schützt, wer einlädt. Bestraft Kranksein und Schichtarbeit.</p>
+        <p class="loest"><b>Löst aus:</b> Angst vor der Zahl. «Wenn ich einmal absage, sehen es alle.» Wer unsicher ist, sagt gar nicht erst zu.</p></div>
+      <table class="t3a-eng" style="margin-top:2.6mm">
+        <thead><tr><th>So nicht</th><th>So</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:400">«Bist du sicher? Die Gruppe zählt auf dich.»</td><td>«Abgesagt. Flurin weiss es. Mirjam rückt nach.»</td></tr>
+          <tr><td style="font-weight:400">«Zuverlässigkeit: 82 %»</td><td>Wer zweimal ohne Absage fehlt, bekommt eine ruhige Nachricht, die sonst niemand sieht.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="wirkung mt-auto">
+    <div><b>Sieht</b>«Abgesagt. Flurin weiss es. Mirjam rückt nach.»</div>
+    <div><b>Fühlt</b>Erleichterung. Kein schlechtes Gewissen, weil jemand den Platz bekommt.</div>
+    <div><b>Denkt</b>«Gut, dass ich es gesagt habe.»</div>
+    <div><b>Tut</b>Sagt nächste Woche wieder zu.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Selbst bestimmen ist ein Grundbedürfnis. Wer ohne Scham absagen darf, sagt eher ab, statt einfach zu fehlen. Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="absagen" data-frage="Was verlangt die App, wenn jemand absagt?" data-wege="A Einen Tipp, sonst nichts · B Einen Grund · C Zuverlässigkeit im Profil" data-empf="A.">«Nah, aber frei» ist ein Wert der Marke. Kurzfristige Absagen sieht nur, wer einlädt. Eine öffentliche Zahl für Zuverlässigkeit gibt es nicht.</div>
+</section>
+
+<section class="page" data-k="Treffpunkt und Anreise">
+  <h1>Treffpunkt: Wo genau stehen die?</h1>
+  <div class="cols t3a-fest" style="grid-template-columns: 146mm 1fr; gap: 9mm">
+    <div class="phones">
+      <figure class="phone phone--s" data-screen="T3A_tp_a"><figcaption><b>A · Adresse</b>Ein Name und ein Link. Schema.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3A_tp_b"><figcaption><b>B · Karte</b>Eine Nadel auf einer Karte. Schema.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3A_tp_c"><figcaption><b>C · Foto mit Kreis</b>Flurin hat eingekreist, wo er steht. Beispielfoto.</figcaption></figure>
+    </div>
+    <div class="col t3a-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Adresse und Link zur Karten-App</h2>
+        <p>Reicht, um hinzufinden. Sagt nicht, wo auf dem Platz die Gruppe steht.</p>
+        <p class="loest"><b>Löst aus:</b> «Der Dorfplatz ist gross. Wo genau stehen die?» Die Unsicherheit bleibt bis zum Ankommen.</p></div>
+      <div class="weg"><p class="weg__b">Weg B</p><h2>Karte in der App</h2>
+        <p>Man sieht die Umgebung. Aufwendig zu bauen, und die Karten-App auf dem Telefon kann es besser.</p>
+        <p class="loest"><b>Löst aus:</b> Man fühlt sich orientiert. Dann: «Vor oder hinter dem Haus?»</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg C · empfohlen</p><h2>Foto mit eingezeichnetem Kreis</h2>
+        <p>Wer einlädt, fotografiert den Ort und kreist ein, wo man sich trifft. Der Link zur Karten-App bleibt für den Weg. Ohne Foto fällt C auf A zurück.</p>
+        <p class="loest"><b>Löst aus:</b> «Beim Christbaum. Und Flurin ist der Punkt mit FB.» Man erkennt den Ort wieder, wenn man ankommt.</p></div>
+    </div>
+  </div>
+  <div class="wirkung mt-auto">
+    <div><b>Sieht</b>Den Platz bei Nacht, einen weissen Kreis um den Baum, daneben «FB».</div>
+    <div><b>Fühlt</b>Sicherheit. Die kleine Angst, suchend allein dazustehen, ist weg.</div>
+    <div><b>Denkt</b>«Da gehe ich hin, und den erkenne ich.»</div>
+    <div><b>Tut</b>Geht los, ohne vorher nachzufragen.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Die Hürde vor der Tür ist oft keine grosse Angst, sondern eine kleine Unsicherheit (Seite <span data-seite-von="huerde"></span>). Ein Bild nimmt geistige Last. Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="treffpunkt" data-frage="Wie zeigt die App, wo man sich trifft?" data-wege="A Adresse und Link · B Karte in der App · C Foto mit Kreis, dazu der Link" data-empf="C.">Der Pinsel aus dem Zeichen wird zum Werkzeug, und die Frage «Finde ich die?» ist beantwortet, bevor sie Angst macht. Die Karte überlassen wir der Karten-App.</div>
+</section>
+
+<section class="page" data-k="Treffpunkt und Anreise">
+  <h1>Anreise: hinkommen, auch ohne Auto</h1>
+  <div class="cols t3a-fest" style="grid-template-columns: 44mm 1fr; gap: 10mm">
+    <div class="col">
+      <figure class="phone phone--s" data-screen="T3A_anreise"><figcaption><b>Weg C: der Weg als Linie</b>Links du um 06:05, rechts warten die anderen. Der Plan steht in einer Zeile.</figcaption></figure>
+    </div>
+    <div class="col">
+      <div class="wege" style="gap:7mm">
+        <div class="weg"><p class="weg__b">Weg A</p><h2>Nichts</h2>
+          <p>Jede schaut selbst im Fahrplan nach. Kein Aufwand für uns.</p>
+          <p class="loest"><b>Löst aus:</b> Wer kein Auto hat, denkt: «Wie soll ich um 06:42 dort sein?» und sagt nicht zu.</p></div>
+        <div class="weg"><p class="weg__b">Weg B</p><h2>Wer einlädt, schreibt es hin</h2>
+          <p>Ein Satz wie «Bus 1 ab Bahnhof 06:18». Hängt davon ab, ob die Person daran denkt. Wer selbst fährt, vergisst den Bus.</p>
+          <p class="loest"><b>Löst aus:</b> «Die haben an mich gedacht.» Fehlt der Satz: «Die fahren wohl alle mit dem Auto.»</p></div>
+        <div class="weg weg--empf"><p class="weg__b">Weg C · empfohlen</p><h2>Die App schlägt die Verbindung vor</h2>
+          <p>Aus deinem Ort und dem Treffpunkt rechnet sie die letzte Verbindung, die reicht. Dazu kann jede Person Plätze im Auto anbieten. Braucht Fahrplandaten und einmal deinen Ausgangsort.</p>
+          <p class="loest"><b>Löst aus:</b> «06:18 ab Bahnhof. Das schaffe ich.» Der Plan steht, bevor die Frage kommt.</p></div>
+      </div>
+      <div class="cols" style="grid-template-columns: 1fr 78mm; gap:8mm; margin-top:4mm; flex:none">
+        <p class="small" style="margin:0"><b>Gerecht heisst hier:</b> Jedes Treffen zeigt, ob man es ohne Auto erreicht: mit dem ÖV, mit Mitfahren oder gar nicht. Maria nimmt das Postauto, Seraina hat kein Auto, Gian reist mit zwei Kindern und Hund. Wer einlädt, sieht die Zeile schon beim Anlegen und kann den Treffpunkt an eine Haltestelle legen.</p>
+        <div class="warn" style="margin:0"><b>Annahme, nicht geprüft.</b> Die offenen Fahrplandaten der Schweiz liefern solche Verbindungen. Mitfahren unter Fremden braucht eigene Regeln; das gehört zur Sicherheit in Teil 7.</div>
+      </div>
+    </div>
+  </div>
+  <div class="wirkung mt-auto">
+    <div><b>Sieht</b>«06:18», eine Linie mit vier Uhrzeiten, rechts die anderen.</div>
+    <div><b>Fühlt</b>Machbar. Der Morgen hat eine Ordnung.</div>
+    <div><b>Denkt</b>«Um 06:05 aus dem Haus, dann reicht es.»</div>
+    <div><b>Tut</b>Stellt den Wecker auf 05:30.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Wenn-dann-Plan: Ein Vorsatz mit Ort und Uhrzeit wird viel eher wahr. Dazu Leichtigkeit: Der Weg ist schon ausgerechnet. Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="anreise" data-frage="Wie hilft die App beim Hinkommen?" data-wege="A Gar nicht · B Wer einlädt, schreibt es hin · C Die App schlägt die Verbindung vor, Mitfahren kann jede anbieten" data-empf="C, mit B als Anfang.">«Für alle» heisst auch für Leute ohne Auto. Bis die Fahrplandaten geprüft sind, reicht beim Einladen ein Pflichtfeld «So kommt man hin».</div>
+</section>
+
+<section class="page" data-k="Mitnehmen">
+  <h1>Mitnehmen: Was brauche ich, und wer bringt was?</h1>
+  <div class="cols t3a-fest" style="grid-template-columns: 92mm 1fr; gap: 10mm">
+    <div class="phones">
+      <figure class="phone phone--s" data-screen="T3A_mit_ski"><figcaption><b>Skitour</b>Oben die eigene Liste, unten, was jemand für alle bringt.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3A_mit_schrauber"><figcaption><b>Schrauber-Abend</b>Dieselbe Liste in der Werkstatt. Das Znüni ist noch offen.</figcaption></figure>
+    </div>
+    <div class="col t3a-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Freier Text</h2>
+        <p>Steht irgendwo in der Beschreibung. Schnell geschrieben, leicht überlesen.</p>
+        <p class="loest"><b>Löst aus:</b> «Stand da etwas von Stirnlampe?» Am Morgen fehlt sie.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Eigene Liste zum Abhaken</h2>
+        <p>Wer einlädt, tippt die Dinge einzeln ein. Jede hakt für sich ab, sonst sieht niemand die Haken. Etwas mehr Arbeit beim Einladen.</p>
+        <p class="loest"><b>Löst aus:</b> Jeder Haken beruhigt. «Felle, LVS, Schaufel, Sonde. Ich habe alles.»</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg C · dazu empfohlen</p><h2>Wer bringt was für alle</h2>
+        <p>Tee, Znüni, der Wagenheber. Freiwillig. Offenes steht ohne Namen da, damit niemand als die dasteht, die nichts bringt.</p>
+        <p class="loest"><b>Löst aus:</b> «Ich bringe den Tee.» Wer etwas beiträgt, gehört dazu, bevor er jemanden kennt.</p></div>
+      <p class="small" style="margin:2.4mm 0 0">Fehlt dir etwas, steht daneben, wen du fragen kannst. Die Frage «Bin ich gut genug ausgerüstet?» soll niemanden am Zusagen hindern.</p>
+    </div>
+  </div>
+  <div class="wirkung mt-auto">
+    <div><b>Sieht</b>Vier Haken und einen offenen Kreis bei «Harscheisen».</div>
+    <div><b>Fühlt</b>Beruhigt, mit einer klaren Lücke.</div>
+    <div><b>Denkt</b>«Harscheisen habe ich nicht. Ladina hat ein zweites Paar.»</div>
+    <div><b>Tut</b>Fragt im Gespräch zum Treffen.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Selbstwirksamkeit: Wer sieht, dass er hat, was es braucht, traut sich. Verbindlichkeit: Wer den Tee zugesagt hat, kommt. Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="mitnehmen" data-frage="Wie steht in der App, was man mitnimmt?" data-wege="A Freier Text · B Eigene Liste zum Abhaken · C Dazu: wer bringt was für alle" data-empf="B mit C.">Die gemeinsame Strecke ist der kräftigste Teil des Zeichens: «Hier entsteht die Gruppe.» Wer den Tee bringt, ist schon ein Teil davon. Die Haken zeichnet der Pinsel.</div>
+</section>
+
+<section class="page" data-k="Verhältnisse">
+  <h1>Verhältnisse: Wer sagt, ob es geht?</h1>
+  <div class="cols t3a-fest" style="grid-template-columns: 92mm 1fr; gap: 10mm">
+    <div class="phones">
+      <figure class="phone phone--s" data-screen="T3A_verh_a"><figcaption><b>A · Die App urteilt</b>Zahlen, eine Anzeige, ein Urteil. Schema.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3A_verh_c"><figcaption><b>C · Der Satz zuerst</b>Ladina sagt, was sie gesehen hat. Darunter die Quellen mit Uhrzeit.</figcaption></figure>
+    </div>
+    <div class="col t3a-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Die App zeigt Wetter und Daten</h2>
+        <p>Temperatur, Wind, Lawinenstufe, Wasserstand. Nützlich. Aber eine Anzeige in der App liest sich wie ein Urteil der App.</p>
+        <p class="loest"><b>Löst aus:</b> «Die App zeigt Grün, also ist es sicher.» Das ist der gefährliche Gedanke.</p></div>
+      <div class="weg"><p class="weg__b">Weg B</p><h2>Wer einlädt, schreibt einen Satz</h2>
+        <p>«Schnee trägt, wir gehen.» Ein Mensch, der dort war. Ohne Daten kann niemand nachprüfen.</p>
+        <p class="loest"><b>Löst aus:</b> Vertrauen in einen Menschen: «Ladina war gestern oben.»</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg C · empfohlen</p><h2>Beides, der Satz zuerst</h2>
+        <p>Gross der Satz mit Name und Uhrzeit. Klein darunter die amtlichen Quellen zum Öffnen, mit Stand. Die App fasst nichts zusammen und färbt nichts ein.</p>
+        <p class="loest"><b>Löst aus:</b> «Ladina sagt, es geht. Und ich kann selbst nachschauen.» Die Verantwortung bleibt bei Menschen.</p></div>
+      <div class="warn" style="margin:2.6mm 0 0"><b>Rechtlich prüfen:</b> Haftung, sobald die App Verhältnisse anzeigt. Sie sagt darum nie «sicher» oder «gute Bedingungen». <b>Annahme:</b> Wetter, Lawinenbulletin und Wasserstand gibt es als offene Daten. In Werkstatt, Café und Halle entfällt der Abschnitt.</div>
+    </div>
+  </div>
+  <div class="wirkung mt-auto">
+    <div><b>Sieht</b>Ladinas Punkt, gross ihren Satz, klein das Bulletin mit Uhrzeit.</div>
+    <div><b>Fühlt</b>In guten Händen, aber nicht bevormundet.</div>
+    <div><b>Denkt</b>«Sie entscheidet für die Gruppe, ich für mich.»</div>
+    <div><b>Tut</b>Öffnet das Bulletin oder packt.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Was wie ein Urteil aussieht, liest der Bauch als Urteil, bevor der Kopf prüft. Selbst bestimmen bleibt gewahrt. Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="verhaeltnisse" data-frage="Wer sagt, ob ein Treffen draussen stattfinden kann?" data-wege="A Die App zeigt Daten · B Wer einlädt, schreibt einen Satz · C Beides, der Satz zuerst" data-empf="C.">Ein Mensch, der dort war, wiegt mehr als eine Zahl, und die Zahl bleibt nachprüfbar. Die App urteilt nie selbst über Sicherheit.</div>
+</section>
+
+<section class="page" data-k="Für wen es passt">
+  <h1>Für wen passt es? Beschrieben wird das Treffen, nicht der Mensch</h1>
+  <div class="cols t3a-fest" style="grid-template-columns: 146mm 1fr; gap: 9mm">
+    <div class="phones">
+      <figure class="phone phone--s" data-screen="T3A_niv_a"><figcaption><b>A · Stufen</b>Das Treffen hat ein Level, der Mensch auch. Schema.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3A_niv_ski"><figcaption><b>C · Skitour</b>Was man messen kann, und ein Satz von Ladina.</figcaption></figure>
+      <figure class="phone phone--s" data-screen="T3A_niv_lismi"><figcaption><b>C · Lismi-Runde</b>Dieselben Zeilen, andere Antworten.</figcaption></figure>
+    </div>
+    <div class="col t3a-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Stufen: Einstieg, mittel, schwer</h2>
+        <p>Schnell gewählt, gut zum Filtern. Aber «mittel» heisst für jede etwas anderes.</p>
+        <p class="loest"><b>Löst aus:</b> «Mittel für wen? Für Ladina oder für mich?» Wer zweifelt, bleibt weg.</p></div>
+      <div class="weg"><p class="weg__b">Weg B</p><h2>Ein freier Satz</h2>
+        <p>Klingt nach einem Menschen. Lässt sich nicht vergleichen und verschweigt oft das Wichtigste.</p>
+        <p class="loest"><b>Löst aus:</b> «Gemütliche Tour» beruhigt. Bis man merkt, dass 780 Höhenmeter gemeint sind.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg C · empfohlen</p><h2>Messbare Angaben und ein Satz</h2>
+        <p>Dauer, Höhenmeter, Tempo, Kinder, Hund, Kosten, ohne Auto. Pflicht ist nur die Dauer. Mehr Felder beim Einladen, und nicht jedes passt zu jedem Treffen.</p>
+        <p class="loest"><b>Löst aus:</b> «Vier Stunden, 780 Höhenmeter. Das bin ich schon gegangen.» Die Antwort gibt man sich selbst.</p></div>
+      <p class="small" style="margin:2.4mm 0 0"><b>Menschen bekommen keine Stufe.</b> Kein «Level 3», keine Rangliste, kein Abzeichen. Eine Lismi-Runde steht in denselben Zeilen wie eine Skitour.</p>
+    </div>
+  </div>
+  <div class="wirkung mt-auto">
+    <div><b>Sieht</b>«4 Std · 780 Hm», darunter «Tempo: so, dass man reden kann».</div>
+    <div><b>Fühlt</b>Die stille Frage «Bin ich gut genug?» bekommt eine Antwort.</div>
+    <div><b>Denkt</b>«Letzten Winter bin ich 900 gegangen. Das geht.»</div>
+    <div><b>Tut</b>Sagt zu, statt zu zweifeln.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Selbstwirksamkeit: Wer glaubt, dass er es kann, fängt an. Der soziale Vergleich fällt weg, weil kein Mensch eine Stufe trägt. Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="niveau" data-frage="Wie sagt ein Treffen, für wen es passt?" data-wege="A Stufen · B Freier Satz · C Messbare Angaben und ein Satz" data-empf="C.">Gerecht ist, wenn jede selbst beurteilen kann, ob es passt. Stufen für Treffen werden schnell zu Stufen für Menschen, und das wäre eine Rangliste.</div>
+</section>
+
+<section class="page" data-k="Die gemeinsame Strecke" id="gemeinsame-strecke">
+  <h1>Die gemeinsame Strecke: Zwischen Zusage und Treffpunkt entsteht die Gruppe</h1>
+  <div class="draw" data-draw="T3A_strecke" style="margin:0 -3mm 5mm"></div>
+  <div class="cols cols--3 t3a-fest">
+    <div class="col">
+      <p class="lead" style="font-size:11pt">Im Zeichen ist dieser Abschnitt am kräftigsten. In den meisten Apps ist er leer.</p>
+      <p class="small">Zwei Tage, in denen aus fünf Zusagen eine Gruppe wird. Jeder Schritt auf der Linie ist etwas, das ein Mensch getan hat. Die App meldet nur einmal etwas von sich aus: am Vorabend.</p>
+    </div>
+    <div class="col">
+      <h2>Was die App in dieser Zeit zeigt</h2>
+      <ul class="plain">
+        <li>Wer dazugekommen ist: ein neuer Punkt auf dem Anstieg.</li>
+        <li>Wer fährt und wer was bringt.</li>
+        <li>Den Satz zu den Verhältnissen.</li>
+        <li>Das Gespräch zu diesem einen Treffen (<span data-nr="chat"></span> in Teil 5).</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h2>Was sie nicht tut</h2>
+      <ul class="plain">
+        <li>Keine Mitteilung für jeden neuen Punkt. Du siehst es, wenn du hinschaust.</li>
+        <li>Kein Zähler am App-Symbol, der zum Öffnen lockt.</li>
+        <li>Kein «3 Leute schauen sich das gerade an».</li>
+      </ul>
+    </div>
+  </div>
+  <div class="wirkung mt-auto">
+    <div><b>Sieht</b>Die Linie von Donnerstag bis Samstag, darauf jeden Tag ein Punkt mehr.</div>
+    <div><b>Fühlt</b>Vorfreude, die wächst. Am Freitagabend etwas Bammel.</div>
+    <div><b>Denkt</b>«Luca fährt, Nina bringt Tee. Das wird gut.»</div>
+    <div><b>Tut</b>Schaut einmal am Tag hinein, kurz.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Erwartung und Antrieb: Das Signal hängt am Hinweis, der etwas Gutes ankündigt. Hier kündigt er den Samstag an, nicht den nächsten Bildschirm. Annahme.</div>
+  </div>
+</section>
+
+<section class="page" data-k="Die gemeinsame Strecke">
+  <h1>Erinnerung: ein Plan, kein Köder</h1>
+  <div class="cols t3a-fest" style="grid-template-columns: 44mm 1fr; gap: 10mm">
+    <div class="col">
+      <figure class="phone phone--s" data-screen="T3A_mitteilung"><figcaption><b>Freitag, 19:00</b>Uhrzeit, Ort, Bus, Ladinas Satz. Es gibt keinen Grund, die App zu öffnen.</figcaption></figure>
+    </div>
+    <div class="col">
+      <div class="wege" style="gap:7mm">
+        <div class="weg"><p class="weg__b">Weg A</p><h2>Keine Erinnerung</h2>
+          <p>Die App schweigt bis zum Treffen. Am ruhigsten. Wer vergisst, fehlt.</p>
+          <p class="loest"><b>Löst aus:</b> Ruhe. Am Samstag um 06:30 dann: «War das heute?»</p></div>
+        <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Eine am Vorabend</h2>
+          <p>Um 19 Uhr, mit Uhrzeit, Treffpunkt, Verbindung und dem Satz zu den Verhältnissen. Für die meisten Treffen genug.</p>
+          <p class="loest"><b>Löst aus:</b> «Ach ja, morgen. Ski bereitstellen.» Die Vorfreude bekommt einen festen Moment.</p></div>
+        <div class="weg"><p class="weg__b">Weg C · zum Einschalten</p><h2>Dazu eine, wenn du los musst</h2>
+          <p>Zwölf Minuten vor dem Bus. Nimmt das Rechnen ab. Für manche ist es eine App, die sie aus dem Haus schickt.</p>
+          <p class="loest"><b>Löst aus:</b> Entlastung: «Ich muss nicht auf die Uhr schauen.» Oder Druck: «Jetzt drängt sie mich.»</p></div>
+      </div>
+      <table class="t3a-eng t3a-nie" style="margin-top:4mm">
+        <thead><tr><th>Wann</th><th>Wortlaut</th><th>Warum so</th></tr></thead>
+        <tbody>
+          <tr><td style="color:inherit">Vorabend, 19:00</td><td>«Morgen 14:00, Café beim Bahnhof Thusis. Maria bringt Wolle mit.»</td><td>Alles steht in der Mitteilung. Niemand muss die App öffnen.</td></tr>
+          <tr><td style="color:inherit">Zum Losgehen</td><td>«Bus in 12 Minuten.»</td><td>Nur wenn eingeschaltet. Voreinstellungen bleiben meist stehen, darum ist diese aus.</td></tr>
+          <tr><td>Nie</td><td>«Vergiss nicht: Deine Gruppe wartet auf dich.»</td><td>Schuld als Köder. Besteht den dritten der drei Tests nicht.</td></tr>
+          <tr><td>Nie</td><td>«Nina hat zugesagt. Schau, wer noch kommt.»</td><td>Lockt in die App statt nach draussen.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="wirkung mt-auto">
+    <div><b>Sieht</b>Am Freitag um 19 Uhr eine Zeile mit Uhrzeit, Ort und Bus.</div>
+    <div><b>Fühlt</b>Vorfreude. Etwas Bammel.</div>
+    <div><b>Denkt</b>«Morgen um die Zeit stehe ich oben.»</div>
+    <div><b>Tut</b>Legt die Sachen bereit. Öffnet die App nicht.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Eine Mitteilung ist ein Auslöser. Diese löst Packen aus, nicht Wischen (Dopamin-Regel 5). Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="erinnerung" data-frage="Wie erinnert die App an ein Treffen?" data-wege="A Gar nicht · B Einmal am Vorabend · C Dazu, wenn du los musst" data-empf="B für alle, C zum Einschalten.">Mitteilungen sind Pläne, keine Köder: Jede nennt Zeit und Ort und kommt ohne Öffnen der App aus. Welche Mitteilungen es sonst gibt, fragt <span data-nr="mitteilungen"></span> in Teil 5.</div>
+</section>

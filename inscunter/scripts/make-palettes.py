@@ -9,15 +9,22 @@ Schrift auf dem Treffen-Knopf mindestens 4,5:1.
 import pathlib
 
 PALETTES = [
-    # id, Name, Grund, Linie, Punkt, Satz aus dem Handbuch
+    # id, Name, Grund, Linie, Punkt (Handbuch, Seite «Farbkombinationen»)
     ("bergweg", "Bergweg", "#FFFFFF", "#1B2A3A", "#E2553F"),
-    ("sternennacht", "Sternennacht", "#0B1020", "#C9D4E6", "#FFD36E"),
     ("schneestange", "Schneestange", "#F3F6F8", "#1F2B37", "#D9530C"),
-    ("gletschermilch", "Gletschermilch", "#86BCB9", "#12343B", "#9C2F1C"),
     ("haltestelle", "Haltestelle", "#F2C230", "#1F2328", "#B3261E"),
-    ("schiefer", "Schiefer nach Regen", "#3C444B", "#CFD6DB", "#F0B552"),
     ("arvenstube", "Arvenstube", "#7D5232", "#F4ECE2", "#FFB089"),
+    ("schiefer", "Schiefer nach Regen", "#3C444B", "#CFD6DB", "#F0B552"),
+    ("gletschermilch", "Gletschermilch", "#86BCB9", "#12343B", "#9C2F1C"),
+    ("laerchen", "Lärchen im Oktober", "#D4952A", "#271D12", "#7A1E12"),
+    ("foehnfenster", "Föhnfenster", "#B9C8D6", "#2B3949", "#B5480F"),
+    ("hochnebel", "Hochnebel", "#D7DCE0", "#4A545F", "#A24F00"),
+    ("sternennacht", "Sternennacht", "#0B1020", "#C9D4E6", "#FFD36E"),
     ("alpenrose", "Alpenrose", "#F2F5F1", "#1F3A2C", "#D6336C"),
+    ("granit", "Bergeller Granit", "#C3BFBA", "#2A2725", "#1E6B5C"),
+    ("sgraffito", "Sgraffito", "#E3E6E6", "#38332F", "#A8372A"),
+    ("rheinschlucht", "Rheinschlucht", "#2F5C61", "#E9F1F0", "#F2A65A"),
+    ("maiensaess", "Maiensäss", "#4A3A2C", "#EBE0CD", "#9CC46B"),
 ]
 
 
