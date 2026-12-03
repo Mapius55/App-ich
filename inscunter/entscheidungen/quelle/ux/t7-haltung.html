@@ -1,0 +1,417 @@
+<style>
+.t7-fest { flex: none; }
+.t7-stapel .weg { margin-bottom: 2.2mm; }
+.t7-stapel .weg:last-child { margin-bottom: 0; }
+.t7-stapel .weg h2 { font-size: 10pt; margin-bottom: 0.8mm; }
+.t7-stapel .weg p { margin-bottom: 1.1mm; }
+.t7-stapel .weg p:last-child { margin-bottom: 0; }
+.t7-stapel .small, .t7-stapel .warn, .t7-stapel .note { margin: 2.2mm 0 0; }
+.t7-wege3 .weg h2 { font-size: 10pt; margin-bottom: 0.6mm; }
+.t7-wege3 .weg p { font-size: 8pt; line-height: 1.4; margin-bottom: 1mm; }
+.t7-tab td, .t7-tab th { font-size: 7.7pt; line-height: 1.36; vertical-align: top; }
+.t7-tab td { padding-top: 1.2mm; padding-bottom: 1.2mm; }
+.t7-tab td:first-child { font-weight: 650; color: var(--ink); }
+.t7-tab td:nth-child(2) { color: var(--ink-2); }
+.t7-tab td:nth-child(3) { color: var(--ink); }
+.t7-tab td:nth-child(4) { color: var(--ink-3); }
+.t7-summe { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm 7mm; align-content: start; }
+.t7-summe > div { border-top: 0.35pt solid var(--line); padding-top: 1.6mm; min-width: 0; }
+.t7-summe p { margin: 0; font-size: 9.4pt; line-height: 1.4; color: var(--ink-2); }
+.t7-summe .t7-summe__n { font-size: 6.4pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red-text); margin-bottom: 0.8mm; }
+.t7-offen { border-top: 1.2pt solid var(--ink); padding-top: 2.6mm; }
+.t7-offen h2 { font-size: 10.5pt; margin: 0 0 2mm; }
+.t7-offen ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6mm 7mm; margin: 0; padding-left: 4mm; font-size: 8pt; line-height: 1.4; color: var(--ink-2); }
+.t7-tab--gross td, .t7-tab--gross th { font-size: 8.5pt; line-height: 1.4; }
+.t7-tab--gross td { padding-top: 1.9mm; padding-bottom: 1.9mm; }
+.t7-ein { font-size: 10.5pt; line-height: 1.45; color: var(--ink-2); max-width: 200mm; margin: 0 0 3.4mm; }
+</style>
+
+<section class="page page--ground teil" data-teil="Teil 7 · Haltung">
+  <p class="eyebrow">Teil 7</p>
+  <h1>Haltung</h1>
+  <p class="lead">Aus dieser App heraus treffen sich Fremde wirklich, im Wald, am Berg, in einem Auto. Darum steht hier, wie sie Menschen schützt, wie sie mit Geld umgeht und wie sie sich selbst prüft. Gemessen am Satz aus dem Vorspann: «Was süchtig macht, fliegt raus. Belohnt wird, wer mit der Gruppe tatsächlich irgendwo hingeht.»</p>
+  <div class="teil__bild" data-teilbild="7"></div>
+</section>
+
+<!-- =============================== Sicher unter Fremden =============================== -->
+
+<section class="page" data-k="Sicher unter Fremden">
+  <h1>Wer kommt: vorher sehen, wie oft jemand draussen war</h1>
+  <div class="cols t7-fest" style="grid-template-columns: 76mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:5mm">
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_sterne"><figcaption><b>Weg B</b>Sterne für Menschen. Als Schema.</figcaption></figure>
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_wer_kommt"><figcaption><b>Weg C</b>Ein Strich heisst «draussen gesehen».</figcaption></figure>
+    </div>
+    <div class="col t7-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Name und Bild</h2>
+        <p class="loest"><b>Löst aus:</b> Man urteilt nach dem Gesicht. Mehr weiss man nicht.</p></div>
+      <div class="weg"><p class="weg__b">Weg B</p><h2>Sterne für Menschen</h2>
+        <p class="loest"><b>Löst aus:</b> Eine Note über einen Menschen. Wer neu ist, hat keine und wirkt verdächtig. Wer eine 3,1 hat, kommt nicht wieder.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg C · Empfohlen</p><h2>Wie oft draussen gesehen</h2>
+        <p>Unter jedem Punkt ein Strich und eine Zahl: bei wie vielen Treffen andere bestätigt haben, dass jemand da war. Wer zum ersten Mal kommt, steht als «neu hier» da.</p>
+        <p class="loest"><b>Löst aus:</b> Man sieht, dass die anderen echt sind und schon unterwegs waren, ohne dass jemand eine Note bekommt.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Vier Namen, drei mit Strich, einer «neu hier».</div>
+    <div><b>Fühlt</b>Die anderen sind echte Leute.</div>
+    <div><b>Denkt</b>«Andri war schon 14 Mal draussen. Und Gian ist auch neu.»</div>
+    <div><b>Tut</b>Tippt «Ich komm mit».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Nur 48 Prozent halten Kennenlernen übers Netz für sicher. Bei Frauen unter 50 wurden 43 Prozent weiter bedrängt, nachdem sie abgesagt hatten<span data-studie="pew2023"></span>. Bei Airbnb wirkte das Foto auf Preis und Buchung; Bewertungen wirkten in den Marktdaten nicht, im Versuch nur, wenn sie sich bewusst unterschieden<span data-studie="ert2016"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="fremde" data-kurz="Draussen gesehen" data-ziel="Dass man vor dem ersten Treffen weiss, mit wem man geht, ohne dass Menschen benotet werden." data-studien="pew2023,ert2016,lee2020" data-haengt="wer-war-dabei,danach,nachweis,melden" data-frage="Woran sieht man vor dem Treffen, mit wem man geht?" data-wege="A Name und Bild · B Sterne für Menschen · C Wie oft draussen gesehen" data-empf="C.">Die Zahl entsteht nur aus Bestätigungen anderer (<span data-nr="wer-war-dabei"></span>). Selbst schreiben kann man sie nicht. Sie steht nur bei «Wer kommt», nie in Listen. Menschen bekommen keine Sterne (<span data-nr="danach"></span>). Dagegen spricht: Auch diese Zahl lässt sich vergleichen. Sie misst aber Dabeisein, nicht Beliebtheit; dass darum wenig Wettstreit entsteht, ist eine Annahme. Ob «neu hier» Neue schützt oder ausstellt, klärt der Versuch.</div>
+</section>
+
+<section class="page" data-k="Sicher unter Fremden">
+  <h1>Sperren und Melden: zwei Tipps, sofort wirksam</h1>
+  <div class="cols t7-fest" style="grid-template-columns: 76mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:5mm">
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_meldenA"><figcaption><b>Weg A</b>Hinter drei Punkten, dann Gründe.</figcaption></figure>
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_melden"><figcaption><b>Weg B</b>Ein Tipp auf den Menschen, zwei Antworten.</figcaption></figure>
+    </div>
+    <div class="col t7-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Melden hinter drei Punkten</h2>
+        <p class="loest"><b>Löst aus:</b> Wer Angst hat, muss suchen und erst erklären, bevor etwas geschieht.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · Empfohlen</p><h2>Sperren wirkt sofort, Melden liest ein Mensch</h2>
+        <p>Ein Tipp auf einen Menschen, wo immer er steht. Darunter zwei gleich grosse Antworten. Sperren gilt sofort und in beide Richtungen. Melden geht an Menschen, nicht an eine Maschine.</p>
+        <p class="loest"><b>Löst aus:</b> Man schützt sich zuerst selbst und muss niemandem etwas beweisen.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Die Runde entscheidet</h2>
+        <p class="loest"><b>Löst aus:</b> Ein Pranger. Und wer allein Angst hat, findet keine Mehrheit.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Sperren» und «Melden», gleich gross, darunter, was geschieht.</div>
+    <div><b>Fühlt</b>Wieder Herr der Lage.</div>
+    <div><b>Denkt</b>«Er erfährt es nicht. Und er sieht nicht, wo ich hingehe.»</div>
+    <div><b>Tut</b>Tippt «Sperren», später vielleicht «Melden».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Nachstellende kannten ihr Opfer in 67 Prozent der Fälle; in 49 Prozent tauchten sie an Orten auf, wo es war<span data-studie="morgan2022"></span>. Darum nimmt Sperren auch die kommenden Treffen aus dem Blick. Verschachtelte Wege gehören zu den täuschenden Mustern grosser sozialer Netzwerke<span data-studie="mildner2023"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="melden" data-kurz="Melden" data-ziel="Dass sich jede sofort schützen kann, ohne etwas beweisen zu müssen, und dass ein Mensch liest, was gemeldet wird." data-studien="morgan2022,mildner2023,pew2023" data-haengt="chat,fremde,naechste-drei,profil-sichtbar" data-frage="Was kann man tun, wenn sich jemand falsch verhält?" data-wege="A Melden hinter drei Punkten · B Sperren sofort, Melden an Menschen · C Die Runde entscheidet" data-empf="B.">Nach dem Sperren gibt es keine gemeinsamen Treffen mehr, keine Reels, kein Gespräch und keine nächsten Abenteuer (<span data-nr="naechste-drei"></span>). Ist jemand schon in derselben Runde, kann die Leitung ihn herausnehmen (<span data-nr="chat"></span>). Dagegen spricht: Wer Meldungen liest, kostet Geld, und davon hängt ab, wie schnell eine Antwort kommt. Rechtlich prüfen: was gespeichert wird, wann die Polizei etwas erfährt, welche Pflichten Plattformen haben.</div>
+</section>
+
+<section class="page" data-k="Sicher unter Fremden">
+  <h1>Mitfahren: nur in der Runde, abgeholt an einem öffentlichen Ort</h1>
+  <div class="cols t7-fest" style="grid-template-columns: 76mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:5mm">
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_mitfahrenA"><figcaption><b>Weg A</b>Eine Börse für alle. Als Schema.</figcaption></figure>
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_mitfahren"><figcaption><b>Weg B</b>Erst der Bus, dann Plätze im Auto.</figcaption></figure>
+    </div>
+    <div class="col t7-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Eine offene Börse</h2>
+        <p class="loest"><b>Löst aus:</b> Praktisch. Aber man steigt zu Fremden, die mit dem Treffen nichts zu tun haben, und Abfahrtsorte verraten, wo jemand wohnt.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · Empfohlen</p><h2>Plätze im Auto, nur für die Runde</h2>
+        <p>Wer zugesagt hat und fährt, bietet Plätze an. Sehen kann es nur die Runde, und zuerst steht immer Bus und Bahn. Für alle gilt: Abgeholt wird an einem Bahnhof oder Platz, nie vor einer Haustür. Benzin teilen ja, verdienen nein.</p>
+        <p class="loest"><b>Löst aus:</b> Man fährt mit Leuten, mit denen man ohnehin geht.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Gar nicht</h2>
+        <p class="loest"><b>Löst aus:</b> Sicher. Aber wer kein Auto hat und wo kein Bus fährt, bleibt zu Hause.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Zuerst den Bus, darunter Andri mit zwei Plätzen.</div>
+    <div><b>Fühlt</b>Mitgenommen, nicht abhängig.</div>
+    <div><b>Denkt</b>«Andri kommt ja sowieso.»</div>
+    <div><b>Tut</b>Fragt Andri, oder nimmt den Bus.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Aus öffentlichen Strecken liess sich ein verborgener Wohnort bei 95,1 Prozent der mässig aktiven Nutzer berechnen<span data-studie="hassan2018"></span>. Darum gibt es keinen Abholort vor der Haustür. Mehr als ein Viertel derer, die ihren Standort teilten, bereute es schon; ein Grund war, dass ihnen nachgestellt wurde<span data-studie="patil2012"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="mitfahren" data-kurz="Mitfahren" data-ziel="Dass auch ohne Auto mitkommt, wer will, ohne zu Fremden ins Auto zu steigen oder zu verraten, wo man wohnt." data-studien="hassan2018,patil2012,pew2023" data-haengt="anreise,fremde,melden,treffpunkt" data-frage="Darf die App Fahrten vermitteln?" data-wege="A Eine offene Börse · B Plätze im Auto, nur für die Runde · C Gar nicht" data-empf="B.">Teil 3 hat versprochen, dass jede mitfahren lassen kann (<span data-nr="anreise"></span>). Hier stehen die Regeln dazu. Wer fährt, sieht nur, wer fragt, und sagt Ja oder Nein. Bei jeder Person steht, wie oft sie draussen gesehen wurde (<span data-nr="fremde"></span>). Dagegen spricht: Gerade beim Fahren wäre eine Prüfung der Fahrenden sicherer als jede Zahl. Rechtlich prüfen: Versicherung, Haftung, ab wann Mitnehmen gegen Geld als Personentransport gilt.</div>
+</section>
+
+<section class="page" data-k="Sicher unter Fremden">
+  <h1>Ab 18, solange sich Fremde in echt treffen</h1>
+  <div class="cols t7-fest" style="grid-template-columns: 35mm 1fr; gap: 9mm">
+    <figure class="phone phone--s" style="width:35mm" data-screen="T7_alterfrage"><figcaption><b>Weg B</b>Eine Zeile beim Namen.</figcaption></figure>
+    <div class="col">
+      <figure class="draw" data-screen="T7_alter" style="margin:0 0 2.4mm; width:132mm"></figure>
+      <div class="wege wege--3 t7-wege3" style="gap:7mm">
+        <div class="weg"><p class="weg__b">Weg A</p><h2>Ab 16</h2>
+          <p class="loest"><b>Löst aus:</b> Jugendliche finden Gruppen ausserhalb von Schule und Verein. Und erwachsene Fremde verabreden sich mit Sechzehnjährigen im Wald.</p></div>
+        <div class="weg weg--empf"><p class="weg__b">Weg B · Empfohlen</p><h2>Ab 18</h2>
+          <p>Eine Zeile im Schritt mit dem Namen: «Ich bin 18 oder älter.» Kein eigener Schritt.</p>
+          <p class="loest"><b>Löst aus:</b> Eine klare Regel für den Anfang, auf die sich Leitung und Meldungen berufen können.</p></div>
+        <div class="weg"><p class="weg__b">Weg C</p><h2>Jünger, mit den Eltern</h2>
+          <p class="loest"><b>Löst aus:</b> Eltern bestätigen einmal und sind dann weg. Ein Häkchen schützt kein Kind am Treffpunkt.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Ein Häkchen bei «Ich bin 18 oder älter».</div>
+    <div><b>Fühlt</b>Nichts Besonderes, wenn es stimmt.</div>
+    <div><b>Denkt</b>«Klar.»</div>
+    <div><b>Tut</b>Tippt «Weiter».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Mehr Social Media ging ein Jahr später mit weniger Lebenszufriedenheit einher, bei Mädchen mit 11 bis 13, bei Jungen mit 14 bis 15, bei beiden mit 19<span data-studie="orben2022"></span>. Jugendliche gaben Fotos mit vielen Likes eher selbst ein Like<span data-studie="sherman2016"></span>. Solche Zahlen gibt es hier nicht; die Grenze gilt dem Treffen.</div>
+  </div>
+  <div class="entscheid" data-id="alter" data-kurz="Alter" data-ziel="Dass sich keine Kinder und Jugendlichen über die App mit erwachsenen Fremden verabreden, solange sie das nicht schützen kann." data-studien="orben2022,sherman2016" data-haengt="nachweis,erster-start,melden,profil-stufen" data-frage="Ab welchem Alter darf man mitmachen?" data-wege="A Ab 16 · B Ab 18 · C Jünger, mit Einwilligung der Eltern" data-empf="B, für den Anfang.">Das Häkchen ist eine Erklärung, keine Prüfung: Ein Ausweis widerspräche dem Versprechen, dass man nur den Namen erfährt (<span data-nr="nachweis"></span>). Damit ist auch die Frage aus Teil 4 zur Sternennacht für Jugendliche beantwortet. Dagegen spricht: Jugendliche ohne Verein verlieren eine Tür nach draussen. Später wäre ein Weg ab 16 denkbar, nur mit Vereinen als Leitung (Annahme). Rechtlich prüfen: Datenschutz bei Minderjährigen in der Schweiz und, läuft die App in der EU, dort.</div>
+</section>
+
+<!-- =============================== Geld =============================== -->
+
+<section class="page" data-k="Geld">
+  <h1>Was es kostet, steht da. Bezahlt wird vor Ort</h1>
+  <div class="cols t7-fest" style="grid-template-columns: 76mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:5mm">
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_zahlen"><figcaption><b>Weg A</b>Bezahlen in der App. Als Schema.</figcaption></figure>
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_kosten"><figcaption><b>Weg B</b>Der Preis steht im Treffen.</figcaption></figure>
+    </div>
+    <div class="col t7-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Bezahlen in der App</h2>
+        <p class="loest"><b>Löst aus:</b> Bequem, und wer bezahlt hat, kommt eher. Aber aus einer Verabredung wird ein Kauf, mit Gebühr, Rückgabe und Streit.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · Empfohlen</p><h2>Preis im Treffen, bezahlt vor Ort</h2>
+        <p>Was es kostet, steht vor der Zusage im Treffen, nie erst danach. Bezahlt wird an der Kasse, bei der Leitung oder unter allen geteilt.</p>
+        <p class="loest"><b>Löst aus:</b> Man weiss vorher alles und schuldet der App nichts.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Nur Treffen ohne Kosten</h2>
+        <p class="loest"><b>Löst aus:</b> Ganz einfach. Aber Halle, Bergführerin und Bus kosten etwas, und «für alle» heisst nicht «nur gratis».</p></div>
+      <p class="small">Entscheidet bei grossem Andrang das Los (<span data-nr="ansturm"></span>) und kostet der Platz Geld, kann das als Verlosung gelten. Rechtlich prüfen, bevor es gebaut wird.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Eintritt 19 Fr., Schuhe leihen 5 Fr.», vor dem Tipp.</div>
+    <div><b>Fühlt</b>Nichts versteckt.</div>
+    <div><b>Denkt</b>«24 Franken, passt.»</div>
+    <div><b>Tut</b>Sagt zu und zahlt an der Kasse.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Bei Gratis-Anlässen erscheinen laut Meetup 40 bis 50 Prozent der Zugesagten, mit kleiner Gebühr 70 bis 85 Prozent, dafür sagen weniger zu<span data-studie="meetup"></span>. Als Tagesstätten eine Busse fürs späte Abholen einführten, kamen mehr Eltern zu spät, nicht weniger<span data-studie="gneezy2000"></span>. Geld kann aus Rücksicht ein Geschäft machen.</div>
+  </div>
+  <div class="entscheid" data-id="kosten" data-kurz="Kosten" data-ziel="Dass man vor der Zusage weiss, was ein Treffen kostet, und dass die App an einem Treffen nichts verdient." data-studien="meetup,gneezy2000,gray2018" data-haengt="ansturm,absagen,angebote,mitfahren" data-frage="Wie geht die App mit Geld um, wenn ein Treffen etwas kostet?" data-wege="A Bezahlen in der App · B Preis im Treffen, bezahlt vor Ort · C Nur Treffen ohne Kosten" data-empf="B.">Der Preis gehört zu dem, was vor der Zusage dasteht, wie Zeit und Treffpunkt. Kosten, die sich erst später zeigen, gehören zu den Mustern, die sich einschleichen<span data-studie="gray2018"></span>. Absagen bleibt ein Tipp ohne Busse (<span data-nr="absagen"></span>). Dagegen spricht: Mit Bezahlung in der App kämen wohl mehr von denen, die zusagen. Das stützen nur Firmenangaben, und es kostet die Leichtigkeit.</div>
+</section>
+
+<section class="page" data-k="Geld">
+  <h1>Keine Werbung. Angebote laden ein wie alle anderen</h1>
+  <div class="cols t7-fest" style="grid-template-columns: 76mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:5mm">
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_werbung"><figcaption><b>Weg A</b>Werbung zwischen den Videos. Als Schema.</figcaption></figure>
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_angebot"><figcaption><b>Weg B</b>Ein Angebot zwischen den anderen, mit Wort und Preis.</figcaption></figure>
+    </div>
+    <div class="col t7-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Werbung im Strom</h2>
+        <p class="loest"><b>Löst aus:</b> Geld, das mit jeder Minute in der App wächst. Also genau das, was die App nicht will (<span data-nr="erfolg"></span>).</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · Empfohlen</p><h2>Angebote sind Treffen</h2>
+        <p>Bergführerin, Halle, Velowerkstatt laden ein wie alle, mit dem Wort «Angebot» und dem Preis in der Zeile. Geordnet nach Zeit und Nähe wie alles andere.</p>
+        <p class="loest"><b>Löst aus:</b> Man sieht sofort, was kostet, und findet es dort, wo man ohnehin sucht.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Nichts Kommerzielles</h2>
+        <p class="loest"><b>Löst aus:</b> Rein. Aber für Neue ist ein geführtes Treffen oft der sicherste Anfang.</p></div>
+      <div class="warn"><b>Wie sich die App trägt, ist offen.</b> Werbung scheidet aus. Möglich wären ein fester Betrag pro Angebot oder ein freiwilliger Beitrag. Beides ist eine Annahme und gehört in einen eigenen Plan.</div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Angebot · 140 Fr.» zwischen zwei Gratis-Treffen.</div>
+    <div><b>Fühlt</b>Nicht hereingelegt.</div>
+    <div><b>Denkt</b>«Das kostet, das andere nicht.»</div>
+    <div><b>Tut</b>Wählt nach Zeit, Nähe und Preis.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Nur 17 von 242 Lesenden erkannten einen bezahlten Artikel als Werbung. Stand «Advertising» oder «Sponsored» da, erkannten ihn etwa siebenmal mehr als bei «Presented by»<span data-studie="wojdynski2016"></span>. Darum steht ein klares Wort in der Zeile, keine Umschreibung.</div>
+  </div>
+  <div class="entscheid" data-id="angebote" data-kurz="Angebote" data-ziel="Dass Firmen und Fachleute einladen können, ohne dass Geld bestimmt, was man sieht." data-studien="wojdynski2016,mccully2011" data-haengt="kosten,finden,erfolg,echt" data-frage="Was gilt für Werbung und für Angebote mit Preis?" data-wege="A Werbung im Strom · B Angebote sind Treffen · C Nichts Kommerzielles" data-empf="B. Keine Werbung.">Ein Angebot kann nicht bezahlen, um höher zu stehen, mehr Mitteilungen zu schicken oder in fremden Reels aufzutauchen (<span data-nr="finden"></span>). Werbung, die nach Zeit in der App bezahlt wird, zöge in die Gegenrichtung: Wer sich in echt traf, trug danach auf der Plattform weniger bei<span data-studie="mccully2011"></span>. Dagegen spricht: Ohne Werbung fehlt das bekannteste Geld. Rechtlich prüfen: Kennzeichnung von Werbung, Pflichten bei Angeboten mit Preis.</div>
+</section>
+
+<!-- =============================== Echt und gross =============================== -->
+
+<section class="page" data-k="Echt und gross">
+  <h1>Schummeln lohnt sich nicht: acht Tricks, gegen die eigenen Regeln geprüft</h1>
+  <table class="t7-tab t7-tab--gross t7-fest">
+    <thead><tr><th style="width:44mm">Der Trick</th><th style="width:62mm">Was er anderswo bringt</th><th>Was er bei inscunter bringt</th><th style="width:40mm">Weil</th></tr></thead>
+    <tbody>
+      <tr><td>Follower kaufen</td><td>Mehr Ansehen, mehr Aufträge.</td><td>Mehr Licht, sonst nichts. Kein Platz, kein Gipfel, keine bessere Stelle in einer Liste.</td><td><span data-nr="profil-stufen"></span>, <span data-nr="finden"></span></td></tr>
+      <tr><td>Laut und empört zeigen</td><td>Mehr Zuspruch, mehr Reichweite.</td><td>Keine Herzen, keine Zahl. Gemeldet wird nur, wer deshalb mitkam.</td><td><span data-nr="reel-rueckmeldung"></span></td></tr>
+      <tr><td>Scheintreffen mit Freunden</td><td>–</td><td>Berge im eigenen Profil, die niemand vergleicht. Kein Gipfel wird mehr als etwa zweieinhalbmal so hoch wie ein anderer.</td><td><span data-nr="wer-war-dabei"></span>, <span data-nr="gipfel-hoehe"></span></td></tr>
+      <tr><td>Viele Konten</td><td>Mehr Stimmen.</td><td>Eine Nummer, ein Mensch, ein Platz.</td><td><span data-nr="nachweis"></span></td></tr>
+      <tr><td>Plätze blockieren</td><td>–</td><td>Wenig: Ein Platz bleibt immer für jemand Neues, und Absagen ist ein Tipp.</td><td><span data-nr="plaetze"></span>, <span data-nr="absagen"></span></td></tr>
+      <tr><td>Sich als bekannt ausgeben</td><td>Vertrauen, das einem nicht gehört.</td><td>«Name geprüft» fehlt. Wer es merkt, sperrt oder meldet.</td><td><span data-nr="echt"></span>, <span data-nr="melden"></span></td></tr>
+      <tr><td>Mit Mitteilungen ködern</td><td>Mehr Öffnungen.</td><td>Geht nicht. Wer einlädt, erreicht nur die eigene Runde.</td><td><span data-nr="mitteilungen"></span></td></tr>
+      <tr><td>Für einen besseren Platz zahlen</td><td>Sichtbarkeit.</td><td>Gibt es nicht.</td><td><span data-nr="angebote"></span></td></tr>
+    </tbody>
+  </table>
+  <p class="note t7-fest" style="margin-top:2.4mm">Die Prüfung beruht auf den Regeln, nicht auf Daten. Ob Leute neue Tricks finden, zeigt erst die echte App. Darum gehört die Tabelle in jede Prüfung einer neuen Funktion (<span data-nr="pruefen"></span>).</p>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Wer schummelt: mehr Licht, sonst nichts.</div>
+    <div><b>Fühlt</b>Leere statt Gewinn.</div>
+    <div><b>Denkt</b>«Bringt nichts.»</div>
+    <div><b>Tut</b>Lässt es, oder geht wirklich raus.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Wer für empörte Beiträge Likes und Weiterleitungen bekam, äusserte später häufiger Empörung<span data-studie="brady2021"></span>. Bekam ein Kommentar zufällig eine erste positive Stimme, lag die Endbewertung im Schnitt 25 Prozent höher<span data-studie="muchnik2013"></span>. Was zählt, lohnt sich zu fälschen. Was nicht zählt, nicht.</div>
+  </div>
+</section>
+
+<section class="page" data-k="Echt und gross">
+  <h1>Ein grosses Profil ist echt, wenn der Name geprüft ist</h1>
+  <div class="cols t7-fest" style="grid-template-columns: 76mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:5mm">
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_haken"><figcaption><b>Weg A</b>Ein Haken für Bekannte. Als Schema.</figcaption></figure>
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_echt"><figcaption><b>Weg C</b>Zwei Worte unter dem Namen.</figcaption></figure>
+    </div>
+    <div class="col t7-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Haken für Bekannte</h2>
+        <p class="loest"><b>Löst aus:</b> Ein Abzeichen für Wichtigkeit. Wer keines hat, wirkt weniger.</p></div>
+      <div class="weg"><p class="weg__b">Weg B</p><h2>Nur die Berge</h2>
+        <p class="loest"><b>Löst aus:</b> Ehrlich. Aber wer sich als bekannte Bergführerin ausgibt, hat am ersten Tag niemanden, der widerspricht.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg C · Empfohlen</p><h2>Name geprüft, für alle gleich</h2>
+        <p>Wer will, zeigt einmal einen Ausweis. Im Profil stehen dann zwei Worte: «Name geprüft». Pflicht ist es für Angebote mit Preis und ab dem Licht der Blauen Stunde, also ab rund 10 000, die folgen.</p>
+        <p class="loest"><b>Löst aus:</b> Kein Abzeichen für Ruhm, nur eine Tatsache. Vor einem Treffen mit Hunderten weiss man, dass die Person die ist, die sie sagt.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Pontresina · Bergführerin · Name geprüft».</div>
+    <div><b>Fühlt</b>Sicherheit, keine Ehrfurcht.</div>
+    <div><b>Denkt</b>«Das ist wirklich sie.»</div>
+    <div><b>Tut</b>Sagt zu, wenn Zeit und Ort passen.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Profile mit vielen Followern wirkten sympathischer, vor allem weil sie beliebter erschienen<span data-studie="deveirman2017"></span>. Wer sich als grosses Profil ausgibt, leiht sich dieses Vertrauen (Annahme). 60 Prozent der Erwachsenen wollen, dass Plattformen Leute vor der Anmeldung überprüfen<span data-studie="pew2023"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="echt" data-kurz="Name geprüft" data-ziel="Dass man vor einem Treffen mit einem grossen Profil weiss, dass es echt ist, ohne dass Bekanntheit ein Abzeichen bekommt." data-studien="deveirman2017,pew2023" data-haengt="profil-stufen,ansturm,angebote,nachweis" data-frage="Woran sieht man, dass ein grosses Profil echt ist?" data-wege="A Haken für Bekannte · B Nur die Berge · C Name geprüft, für alle gleich" data-empf="C.">Geprüft wird der Name, nicht die Bedeutung. Lassen kann es jede ab dem ersten Tag; wer viele Menschen einlädt, muss (<span data-nr="ansturm"></span>). Nach der Prüfung wird der Ausweis gelöscht, gespeichert bleiben nur «geprüft» und das Datum. Annahme. Dagegen spricht: Ein Ausweis ist mehr, als die App sonst wissen will (<span data-nr="nachweis"></span>). Darum nur, wo viele Menschen einem Namen vertrauen. Rechtlich prüfen: Anbieter der Prüfung, wie lange was gespeichert wird.</div>
+</section>
+
+<!-- =============================== Für die, die es trifft =============================== -->
+
+<section class="page" data-k="Für die, die es trifft" id="minderheit">
+  <h1>Gebaut für die wenigen, die es hart trifft</h1>
+  <p class="t7-fest t7-ein">Im Schnitt hängt Bildschirmzeit nur winzig mit dem Wohlbefinden Jugendlicher zusammen<span data-studie="orben2019"></span>. Aber nach passivem Durchschauen fühlten sich 10 Prozent schlechter, 46 Prozent besser<span data-studie="beyens2020"></span>. Teil 2 hat versprochen, für diese Minderheit zu bauen. Hier steht, wo.</p>
+  <table class="t7-tab t7-tab--gross t7-fest">
+    <thead><tr><th style="width:48mm">Was trifft</th><th style="width:78mm">Wen besonders</th><th>Was inscunter tut</th><th style="width:40mm">Wo</th></tr></thead>
+    <tbody>
+      <tr><td>Weniger Zuspruch als andere</td><td>Wer schon gemobbt wurde, fühlte sich bei weniger Likes am stärksten abgelehnt<span data-studie="lee2020"></span>.</td><td>Kein Zähler, an dem man sich messen kann.</td><td><span data-nr="profil-zahlen"></span>, <span data-nr="reel-rueckmeldung"></span></td></tr>
+      <tr><td>Vergleich mit Körpern</td><td>32 Prozent der Mädchen, die sich schon schlecht fühlten, sagten, Instagram mache es schlimmer<span data-studie="facebook2021"></span>.</td><td>Das Profil zeigt eine Landschaft, kein Raster aus Gesichtern.</td><td><span data-nr="profil-form"></span></td></tr>
+      <tr><td>Nicht dabei sein dürfen</td><td>Alle. Ausschluss tut weh<span data-studie="eisenberger2003"></span>.</td><td>Ein Platz bleibt für jemand Neues. Offene Treffen nach Nähe, nicht nach Bekanntheit.</td><td><span data-nr="plaetze"></span>, <span data-nr="finden"></span></td></tr>
+      <tr><td>Nichts verpassen wollen</td><td>Viele bleiben, weil die anderen bleiben<span data-studie="bursztyn2025"></span>.</td><td>Ein Strom mit Ende. Was war, lässt sich nachholen.</td><td><span data-nr="reel-ende"></span>, <span data-nr="verpasst"></span></td></tr>
+      <tr><td>Gefunden werden, wo man ist</td><td>Frauen wurden mehr als doppelt so oft Opfer von Nachstellung wie Männer<span data-studie="morgan2022"></span>.</td><td>Kommende Orte nur für Freunde. Sperren nimmt sie ganz aus dem Blick.</td><td><span data-nr="profil-sichtbar"></span>, <span data-nr="melden"></span></td></tr>
+      <tr><td>Sichtbar sein müssen</td><td>Queere Jugendliche steuern genau, wer was über sie erfährt<span data-studie="berger2022"></span>.</td><td>Jede Zeile im Profil lässt sich enger stellen. Kleine Runden bleiben unter sich.</td><td><span data-nr="profil-sichtbar"></span>, <span data-nr="zeigen"></span></td></tr>
+      <tr><td>Mehr Zeit, als man will</td><td>Nach einem Modell gehen 31 Prozent der Nutzung auf fehlende Selbstkontrolle zurück<span data-studie="allcott2022"></span>.</td><td>Höchstens sieben Reels am Tag. Pause mit einem Tipp.</td><td><span data-nr="reel-ende"></span>, <span data-nr="pause"></span></td></tr>
+    </tbody>
+  </table>
+  <div class="warn t7-fest mt-auto"><b>Was die App nicht tut:</b> Sie erkennt nicht, wem es schlecht geht, und soll es auch nicht. Sie baut die Fallen nicht ein, statt jemanden aus ihnen herauszuholen. Dass das nicht für alle reicht, ist klar. Darum steht unter «Ich» die Nummer der Dargebotenen Hand, 143.</div>
+</section>
+
+<section class="page" data-k="Für die, die es trifft">
+  <h1>Pause machen und gehen, ohne etwas zu verlieren</h1>
+  <div class="cols t7-fest" style="grid-template-columns: 114mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:5mm">
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_tief"><figcaption><b>Weg A</b>Tief drin, mit Bitte zu bleiben. Als Schema.</figcaption></figure>
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_pause"><figcaption><b>Weg B</b>Pause unter «Ich», Löschen darunter.</figcaption></figure>
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_limit"><figcaption><b>Weg C</b>Zeitlimit mit Sperre. Als Schema.</figcaption></figure>
+    </div>
+    <div class="col t7-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Löschen tief in den Einstellungen</h2>
+        <p class="loest"><b>Löst aus:</b> Wer gehen will, sucht und wird zum Bleiben gebeten. Eine Pause gibt es nicht.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · Empfohlen</p><h2>Pause mit einem Tipp, Löschen mit zwei</h2>
+        <p>Eine Woche, ein Monat oder bis man zurückkommt. Nichts geht verloren. Löschen ohne Fragen, mit 30 Tagen zum Umkehren.</p>
+        <p class="loest"><b>Löst aus:</b> Man darf gehen. Dass man darum eher zurückkommt, ist eine Annahme.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Zeitlimit mit Sperre</h2>
+        <p class="loest"><b>Löst aus:</b> Bevormundung. Und es misst die Zeit statt die Falle.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Pause» und vier Sätze, was bleibt.</div>
+    <div><b>Fühlt</b>Erlaubnis.</div>
+    <div><b>Denkt</b>«Ich verpasse nichts, was ich nicht nachholen kann.»</div>
+    <div><b>Tut</b>Tippt «Pause machen» und legt das Telefon weg.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Verglichen mit einem Zeitdialog und einer Statistik erhöhten nur Umbauten in der App das Gefühl, selbst zu steuern<span data-studie="zhang2022"></span>. Zeitlimits und Sperren senken die Zeit im Mittel wenig, belegt nur für wenige Wochen<span data-studie="mongeroffarello2023"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="pause" data-kurz="Pause" data-ziel="Dass man aufhören kann, für eine Weile oder für immer, ohne Verlust und ohne Überredung." data-studien="zhang2022,mongeroffarello2023,allcott2022" data-haengt="reel-ende,mitteilungen,profil-stufen,verpasst,daten" data-frage="Wie hört man auf, für eine Weile oder ganz?" data-wege="A Löschen tief in den Einstellungen · B Pause mit einem Tipp, Löschen mit zwei · C Zeitlimit mit Sperre" data-empf="B.">In der Pause bleiben Berge und Licht, und niemand sieht, dass man Pause macht. Ein eigenes Zeitlimit braucht die App nicht, weil der Strom nach sieben Reels endet (<span data-nr="reel-ende"></span>). Dagegen spricht: Wer sich selbst Limits setzen konnte, nutzte Social Media deutlich weniger<span data-studie="allcott2022"></span>. Vermissen Leute im Versuch eines, kommt ein selbst gesetztes dazu, nie eine Sperre von uns. Rechtlich prüfen: Fristen fürs Löschen.</div>
+</section>
+
+<section class="page" data-k="Für die, die es trifft">
+  <h1>Was die App von dir weiss, steht auf einer Seite</h1>
+  <div class="cols t7-fest" style="grid-template-columns: 114mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:5mm">
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_kontakte"><figcaption><b>Weg A</b>Gleich am Anfang die Kontakte. Als Schema.</figcaption></figure>
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_daten"><figcaption><b>Weg B</b>Was sie weiss, und was nie.</figcaption></figure>
+      <figure class="phone phone--s" style="width:34mm; flex-basis:34mm" data-screen="T7_foto"><figcaption><b>Bilder</b>Wer drauf ist, entscheidet mit.</figcaption></figure>
+    </div>
+    <div class="col t7-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Möglichst viel, für bessere Vorschläge</h2>
+        <p class="loest"><b>Löst aus:</b> Schnell viele Kontakte. Und ein Bild von dir, das du nie gesehen hast.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · Empfohlen</p><h2>Nur was ein Treffen braucht</h2>
+        <p>Name, Nummer, deine Treffen, deine Bilder ohne Ortsangabe. Nie: wo du gerade bist, deine Kontakte, wie lange du etwas anschaust. Alles auf einer Seite unter «Ich», zum Herunterladen.</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Alles nur auf dem Telefon</h2>
+        <p class="loest"><b>Löst aus:</b> Am sichersten. Aber Zusagen brauchen einen Ort, den alle sehen.</p></div>
+      <p class="small">Bilder, auf denen andere sind, gehen erst nach deren Ja hinaus (<span data-nr="zeigen"></span>). «Nicht mit mir» ist so gross wie «Passt».</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Vier Zeilen, was die App weiss, drei, was nie.</div>
+    <div><b>Fühlt</b>Übersicht.</div>
+    <div><b>Denkt</b>«Mehr ist es nicht.»</div>
+    <div><b>Tut</b>Schliesst die Seite und vergisst sie wieder.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Fast alle wollen, dass ihr Ort nur geteilt wird, wenn sie es selber auslösen<span data-studie="patil2012"></span>. Fehlte der Ablehn-Knopf auf der ersten Seite einer Einwilligung, stimmten 22 bis 23 Prozentpunkte mehr Leute zu<span data-studie="nouwens2020"></span>. Darum fragt die App nie nach Kontakten, und jedes Nein ist so gross wie das Ja.</div>
+  </div>
+  <div class="entscheid" data-id="daten" data-kurz="Daten" data-ziel="Dass die App nur weiss, was ein Treffen braucht, und dass man das auf einer Seite nachlesen kann." data-studien="patil2012,nouwens2020,hassan2018" data-haengt="profil-sichtbar,treffpunkt,unterwegs,zeigen,nachweis" data-frage="Was speichert die App über dich?" data-wege="A Möglichst viel, für bessere Vorschläge · B Nur was ein Treffen braucht · C Alles nur auf dem Telefon" data-empf="B.">Reels werden nach Nähe und Zeit geordnet (<span data-nr="reel-ende"></span>), also muss die App nicht wissen, wie lange jemand bei einem Bild bleibt. Ortsangaben werden aus Bildern entfernt, bevor sie hinausgehen: Aus öffentlichen Strecken liess sich ein verborgener Wohnort meist berechnen<span data-studie="hassan2018"></span>. Freunde findet man draussen (<span data-nr="freunde-werden"></span>), nicht im Adressbuch. Dagegen spricht: Ohne Kontakte wächst die App langsamer. Rechtlich prüfen: Datenschutzgesetz, Auskunft, wo die Daten liegen.</div>
+</section>
+
+<!-- =============================== Ehrlich gebaut =============================== -->
+
+<section class="page" data-k="Ehrlich gebaut">
+  <h1>Täuschende Muster: die Liste, an inscunter angelegt</h1>
+  <table class="t7-tab t7-fest">
+    <thead><tr><th style="width:44mm">Muster</th><th style="width:70mm">Wo es bei inscunter lockt</th><th>Die Regel</th><th style="width:40mm">Wo</th></tr></thead>
+    <tbody>
+      <tr><td>Nörgeln</td><td>Wer länger nicht kam, zurückholen.</td><td>Keine Lockrufe, nie. Gemeldet wird nur, was Menschen tun.</td><td><span data-nr="mitteilungen"></span></td></tr>
+      <tr><td>Behindern</td><td>Gehen schwer machen.</td><td>Pause ein Tipp, Löschen zwei, ohne Fragen.</td><td><span data-nr="pause"></span></td></tr>
+      <tr><td>Einschleichen</td><td>Kosten, die erst später auftauchen.</td><td>Der Preis steht vor der Zusage.</td><td><span data-nr="kosten"></span></td></tr>
+      <tr><td>Oberfläche verbiegen</td><td>«Ich komm mit» gross, «Heute nicht» klein.</td><td>Beide Antworten gleich gross. Rot nur für dich oder deinen nächsten Tipp.</td><td><span data-nr="rot"></span></td></tr>
+      <tr><td>Erzwingen</td><td>Konto vor dem ersten Blick, Kontakte als Bedingung.</td><td>Zuerst ein Reel. Kontakte nie.</td><td><span data-nr="erster-start"></span>, <span data-nr="daten"></span></td></tr>
+      <tr><td>Knappheit und Eile</td><td>«Noch 2 Plätze frei».</td><td>Nur, wenn es wahr ist. Kein Countdown.</td><td><span data-nr="plaetze"></span>, <span data-nr="ansturm"></span></td></tr>
+      <tr><td>Endloses Scrollen</td><td>Der Strom der Reels.</td><td>Höchstens sieben am Tag, dann ein Ende.</td><td><span data-nr="reel-ende"></span></td></tr>
+    </tbody>
+  </table>
+  <div class="wege wege--3 t7-wege3 t7-fest" style="gap:7mm; margin-top:3mm">
+    <div class="weg"><p class="weg__b">Weg A</p><h2>Beschwerden abwarten</h2><p class="loest"><b>Löst aus:</b> Ruhe. Aber wer einen Trick nicht bemerkt, beschwert sich nicht.</p></div>
+    <div class="weg weg--empf"><p class="weg__b">Weg B · Empfohlen, dazu C</p><h2>Die Liste vor jedem Bau</h2><p class="loest"><b>Löst aus:</b> Jede neue Funktion geht durch diese Tabelle. Was passt, wird nicht gebaut.</p></div>
+    <div class="weg"><p class="weg__b">Weg C</p><h2>Jährlich von aussen</h2><p class="loest"><b>Löst aus:</b> Ein fremder Blick, dem die eigenen Zahlen egal sind.</p></div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Nichts. Darum geht es.</div>
+    <div><b>Fühlt</b>Fair behandelt, ohne es zu merken.</div>
+    <div><b>Denkt</b>Nicht an die App.</div>
+    <div><b>Tut</b>Entscheidet selbst.</div>
+    <div class="wirkung__m"><b>Dahinter</b>95 Prozent von 240 geprüften Apps enthielten mindestens ein täuschendes Muster, und die meisten Nutzer erkannten sie nicht<span data-studie="digeronimo2020"></span>. Ohne Tricks nahm etwa jede neunte Person ein zweifelhaftes Angebot an, mit milden Tricks 26, mit groben 42 Prozent; die milden machten niemanden wütend<span data-studie="luguri2021"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="pruefen" data-kurz="Prüfliste" data-ziel="Dass keine Funktion in die App kommt, die Menschen mit Tricks lenkt, auch keine «harmlose»." data-studien="gray2018,digeronimo2020,luguri2021,monge2023,mathur2019" data-haengt="dopamin-haltung,mitteilungen,pause,kosten" data-frage="Wer prüft, ob die App täuscht?" data-wege="A Beschwerden abwarten · B Die Liste vor jedem Bau · C Jährlich von aussen" data-empf="B, dazu C.">Die fünf Gruppen stammen aus einer Sammlung von 118 gemeldeten Beispielen<span data-studie="gray2018"></span>, Knappheit und Eile aus einer Durchsuchung von 11 000 Shops<span data-studie="mathur2019"></span>. Dazu kommen die elf Muster, mit denen Oberflächen Aufmerksamkeit fangen<span data-studie="monge2023"></span>. Was auf eines davon passt, wird nicht gebaut, auch wenn es die Zahlen hebt. Dagegen spricht: Jede Liste ist unvollständig, und eine Prüfung von aussen kostet. Annahme: weniger als der Schaden.</div>
+</section>
+
+<section class="page" data-k="Ehrlich gebaut">
+  <h1>Wie die App spricht: Fakten und Namen, einmal, vorher</h1>
+  <div class="phones t7-ton t7-fest" style="gap:6mm">
+    <figure class="phone" style="width:61mm; flex-basis:61mm" data-screen="T7_druck"><figcaption><b>Weg A · Druck vorher</b>Ausrufezeichen, Knappheit, «Freunde sind schon dabei». Als Schema.</figcaption></figure>
+    <figure class="phone" style="width:61mm; flex-basis:61mm" data-screen="T7_sperr_fehlt"><figcaption><b>Weg B · Vorwurf nachher</b>«Die anderen haben gewartet.» Wahr, und trotzdem falsch.</figcaption></figure>
+    <figure class="phone" style="width:61mm; flex-basis:61mm" data-screen="T7_sperrschirm"><figcaption><b>Weg C · Empfohlen</b>Am Vorabend: wann, wo, wie hin, wer wartet.</figcaption></figure>
+    <div class="col t7-stapel" style="min-width:0">
+      <div class="weg"><p class="weg__b">Weg A</p><p class="loest"><b>Löst aus:</b> Eile. Wer sich gedrängt fühlt, tut eher das Gegenteil.</p></div>
+      <div class="weg"><p class="weg__b">Weg B</p><p class="loest"><b>Löst aus:</b> Scham. Beim nächsten Mal sagt man lieber gar nicht erst zu.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg C · Empfohlen</p><p class="loest"><b>Löst aus:</b> Man weiss, dass Ladina um 06:35 dort steht. Das reicht.</p></div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«Ladina wartet ab 06:35.»</div>
+    <div><b>Fühlt</b>Erwartet, nicht gedrängt.</div>
+    <div><b>Denkt</b>«Dann nehme ich den 06:18.»</div>
+    <div><b>Tut</b>Stellt den Wecker, oder sagt jetzt ab.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Wer seine Freiheit bedroht sieht, wehrt sich und tut eher das Gegenteil<span data-studie="brehm1966"></span>. Stand in der Erinnerung, was ein verpasster Termin das Spital kostet, blieben 8,4 statt 11,1 Prozent weg<span data-studie="hallsworth2015"></span>. Eine genaue Tatsache vorher wirkt, ohne zu drängen.</div>
+  </div>
+  <div class="entscheid" data-id="ton" data-kurz="Ton" data-ziel="Dass die App klingt wie eine Bekannte, die Bescheid gibt, und nie drängt oder beschämt." data-studien="brehm1966,hallsworth2015,mathur2019" data-haengt="erinnerung,absagen,mitteilungen,verpasst" data-frage="Wie spricht die App, wenn sie etwas von dir will?" data-wege="A Druck vorher · B Vorwurf nachher · C Fakten und Namen, einmal vorher" data-empf="C.">Für jeden Satz der App gilt: Namen statt Zahlen, Tatsachen statt Gefühle, kein Ausrufezeichen, kein «nicht verpassen», kein «schon 3 Freunde». Knappheit nur, wenn sie wahr ist<span data-studie="mathur2019"></span>. Nach einem verpassten Treffen sagt die App nichts; das macht die Leitung, wenn sie will (<span data-nr="absagen"></span>). Dagegen spricht: Ein Satz über die Folgen wirkte bei Spitalterminen. Darum steht vorher, wer wartet, und nachher nichts.</div>
+</section>
+
+<!-- =============================== Teil 7 in Sätzen =============================== -->
+
+<section class="page" data-k="Teil 7 in Sätzen">
+  <h1>Teil 7 in Sätzen, wenn du allen Empfehlungen folgst</h1>
+  <div class="t7-summe">
+    <div><p class="t7-summe__n"><span data-nr="fremde"></span> · Weg C</p><p>Bei «Wer kommt» steht, wie oft jemand draussen gesehen wurde. Neue stehen als neu da. Keine Sterne.</p></div>
+    <div><p class="t7-summe__n"><span data-nr="melden"></span> · Weg B</p><p>Sperren wirkt sofort und in beide Richtungen. Meldungen liest ein Mensch.</p></div>
+    <div><p class="t7-summe__n"><span data-nr="mitfahren"></span> · Weg B</p><p>Plätze im Auto nur für die Runde, abgeholt an einem öffentlichen Ort, Benzin geteilt.</p></div>
+    <div><p class="t7-summe__n"><span data-nr="alter"></span> · Weg B</p><p>Ab 18, als Erklärung beim Namen. Später vielleicht ab 16 mit Vereinen.</p></div>
+    <div><p class="t7-summe__n"><span data-nr="kosten"></span> · Weg B</p><p>Der Preis steht vor der Zusage im Treffen. Bezahlt wird vor Ort, nie in der App.</p></div>
+    <div><p class="t7-summe__n"><span data-nr="angebote"></span> · Weg B</p><p>Keine Werbung. Angebote laden ein wie alle, mit Wort und Preis, nie bezahlt nach oben.</p></div>
+    <div><p class="t7-summe__n"><span data-nr="echt"></span> · Weg C</p><p>«Name geprüft» für alle, die wollen, Pflicht für Angebote und grosse Profile.</p></div>
+    <div><p class="t7-summe__n"><span data-nr="pause"></span> · Weg B</p><p>Pause mit einem Tipp, nichts geht verloren. Löschen mit zwei, ohne Fragen.</p></div>
+    <div><p class="t7-summe__n"><span data-nr="daten"></span> · Weg B</p><p>Die App weiss nur, was ein Treffen braucht. Nie den Ort im Moment, nie die Kontakte.</p></div>
+    <div><p class="t7-summe__n"><span data-nr="pruefen"></span> · Weg B und C</p><p>Jede neue Funktion geht durch die Liste der täuschenden Muster. Einmal im Jahr prüft jemand von aussen.</p></div>
+    <div><p class="t7-summe__n"><span data-nr="ton"></span> · Weg C</p><p>Fakten und Namen, einmal vorher. Kein Druck, kein Vorwurf.</p></div>
+  </div>
+  <div class="t7-offen mt-auto">
+    <h2>Was nur ein Versuch mit Menschen klärt</h2>
+    <ol>
+      <li>Fühlen sich Frauen, die allein kommen, mit «draussen gesehen» sicherer?</li>
+      <li>Schützt «neu hier» die Neuen, oder stellt es sie aus?</li>
+      <li>Wie viele sperren, wie viele melden, und wie schnell muss eine Antwort kommen?</li>
+      <li>Werden Plätze im Auto genutzt, oder nehmen alle den Bus?</li>
+      <li>Erkennen Leute «Angebot» in der Zeile als bezahlt?</li>
+      <li>Kommen Leute nach einer Pause öfter zurück als nach einem Löschen?</li>
+      <li>Vermisst jemand ein selbst gesetztes Zeitlimit?</li>
+      <li>Trägt sich die App ohne Werbung? Das braucht einen eigenen Plan.</li>
+    </ol>
+  </div>
+</section>
