@@ -1,0 +1,188 @@
+<style>
+.p6-ein { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12mm; align-items: start; }
+.p6-ein .q { padding: 2.2mm 0 1.9mm; }
+.p6-ein .q__t { font-size: 9.6pt; margin-bottom: 0.4mm; }
+.p6-ein .q__o { font-size: 8.2pt; line-height: 1.4; }
+.p6-linse { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10mm; align-items: start; }
+.p6-linse h2 { font-size: 6.6pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red-text); margin: 0 0 1.4mm; }
+.p6-linse h2 + p { font-size: 7.4pt; color: var(--ink-3); margin: 0 0 2mm; }
+.p6-linse table.pt td { font-size: 7.6pt; line-height: 1.36; padding-top: 1.25mm; padding-bottom: 1.25mm; }
+.p6-linse table.pt td:first-child { font-weight: 650; }
+.p6-linse table.pt td:last-child { padding-right: 0; }
+.p6-linse table.pt + h2 { margin-top: 3.4mm; }
+.p6-linse .ab { color: #1657D9; font-weight: 650; }
+.p6-anders table.pt td { font-size: 8pt; }
+.p6-anders table.pt td:first-child { font-weight: 650; }
+.p6-alle { display: grid; grid-template-columns: repeat(4, 56mm); gap: 0 11.6mm; }
+.p6-alle .phone { flex: none; width: 56mm; }
+</style>
+
+<!-- ============ Die eigene Prüfung ============ -->
+<section class="page" data-k="Die eigene Prüfung" id="pruefung">
+  <h1>Die eigene Prüfung: fünf Fehler gefunden, fünf behoben</h1>
+  <div class="p6-ein">
+    <div>
+      <p class="lead" style="max-width:none;font-size:11pt">Du hast gesagt: «Reviewe deine Designs selbst auch mehr.» Ich habe die zwölf Bilder der App durch fünf Linsen geprüft, in der Reihenfolge, die zu Apples Richtlinien gehört: Zugänglichkeit, Gewohnheiten des iPhones, Handwerk, Verhalten, Wörter.</p>
+      <p style="font-size:9pt">Kontraste sind aus den Farbwerten gerechnet, Abstände aus der Datei mit den Massen gelesen. Geschätzt ist nichts. Jeder Punkt hat einen von drei Ständen:</p>
+      <ul class="plain" style="font-size:9pt">
+        <li><b>erfüllt</b> heisst: geprüft und in Ordnung.</li>
+        <li><b class="blau">weicht ab</b> heisst: bewusst anders als die Richtlinie, mit einer Entscheidung im Heft.</li>
+        <li><b style="color:var(--red-text)">offen</b> heisst: stimmt noch nicht oder ist noch nicht gezeichnet.</li>
+      </ul>
+      <h2 class="mt">Die These</h2>
+      <p style="font-size:9pt">Die App zeigt, was Menschen zusammen gemacht haben, und führt zum nächsten Mal. Auf jedem Bildschirm gibt es dafür genau einen Hauptschritt.</p>
+      <h2 class="mt">Woran man sie erkennt</h2>
+      <p style="font-size:9pt">An zwei Dingen: der Linie von Hand und dem einen Rot, das immer «du» heisst. Alles andere ist still. Was ich allein nicht prüfen kann: ob Menschen es so lesen. Drei der elf Proben brauchen echte Leute, eine ein echtes Telefon.</p>
+    </div>
+    <div>
+      <p class="marke" style="margin:0 0 1.4mm">Beim Prüfen gefunden und behoben</p>
+      <div class="q"><span class="q__n">1</span><div><p class="q__t">Der Hauptschritt lag auf vier Höhen.</p><p class="q__o">716, 726, 728 und 766. Jetzt gibt es zwei: 728 mit Leiste, 772 ohne. Alle zwölf Bilder sind umgestellt.</p></div></div>
+      <div class="q"><span class="q__n">2</span><div><p class="q__t">Beim Einladen fehlte der Ausgang.</p><p class="q__o">Keine Leiste, kein «Zurück». Jetzt steht «Abbrechen» in der Zeile der Rubrik.</p></div></div>
+      <div class="q"><span class="q__n">3</span><div><p class="q__t">Zwei Wörter für eine Sache.</p><p class="q__o">Die Handlung hiess «Merken», der Reiter im Profil «Gespeichert». Jetzt heisst er «Gemerkt».</p></div></div>
+      <div class="q"><span class="q__n">4</span><div><p class="q__t">Eine Tippfläche mit zwei Zielen.</p><p class="q__o">Kreis und Zeile beim Namen galten als eine Fläche, führten aber zum Profil und zum Treffen. Jetzt sind es zwei, 56 und 200 Punkt breit.</p></div></div>
+      <div class="q"><span class="q__n">5</span><div><p class="q__t">Ein halbes Herz über der Kante.</p><p class="q__o">Das Blatt zur Anmeldung schnitt das Herz in der Mitte. Es beginnt jetzt auf 446, und der unterste Knopf liegt auf 772.</p></div></div>
+      <p class="small" style="margin-top:3mm">Die Befunde, die bleiben, stehen auf den nächsten zwei Seiten. Was daraus an Arbeit folgt, steht auf Seite <span data-seite-von="offen"></span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Linse 1 und 2 ============ -->
+<section class="page" data-k="Die eigene Prüfung">
+  <h1>Linse 1 und 2: für alle lesbar, auf dem iPhone zu Hause</h1>
+  <div class="p6-linse">
+    <div>
+      <h2>1 · Zugänglichkeit</h2>
+      <p>Nach Apple HIG Accessibility<span data-studie="hig-access"></span>, Typography<span data-studie="hig-typo"></span> und Color<span data-studie="hig-farbe"></span>. Verlangt für Schrift: 4,5 zu 1.</p>
+      <table class="pt">
+        <thead><tr><th style="width:27mm">Punkt</th><th>Befund</th><th style="width:15mm">Stand</th></tr></thead>
+        <tbody>
+          <tr><td>Kontrast der Schrift</td><td>Schwächster Wert auf Weiss: dritte Tinte, <span data-zahl="ink3-weiss"></span> zu 1. Weiss auf dem hellsten Foto, im Schleier: <span data-zahl="schleier"></span> zu 1.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Schrift auf Papier</td><td>Dritte Tinte käme auf <span data-zahl="ink3-papier"></span> zu 1. Auf Papier steht darum nur zweite Tinte, <span data-zahl="ink2-papier"></span> zu 1.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Stempel «Dabei»</td><td>Rote Schrift auf Papier, 13 und 11 Punkt: <span data-zahl="rot-papier"></span> zu 1. Zu wenig. Das Datum steht oben noch einmal in Tinte.</td><td class="offen">offen</td></tr>
+          <tr><td>Kleinste Schrift</td><td>11 Punkt, nur in der Rubrik. Apple: nichts unter 11.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Tippflächen</td><td>Überall <span data-zahl="tipp"></span> Punkt. Ausnahme: die Tage in «Deine Woche», 49 breit. Über Apples 44, unter dem eigenen Mass.</td><td class="offen">offen</td></tr>
+          <tr><td>Nicht nur Farbe</td><td>Herz: rot und gefüllt. Aktiver Ort: dunkler und dicker. Punkte: voll und leer.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Schrift des Telefons</td><td>Kein Bild zeigt die grösste Einstellung. Apple verlangt mindestens das Doppelte.</td><td class="offen">offen</td></tr>
+          <tr><td>Vorlesen</td><td>Jedes Zeichen braucht einen Namen: «Gefällt mir», «Kommentare», «Merken», «Entdecken», «Treffen», «Ich», bei den Punkten «Bild 2 von 4».</td><td class="offen">offen</td></tr>
+          <tr><td>Bewegung</td><td>Noch keine gezeichnet. Sie kommt mit dem Lederbuch, samt der Regel für «Bewegung reduzieren».</td><td class="offen">offen</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h2>2 · Gewohnheiten des iPhones</h2>
+      <p>Nach Apple HIG Designing for iOS<span data-studie="hig-iphone"></span>, Tab bars<span data-studie="hig-leiste"></span>, Sheets<span data-studie="hig-blatt"></span>, Page controls<span data-studie="hig-punkte"></span>, Dark Mode<span data-studie="hig-dunkel"></span>, Layout<span data-studie="hig-layout"></span>, Gestures<span data-studie="hig-gesten"></span>.</p>
+      <table class="pt">
+        <thead><tr><th style="width:27mm">Punkt</th><th>Befund</th><th style="width:19mm">Stand</th></tr></thead>
+        <tbody>
+          <tr><td>Leiste</td><td>Nur Orte, immer sichtbar, drei Stück: wie Apple. Ohne Wort und ohne gefüllte Zeichen: anders (<span data-nr="p-leiste"></span>, <span data-nr="p-aktiv"></span>).</td><td class="ab">weicht ab</td></tr>
+          <tr><td>Rand des Systems</td><td>Nichts Tippbares unter <span data-zahl="sicher"></span>. Die Rubrik steht auf 72, unter dem oberen Rand von 59.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Bedienung unten</td><td>Jeder Hauptschritt liegt in der unteren Hälfte.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Blatt</td><td>Griff, nach unten wegwischen, eines auf einmal. Das Blatt zur Anmeldung lässt sich nicht wegwischen; das war dein Wunsch (<span data-nr="p-gast"></span>).</td><td class="ab">weicht ab</td></tr>
+          <tr><td>Punkte für Bilder</td><td>Rechts statt in der Mitte, voll bis hierher statt nur einer voll; dein Wunsch (<span data-nr="p-punkte"></span>).</td><td class="ab">weicht ab</td></tr>
+          <tr><td>Hell und dunkel</td><td>Das Reel ist immer dunkel. Das erlaubt Apple für Bilder und Filme. Die weissen Bildschirme haben noch keine dunkle Fassung.</td><td class="offen">offen</td></tr>
+          <tr><td>Zurück</td><td>Vom linken Rand wischen heisst auf dem iPhone «zurück». Im Reel heisst nach rechts wischen «zur Person». Das darf sich nicht beissen.</td><td class="offen">offen</td></tr>
+          <tr><td>Linkshänder</td><td>Die Spalte rechts liegt für ein Drittel auf der falschen Seite. Spiegeln ist vorgesehen, nicht gezeichnet.</td><td class="offen">offen</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Linse 3 bis 5 ============ -->
+<section class="page" data-k="Die eigene Prüfung">
+  <h1>Linse 3 bis 5: Handwerk, Verhalten, Wörter</h1>
+  <div class="p6-linse">
+    <div>
+      <h2>3 · Gestaltung und Handwerk</h2>
+      <p>Nach Apple HIG Color<span data-studie="hig-farbe"></span>, Icons<span data-studie="hig-zeichen"></span>, Branding<span data-studie="hig-marke"></span> und Design principles<span data-studie="hig-grund"></span>.</p>
+      <table class="pt">
+        <thead><tr><th style="width:27mm">Punkt</th><th>Befund</th><th style="width:15mm">Stand</th></tr></thead>
+        <tbody>
+          <tr><td>Eine Farbe, eine Bedeutung</td><td>Rot kommt viermal vor und heisst jedes Mal «du»: Herz, Ja, Platz auf der Linie, Stempel.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Fehler und Warnung</td><td>Brauchen ein Zeichen, das nicht rot ist. Nicht gezeichnet.</td><td class="offen">offen</td></tr>
+          <tr><td>Schrift</td><td>Eine Schrift, sechs Grössen, zwei Gewichte. Die eine Ausnahme ist die Handschrift im Notizbuch.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Gemeinsame Linien</td><td>Rubrik 72, Hauptschritt 728 oder 772, Leiste 790. Im Profil liegt «Ich komm mit» auf 658, weil darunter die Reels folgen. Regel 10 braucht dafür einen Satz mehr.</td><td class="offen">offen</td></tr>
+          <tr><td>Abstände</td><td>Aus der Reihe 4 bis 48. Zwischen den Tippflächen der Spalte liegen 8, zwischen Gruppen mindestens 24.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Von der Stange?</td><td>Die weissen Bildschirme nicht. Das Notizbuch liegt nah an einem Bild, das man zurzeit oft sieht: warmes Papier, rotbrauner Akzent. Eigen machen es Klebstreifen, Stempel und die Linie des Tages. Ob das reicht, zeigt das Lederbuch.</td><td class="offen">offen</td></tr>
+          <tr><td>Was kann weg?</td><td>Der kleine Pfeil hinter «Nächstes», falls die Zeile auch ohne ihn als tippbar gelesen wird. Sonst nichts: Jedes Teil hat eine Frage.</td><td class="offen">offen</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h2>4 · Verhalten</h2>
+      <p>Nach Apple HIG Feedback<span data-studie="hig-rueck"></span>, Loading<span data-studie="hig-laden"></span> und Modality<span data-studie="hig-modal"></span>.</p>
+      <table class="pt">
+        <thead><tr><th style="width:27mm">Punkt</th><th>Befund</th><th style="width:19mm">Stand</th></tr></thead>
+        <tbody>
+          <tr><td>Rückmeldung</td><td>Herz und Merken füllen sich: Der Stand steht am Zeichen selbst. Apple will mehr als einen Weg; die Vibration ist nicht festgelegt.</td><td class="offen">offen</td></tr>
+          <tr><td>Wenn etwas nicht geht</td><td>Tippt ein Gast auf das Herz, sagt das Blatt, weshalb es ein Konto braucht.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Laden, leer, Fehler</td><td>Kein Bild. Apple: so früh wie möglich etwas zeigen, etwa Platzhalter. Das Handbuch hat dazu Entscheidungen; gezeichnet ist nichts.</td><td class="offen">offen</td></tr>
+          <tr><td>Ausgang</td><td>Apple: «Always give people an obvious way to dismiss a modal view.» Jeder Ablauf hat einen. Die Anmeldung nach Zeit hat keinen; dein Wunsch.</td><td class="ab">weicht ab</td></tr>
+          <tr><td>Zurücknehmen</td><td>Herz, Merken und «Der Runde zeigen» nimmt ein zweiter Tipp zurück. Vor dem Löschen eines Blatts wird gewarnt. Nicht gezeichnet.</td><td class="offen">offen</td></tr>
+                  </tbody>
+      </table>
+      <h2>5 · Wörter</h2>
+      <p>Nach Apple HIG Writing<span data-studie="hig-text"></span>.</p>
+      <table class="pt">
+        <thead><tr><th style="width:27mm">Punkt</th><th>Befund</th><th style="width:19mm">Stand</th></tr></thead>
+        <tbody>
+          <tr><td>Knöpfe mit Verb</td><td>«Ich komm mit», «Der Runde zeigen», «Treffen ansehen», «Selbst einladen». Ohne Verb: «Gern wieder». Das ist ein Satz an die Runde und bleibt.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Schritt für Schritt</td><td>«Weiter» beim Einladen, darunter, was kommt. Apple erlaubt das, wenn es in jedem Schritt gleich heisst.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Ein Wort je Sache</td><td>Reel, Treffen, Runde, Blatt, Merken. Der eine Ausreisser ist behoben.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>«Dein»</td><td>Apple rät, Besitzwörter sparsam zu brauchen. Fünfmal auf zwölf Bildern, etwa «Dein Nächstes» und «Dein Einstieg». Jedes Mal prüfen, ob es ohne geht.</td><td class="offen">offen</td></tr>
+          <tr><td>Ton</td><td>Du-Form, kurze Sätze, kein Ausrufezeichen.</td><td class="ok">erfüllt</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Was sich gegenüber dem Handbuch ändert ============ -->
+<section class="page p6-anders" data-k="Die eigene Prüfung" id="anders">
+  <h1>Was sich gegenüber dem Handbuch ändert</h1>
+  <p class="lead" style="max-width:200mm;font-size:11pt">Das Handbuch bleibt gültig. An sieben Stellen hast du seither anders entschieden, oder ich schlage etwas anderes vor. Damit nichts still auseinanderläuft, stehen sie hier nebeneinander.</p>
+  <table class="pt">
+    <thead><tr><th style="width:36mm">Im Handbuch</th><th style="width:62mm">Dort entschieden</th><th style="width:66mm">In diesem Heft</th><th>Weshalb</th><th style="width:26mm">Wo</th></tr></thead>
+    <tbody>
+      <tr><td>«Belohnung», «Rückmeldung»</td><td>Keine Herzen, keine Zähler. Wer zeigt, bekommt einmal am Tag ein Bild und Namen.</td><td>Herz, Sprechblase und Merken stehen auf dem Reel. Die Zahl fehlt weiterhin.</td><td>Dein Wunsch: Like mit echtem Herz, Kommentare, Gespeichert.</td><td><span data-nr="p-zahlen"></span></td></tr>
+      <tr><td>«Kleiner Weg»</td><td>Über dem Bild liegt ein Weg mit Gipfel und Datum.</td><td>Vier Punkte beim Namen.</td><td>Dein Wunsch: «einfach 4 Punkte».</td><td><span data-nr="p-punkte"></span></td></tr>
+      <tr><td>«Nächstes Treffen»</td><td>Das Datum steht am Gipfel, mehr am Schluss.</td><td>Eine Zeile unter dem Namen, auf jedem Bild.</td><td>Folge davon: Den Gipfel gibt es auf dem Reel nicht mehr.</td><td><span data-nr="p-autor"></span></td></tr>
+      <tr><td>«Schluss»</td><td>Auf der letzten Station stehen die Daten der Aktivität und das nächste Treffen.</td><td>Dazu die Strecke als Linie, ohne Karte.</td><td>Dein Wunsch: eine Linie, «die zeigt, wo man durchging».</td><td><span data-nr="p-strecke"></span></td></tr>
+      <tr><td>«Drei Orte»</td><td>Entdecken, Treffen, Ich: jeder Ort mit Wort.</td><td>Gezeichnet ohne Wort. Empfohlen: mit Wort, bis man die Orte kennt.</td><td>Dein Wunsch: «sicher keinen Text». Die Studien sprechen am Anfang für das Wort.</td><td><span data-nr="p-leiste"></span></td></tr>
+      <tr><td>«Grössen»</td><td>Schrift und Knöpfe grösser als üblich, für alle.</td><td>Lauftext 15 statt 17. Die Tippflächen bleiben gross: <span data-zahl="tipp"></span> Punkt.</td><td>Dein Wunsch: «filigraner». Bedingung: Die App folgt der Schriftgrösse des Telefons.</td><td><span data-nr="p-schrift"></span></td></tr>
+      <tr><td>«Erster Start»</td><td>Gleich ein Reel. Das Konto entsteht beim ersten «Ich komm mit».</td><td>Gleich ein Reel. Anmeldung beim Tun, sonst nach 20 bis 60 Sekunden.</td><td>Dein Wunsch: nach kurzer Zeit «einloggen müssen».</td><td><span data-nr="p-gast"></span></td></tr>
+    </tbody>
+  </table>
+  <p class="small" style="margin-top:4mm;max-width:210mm">Neu und im Handbuch nicht enthalten: das Notizbuch (<span data-nr="p-notiz-sicht"></span>, <span data-nr="p-notiz-schrift"></span>) und die bewegten Bilder in Kommentaren (<span data-nr="p-gif"></span>). Unverändert bleibt «Hand und Satz»: Hand für Linie und Zeichen, gesetzte Schrift für alles, was man lesen und glauben muss. Das Handbuch selbst habe ich nicht angefasst. Sag mir, ob ich die sieben Stellen dort nachtragen soll.</p>
+</section>
+
+<!-- ============ Alle zwölf Bilder ============ -->
+<section class="page" data-k="Die eigene Prüfung">
+  <h1>Die zwölf Bilder nach den Regeln: Reel und Treffen</h1>
+  <div class="p6-alle">
+    <figure class="phone"><div data-screen="AB_reel"></div><figcaption><b>1 · Reel</b>Ein Bild, sieben Teile. Hauptschritt: die Zeile «Nächstes» auf 728.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_strecke"></div><figcaption><b>2 · Reel, am Schluss</b>Die Strecke als Linie, drei Zahlen, die Fotos an ihrem Ort.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_kommentare"></div><figcaption><b>3 · Kommentare</b>Ein Blatt mit Griff. Das Feld zum Schreiben liegt auf 772.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_ski"></div><figcaption><b>4 · Treffen, draussen</b>Die Zeit ist das Grösste. «Ich komm mit» auf 728.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page" data-k="Die eigene Prüfung">
+  <h1>Die zwölf Bilder nach den Regeln: verabreden und hinkommen</h1>
+  <div class="p6-alle">
+    <figure class="phone"><div data-screen="AB_ton"></div><figcaption><b>5 · Treffen, drinnen</b>Dieselbe Ordnung, eine andere Linie: Nicht jedes Treffen ist ein Berg.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_woche"></div><figcaption><b>6 · Deine Woche</b>Oben dein Nächstes, darunter, was in der Gegend offen ist.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_einladen"></div><figcaption><b>7 · Einladen</b>Ein Satz in eigenen Worten, daraus das Treffen. Neu: «Abbrechen».</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_hinkommen"></div><figcaption><b>8 · Hinkommen</b>Von deiner Tür bis zum Treffpunkt, mit der Linie von Hand.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page" data-k="Die eigene Prüfung">
+  <h1>Die zwölf Bilder nach den Regeln: danach, Profil, Notizbuch</h1>
+  <div class="p6-alle">
+    <figure class="phone"><div data-screen="AB_danach"></div><figcaption><b>9 · Danach</b>Ein Bild, ein Satz, «Gern wieder». Der Ausgang heisst «Nichts sagen».</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_profil"></div><figcaption><b>10 · Profil</b>Das Bild zuerst, dann das nächste offene Treffen, dann die Reels.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_ich"></div><figcaption><b>11 · Ich</b>Zwei Reiter: Notizbuch und Gemerkt. Das Tal sieht nur man selbst.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_notiz"></div><figcaption><b>12 · Notizbuch</b>Ein Blatt je Treffen, auf Papier, mit Handschrift.</figcaption></figure>
+  </div>
+</section>

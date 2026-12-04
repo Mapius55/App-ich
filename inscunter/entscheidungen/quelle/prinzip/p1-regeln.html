@@ -1,0 +1,366 @@
+<style>
+.p1-elf { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12mm; }
+.p1-elf .q { padding: 2.3mm 0 2mm; }
+.p1-elf .q__t { font-size: 10pt; margin-bottom: 0.4mm; }
+.p1-elf .q__o { font-size: 8.3pt; line-height: 1.4; }
+.p1-ort { position: relative; display: grid; grid-template-columns: repeat(4, 40mm); gap: 0 9mm; width: 187mm; }
+.p1-ort .phone { flex: none; width: 40mm; }
+.p1-ort i { position: absolute; left: -3mm; right: -72mm; height: 0; border-top: 0.7pt solid #1657D9; }
+.p1-ort i b { position: absolute; right: 0; top: -1.9mm; font: 650 6.4pt/1 Inter, sans-serif; font-style: normal; color: #fff; background: #1657D9; padding: 0.8mm 1.4mm; border-radius: 0.8mm; white-space: nowrap; }
+.p1-ortcap { display: grid; grid-template-columns: repeat(4, 40mm); gap: 0 9mm; margin-top: 2mm; font-size: 7.6pt; color: var(--ink-2); }
+.p1-blatt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 9mm; align-items: start; }
+.p1-blatt h2 { font-size: 6.4pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red-text); margin: 0 0 1.2mm; }
+.p1-blatt table.pt { margin-bottom: 4.4mm; table-layout: auto; }
+.p1-schrift { display: grid; grid-template-columns: 38mm 1fr; gap: 0 8mm; margin-top: 4mm; align-items: start; }
+.p1-schrift .phone { flex: none; width: 38mm; }
+.p1-blatt table.pt td { font-size: 7.9pt; padding-top: 1.15mm; padding-bottom: 1.15mm; }
+.p1-blatt table.pt td:last-child { text-align: right; padding-right: 0; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.p1-blatt .fl { display: inline-block; width: 3mm; height: 3mm; border-radius: 50%; vertical-align: -0.5mm; margin-right: 1.6mm; border: 0.35pt solid var(--line); }
+.p1-probe { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12mm; }
+.p1-probe .q { padding: 2.5mm 0 2.1mm; }
+.p1-probe .q__t { font-size: 9.8pt; margin-bottom: 0.4mm; }
+.p1-probe .q__o { font-size: 8.2pt; line-height: 1.4; }
+</style>
+
+<section class="page" data-k="Elf Regeln">
+  <h1>Elf Regeln, in der Reihenfolge, in der man prüft</h1>
+  <p class="lead" style="max-width:190mm">Die ersten vier fragen, ob etwas am richtigen Ort steht. Die nächsten vier, ob es richtig aussieht. Die letzten drei, ob es überhaupt dastehen soll.</p>
+  <div class="p1-elf">
+    <div>
+      <div class="q"><span class="q__n">1</span><div><p class="q__t">Das Bild trägt.</p><p class="q__o">Auf einem Reel gehört die Fläche dem Bild. Schrift und Zeichen stehen am Rand.</p></div></div>
+      <div class="q"><span class="q__n">2</span><div><p class="q__t">Eine Frage, ein Teil, ein Ort.</p><p class="q__o">Jedes Teil beantwortet eine Frage. Zwei Teile für dieselbe Frage sind eines zu viel.</p></div></div>
+      <div class="q"><span class="q__n">3</span><div><p class="q__t">Drei Linien, eine Reihe.</p><p class="q__o">Alles steht an einer von drei Linien. Jeder Abstand ist eine von sieben Zahlen.</p></div></div>
+      <div class="q"><span class="q__n">4</span><div><p class="q__t">Der Daumen bestimmt den Ort.</p><p class="q__o">Was man oft antippt, liegt unten und ist so gross wie eine Daumenkuppe.</p></div></div>
+      <div class="q"><span class="q__n">5</span><div><p class="q__t">Bekanntes Zeichen, bekannte Form.</p><p class="q__o">Ein Herz ist ein Herz. Eigen ist nur der Strich.</p></div></div>
+      <div class="q"><span class="q__n">6</span><div><p class="q__t">Die Hand zieht, die Schrift setzt.</p><p class="q__o">Linien und Kanten sind von Hand. Was man lesen muss, bleibt gesetzt.</p></div></div>
+    </div>
+    <div>
+      <div class="q"><span class="q__n">7</span><div><p class="q__t">Sechs Grössen, zwei Gewichte.</p><p class="q__o">Eine Schrift. Gross ist nur, was «wann» oder «was» beantwortet.</p></div></div>
+      <div class="q"><span class="q__n">8</span><div><p class="q__t">Foto, Weiss, Tinte, ein Rot.</p><p class="q__o">Rot heisst immer «du». Papier heisst «nur du».</p></div></div>
+      <div class="q"><span class="q__n">9</span><div><p class="q__t">Zahlen sagen etwas über die Sache.</p><p class="q__o">Uhrzeit, Dauer, freie Plätze. Nie, wie beliebt jemand ist.</p></div></div>
+      <div class="q"><span class="q__n">10</span><div><p class="q__t">Gleiches am gleichen Ort.</p><p class="q__o">Rubrik, Hauptschritt und Leiste stehen auf jedem Bildschirm auf derselben Höhe.</p></div></div>
+      <div class="q"><span class="q__n">11</span><div><p class="q__t">Weglassen.</p><p class="q__o">Bevor etwas dazukommt, geht etwas weg.</p></div></div>
+    </div>
+  </div>
+  <p class="small mt-auto" style="max-width:190mm">Wenn zwei Regeln sich widersprechen, gewinnt die mit der kleineren Nummer. Ein Beispiel: Ein Wort unter jedem Zeichen der Leiste wäre verständlicher (Regel 5), nimmt dem Bild aber Fläche (Regel 1). Solche Fälle sind keine Regel mehr, sondern eine Entscheidung, und stehen ab Seite <span data-seite-von="reel-teile"></span>.</p>
+</section>
+
+<!-- ============ Regel 1 ============ -->
+<section class="page" data-k="Elf Regeln" id="regel-1">
+  <h1>Regel 1 · Das Bild trägt</h1>
+  <div class="pz">
+    <dl class="pr">
+      <dt>Regel</dt><dd class="regel">Auf einem Reel gehört die Fläche dem Bild. Schrift und Zeichen stehen am Rand, bleiben klein und kommen nie in die Mitte.</dd>
+      <dt>Mass</dt><dd>Schrift steht erst unterhalb von 672, im unteren Fünftel. Rechts stehen drei Zeichen von 28 Punkt. <b><span data-zahl="frei"></span> von 100</b> Teilen der Fläche bleiben frei von Schrift und Zeichen. Unter jeder Schrift ist das Foto zu mindestens 0,6 abgedunkelt: Weiss steht dann auch auf dem hellsten Foto bei <b><span data-zahl="schleier"></span> zu 1</b>.</dd>
+      <dt>Grund</dt><dd>Du: «Die Einschnitte nehmen zu viel Fläche der darunterliegenden Bilder weg.» Der erste Blick geht auf Gesichter und auf Schrift<span data-studie="cerf2009"></span>: Jedes Wort auf dem Bild nimmt dem Bild den Blick. Gewimmel senkt das Gefallen<span data-studie="pieters2010"></span>, Einfaches gefällt schon im ersten Augenblick<span data-studie="tuch2012"></span>. Apple: Die Marke tritt hinter den Inhalt zurück (Branding › Best practices)<span data-studie="hig-marke"></span>, wenige Bedienteile auf dem Bildschirm (Designing for iOS › Best practices)<span data-studie="hig-iphone"></span>.</dd>
+      <dt>Probe</dt><dd>Leg einen Finger quer über das untere Fünftel und einen über den rechten Rand. Fehlt dem Bild jetzt etwas? Dann stand zu viel darauf. Zweite Probe: dasselbe mit einem Foto voller Schnee. Liest du noch alles?</dd>
+    </dl>
+    <div class="pz__fig">
+      <figure class="phone phone--pz"><div data-screen="PZ_frei"></div><figcaption><b>Wo Schrift stehen darf</b>Blau gestrichelt: die zwei Bereiche für Schrift und Zeichen. Alles andere gehört dem Bild.</figcaption></figure>
+      <figure class="phone phone--pz"><div data-screen="PZ_schnee"></div><figcaption><b>Probe im Schnee</b>Jedes weisse Zeichen hat einen dunklen Rand von 1 Punkt. Ohne ihn verschwände es.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Regel 2 ============ -->
+<section class="page" data-k="Elf Regeln" id="regel-2">
+  <h1>Regel 2 · Eine Frage, ein Teil, ein Ort</h1>
+  <div class="pz pz--schmal">
+    <dl class="pr">
+      <dt>Regel</dt><dd class="regel">Jeder Bildschirm beantwortet wenige Fragen. Für jede Frage steht genau ein Teil an genau einem Ort. Ein Teil ohne Frage fällt weg.</dd>
+      <dt>Mass</dt><dd>Höchstens <b>sieben Teile</b> je Bildschirm, davon ein Hauptschritt. Das Reel hat sieben, das Treffen hat sieben.</dd>
+      <dt>Grund</dt><dd>Im alten Bild sagten drei Teile dasselbe. Wer etwas sucht, das sich nur in der Verbindung zweier Merkmale von anderem unterscheidet, sucht mit jedem weiteren Teil länger<span data-studie="treisman1980"></span>. Apple: nur das Nötige zeigen, und Einfachheit ist nicht Kargheit (Design principles › Simplicity)<span data-studie="hig-grund"></span>. <span class="eigen">Eigene Überlegung</span> Die Zahl sieben ist eine Obergrenze, die ich setze, kein Messwert.</dd>
+      <dt>Probe</dt><dd>Schreib die Fragen auf, die jemand auf diesem Bildschirm hat. Zeig für jede auf ein Teil. Zwei Teile für eine Frage: Eines geht. Ein Teil ohne Frage: Es geht.</dd>
+    </dl>
+    <div class="pz__fig">
+      <figure class="phone phone--m"><div data-screen="PZ_reelNr"></div>
+        <ol class="nrl"><li><b>Was sehe ich?</b> Das Bild.</li><li><b>Was kann ich antworten?</b> Herz, schreiben, merken.</li><li><b>Was sagt die Person dazu?</b> Ein Satz.</li><li><b>Von wem ist es?</b> Kreis und Name.</li><li><b>Kann ich mitkommen?</b> «Nächstes: …»</li><li><b>Kommt noch mehr?</b> Vier Punkte.</li><li><b>Wo bin ich in der App?</b> Leiste.</li></ol></figure>
+      <figure class="phone phone--m"><div data-screen="PZ_fragen"></div>
+        <ol class="nrl"><li><b>Was für ein Treffen?</b> Rubrik.</li><li><b>Wie sieht es dort aus, wer ist dabei?</b> Foto, Linie, Kreise.</li><li><b>Wann?</b> Die grösste Zeile.</li><li><b>Wo, und wie streng?</b> Ort und eine Zeile Angaben.</li><li><b>Kann ich mit?</b> Der rote Punkt.</li><li><b>Für später?</b> Merken.</li><li><b>Wo bin ich in der App?</b> Leiste.</li></ol></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Regel 3 ============ -->
+<section class="page" data-k="Elf Regeln" id="regel-3">
+  <h1>Regel 3 · Drei Linien, eine Reihe</h1>
+  <div class="pz">
+    <dl class="pr">
+      <dt>Regel</dt><dd class="regel">Alles steht an einer von drei senkrechten Linien. Jeder Abstand ist eine von sieben Zahlen. Nah heisst: gehört zusammen. Weit heisst: Etwas Neues beginnt.</dd>
+      <dt>Mass</dt><dd>Linien bei <b>24, 195 und 366</b>. Abstände <b>4, 8, 12, 16, 24, 32, 48</b>. Innerhalb einer Gruppe höchstens 16, zwischen zwei Gruppen mindestens 24.</dd>
+      <dt>Grund</dt><dd>Du: «Achte auf Abstände, jetzt ist vieles zu nahe.» Was nah beieinander liegt, sieht das Auge als zusammengehörig<span data-studie="wertheimer1923"></span>: Abstand ordnet, ohne dass es Rahmen und Trennlinien braucht. Aufbau und Ordnung prägen das Schönheitsurteil stärker als die Farbe<span data-studie="seckler2015"></span>. Apple: Teile ausrichten, damit man sie leichter überfliegt, und Zusammengehöriges gruppieren (Layout › Visual hierarchy)<span data-studie="hig-layout"></span>.</dd>
+      <dt>Probe</dt><dd>Kneif die Augen zusammen, bis die Schrift verschwimmt. Zählst du so viele Gruppen, wie der Bildschirm Fragen hat? Dann leg ein Lineal an den linken Rand: Beginnt alles auf derselben Linie?</dd>
+      <dt>Offen</dt><dd>Geprüft sind bisher die Lücken zwischen Flächen. Die Abstände zwischen Schriftzeilen folgen der Zeilenhöhe aus Regel 7 und sind noch nicht einzeln nachgemessen.</dd>
+    </dl>
+    <div class="pz__fig">
+      <figure class="phone phone--pz"><div data-screen="PZ_raster"></div><figcaption><b>Drei Linien</b>Text, Kacheln und Knopf beginnen bei 24. Die Mitte der Leiste liegt auf 195. Kreise und Lupe enden bei 366.</figcaption></figure>
+      <figure style="margin:0;flex:0 0 62mm;width:62mm"><div class="draw" data-draw="PZ_reihe"></div><figcaption style="font-size:7.8pt;line-height:1.4;color:var(--ink-2);margin-top:2mm"><b style="display:block;color:var(--ink);font-size:8.4pt">Die Reihe</b>Im selben Massstab wie das Telefon daneben. Dunkel: Abstände in einer Gruppe. Hell: Abstände zwischen Gruppen.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Regel 4 ============ -->
+<section class="page" data-k="Elf Regeln" id="regel-4">
+  <h1>Regel 4 · Der Daumen bestimmt den Ort</h1>
+  <div class="pz">
+    <dl class="pr">
+      <dt>Regel</dt><dd class="regel">Was man oft antippt, liegt in der unteren Hälfte und ist so gross wie eine Daumenkuppe. Der Hauptschritt ist eine ganze Zeile breit.</dd>
+      <dt>Mass</dt><dd>Jede Tippfläche misst mindestens <b>56 mal 56 Punkt</b>, das sind <span data-zahl="tipp-mm"></span> mm. Der Versuch verlangt 9,2 mm<span data-studie="parhi2006"></span>, Apple 44 Punkt, also <span data-zahl="apple-mm"></span> mm (Accessibility › Mobility)<span data-studie="hig-access"></span>. Die Mitte jeder häufigen Tippfläche liegt auf 422 oder darunter. Unter 810 gehört der Rand dem System, dort ist nichts tippbar.</dd>
+      <dt>Grund</dt><dd>Rund die Hälfte hält das Telefon in einer Hand<span data-studie="hoober2013"></span>. Wie weit der Daumen reicht, hängt von Gerät und Hand ab, und oben reicht er auf grossen Telefonen nicht hin<span data-studie="bergstrom2014"></span>. Kleine und ferne Ziele kosten Zeit und Treffer<span data-studie="fitts1954"></span>, an den Rändern trifft man schlechter als in der Mitte<span data-studie="hoober2017"></span>, und Kälte nimmt die Feinmotorik<span data-studie="sarsenbayeva2016"></span>. Apple: Bedienteile in die Mitte oder nach unten (Designing for iOS › Best practices)<span data-studie="hig-iphone"></span>.</dd>
+      <dt>Probe</dt><dd>Nimm das Telefon in eine Hand und zieh einen Handschuh an. Triffst du jede Fläche beim ersten Mal, ohne umzugreifen?</dd>
+      <dt>Offen</dt><dd>Die Spalte rechts liegt für den rechten Daumen gut, für den linken schlechter. <span class="eigen">Eigene Überlegung</span> Sie soll sich in den Einstellungen spiegeln lassen. In «Woche» liegen Lupe und Tagesleiste über der halben Höhe: Beides braucht man selten.</dd>
+    </dl>
+    <div class="pz__fig">
+      <figure class="phone phone--pz"><div data-screen="PZ_daumen"></div><figcaption><b>Reel</b>Acht Tippflächen, alle ab der halben Höhe. Der Kreis führt zum Profil, die Zeile daneben zum Treffen.</figcaption></figure>
+      <figure class="phone phone--pz"><div data-screen="PZ_daumenWeiss"></div><figcaption><b>Treffen</b>Zusage und Merken auf einer Höhe, die Leiste darunter. Der unterste Streifen bleibt frei.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Regel 5 ============ -->
+<section class="page" data-k="Elf Regeln" id="regel-5">
+  <h1>Regel 5 · Bekanntes Zeichen, bekannte Form</h1>
+  <div class="draw" data-draw="PZ_zeichen" style="margin:0 0 3mm"></div>
+  <div class="pr2">
+    <dl class="pr">
+      <dt>Regel</dt><dd class="regel">Was jeder kennt, sieht aus, wie jeder es kennt. Eigen ist nur der Strich. Ein Zeichen bedeutet überall dasselbe.</dd>
+      <dt>Mass</dt><dd><b>17 Zeichen</b>, jedes im Feld von 24. Drei Grössen: 18, 24, 28. Strich 2,4, bei Grösse 18 nur 1,9. An heisst gefüllt, aus heisst leer. Jedes Zeichen hat einen Namen, den die Sprachausgabe ansagt: Es sind die Wörter unter den Zeichen oben.</dd>
+      <dt>Probe</dt><dd>Zeig ein Zeichen ohne Wort fünf Leuten. Sagen vier dasselbe? Sonst bekommt es ein Wort oder eine andere Form. <span class="eigen">Eigene Faustregel</span></dd>
+    </dl>
+    <dl class="pr">
+      <dt>Grund</dt><dd>Du: «ein Icon eines echten Herzens» und «Stein passt nicht, es soll gut erkennbar und verständlich sein». Nur wenige Zeichen versteht fast jeder, und selbst das Herz wird verschieden gedeutet<span data-studie="harley2014"></span>. Zeichen ohne Wort schneiden am ersten Tag schlechter ab, mit Übung schliesst sich die Lücke<span data-studie="wiedenbeck1999"></span>. Darum nehmen wir Formen, die man schon geübt hat. Apple: stark vereinfacht, vertraute Bilder, eine Strichstärke (Icons › Best practices)<span data-studie="hig-zeichen"></span>, übliche Zeichen für übliche Handlungen (Branding › Best practices)<span data-studie="hig-marke"></span>. Was man öfter sieht, mag man mehr<span data-studie="zajonc1968"></span>: also nie zwei Formen für dieselbe Sache.</dd>
+      <dt>Offen</dt><dd>Der Berg für «Treffen» kann heissen: nur draussen. Das widerspricht «für alle Interessen». Steht bei <span data-nr="p-leiste"></span>.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ Regel 6 ============ -->
+<section class="page" data-k="Elf Regeln" id="regel-6">
+  <h1>Regel 6 · Die Hand zieht, die Schrift setzt</h1>
+  <div class="draw" data-draw="PZ_hand" style="margin:0 0 3mm"></div>
+  <div class="pr2">
+    <dl class="pr">
+      <dt>Regel</dt><dd class="regel">Linien, Flächen, Fotokanten und Zeichen sind von Hand gezogen. Schrift ist gesetzt. Handschrift gibt es nur im Notizbuch, wo der Text dir gehört.</dd>
+      <dt>Mass</dt><dd>Die Hand schlägt wenig aus: eine Trennlinie höchstens <b>0,9 Punkt</b>, ein Strich 0,5, ein Zeichen 0,18, eine Schnittkante 0,8, eine Ecke 1,1. Linien über 40 Punkt laufen dünn aus. Dieselbe Linie sieht bei jedem Öffnen gleich aus: Nichts zittert.</dd>
+      <dt>Probe</dt><dd>In voller Grösse: Sieht man die Hand? In Daumennagelgrösse: Wirkt etwas schief oder kaputt? Beides muss stimmen.</dd>
+    </dl>
+    <dl class="pr">
+      <dt>Grund</dt><dd>Du: «Im Allgemeinen nicht gerade Linien, es soll handgemacht wirken.» Was als handgemacht gilt, wird als Zuwendung gelesen und ist den Leuten mehr wert<span data-studie="fuchs2015"></span>. Schrift von Hand lässt einen Menschen spüren. Wo es um Verlass geht, schadet sie<span data-studie="schroll2018"></span>, und bei Risiko hilft sie nicht<span data-studie="izadi2020"></span>. Darum bleiben Uhrzeit, Ort und Zahl gesetzt. «Von Hand» wirkt nur wertig, wenn alles andere Sorgfalt zeigt<span data-studie="liu2019"></span>: Die Hand ist ruhig, das Raster aus Regel 3 bleibt streng. Was sich leicht lesen lässt, gefällt<span data-studie="reber2004"></span>.</dd>
+      <dt>Offen</dt><dd>Die Studien handeln von Dingen zum Anfassen und von Speisekarten, nicht von Bildschirmen. Wie viel Hand richtig ist, steht bei <span data-nr="p-hand"></span>.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ Regel 7 ============ -->
+<section class="page" data-k="Elf Regeln" id="regel-7">
+  <h1>Regel 7 · Sechs Grössen, zwei Gewichte</h1>
+  <div class="pz pz--schmal">
+    <dl class="pr">
+      <dt>Regel</dt><dd class="regel">Eine Schrift, sechs Grössen, zwei Gewichte. Gross ist nur, was «wann» oder «was» beantwortet.</dd>
+      <dt>Mass</dt><dd><b>11, 13, 15, 17, 22, 28 Punkt.</b> Jede ist eine Textgrösse von Apple. Gewichte 400 und 650. Nichts unter 11. Die Rubrik steht in Versalien und ist gesperrt.</dd>
+      <dt>Grund</dt><dd>Du: «Ich finde den Text zu gross zum Bild, alles soll filigraner wirken.» Apple: 11 Punkt ist die kleinste, 17 die übliche Grösse; wenige Schriften, keine leichten Schnitte (Typography › Ensuring legibility, Conveying hierarchy)<span data-studie="hig-typo"></span>. Dagegen steht: Lesbarkeit und Verstehen wurden in einem Versuch bis 18 Punkt besser<span data-studie="rello2016"></span>. Der Lauftext mit 15 liegt unter Apples üblicher Grösse. Das ist eine Abwägung und steht bei <span data-nr="p-schrift"></span>.</dd>
+      <dt>Probe</dt><dd>Stell am Telefon die grösste Schrift ein. Bricht eine Zeile, wird etwas abgeschnitten?</dd>
+      <dt>Offen</dt><dd>Diese Probe ist noch nicht gemacht. Die Bilder zeigen nur die Standardgrösse. Apple verlangt, dass Schrift sich auf mindestens das Doppelte vergrössern lässt (Accessibility › Vision)<span data-studie="hig-access"></span>.</dd>
+    </dl>
+    <div>
+      <div class="draw" data-draw="PZ_schrift"></div>
+      <div class="p1-schrift">
+        <figure class="phone"><div data-screen="PZ_schriftOrt"></div></figure>
+        <div>
+          <p class="marke" style="margin:0 0 1.2mm">Am Bildschirm «Treffen»</p>
+          <p style="font-size:8.6pt;max-width:112mm">Alle sechs Grössen auf einem Bildschirm, jede einmal oder zweimal. Die grösste gehört der Zeit, weil «wann» die erste Frage ist. Der Titel und der Hauptschritt teilen sich die 17, der Ort die 15 in fett, alle Angaben die 13.</p>
+          <p class="small" style="max-width:112mm">Die Zeilen oben sind vergrössert, im Verhältnis zueinander aber richtig. Gemessen an der Schrift Inter: Ein Grossbuchstabe ist 0,73 seiner Grösse hoch. Die Rubrik mit 11 Punkt hat also Buchstaben von 8 Punkt Höhe, das sind 1,3 mm auf dem Bezugstelefon. Kleiner geht es nicht.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Regel 8 ============ -->
+<section class="page" data-k="Elf Regeln" id="regel-8">
+  <h1>Regel 8 · Foto, Weiss, Tinte, ein Rot</h1>
+  <div class="draw" data-draw="PZ_rot" style="margin:0 0 3.4mm"></div>
+  <div class="pr2">
+    <dl class="pr">
+      <dt>Regel</dt><dd class="regel">Vier Töne. Rot heisst immer «du»: dein Herz, dein Ja, dein Platz, dein Stempel. Rot ist nie Schmuck und nie Warnung. Papier heisst «nur du».</dd>
+      <dt>Grund</dt><dd>Ein einzelnes Rot springt ins Auge, solange es das einzige Warme auf der Fläche ist<span data-studie="treisman1980"></span>. Apple: Dieselbe Farbe soll nicht Verschiedenes bedeuten (Color › Best practices)<span data-studie="hig-farbe"></span>, und nichts darf nur über Farbe mitgeteilt werden (Accessibility › Vision)<span data-studie="hig-access"></span>. Darum kommt Rot immer mit einer Form: gefüllt statt leer.</dd>
+      <dt>Probe</dt><dd>Mach das Bild grau. Erkennst du «an» und «aus» noch? Dann zähl die roten Stellen: Ist jede «du»?</dd>
+      <dt>Offen</dt><dd>Fehler und Warnungen (Absage, Lawinenlage) brauchen ein eigenes Zeichen, das nicht rot ist. Noch nicht gezeichnet.</dd>
+    </dl>
+    <div>
+      <table class="pt pt--eng">
+        <thead><tr><th>Mass: Kontrast, gerechnet</th><th style="width:20mm">Ist</th><th style="width:22mm">Verlangt</th><th style="width:44mm">Folge</th></tr></thead>
+        <tbody>
+          <tr><td>Tinte auf Weiss</td><td><span data-zahl="tinte-weiss"></span> zu 1</td><td>4,5</td><td>trägt jede Schrift</td></tr>
+          <tr><td>Zweite Tinte auf Weiss</td><td><span data-zahl="ink2-weiss"></span> zu 1</td><td>4,5</td><td>Lauftext</td></tr>
+          <tr><td>Dritte Tinte auf Weiss</td><td><span data-zahl="ink3-weiss"></span> zu 1</td><td>4,5</td><td>Angaben</td></tr>
+          <tr><td>Dritte Tinte auf Papier</td><td><span data-zahl="ink3-papier"></span> zu 1</td><td>4,5</td><td>auf Papier nur zweite Tinte (<span data-zahl="ink2-papier"></span>)</td></tr>
+          <tr><td>Weiss auf dem hellsten Foto, im Schleier</td><td><span data-zahl="schleier"></span> zu 1</td><td>4,5</td><td>Schrift nur im Schleier</td></tr>
+          <tr><td>Rot auf Weiss</td><td><span data-zahl="rot-weiss"></span> zu 1</td><td>3 für Flächen</td><td>Rot trägt nie kleine Schrift</td></tr>
+          <tr><td>Graues Zeichen auf Weiss</td><td><span data-zahl="grau-weiss"></span> zu 1</td><td>3</td><td>stille Zeichen der Leiste</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:2mm">Die 4,5 zu 1 für Schrift bis 17 Punkt stehen bei Apple (Accessibility › Vision)<span data-studie="hig-access"></span> und in den WCAG<span data-studie="wcag22"></span>. Für Zeichen nennt Apple auf den gelesenen Seiten keinen eigenen Wert. <span class="eigen">Eigene Überlegung</span> Ich lege dort 3 zu 1 an, wie für fette Schrift.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Regel 9 ============ -->
+<section class="page" data-k="Elf Regeln" id="regel-9">
+  <h1>Regel 9 · Zahlen sagen etwas über die Sache</h1>
+  <div class="pz">
+    <dl class="pr">
+      <dt>Regel</dt><dd class="regel">Eine Zahl steht nur da, wenn sie beim Entscheiden hilft: Uhrzeit, Dauer, Höhenmeter, freie Plätze. Es gibt keine Zähler für Herzen und Kommentare.</dd>
+      <dt>Mass</dt><dd><b>Kein Zähler</b> auf einem Reel. Das Herz ist leer oder gefüllt. Die Sprechblase ist leer oder hat drei Punkte, wenn jemand geschrieben hat. Einzige Zahl über Menschen: im Profil eine gerundete Zeile in Worten («rund 800 folgen»), so wie im Handbuch vorgeschlagen.</dd>
+      <dt>Grund</dt><dd>Sichtbare Zähler machen das Beliebte beliebter und sagen wenig über Güte<span data-studie="salganik2006"></span>. Eine einzige erste Zustimmung hob in einem Feldversuch die Endwertung um ein Viertel<span data-studie="muchnik2013"></span>. Jugendliche gaben Bildern mit vielen Likes eher selbst eines, auch riskanten<span data-studie="sherman2016"></span>. Eigene Worte von nahen Menschen tun gut, ein blosser Klick nicht<span data-studie="burke2016"></span>. Gegengewicht: Zähler wegzulassen genügt nicht. Es zählt ebenso, welche Bilder gezeigt werden<span data-studie="tiggemann2018"></span>.</dd>
+      <dt>Probe</dt><dd>Such jede Zahl auf dem Bildschirm. Sagt sie etwas über das Treffen, oder über den Rang eines Menschen?</dd>
+    </dl>
+    <div class="pz__fig">
+      <figure class="phone phone--pz"><div data-screen="PZ_ueblich"></div><figcaption><b>Die üblichen Feed-Apps</b>Grau und ohne Namen, nur das Prinzip: vier Zähler, fünf Orte in der Leiste, Text in drei Zeilen.</figcaption></figure>
+      <figure class="phone phone--pz"><div data-screen="AB_reel"></div><figcaption><b>inscunter</b>Keine Zahl. Das einzige Datum sagt, wann man mitkommen kann.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Regel 10 ============ -->
+<section class="page" data-k="Elf Regeln" id="regel-10">
+  <h1>Regel 10 · Gleiches am gleichen Ort</h1>
+  <div class="p1-ort">
+    <figure class="phone" data-screen="AB_reel"></figure>
+    <figure class="phone" data-screen="AB_ski"></figure>
+    <figure class="phone" data-screen="AB_woche"></figure>
+    <figure class="phone" data-screen="AB_hinkommen"></figure>
+    <i style="top:9.02%"><b>72 · Rubrik</b></i>
+    <i style="top:85.83%"><b>728 · Hauptschritt</b></i>
+    <i style="top:93.09%"><b>790 · Leiste</b></i>
+  </div>
+  <div class="p1-ortcap"><span>Reel: keine Rubrik, das Bild trägt. Die Zeile mit dem Namen ist der Hauptschritt.</span><span>Treffen: «Ich komm mit».</span><span>Woche: «Selbst einladen».</span><span>Hinkommen: kein Hauptschritt, nur Verweise.</span></div>
+  <div class="pr2" style="margin-top:3.4mm">
+    <dl class="pr">
+      <dt>Regel</dt><dd class="regel">Was auf mehreren Bildschirmen vorkommt, steht überall auf derselben Höhe und an derselben Linie.</dd>
+      <dt>Mass</dt><dd>Rubrik auf <b>72</b>. Leiste auf <b>790</b>. Hauptschritt auf <b>728</b>, wenn es eine Leiste gibt, sonst auf <b>772</b>. Gilt für Bildschirme, die nicht rollen.</dd>
+      <dt>Probe</dt><dd>Leg vier Bildschirme nebeneinander und zieh eine Linie quer. Liegt Gleiches darauf?</dd>
+    </dl>
+    <dl class="pr">
+      <dt>Grund</dt><dd>Apple: Aussehen und Verhalten gleich halten, Bedienteile an vorhersehbaren Orten (Design principles › Familiarity, Flexibility)<span data-studie="hig-grund"></span>. Was man öfter gleich sieht, mag man mehr<span data-studie="zajonc1968"></span>. <span class="eigen">Eigene Überlegung</span> Wer den Ort kennt, muss nicht suchen.</dd>
+      <dt>Befund</dt><dd>Bei dieser Probe lag der Hauptschritt auf vier Höhen: 716, 726, 728 und 766. Jetzt sind es zwei. Die Bilder sind nachgezogen.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ Regel 11 ============ -->
+<section class="page" data-k="Elf Regeln" id="regel-11">
+  <h1>Regel 11 · Weglassen</h1>
+  <div class="pz">
+    <dl class="pr">
+      <dt>Regel</dt><dd class="regel">Bevor etwas dazukommt, geht etwas weg. Jedes Teil muss sagen können, welche Frage es beantwortet.</dd>
+      <dt>Mass</dt><dd><b>Neun Teile weniger</b> als im alten Bild: drei Zähler, drei Wörter in der Leiste, ein Punkt unter dem Zeichen, eine Kartenkachel, eine zweite Zeile unter dem Namen.</dd>
+      <dt>Grund</dt><dd>Deine Regel: «Lieber nicht existieren als schlecht.» Apple: nur das Nötige zeigen, und jede Einzelheit zählt (Design principles › Simplicity, Craft)<span data-studie="hig-grund"></span>. Viele dichte Einzelheiten senken Aufmerksamkeit und Gefallen, eine durchdachte Form hebt sie<span data-studie="pieters2010"></span>: Weglassen heisst nicht leer. Du hast gefragt, ob das viele Weiss gewollt ist. Ja: Es ist der Abstand aus Regel 3.</dd>
+      <dt>Probe</dt><dd>Nimm ein Teil weg und zeig das Bild jemandem, der die App nicht kennt. Vermisst er es? Wenn nicht, bleibt es weg.</dd>
+      <dt>Offen</dt><dd>Der kleine Pfeil hinter «Nächstes: …» ist der nächste Anwärter. Er sagt «antippbar», das sagt die Zeile vielleicht auch ohne ihn. Das zeigt erst die Probe mit Leuten.</dd>
+    </dl>
+    <div class="pz__fig">
+      <figure class="phone phone--pz"><div data-screen="PZ_vorher"></div><figcaption><b>Vorher</b>Nachgestellt und grau. 20 Teile, wenn man jedes Zeichen, jede Zahl und jede Zeile einzeln zählt.</figcaption></figure>
+      <figure class="phone phone--pz"><div data-screen="AB_reel"></div><figcaption><b>Jetzt</b>Gleich gezählt sind es 11. Sie bilden sieben Gruppen für sieben Fragen.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Masse ============ -->
+<section class="page" data-k="Elf Regeln" id="masse">
+  <h1>Die Masse auf einem Blatt</h1>
+  <div class="p1-blatt">
+    <div>
+      <h2>Fläche</h2>
+      <table class="pt"><tbody>
+        <tr><td>Bezugstelefon</td><td>390 × 844</td></tr>
+        <tr><td>Ein Punkt</td><td><span data-zahl="mm"></span> mm</td></tr>
+        <tr><td>System oben, unten</td><td>59 · 34</td></tr>
+        <tr><td>Seitenrand</td><td>24</td></tr>
+        <tr><td>Linien</td><td>24 · 195 · 366</td></tr>
+        <tr><td>Abstände</td><td>4 · 8 · 12 · 16 · 24 · 32 · 48</td></tr>
+      </tbody></table>
+      <h2>Orte, von oben nach unten</h2>
+      <table class="pt"><tbody>
+        <tr><td>Rubrik</td><td>72</td></tr>
+        <tr><td>Halbe Höhe, darunter wird getippt</td><td>422</td></tr>
+        <tr><td>Spalte rechts, Mitte der Zeichen</td><td>422 · 486 · 550</td></tr>
+        <tr><td>Schrift auf Fotos ab</td><td>672</td></tr>
+        <tr><td>Satz zum Bild</td><td>692</td></tr>
+        <tr><td>Hauptschritt mit Leiste</td><td>728</td></tr>
+        <tr><td>Hauptschritt ohne Leiste</td><td>772</td></tr>
+        <tr><td>Leiste</td><td>790</td></tr>
+        <tr><td>Rand des Systems ab</td><td>810</td></tr>
+      </tbody></table>
+    </div>
+    <div>
+      <h2>Zeichen und Strich</h2>
+      <table class="pt"><tbody>
+        <tr><td>Zeichen</td><td>18 · 24 · 28</td></tr>
+        <tr><td>Tippfläche</td><td>56 × 56</td></tr>
+        <tr><td>Trennlinie</td><td>1,1</td></tr>
+        <tr><td>Strich, kleines Zeichen</td><td>1,9</td></tr>
+        <tr><td>Strich, Zeichen</td><td>2,4</td></tr>
+        <tr><td>Leiste: woanders, hier</td><td>2,0 · 3,2</td></tr>
+        <tr><td>Die Linie eines Tages</td><td>3,6</td></tr>
+        <tr><td>Rundung Foto, Blatt</td><td>12 · 24</td></tr>
+        <tr><td>Lücken der Leiste</td><td>4 × <span data-zahl="luecke"></span></td></tr>
+      </tbody></table>
+      <h2>Ausschlag der Hand</h2>
+      <table class="pt"><tbody>
+        <tr><td>Trennlinie</td><td>bis 0,9</td></tr>
+        <tr><td>Strich</td><td>0,5</td></tr>
+        <tr><td>Zeichen</td><td>0,18</td></tr>
+        <tr><td>Schnittkante, Ecke</td><td>0,8 · 1,1</td></tr>
+      </tbody></table>
+    </div>
+    <div>
+      <h2>Schrift: Grösse auf Zeilenhöhe</h2>
+      <table class="pt"><tbody>
+        <tr><td>Rubrik, Versalien</td><td>11 auf 13</td></tr>
+        <tr><td>Klein</td><td>13 auf 18</td></tr>
+        <tr><td>Text</td><td>15 auf 20</td></tr>
+        <tr><td>Titel</td><td>17 auf 22</td></tr>
+        <tr><td>Kopf</td><td>22 auf 28</td></tr>
+        <tr><td>Zahl</td><td>28 auf 34</td></tr>
+        <tr><td>Gewichte</td><td>400 · 650</td></tr>
+      </tbody></table>
+      <h2>Töne</h2>
+      <table class="pt"><tbody>
+        <tr><td><span class="fl" style="background:#1B2A3A"></span>Tinte</td><td>#1B2A3A</td></tr>
+        <tr><td><span class="fl" style="background:#3D5670"></span>Zweite Tinte</td><td>#3D5670</td></tr>
+        <tr><td><span class="fl" style="background:#5D7186"></span>Dritte Tinte</td><td>#5D7186</td></tr>
+        <tr><td><span class="fl" style="background:#8494A3"></span>Stilles Zeichen</td><td>#8494A3</td></tr>
+        <tr><td><span class="fl" style="background:#D6DFE7"></span>Trennlinie</td><td>#D6DFE7</td></tr>
+        <tr><td><span class="fl" style="background:#E2553F"></span>Rot, du</td><td>#E2553F</td></tr>
+        <tr><td><span class="fl" style="background:#F1EADD"></span>Papier, nur du</td><td>#F1EADD</td></tr>
+        <tr><td><span class="fl" style="background:#08101A"></span>Schleier auf Fotos</td><td>#08101A, ab 0,6</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <p class="small mt-auto">Alle Zahlen stehen in einer Datei: <b>entscheidungen/quelle/prinzip/a-mass.js</b>. Die zwölf Bilder der App und jede Skizze in diesem Heft werden daraus gezeichnet. Angaben in Punkt, wenn nichts anderes dasteht.</p>
+</section>
+
+<!-- ============ Probe ============ -->
+<section class="page" data-k="Elf Regeln" id="probe">
+  <h1>Die Probe: elf Fragen an jeden neuen Bildschirm</h1>
+  <p class="lead" style="max-width:190mm">Ein Bildschirm ist erst fertig, wenn er alle elf besteht. Wo er eine nicht besteht und trotzdem so bleiben soll, wird daraus eine Entscheidung mit Wegen.</p>
+  <div class="p1-probe">
+    <div>
+      <div class="q"><span class="q__n">1</span><div><p class="q__t">Fehlt dem Bild etwas, wenn ich Rand und unteres Fünftel abdecke?</p><p class="q__o">Wenn ja, steht zu viel auf dem Bild.</p></div></div>
+      <div class="q"><span class="q__n">2</span><div><p class="q__t">Kann ich für jedes Teil die Frage nennen, die es beantwortet?</p><p class="q__o">Höchstens sieben Teile, ein Hauptschritt.</p></div></div>
+      <div class="q"><span class="q__n">3</span><div><p class="q__t">Sehe ich mit zusammengekniffenen Augen so viele Gruppen wie Fragen?</p><p class="q__o">Drei Linien, sieben Abstände.</p></div></div>
+      <div class="q"><span class="q__n">4</span><div><p class="q__t">Treffe ich mit einer Hand und Handschuh jede Fläche?</p><p class="q__o">56 Punkt, untere Hälfte, nichts im Rand des Systems.</p></div></div>
+      <div class="q"><span class="q__n">5</span><div><p class="q__t">Sagen vier von fünf Leuten, was das Zeichen heisst?</p><p class="q__o">Sonst ein Wort dazu oder eine andere Form.</p></div></div>
+      <div class="q"><span class="q__n">6</span><div><p class="q__t">Sieht man die Hand, ohne dass etwas schief wirkt?</p><p class="q__o">Einmal in voller Grösse, einmal ganz klein.</p></div></div>
+    </div>
+    <div>
+      <div class="q"><span class="q__n">7</span><div><p class="q__t">Hält der Bildschirm die grösste Schrift des Telefons aus?</p><p class="q__o">Sechs Grössen, nichts unter 11.</p></div></div>
+      <div class="q"><span class="q__n">8</span><div><p class="q__t">Ist jedes Rot «du», und erkenne ich es auch in Grau?</p><p class="q__o">Jede Schrift mindestens 4,5 zu 1, gerechnet.</p></div></div>
+      <div class="q"><span class="q__n">9</span><div><p class="q__t">Sagt jede Zahl etwas über die Sache?</p><p class="q__o">Keine Zahl über den Rang eines Menschen.</p></div></div>
+      <div class="q"><span class="q__n">10</span><div><p class="q__t">Liegen Rubrik, Hauptschritt und Leiste auf den gemeinsamen Linien?</p><p class="q__o">72, 728 oder 772, 790.</p></div></div>
+      <div class="q"><span class="q__n">11</span><div><p class="q__t">Was kann noch weg?</p><p class="q__o">Ein Teil nennen und begründen, warum es bleibt.</p></div></div>
+    </div>
+  </div>
+  <p class="small mt-auto" style="max-width:200mm">Drei dieser Proben brauchen echte Leute (4, 5 und 11) und eine braucht ein echtes Telefon (7). Sie sind noch nicht gemacht. Was ich allein prüfen konnte, steht im Kapitel «Die eigene Prüfung» ab Seite <span data-seite-von="pruefung"></span>.</p>
+</section>

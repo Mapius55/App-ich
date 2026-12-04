@@ -1,0 +1,96 @@
+<style>
+.p4-blatt { display: grid; grid-template-columns: 62mm 1fr; gap: 0 11mm; align-items: start; }
+.p4-blatt .phone { flex: none; width: 62mm; }
+.p4-sicht .weg .draw { width: 54mm; margin: 1mm 0 2mm; }
+.p4-schreib { width: 222mm; margin: 0 0 3mm; }
+</style>
+
+<!-- ============ Das Notizbuch: ein Blatt ============ -->
+<section class="page" data-k="Das Notizbuch">
+  <h1>Das Notizbuch: ein Blatt je Treffen</h1>
+  <div class="p4-blatt">
+    <figure class="phone"><div data-screen="PZ_notizNr"></div><figcaption><b>Ein Blatt, wie es jetzt steht</b>Papier ist der einzige Ort mit eigenem Grund und mit Handschrift. Die blauen Nummern gehören zum Heft.</figcaption></figure>
+    <div>
+      <p class="lead" style="max-width:none;font-size:11pt">Du hast gesagt: «Das Notizbuch, wo man Texte und Bilder einkleben und schreiben kann, fehlt.» Hier ist es. Nach jedem Treffen liegt ein leeres Blatt bereit, mit Datum, Runde und der Linie des Tages. Den Rest klebst und schreibst du.</p>
+      <table class="pt pt--eng">
+        <thead><tr><th style="width:8mm">Nr.</th><th style="width:38mm">Teil</th><th>Was es tut</th><th style="width:38mm">Woher es kommt</th></tr></thead>
+        <tbody>
+          <tr><td><b class="blau">1</b></td><td><b>Rubrik und «Fertig»</b></td><td>Sagt, wo du bist und wer es sieht: «nur du». «Fertig» ist der Ausgang.</td><td>Regel 10, auf 72</td></tr>
+          <tr><td><b class="blau">2</b></td><td><b>Titel, Datum, Runde</b></td><td>Schon ausgefüllt, wenn du das Blatt öffnest. Den Titel kannst du ändern.</td><td>aus dem Treffen</td></tr>
+          <tr><td><b class="blau">3</b></td><td><b>Eingeklebtes Bild</b></td><td>Leicht schräg, mit Klebstreifen. Verschieben und drehen mit zwei Fingern.</td><td>deine Fotos</td></tr>
+          <tr><td><b class="blau">4</b></td><td><b>Stempel «Dabei»</b></td><td>Das einzige Rot auf dem Blatt: Du warst dort.</td><td>Regel 8</td></tr>
+          <tr><td><b class="blau">5</b></td><td><b>Dein Text</b></td><td>Ein paar Zeilen in Handschrift.</td><td><span data-nr="p-notiz-schrift"></span></td></tr>
+          <tr><td><b class="blau">6</b></td><td><b>Die Linie des Tages</b></td><td>Dieselbe Linie wie beim Treffen, mit den Punkten der Runde. Du schreibst dazu.</td><td>aus dem Treffen</td></tr>
+          <tr><td><b class="blau">7</b></td><td><b>Eingeklebter Zettel</b></td><td>Ein Foto von einem Beleg, einer Karte, einem Billett.</td><td>deine Kamera</td></tr>
+          <tr><td><b class="blau">8</b></td><td><b>Bild, Wort, Stift</b></td><td>Drei Werkzeuge, jedes mit Wort, auf der Linie des Hauptschritts.</td><td>Regel 5, auf 772</td></tr>
+          <tr><td><b class="blau">9</b></td><td><b>«Der Runde zeigen»</b></td><td>Ein leerer Ring. Darunter steht, wer es jetzt sieht.</td><td><span data-nr="p-notiz-sicht"></span></td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:3mm;max-width:none">Du wolltest das Notizbuch als Lederbuch, das sich mit einer Bewegung öffnet. Der Papiergrund ist gezeichnet. Einband und Öffnen folgen als nächster Schritt, mit einer eigenen Entscheidung (Seite <span data-seite-von="offen"></span>).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Entscheidung: Wer sieht ein Blatt ============ -->
+<section class="page p4-sicht" data-k="Das Notizbuch">
+  <h1>Ein Blatt gehört dir, bis du es zeigst</h1>
+  <div class="wz wz--draw">
+    <div class="weg">
+      <p class="weg__b">Weg A</p><h2>Nur du, immer</h2>
+      <div class="draw" data-draw="PZ_sichtA"></div>
+      <p>Das Notizbuch ist ein Tagebuch. Niemand sonst sieht es je.</p>
+      <p class="loest"><b>Löst aus:</b> Man schreibt ehrlich und ohne Publikum. Aber die Runde, die dabei war, sieht nie, was daraus wurde.</p>
+    </div>
+    <div class="weg weg--empf">
+      <p class="weg__b">Weg B · Empfehlung</p><h2>Deins, und Blatt für Blatt der Runde zeigbar</h2>
+      <div class="draw" data-draw="PZ_sichtB"></div>
+      <p>Jedes Blatt beginnt bei «nur du». Ein Tipp zeigt es denen, die dabei waren, und niemandem sonst.</p>
+      <p class="loest"><b>Löst aus:</b> Man schreibt für sich und teilt, was gelungen ist. Wer es sieht, war selbst dort.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg C</p><h2>Für alle sichtbar</h2>
+      <div class="draw" data-draw="PZ_sichtC"></div>
+      <p>Das Notizbuch ist Teil des Profils.</p>
+      <p class="loest"><b>Löst aus:</b> Schöne Profile. Aber man schreibt für Zuschauer, und aus dem Notizbuch wird ein zweiter Feed.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Ein Blatt Papier mit dem eigenen Bild und dem Stempel.</div>
+    <div><b>Fühlt</b>«Das war mein Tag.»</div>
+    <div><b>Denkt</b>«Den Satz schreibe ich noch dazu.»</div>
+    <div><b>Tut</b>Klebt ein Bild ein, schreibt zwei Zeilen, zeigt es der Runde oder nicht.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Wer seinen Fortschritt festhält, erreicht seine Ziele eher, stärker noch, wenn er ihn aufschreibt und anderen zeigt<span data-studie="harkin2016"></span>. Selbst Gemachtes ist einem mehr wert, aber nur, wenn es gelingt<span data-studie="norton2012"></span>. Darum ist das Blatt nie leer: Datum, Runde und Linie stehen schon da.</div>
+  </div>
+  <div class="entscheid" data-id="p-notiz-sicht" data-kurz="Notizbuch: wer sieht es" data-ziel="Dass man ohne Publikum schreibt und trotzdem etwas hat, das man denen zeigen kann, die dabei waren." data-studien="harkin2016,norton2012,henkel2014" data-haengt="p-notiz-schrift,p-zahlen" data-frage="Wer sieht ein Blatt im Notizbuch?" data-wege="A Nur du · B Deins, der Runde zeigbar · C Alle" data-empf="B. Deins, und Blatt für Blatt der Runde zeigbar.">Papier heisst in der Farbregel «nur du» (Regel 8). Darum steht in der Rubrik und beim Ring, wer das Blatt gerade sieht, und der Ring ist leer, solange es nur du bist. Auf einem gezeigten Blatt gibt es kein Herz und keine Zahl. Dagegen spricht: Wer fotografiert, erinnerte sich in einem Versuch schlechter an das Fotografierte, ausser er zoomte auf ein Detail<span data-studie="henkel2014"></span>; es gibt dazu einen Gegenbefund. Ein Notizbuch, das zum Fotografieren verleitet, kann das Erleben also stören. <span class="eigen">Eigene Überlegung</span> Das Blatt öffnet sich darum erst nach dem Treffen.</div>
+</section>
+
+<!-- ============ Entscheidung: Schreiben ============ -->
+<section class="page" data-k="Das Notizbuch">
+  <h1>Schreiben im Notizbuch: getippt, in Handschrift gesetzt</h1>
+  <div class="draw p4-schreib" data-draw="PZ_schreiben"></div>
+  <div class="wege">
+    <div class="weg">
+      <p class="weg__b">Weg A</p><h2>Gesetzte Schrift auf einem Zettel</h2>
+      <p>Der Text steht in Inter auf einem eingeklebten Zettel.</p>
+      <p class="loest"><b>Löst aus:</b> Am besten lesbar. Aber auf dem Papier wirkt es wie ein Formular.</p>
+    </div>
+    <div class="weg weg--empf">
+      <p class="weg__b">Weg B · Empfehlung</p><h2>Getippt, in einer Handschrift gesetzt</h2>
+      <p>Man tippt mit der Tastatur. Die Schrift sieht aus wie von Hand, bleibt aber lesbar und lässt sich vorlesen und durchsuchen. Der Stift ist dazu da, zu zeichnen und zu unterstreichen.</p>
+      <p class="loest"><b>Löst aus:</b> Es sieht nach Notizbuch aus und liest sich nach einem Jahr noch.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg C</p><h2>Mit dem Finger schreiben</h2>
+      <p>Alles ist echte Handschrift, mit dem Finger auf das Glas geschrieben.</p>
+      <p class="loest"><b>Löst aus:</b> Am echtesten. Aber auf dem Telefon werden daraus drei Wörter je Blatt, kaum lesbar und für das Vorlesen stumm.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Die eigenen Worte in einer Schrift wie von Hand.</div>
+    <div><b>Fühlt</b>«Das habe ich geschrieben.»</div>
+    <div><b>Denkt</b>«Das lese ich im Winter wieder.»</div>
+    <div><b>Tut</b>Tippt zwei Sätze und zieht mit dem Stift einen Pfeil zum Bild.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Handschrift machte Produkte menschlicher und schadete dort, wo es auf Leistung und Sicherheit ankommt<span data-studie="schroll2018"></span>. Sie weckte den Wunsch, etwas anzufassen, half aber nicht bei Riskantem<span data-studie="izadi2020"></span>. Im Notizbuch geht es um Erinnerung, nicht um Sicherheit: Hier darf die Hand sein.</div>
+  </div>
+  <div class="entscheid" data-id="p-notiz-schrift" data-kurz="Notizbuch: schreiben" data-ziel="Dass das Blatt nach einem eigenen Notizbuch aussieht und man es auch nach einem Jahr noch lesen, durchsuchen und sich vorlesen lassen kann." data-studien="schroll2018,izadi2020,hig-typo" data-haengt="p-hand,p-notiz-sicht" data-frage="Wie kommt Text auf das Blatt?" data-wege="A Gesetzte Schrift · B Getippt, in Handschrift gesetzt · C Mit dem Finger" data-empf="B. Getippt, in einer Handschrift, dazu der Stift zum Zeichnen.">Das ist die eine Ausnahme von Regel 7 (eine Schrift): Im Notizbuch, und nur dort, gibt es eine zweite. Apple rät, mit wenigen Schriften auszukommen (Typography › Conveying hierarchy)<span data-studie="hig-typo"></span>; zwei mit klar getrennten Orten sind wenige. Die Handschrift im Bild ist ein Platzhalter. <span class="eigen">Rechtlich prüfen</span> Die Lizenz der endgültigen Schrift. <span class="eigen">Offen</span> Sie muss die Schriftgrösse des Telefons mitmachen und Umlaute, ç und rätoromanische Zeichen haben. Zeiten, Orte und Preise aus dem Treffen bleiben auch auf dem Papier gesetzt.</div>
+</section>

@@ -1,0 +1,278 @@
+<style>
+.p2-teile { display: grid; grid-template-columns: 62mm 1fr; gap: 0 11mm; align-items: start; }
+.p2-teile .phone { flex: none; width: 62mm; }
+.p2-drei { display: grid; grid-template-columns: repeat(3, 46mm) 1fr; gap: 0 6mm; align-items: start; }
+.p2-drei .phone { flex: none; width: 46mm; }
+.p2-drei > div { padding-left: 4mm; min-width: 0; }
+.p2-nah { width: 40mm; margin: 0.6mm 0 1mm; border-radius: 1.4mm; overflow: hidden; }
+.p2-nah + p { font-size: 7.2pt !important; color: var(--ink-3) !important; }
+.p2-gif { display: grid; grid-template-columns: 42mm 1fr; gap: 0 10mm; align-items: start; }
+.p2-gif .phone { flex: none; width: 42mm; }
+.p2-gif .wege { gap: 7mm; }
+.p2-gif .weg p { font-size: 8pt; }
+</style>
+
+<!-- ============ Das Reel: Teile ============ -->
+<section class="page" data-k="Das Reel" id="reel-teile">
+  <h1>Das Reel: sieben Teile, jedes mit einer Frage</h1>
+  <div class="p2-teile">
+    <figure class="phone"><div data-screen="PZ_reelNr"></div><figcaption><b>Das Reel, wie es jetzt steht</b>Die blauen Nummern gehören zum Heft, nicht zur App.</figcaption></figure>
+    <div>
+      <table class="pt pt--eng">
+        <thead><tr><th style="width:8mm">Nr.</th><th style="width:37mm">Teil</th><th style="width:36mm">Seine Frage</th><th>Wo es steht, wie gross es ist</th><th style="width:17mm">Regel</th></tr></thead>
+        <tbody>
+          <tr><td><b class="blau">1</b></td><td><b>Das Bild</b></td><td>Was war da?</td><td>Die ganze Fläche. <span data-zahl="frei"></span> Prozent bleiben frei von Schrift und Zeichen.</td><td>1</td></tr>
+          <tr><td><b class="blau">2</b></td><td><b>Herz, Sprechblase, Merken</b></td><td>Was kann ich damit tun?</td><td>Spalte rechts, auf 422, 486 und 550. Zeichen 28, Tippfläche 56.</td><td>4, 5</td></tr>
+          <tr><td><b class="blau">3</b></td><td><b>Der Satz</b></td><td>Was sagt sie dazu?</td><td>Linie links, auf 692. Text 15, eine Zeile, weiss im Schleier.</td><td>7, 8</td></tr>
+          <tr><td><b class="blau">4</b></td><td><b>Wer es war</b></td><td>Von wem ist das?</td><td>Auf 728. Kreis 40, Name 17. Der Kreis führt zum Profil.</td><td>2, 10</td></tr>
+          <tr><td><b class="blau">5</b></td><td><b>Was als Nächstes kommt</b></td><td>Kann ich mit?</td><td>Unter dem Namen, 13. Die Zeile führt zum Treffen.</td><td>9, 10</td></tr>
+          <tr><td><b class="blau">6</b></td><td><b>Die Punkte</b></td><td>Kommt noch mehr?</td><td>Rechts auf 728. Ein Punkt je Bild, der letzte ist die Strecke.</td><td>2</td></tr>
+          <tr><td><b class="blau">7</b></td><td><b>Die Leiste</b></td><td>Wo bin ich?</td><td>Auf 790. Drei Zeichen, vier gleiche Lücken.</td><td>3, 10</td></tr>
+        </tbody>
+      </table>
+      <div class="cols cols--2" style="gap:10mm;margin-top:5mm">
+        <div class="col">
+          <h2>Was fehlt, fehlt mit Absicht</h2>
+          <ul class="plain" style="font-size:8.6pt">
+            <li><b>Keine Zahl</b> unter den Zeichen (<span data-nr="p-zahlen"></span>).</li>
+            <li><b>Keine Karte.</b> Am Schluss steht die Strecke als Linie (<span data-nr="p-strecke"></span>).</li>
+            <li><b>Kein Knopf</b> auf dem Bild. Was als Nächstes kommt, ist eine Zeile (<span data-nr="p-autor"></span>).</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h2>Was noch nicht gezeichnet ist</h2>
+          <p style="font-size:8.6pt">Melden und Sperren, Teilen, der Ton. Sie brauchen einen Ort, der das Bild nicht kostet. <span class="eigen">Eigene Überlegung</span> Lang auf das Bild drücken öffnet ein Blatt, und das Vorlesen nennt es als Aktion. Steht bei den offenen Punkten, Seite <span data-seite-von="offen"></span>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Das Reel: drei Zustände ============ -->
+<section class="page" data-k="Das Reel">
+  <h1>Zur Seite geht es tiefer, nach oben geht es weiter</h1>
+  <div class="p2-drei">
+    <figure class="phone"><div data-screen="AB_reel"></div><figcaption><b>Ein Bild</b>Das Herz ist rot und voll: Du hast es gegeben. Zwei Punkte sind voll: Du bist beim zweiten Bild.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_strecke"></div><figcaption><b>Am Schluss die Strecke</b>Hinter dem letzten Bild. Die Linie kommt aus der Uhr, die Fotos hängen dort, wo sie entstanden sind.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_kommentare"></div><figcaption><b>Kommentare</b>Ein Blatt von unten, mit Griff. Das Bild bleibt darüber sichtbar. Nach unten wischen schliesst es.</figcaption></figure>
+    <div>
+      <table class="pt pt--eng">
+        <thead><tr><th style="width:27mm">Du willst</th><th>Wischen</th><th>Tippen</th></tr></thead>
+        <tbody>
+          <tr><td><b>das nächste Bild</b></td><td>nach links</td><td>auf den rechten Rand</td></tr>
+          <tr><td><b>zurück</b></td><td>nach rechts</td><td>auf den linken Rand</td></tr>
+          <tr><td><b>die Strecke</b></td><td>nach dem letzten Bild nach links</td><td>auf den rechten Rand</td></tr>
+          <tr><td><b>zur Person</b></td><td>vom ersten Bild nach rechts</td><td>auf den Kreis</td></tr>
+          <tr><td><b>zum Treffen</b></td><td>keine Geste</td><td>auf die Zeile «Nächstes»</td></tr>
+          <tr><td><b>ein anderes Reel</b></td><td>nach oben</td><td class="offen" style="white-space:normal">noch kein Tipp</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:8.3pt;margin-top:3mm">Die Richtungen stammen aus dem Handbuch (Entscheidung «Kreuz»). Neu ist nur, was am Ende der Seitwärtsbewegung liegt: die Strecke.</p>
+      <p style="font-size:8.3pt">Bedienteile, die sich nur durch Wischen zeigen, kennen viele gar nicht<span data-studie="pong2019"></span>. Darum hat jede Geste ein sichtbares Zeichen und einen Tipp: Die Punkte zeigen, dass seitlich mehr liegt. Apple: Menschen brauchen mehr als einen Weg zum selben Ziel (Gestures › Best practices)<span data-studie="hig-gesten"></span>.</p>
+      <p class="small"><span class="eigen">Offen</span> Zum nächsten Reel führt nur das Wischen nach oben. Das ist die eine Geste, die alle kennen. Für das Vorlesen braucht es dafür eine benannte Aktion.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Entscheidung: Ort der Zeichen ============ -->
+<section class="page" data-k="Das Reel">
+  <h1>Herz, Sprechblase und Merken stehen rechts in einer Spalte</h1>
+  <div class="wz">
+    <div class="weg">
+      <figure class="phone" data-screen="PZ_aktUnten"></figure>
+      <p class="weg__b">Weg A</p><h2>Eine Reihe unter dem Namen</h2>
+      <p>Die drei Zeichen stehen links unten nebeneinander. Satz und Name rücken dafür 56 Punkt höher ins Bild.</p>
+      <p class="loest"><b>Löst aus:</b> Alles liegt beisammen. Aber das Bild verliert unten einen ganzen Streifen, und du wolltest, dass es «weniger ins Reel einschneidet».</p>
+    </div>
+    <div class="weg weg--empf">
+      <figure class="phone" data-screen="AB_reel"></figure>
+      <p class="weg__b">Weg B · Empfehlung</p><h2>Eine Spalte rechts</h2>
+      <p>Drei Zeichen übereinander, ab der halben Höhe, je 64 Punkt auseinander. Jede Tippfläche ist <span data-zahl="tipp-mm"></span> mm gross.</p>
+      <p class="loest"><b>Löst aus:</b> Der rechte Daumen liegt schon dort. Das Bild verliert drei kleine Flecken am Rand statt eines Streifens.</p>
+    </div>
+    <div class="weg">
+      <figure class="phone" data-screen="PZ_aktKeine"></figure>
+      <p class="weg__b">Weg C</p><h2>Nichts auf dem Bild</h2>
+      <p>Zweimal tippen gibt ein Herz. Lang drücken öffnet Kommentare und Merken.</p>
+      <p class="loest"><b>Löst aus:</b> Das ruhigste Bild. Aber wer die Gesten nicht kennt, findet weder Kommentare noch Merken.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Drei weisse Zeichen am rechten Rand.</div>
+    <div><b>Fühlt</b>«Die kenne ich.»</div>
+    <div><b>Denkt</b>«Herz heisst mögen.»</div>
+    <div><b>Tut</b>Tippt mit dem Daumen, ohne umzugreifen.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Rund die Hälfte hält das Telefon in einer Hand, zwei Drittel davon tippen mit dem rechten Daumen<span data-studie="hoober2013"></span>. Wie weit er reicht, hängt von Hand und Gerät ab<span data-studie="bergstrom2014"></span>. Was sich nur durch eine Geste zeigt, kennen viele nicht<span data-studie="pong2019"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="p-aktionen" data-kurz="Ort der Zeichen" data-ziel="Dass man mögen, schreiben und merken kann, ohne umzugreifen, und das Bild dabei so ganz wie möglich bleibt." data-studien="hoober2013,bergstrom2014,pong2019,hig-iphone" data-haengt="p-zahlen,p-punkte" data-frage="Wo stehen Herz, Sprechblase und Merken?" data-wege="A Reihe unter dem Namen · B Spalte rechts · C Nichts auf dem Bild" data-empf="B. Die Spalte rechts, wie du es wolltest.">Du hast gesagt: «an der rechten Seite, gut betätigbar von der Grösse». Das deckt sich mit dem, was man über den Daumen weiss. Dagegen spricht: Ein Drittel tippt mit dem linken Daumen, für sie liegt die Spalte auf der falschen Seite. <span class="eigen">Eigene Überlegung</span> Sie soll sich in den Einstellungen spiegeln lassen. Und: Die Spalte ist das Muster der üblichen Feed-Apps. Eigen wird sie durch den Strich von Hand und dadurch, dass keine Zahl darunter steht (<span data-nr="p-zahlen"></span>).</div>
+</section>
+
+<!-- ============ Entscheidung: Zahlen ============ -->
+<section class="page" data-k="Das Reel">
+  <h1>Unter den Zeichen steht keine Zahl</h1>
+  <div class="wz">
+    <div class="weg">
+      <figure class="phone" data-screen="PZ_zahlA"></figure>
+      <p class="weg__b">Weg A</p><h2>Ein Zähler unter jedem Zeichen</h2>
+      <p>2480 Herzen, 312 Kommentare, 96 Mal gemerkt. So zeigen es die üblichen Feed-Apps.</p>
+      <p class="loest"><b>Löst aus:</b> Man sieht sofort, was beliebt ist, und mag es darum eher. Wer zeigt, schaut auf die Zahl statt auf das Bild.</p>
+    </div>
+    <div class="weg weg--empf">
+      <figure class="phone" data-screen="AB_reel"></figure>
+      <p class="weg__b">Weg B · Empfehlung</p><h2>Keine Zahl</h2>
+      <p>Das Herz füllt sich rot, wenn du es gibst. Wer das Reel gezeigt hat, erfährt einmal am Tag, von wem die Herzen kamen.</p>
+      <p class="loest"><b>Löst aus:</b> Du urteilst über das Bild, nicht über seine Beliebtheit. Niemand kann sich an einer Zahl messen.</p>
+    </div>
+    <div class="weg">
+      <figure class="phone" data-screen="PZ_zahlC"></figure>
+      <p class="weg__b">Weg C</p><h2>Namen statt Zahl</h2>
+      <p>«Nina, Luca und andere mögen das.» Eine Zeile, nur mit Leuten, die du kennst.</p>
+      <p class="loest"><b>Löst aus:</b> Wärmer als eine Zahl. Aber eine Zeile mehr auf dem Bild, und jede sieht, wer was mag.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Ein Herz, darunter nichts.</div>
+    <div><b>Fühlt</b>Ruhe. Kein Rang.</div>
+    <div><b>Denkt</b>«Gefällt es mir?»</div>
+    <div><b>Tut</b>Gibt das Herz, wenn ja.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Sichtbare Zahlen machten Erfolg ungleicher und schwerer vorhersehbar<span data-studie="salganik2006"></span>. Eine einzige erste Zustimmung erhöhte die Chance auf weitere um 32 Prozent<span data-studie="muchnik2013"></span>. Jugendliche mochten Bilder mit vielen Likes eher, auch riskante<span data-studie="sherman2016"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="p-zahlen" data-kurz="Zahl am Reel" data-ziel="Dass ein Herz eine Nachricht an einen Menschen ist und kein Punktestand. Keine Zahl sagt etwas über den Rang von jemandem." data-studien="salganik2006,muchnik2013,sherman2016,tiggemann2018" data-haengt="p-aktionen,p-autor" data-frage="Steht unter Herz und Sprechblase eine Zahl?" data-wege="A Zähler unter jedem Zeichen · B Keine Zahl · C Namen statt Zahl" data-empf="B. Keine Zahl.">Das Handbuch wollte gar kein Herz. Du willst eines, und ein Herz ohne Zahl ist etwas anderes als ein Zähler. Vom Handbuch bleibt Regel 9, und wer zeigt, bekommt wie dort einmal am Tag ein Bild und Namen. Dagegen spricht: In einem Versuch änderte die Zahl der Likes nichts an der Unzufriedenheit mit dem eigenen Körper, der Inhalt schon<span data-studie="tiggemann2018"></span>. Die Zahl schadet also nicht nachweislich dem Befinden. Sie verzerrt das Urteil. Weg C ist eine <span class="eigen">eigene Überlegung</span>, dazu habe ich keine Studie.</div>
+</section>
+
+<!-- ============ Entscheidung: Punkte ============ -->
+<section class="page" data-k="Das Reel">
+  <h1>Vier Punkte rechts unten sagen, wie viel noch kommt</h1>
+  <div class="wz">
+    <div class="weg">
+      <figure class="phone" data-screen="PZ_punkteMitte"></figure>
+      <p class="weg__b">Weg A</p><h2>Mitte unten, nur einer voll</h2>
+      <p>So macht es das iPhone: Die Punkte stehen in der Mitte, der volle zeigt, wo du bist<span data-studie="hig-punkte"></span>.</p>
+      <p class="loest"><b>Löst aus:</b> Jede kennt es. Aber die Punkte brauchen eine eigene Zeile, und alles darüber rückt 12 Punkt höher ins Bild.</p>
+    </div>
+    <div class="weg weg--empf">
+      <figure class="phone" data-screen="AB_reel"></figure>
+      <p class="weg__b">Weg B · Empfehlung</p><h2>Rechts beim Namen, voll bis hierher</h2>
+      <p>Ein Punkt je Bild, der letzte ist die Strecke. Voll heisst gesehen, leer heisst kommt noch.</p>
+      <p class="loest"><b>Löst aus:</b> Kein eigener Streifen. Man sieht, wie weit man ist, nicht nur, wo.</p>
+      <div class="p2-nah" data-draw="PZ_dreiNah"></div>
+      <p>Die Schwäche: Beim letzten von drei Bildern stehen drei volle Punkte da. Das kann man als «mehr» lesen.</p>
+    </div>
+    <div class="weg">
+      <figure class="phone" data-screen="PZ_punkteOben"></figure>
+      <p class="weg__b">Weg C</p><h2>Striche ganz oben</h2>
+      <p>Vier Striche über die ganze Breite, wie in den üblichen Geschichten-Formaten.</p>
+      <p class="loest"><b>Löst aus:</b> Vertraut und gut sichtbar. Aber oben, wo du es nicht wolltest, und es sieht aus wie bei den anderen.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Zwei volle Punkte, zwei leere.</div>
+    <div><b>Fühlt</b>«Das ist überschaubar.»</div>
+    <div><b>Denkt</b>«Noch zwei, dann ist es fertig.»</div>
+    <div><b>Tut</b>Wischt zur Seite oder nach oben.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Apple: «A solid dot denotes the current page», und die Punkte gehören in die Mitte unten (Page controls › Best practices)<span data-studie="hig-punkte"></span>. Weg B weicht in beidem ab. Was nah beieinander steht, liest man als zusammengehörig<span data-studie="wertheimer1923"></span>: Die Punkte gehören zu diesem Reel und stehen darum in seiner Zeile.</div>
+  </div>
+  <div class="entscheid" data-id="p-punkte" data-kurz="Punkte" data-ziel="Dass man auf einen Blick weiss, wie viele Bilder ein Reel hat und wie weit man ist, ohne dass das Bild dafür eine Zeile verliert." data-studien="hig-punkte,wertheimer1923" data-haengt="p-strecke,p-aktionen" data-frage="Wie zeigt das Reel, dass seitlich mehr kommt?" data-wege="A Mitte unten, einer voll · B Rechts beim Namen, voll bis hierher · C Striche oben" data-empf="B. Deine vier Punkte, rechts in der Zeile des Namens.">Du hast gesagt: «einfach 4 Punkte und keine Karte, und alle Punkte links von dem, wo man ist, auch ausgefüllt», und sie sollen unten stehen. Das ist so gezeichnet. Es weicht von Apples Muster ab; in einer iPhone-App müssen die Punkte darum einen Namen für das Vorlesen bekommen («Bild 2 von 4»). <span class="eigen">Eigene Überlegung</span> Gegen die Schwäche mit den drei Punkten hilft, dass der Punkt für die Strecke eine eigene Form bekommt, etwa einen kleinen Bogen. Das gehört mit Leuten geprüft.</div>
+</section>
+
+<!-- ============ Entscheidung: Autor und Nächstes ============ -->
+<section class="page" data-k="Das Reel">
+  <h1>Unter dem Namen steht, was als Nächstes kommt</h1>
+  <div class="wz">
+    <div class="weg">
+      <figure class="phone" data-screen="PZ_autorKurz"></figure>
+      <p class="weg__b">Weg A</p><h2>Nur der Name</h2>
+      <p>Kreis und Name. Wer mehr wissen will, geht ins Profil.</p>
+      <p class="loest"><b>Löst aus:</b> Am ruhigsten. Aber das Reel endet im Anschauen: Nichts führt nach draussen.</p>
+    </div>
+    <div class="weg weg--empf">
+      <figure class="phone" data-screen="AB_reel"></figure>
+      <p class="weg__b">Weg B · Empfehlung</p><h2>Name und nächstes Treffen</h2>
+      <p>«Nächstes: Sa 5. Dez, Skitour». Der Kreis führt zum Profil, die Zeile zum Treffen.</p>
+      <p class="loest"><b>Löst aus:</b> Wer das Bild mag, sieht im selben Blick, dass man mitkann. Es ist eine Angabe, kein Knopf.</p>
+    </div>
+    <div class="weg">
+      <figure class="phone" data-screen="PZ_autorKnopf"></figure>
+      <p class="weg__b">Weg C</p><h2>Ein roter Knopf</h2>
+      <p>«Ich komm mit» steht gleich auf dem Bild.</p>
+      <p class="loest"><b>Löst aus:</b> Der kürzeste Weg zur Zusage. Aber Rot auf jedem Reel: Es verliert seine Bedeutung, und ein Knopf auf jedem Bild drängt.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Einen Namen, darunter ein Datum.</div>
+    <div><b>Fühlt</b>«Da könnte ich dabei sein.»</div>
+    <div><b>Denkt</b>«Samstag hätte ich Zeit.»</div>
+    <div><b>Tut</b>Tippt die Zeile und landet beim Treffen.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Ein einzelnes Rot springt ins Auge, solange es allein ist<span data-studie="treisman1980"></span>. Wer sich gedrängt fühlt, wehrt sich<span data-studie="brehm1966"></span>. Ein Anstoss wirkt, wenn Lust und Können im selben Moment da sind; das ist ein Modell, als Ganzes nicht belegt<span data-studie="fogg2009"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="p-autor" data-kurz="Name und Nächstes" data-ziel="Dass aus dem Anschauen ein Mitkommen werden kann, ohne dass das Reel jemanden drängt." data-studien="treisman1980,brehm1966,fogg2009" data-haengt="p-punkte,p-zahlen,p-gast" data-frage="Was steht beim Namen?" data-wege="A Nur der Name · B Name und nächstes Treffen · C Ein roter Knopf" data-empf="B. Name und nächstes Treffen.">Dein Wunsch aus dem Handbuch: unter den Reels das nächste Treffen. Dort stand das Datum am Gipfel der Linie. Die Linie liegt jetzt nicht mehr über dem Bild, darum steht es beim Namen. Hat jemand kein Treffen offen, bleibt nur der Name stehen, wie in Weg A. Dagegen spricht: Kreis und Zeile sind zwei Tippflächen nebeneinander, 56 und 200 Punkt breit. Wer den Namen antippt, landet beim Treffen und nicht im Profil. <span class="eigen">Annahme</span> Das versteht man, weil Name und «Nächstes» als ein Satz gelesen werden. Gehört geprüft.</div>
+</section>
+
+<!-- ============ Entscheidung: Strecke ============ -->
+<section class="page" data-k="Das Reel">
+  <h1>Am Schluss steht die Strecke: eine Linie, keine Karte</h1>
+  <div class="wz">
+    <div class="weg">
+      <figure class="phone" data-screen="PZ_karte"></figure>
+      <p class="weg__b">Weg A</p><h2>Eine Karte vom Anbieter</h2>
+      <p>Die Strecke liegt auf einer Landkarte, wie man es aus Sport-Apps kennt.</p>
+      <p class="loest"><b>Löst aus:</b> Man sieht genau, wo es war. Auch, wo jemand wohnt, wenn die Tour an der Haustür beginnt.</p>
+    </div>
+    <div class="weg weg--empf">
+      <figure class="phone" data-screen="AB_strecke"></figure>
+      <p class="weg__b">Weg B · Empfehlung</p><h2>Nur die Linie</h2>
+      <p>Die Linie aus der Datei der Uhr, ohne Karte darunter, mit drei Zahlen. Anfang und Ende schneidet man selbst ab.</p>
+      <p class="loest"><b>Löst aus:</b> Man sieht die Form des Tages. Wo genau es war, sagt die Linie nur denen, die die Gegend kennen.</p>
+    </div>
+    <div class="weg">
+      <figure class="phone" data-screen="PZ_drei"></figure>
+      <p class="weg__b">Weg C</p><h2>Keine Strecke</h2>
+      <p>Das Reel endet mit dem letzten Bild.</p>
+      <p class="loest"><b>Löst aus:</b> Nichts zu schützen, nichts zu bauen. Aber du wolltest die Linie, und sie unterscheidet ein Reel von draussen von jedem anderen.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Eine weisse Linie, daran drei Fotos.</div>
+    <div><b>Fühlt</b>«So weit waren die.»</div>
+    <div><b>Denkt</b>«Elf Kilometer, das schaffe ich auch.»</div>
+    <div><b>Tut</b>Schaut, wo die Fotos entstanden, und tippt auf «Nächstes».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Strava verbirgt auf Wunsch Start und Ziel in einem Kreis um die Wohnung. Aus mehreren öffentlichen Strecken liess sich der Ort trotzdem berechnen, bei 95,1 Prozent der mässig aktiven Nutzer mit solchen Zonen<span data-studie="hassan2018"></span>. Ein fester Kreis allein schützt also nicht.</div>
+  </div>
+  <div class="entscheid" data-id="p-strecke" data-kurz="Strecke" data-ziel="Dass man die Form eines Tages sieht, ohne dass jemand erfährt, wo eine Person wohnt." data-studien="hassan2018,strava-api2024" data-haengt="p-punkte" data-frage="Was steht hinter dem letzten Bild?" data-wege="A Karte vom Anbieter · B Nur die Linie, selbst geschnitten · C Keine Strecke" data-empf="B. Die Linie ohne Karte, aus der Datei der Uhr.">Du wolltest «eine Linie, die aus Strava oder Co. kommt», und keine Karte. Zwei Dinge dazu. Erstens: Strava erlaubt Apps Dritter nach den Bedingungen von 2024 nur, die Daten dem Nutzer selbst zu zeigen, nicht anderen<span data-studie="strava-api2024"></span>. Über diese Schnittstelle geht es also nicht. Es geht über die Datei, die Uhren und Sport-Apps ausgeben (GPX oder FIT) und die man selbst hochlädt. <span class="eigen">Rechtlich prüfen</span> Zweitens: Auch ohne Karte verrät eine Linie ihren Ort, wenn man die Gegend kennt. Darum keine Koordinaten für andere, und die App schlägt bei jedem Reel einen anderen Schnitt vor. <span class="eigen">Annahme</span> Das genügt.</div>
+</section>
+
+<!-- ============ Entscheidung: GIF ============ -->
+<section class="page" data-k="Das Reel">
+  <h1>Kommentare mit bewegten Bildern: woher sie kommen</h1>
+  <div class="p2-gif">
+    <figure class="phone"><div data-screen="AB_kommentare"></div><figcaption><b>Das Blatt</b>Oben ein Griff, unten das Feld zum Schreiben, daneben «GIF».</figcaption></figure>
+    <div>
+      <div class="wege">
+        <div class="weg">
+          <p class="weg__b">Weg A</p><h2>Suche bei einem Anbieter</h2>
+          <p>Hinter «GIF» liegt die Sammlung eines fremden Dienstes.</p>
+          <p class="loest"><b>Löst aus:</b> Riesige Auswahl, sofort. Aber jede Suche geht an den Anbieter, und es sind dieselben Bilder wie überall.</p>
+          <p>Tenor ist seit dem 30. Juni 2026 für Dritte abgeschaltet<span data-studie="tenor2026"></span>. Die Bedingungen von GIPHY, dem anderen grossen Anbieter, konnte ich nicht nachlesen.</p>
+        </div>
+        <div class="weg weg--empf">
+          <p class="weg__b">Weg B · Empfehlung</p><h2>Eigene kurze Schleifen</h2>
+          <p>Zwei Sekunden aus dem eigenen Reel oder der eigenen Kamera, ohne Ton, als Schleife.</p>
+          <p class="loest"><b>Löst aus:</b> Alles stammt von Leuten, die dabei waren. Kein fremder Dienst liest mit. Weniger Auswahl, dafür eigen.</p>
+        </div>
+        <div class="weg">
+          <p class="weg__b">Weg C</p><h2>Ohne bewegte Bilder beginnen</h2>
+          <p>Kommentare mit Text und Foto. Bewegte Bilder kommen später.</p>
+          <p class="loest"><b>Löst aus:</b> Am schnellsten gebaut. Aber du wolltest GIFs von Anfang an.</p>
+        </div>
+      </div>
+      <div class="wirkung wirkung--breit" style="margin-top:6mm">
+        <div><b>Sieht</b>Ein Blatt mit vier Stimmen, darüber noch das Bild.</div>
+        <div><b>Fühlt</b>«Hier reden Leute, die dabei waren.»</div>
+        <div><b>Denkt</b>«Ladina will nächstes Mal mit.»</div>
+        <div><b>Tut</b>Schreibt einen Satz oder hängt eine Schleife an.</div>
+        <div class="wirkung__m"><b>Dahinter</b>Selbst geschriebene Nachrichten von engen Freunden taten gut, ein Klick nicht<span data-studie="burke2016"></span>. Das Lesen von Kommentaren gehörte zu dem, was am häufigsten bereut wurde; befragt wurden 17 Leute<span data-studie="guo2025"></span>. Darum öffnen sich Kommentare nur, wenn man sie antippt.</div>
+      </div>
+    </div>
+  </div>
+  <div class="entscheid" data-id="p-gif" data-kurz="Bewegte Bilder" data-ziel="Dass man in Kommentaren mit einem bewegten Bild antworten kann, ohne dass die App von einem fremden Dienst abhängt." data-studien="tenor2026,burke2016,guo2025,hig-blatt" data-haengt="p-aktionen" data-frage="Woher kommen die GIFs in den Kommentaren?" data-wege="A Suche bei einem Anbieter · B Eigene kurze Schleifen · C Ohne beginnen" data-empf="B, und A dazu, falls die Bedingungen eines Anbieters es erlauben.">Du hast gesagt: «Kommentare mit GIFs auch.» Einer der zwei grossen Anbieter ist weggefallen, beim anderen kenne ich die Bedingungen nicht. Darum zuerst der Weg, der von niemandem abhängt. <span class="eigen">Rechtlich prüfen</span> Bevor Weg A dazukommt, muss jemand die Bedingungen des Anbieters lesen: Was kostet es, was erfährt er über die Suchenden, darf man ihn in einer App mit Minderjährigen einbauen. Das Blatt folgt Apple: ein Griff, nach unten wegwischen, nur ein Blatt auf einmal (Sheets › Best practices)<span data-studie="hig-blatt"></span>.</div>
+</section>

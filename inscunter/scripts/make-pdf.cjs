@@ -16,7 +16,7 @@ const name = args[0];
 if (!name) { console.error('Welches Heft? z. B. ux'); process.exit(1); }
 const flag = (f) => { const i = args.indexOf(f); return i > -1 ? args[i + 1] : null; };
 const only = flag('--only'), pngDir = flag('--png'), seiten = flag('--seiten');
-const AUSGABE = { ux: 'ux-handbuch' };
+const AUSGABE = { ux: 'ux-handbuch', prinzip: 'gestaltungsprinzipien' };
 
 // Zeichen und Schriftzug aus dem App-Code, damit Heft und App dieselben Formen zeigen.
 const brandSrc = fs.readFileSync(path.join(root, 'src/ui/brand.ts'), 'utf8')
@@ -29,12 +29,13 @@ const files = fs.readdirSync(dir).sort();
 const prefixes = only ? only.split(',') : null;
 const html = files.filter((f) => f.endsWith('.html') && (!prefixes || prefixes.some((p) => f.startsWith(p))));
 // Beim Prüfen eines Teils nur dessen Skizzen laden (und die aus Teil 1, die andere Teile wiederverwenden dürfen).
-const js = files.filter((f) => f.endsWith('.js') && (!prefixes || f.startsWith('t1') || f.startsWith('studien') || f.startsWith('credits') || prefixes.some((p) => f.startsWith(p))));
+// Hefte ohne eigene Skizzen je Teil (alles ausser ux) laden immer alle Skizzen.
+const js = files.filter((f) => f.endsWith('.js') && (!prefixes || name !== 'ux' || f.startsWith('t1') || f.startsWith('studien') || f.startsWith('credits') || prefixes.some((p) => f.startsWith(p))));
 const built = path.join(quelle, `_${name}${only ? '-' + only.replace(/,/g, '-') : ''}.html`);
 fs.writeFileSync(built, `<!doctype html>
 <html lang="de-CH"><head><meta charset="utf-8"><title>inscunter · ${AUSGABE[name] || name}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kit.css"></head><body>
 ${html.map((f) => `<!-- ${f} -->\n` + fs.readFileSync(path.join(dir, f), 'utf8')).join('\n')}
 <script src="kit.js"></script>

@@ -1,0 +1,168 @@
+<style>
+.p3-mass { display: grid; grid-template-columns: 1fr 118mm; gap: 0 11mm; align-items: start; }
+.p3-mass .draw { border: 0.35pt solid var(--line); border-radius: 2mm; overflow: hidden; }
+.p3-leiste .weg .draw { border: 0.35pt solid var(--line); border-radius: 1.6mm; overflow: hidden; margin: 1mm 0 2.4mm; }
+.p3-zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2mm; }
+.p3-zwei .draw { margin-bottom: 0.8mm !important; }
+.p3-zwei span { font-size: 6.2pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); font-weight: 650; display: block; margin-bottom: 1.6mm; }
+.p3-hand .weg .draw { width: 60mm; margin: 1mm 0 2mm; }
+</style>
+
+<!-- ============ Die Leiste, vermessen ============ -->
+<section class="page" data-k="Leiste, Hand, Schrift" id="leiste">
+  <h1>Die Leiste: drei Zeichen, vier gleiche Lücken</h1>
+  <div class="p3-mass">
+    <dl class="pr">
+      <dt>Regel</dt><dd class="regel">Die Leiste zeigt drei Orte und sonst nichts. Sie steht auf jedem Bildschirm an derselben Stelle und löst nie etwas aus.</dd>
+      <dt>Mass</dt><dd>Mitte der Zeichen auf <b><span data-zahl="leiste-y"></span></b>. Zeichen 24, Tippfläche <span data-zahl="tipp"></span>. Die drei Zeichen teilen die Breite in <b>vier gleiche Lücken von <span data-zahl="luecke"></span> Punkt</b>: 4 mal <span data-zahl="luecke"></span> und 3 mal 24 ergeben 390. Unter <span data-zahl="sicher"></span> gehört der Rand dem System; die Zeichen enden <span data-zahl="leiste-ueber"></span> Punkt darüber.</dd>
+      <dt>Grund</dt><dd>Du: «Die Icons unten sollen gleiche Abstände auch zu den Seiten haben», und die Leiste «soll kleiner sein». Apple: Die Leiste dient dem Wechsel zwischen Orten, nicht dem Auslösen, und sie bleibt sichtbar (Tab bars › Best practices)<span data-studie="hig-leiste"></span>. Eine feste Leiste ist am leichtesten zu finden, taugt aber nur für wenige Punkte<span data-studie="budiu2015"></span>.</dd>
+      <dt>Probe</dt><dd>Miss die vier Lücken. Sind sie gleich? Liegt die Mitte der Zeichen auf jedem Bildschirm auf <span data-zahl="leiste-y"></span>?</dd>
+      <dt>Befund</dt><dd>Auf Bildschirmen mit einem breiten Hauptschritt ohne Leiste (Einladen, Danach, Notizbuch) fehlt sie. Das ist richtig, solange man mitten in einem Ablauf ist und es einen Ausgang gibt: «Fertig» im Notizbuch, «Abbrechen» beim Einladen, «Nichts sagen» im Danach. Beim Einladen fehlte er; er ist jetzt gezeichnet.</dd>
+    </dl>
+    <div>
+      <div class="draw" data-draw="PZ_leisteMass"></div>
+      <p class="small" style="margin-top:2.6mm">Der Fuss eines weissen Bildschirms, vergrössert. Gestrichelt: das Feld des Zeichens. Hell hinterlegt: die Tippfläche des ersten Ortes.</p>
+      <table class="pt pt--eng" style="margin-top:4mm">
+        <thead><tr><th style="width:26mm">Zeichen</th><th style="width:26mm">Ort</th><th>Was dort liegt</th></tr></thead>
+        <tbody>
+          <tr><td><b>Dreieck</b></td><td>Entdecken</td><td>Reels: was draussen und drinnen war</td></tr>
+          <tr><td><b>Berg</b></td><td>Treffen</td><td>Deine Woche und was offen ist</td></tr>
+          <tr><td><b>Kreis</b></td><td>Ich</td><td>Dein Profil und dein Notizbuch</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:2.6mm"><span class="eigen">Offen</span> Der Berg steht für alle Treffen, auch für Töpfern und Brettspiele. Das kann man als «nur draussen» lesen. Du wolltest die Zeichen selbst neu zeichnen: Hier lohnt sich eine Form, die «zusammen» sagt und nicht «Berg».</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Entscheidung: Wort in der Leiste ============ -->
+<section class="page p3-leiste" data-k="Leiste, Hand, Schrift">
+  <h1>Die Leiste ohne Wort, und was das am ersten Tag kostet</h1>
+  <div class="wz wz--draw">
+    <div class="weg">
+      <p class="weg__b">Weg A</p><h2>Zeichen mit Wort</h2>
+      <div class="draw" data-draw="PZ_leisteWort"></div>
+      <p>Entdecken, Treffen, Ich. So hat es das Handbuch entschieden, und so rät es Apple<span data-studie="hig-leiste"></span>.</p>
+      <p class="loest"><b>Löst aus:</b> Nichts zu erraten. Die Leiste wird 10 Punkt höher, und sie sieht aus wie jede andere.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg B · dein Wunsch, so gezeichnet</p><h2>Nur Zeichen</h2>
+      <div class="draw" data-draw="PZ_leisteZeichen"></div>
+      <p>Du: «sicher keinen Text, sondern nur Icons». Drei Zeichen, das aktive dicker.</p>
+      <p class="loest"><b>Löst aus:</b> Ruhig und klein. Aber wer neu ist, muss raten, was Berg und Kreis bedeuten, und tippt einmal zur Probe.</p>
+    </div>
+    <div class="weg weg--empf">
+      <p class="weg__b">Weg C · Empfehlung</p><h2>Wort, bis man die Orte kennt</h2>
+      <div class="p3-zwei">
+        <div><div class="draw" data-draw="PZ_leisteWort"></div><span>Am Anfang</span></div>
+        <div><div class="draw" data-draw="PZ_leisteZeichen"></div><span>Danach</span></div>
+      </div>
+      <p>Die Wörter stehen da, bis jeder Ort dreimal besucht wurde. Dann fallen sie weg, und es bleibt Weg B.</p>
+      <p class="loest"><b>Löst aus:</b> Am ersten Tag muss niemand raten. Nach wenigen Tagen ist die Leiste so, wie du sie willst.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Drei Zeichen, eines dicker.</div>
+    <div><b>Fühlt</b>Am ersten Tag: «Was ist der Berg?»</div>
+    <div><b>Denkt</b>«Ich probiere es.»</div>
+    <div><b>Tut</b>Tippt, schaut, und weiss es beim zweiten Mal.</div>
+    <div class="wirkung__m"><b>Dahinter</b>In der ersten Sitzung schnitten Zeichen ohne Wort schlechter ab als Zeichen mit Wort. Mit Übung schloss sich die Lücke<span data-studie="wiedenbeck1999"></span>. Nur wenige Zeichen versteht fast jeder; ein Wort hilft nur, wenn es sichtbar ist<span data-studie="harley2014"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="p-leiste" data-kurz="Wort in der Leiste" data-ziel="Dass niemand suchen muss, wohin ein Zeichen führt, und die Leiste trotzdem so klein und ruhig ist, wie du sie willst." data-studien="wiedenbeck1999,harley2014,hig-leiste,budiu2015" data-haengt="p-aktiv,p-schrift" data-frage="Steht in der Leiste ein Wort unter dem Zeichen?" data-wege="A Zeichen mit Wort · B Nur Zeichen · C Wort, bis man die Orte kennt" data-empf="C. Am Anfang mit Wort, danach nur Zeichen.">Hier weiche ich von deinem Wunsch ab, darum steht es offen da. Alle Bilder in diesem Heft zeigen Weg B, so wie du es wolltest. Die Studien sprechen für das Wort, aber nur am Anfang: Bei drei Orten kostet ein falscher Tipp wenig, und nach ein paar Besuchen weiss man es. Weg C nimmt beides. Dagegen spricht: Eine Leiste, die sich nach ein paar Tagen ändert, ist ungewohnt. <span class="eigen">Annahme</span> Dreimal je Ort genügt. Für das Vorlesen hat jedes Zeichen in jedem Weg einen Namen (Icons › Best practices)<span data-studie="hig-zeichen"></span>.</div>
+</section>
+
+<!-- ============ Entscheidung: aktiver Ort ============ -->
+<section class="page p3-leiste" data-k="Leiste, Hand, Schrift">
+  <h1>Wo man ist, zeigt das dickere Zeichen</h1>
+  <div class="wz wz--draw">
+    <div class="weg">
+      <p class="weg__b">Weg A</p><h2>Ein Punkt darunter</h2>
+      <div class="draw" data-draw="PZ_leistePunkt"></div>
+      <p>Alle Zeichen gleich dick, unter dem aktiven ein kleiner Punkt.</p>
+      <p class="loest"><b>Löst aus:</b> Deutlich. Aber ein Teil mehr, und du hast gesagt: «kein extra Punkt».</p>
+    </div>
+    <div class="weg weg--empf">
+      <p class="weg__b">Weg B · Empfehlung</p><h2>Dicker und dunkler</h2>
+      <div class="draw" data-draw="PZ_leisteZeichen"></div>
+      <p>Strich <span data-zahl="laut"></span> in Tinte statt <span data-zahl="leise"></span> in Grau. Zwei Unterschiede, kein neues Teil.</p>
+      <p class="loest"><b>Löst aus:</b> Die Leiste bleibt bei drei Teilen. Der Unterschied ist leiser als ein Punkt oder eine gefüllte Form.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg C</p><h2>Gefüllt</h2>
+      <div class="draw" data-draw="PZ_leisteVoll"></div>
+      <p>Das aktive Zeichen ist ausgefüllt. Apple: «Prefer filled symbols or icons» (Tab bars › Best practices)<span data-studie="hig-leiste"></span>.</p>
+      <p class="loest"><b>Löst aus:</b> Am deutlichsten, und vom iPhone bekannt. Aber jedes Zeichen muss zweimal gezeichnet werden, und die Fläche wirkt schwerer als der Strich von Hand.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Ein dunkles, kräftiges Zeichen neben zwei grauen.</div>
+    <div><b>Fühlt</b>«Hier bin ich.»</div>
+    <div><b>Denkt</b>Nichts. Es fällt nicht auf.</div>
+    <div><b>Tut</b>Tippt ein anderes Zeichen, wenn es woanders hingehen soll.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Nichts darf nur über Farbe mitgeteilt werden (Accessibility › Vision)<span data-studie="hig-access"></span>. Weg B hat zwei Merkmale: Dicke und Helligkeit. Gerechnet: Grau auf Weiss <span data-zahl="grau-weiss"></span> zu 1, Tinte auf Weiss <span data-zahl="tinte-weiss"></span> zu 1. Draussen ist schlechte Sicht der Normalfall<span data-studie="tigwell2018"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="p-aktiv" data-kurz="Aktiver Ort" data-ziel="Dass man ohne Nachdenken sieht, an welchem der drei Orte man ist, ohne ein zusätzliches Teil." data-studien="hig-leiste,hig-access,tigwell2018" data-haengt="p-leiste,p-hand" data-frage="Woran erkennt man den Ort, an dem man ist?" data-wege="A Punkt darunter · B Dicker und dunkler · C Gefüllt" data-empf="B. Nur das Zeichen dicker, wie du es wolltest.">Du hast gesagt: «kein extra Punkt unter dem, wo man schon ist, sondern nur das Icon dicker.» Das passt zu Regel 2: Die Frage «wo bin ich» hat schon ein Teil. Der schwächste Punkt von B liegt auf dem Reel. Dort ist das aktive Zeichen weiss und die anderen sind hellgrau; der Unterschied hängt fast nur am Strich. <span class="eigen">Eigene Überlegung</span> Besteht B die Probe draussen nicht (Armlänge, Sonne, fünf Leute), ist C der nächste Schritt und nicht A.</div>
+</section>
+
+<!-- ============ Entscheidung: Hand ============ -->
+<section class="page p3-hand" data-k="Leiste, Hand, Schrift">
+  <h1>Wie viel Hand: so viel, dass man sie spürt, nicht sieht</h1>
+  <div class="wz wz--draw">
+    <div class="weg">
+      <p class="weg__b">Weg A</p><h2>Mit dem Lineal</h2>
+      <div class="draw" data-draw="PZ_hand0"></div>
+      <p class="loest"><b>Löst aus:</b> Sauber und genau. Und so, wie du es nicht wolltest: «nicht überlegt», wie jede andere App.</p>
+    </div>
+    <div class="weg weg--empf">
+      <p class="weg__b">Weg B · Empfehlung</p><h2>Ruhige Hand</h2>
+      <div class="draw" data-draw="PZ_hand1"></div>
+      <p class="loest"><b>Löst aus:</b> Man merkt, dass jemand gezeichnet hat, ohne dass eine Linie schief wirkt. Zeiten und Orte bleiben gesetzt und genau.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg C</p><h2>Starke Hand</h2>
+      <div class="draw" data-draw="PZ_hand3"></div>
+      <p class="loest"><b>Löst aus:</b> Sofort eigen. Aber die Linie zum Bus wirkt unsicher, und genau dort muss man der App glauben.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Eine Linie, die fast gerade ist.</div>
+    <div><b>Fühlt</b>«Das hat jemand gemacht.»</div>
+    <div><b>Denkt</b>Nichts. Es wirkt einfach nicht kalt.</div>
+    <div><b>Tut</b>Liest die Zeit und glaubt ihr.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Handgemachtes wurde mehr geschätzt; untersucht an Gegenständen, nicht an Bildschirmen<span data-studie="fuchs2015"></span>. Handschrift machte Produkte menschlicher, schadete aber dort, wo es auf Leistung und Sicherheit ankommt<span data-studie="schroll2018"></span>. Was sich leicht erfassen lässt, gefällt eher<span data-studie="reber2004"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="p-hand" data-kurz="Mass der Hand" data-ziel="Dass die App warm und gemacht wirkt und man ihr bei Zeit, Ort und Preis trotzdem aufs Wort glaubt." data-studien="fuchs2015,schroll2018,reber2004,izadi2020" data-haengt="p-aktiv,p-notiz-schrift" data-frage="Wie stark weichen Linien von der Geraden ab?" data-wege="A Lineal · B Ruhige Hand · C Starke Hand" data-empf="B. Ruhige Hand, mit festem Ausschlag.">Du hast gesagt: «nicht gerade Linien, es soll handgemacht wirken», und danach: «sieht wieder besser aus». Der Ausschlag ist ein Mass (Regel 6): Trennlinie bis 0,9 Punkt, Strich 0,5, Zeichen 0,18, Fotokante 0,8. Was man lesen und glauben muss, ist nie von Hand; das hat schon das Handbuch so entschieden. Die eine Ausnahme ist das Notizbuch. Für wacklige Linien auf einem Bildschirm kenne ich keine Studie. Dass B richtig ist, stützt sich auf dein Urteil und auf zwei Befunde zu Handschrift. <span class="eigen">Eigene Überlegung</span> Gehört mit Leuten geprüft.</div>
+</section>
+
+<!-- ============ Entscheidung: Schriftgrösse ============ -->
+<section class="page" data-k="Leiste, Hand, Schrift">
+  <h1>Lauftext 15: feiner als üblich, unter einer Bedingung</h1>
+  <div class="wz">
+    <div class="weg">
+      <figure class="phone" data-screen="PZ_gross"></figure>
+      <p class="weg__b">Weg A</p><h2>Alles 17</h2>
+      <p>Satz und «Nächstes» in 17, Apples üblicher Grösse. Das Handbuch hatte entschieden: grösser als üblich, für alle.</p>
+      <p class="loest"><b>Löst aus:</b> Am besten lesbar. Aber der Satz reicht fast über die ganze Breite, und du hast gesagt: «zu gross zum Bild».</p>
+    </div>
+    <div class="weg weg--empf">
+      <figure class="phone" data-screen="AB_reel"></figure>
+      <p class="weg__b">Weg B · Empfehlung</p><h2>Text 15, die tragende Zeile 17</h2>
+      <p>Der Satz in 15, der Name in 17, Angaben in 13. Sechs Grössen, alle von Apples Liste.</p>
+      <p class="loest"><b>Löst aus:</b> Das Bild bleibt gross, die Schrift wirkt fein. Wer schlecht sieht, braucht die Schriftgrösse des Telefons.</p>
+    </div>
+    <div class="weg">
+      <figure class="phone" data-screen="PZ_fein"></figure>
+      <p class="weg__b">Weg C</p><h2>Noch feiner: 13 und 11</h2>
+      <p>Der Satz in 13, «Nächstes» in 11.</p>
+      <p class="loest"><b>Löst aus:</b> Sehr elegant im Raum. Draussen, in der Sonne oder mit Handschuh in der anderen Hand, liest das kaum jemand.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Ein Bild und eine feine Zeile darunter.</div>
+    <div><b>Fühlt</b>«Das ist ruhig.»</div>
+    <div><b>Denkt</b>«Das Bild ist die Sache.»</div>
+    <div><b>Tut</b>Liest den Satz in einem Blick.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Apple: 17 Punkt ist die übliche, 11 die kleinste Grösse (Typography › Ensuring legibility)<span data-studie="hig-typo"></span>. In einem Versuch am Bildschirm wurden Lesbarkeit und Verstehen bis 18 Punkt besser<span data-studie="rello2016"></span>. Draussen ist schlechte Sicht der Normalfall<span data-studie="tigwell2018"></span>. Die Belege sprechen also für Weg A.</div>
+  </div>
+  <div class="entscheid" data-id="p-schrift" data-kurz="Schriftgrösse" data-ziel="Dass das Bild trägt und die Schrift fein wirkt, ohne dass jemand draussen etwas nicht lesen kann." data-studien="hig-typo,rello2016,tigwell2018,hig-access" data-haengt="p-leiste" data-frage="Wie gross ist der Lauftext?" data-wege="A Alles 17 · B Text 15, tragende Zeile 17 · C 13 und 11" data-empf="B, wenn die App der Schriftgrösse des Telefons folgt.">Du hast gesagt: «Ich finde den Text zu gross zum Bild, alles soll filigraner wirken.» Die Belege sagen: grösser liest sich besser. B ist der Mittelweg und nur unter einer Bedingung vertretbar: Die App folgt der Schriftgrösse, die jemand am Telefon eingestellt hat, bis mindestens zum Doppelten (Accessibility › Vision)<span data-studie="hig-access"></span>. Das ist noch nicht gezeichnet und nicht geprüft. Was man draussen lesen muss, um anzukommen (Zeit, Ort, Bus), bleibt in jedem Weg bei 15 oder grösser.</div>
+</section>

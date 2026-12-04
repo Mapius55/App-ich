@@ -1,0 +1,137 @@
+<style>
+/* Gilt für das ganze Heft «Gestaltungsprinzipien». */
+.pz { display: grid; grid-template-columns: 100mm 1fr; gap: 0 10mm; flex: 1; min-height: 0; align-items: start; }
+.pz--schmal { grid-template-columns: 84mm 1fr; }
+.pz__fig { display: flex; gap: 7mm; align-items: flex-start; justify-content: flex-end; min-width: 0; }
+.phone--pz { flex: 0 0 62mm; width: 62mm; }
+.phone--m { flex: 0 0 54mm; width: 54mm; }
+dl.pr { margin: 0; display: grid; grid-template-columns: 14mm 1fr; font-size: 8.5pt; line-height: 1.45; }
+dl.pr dt { font-size: 6.3pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red-text); padding-top: 2.7mm; border-top: 0.35pt solid var(--line); }
+dl.pr dd { margin: 0; padding: 2.1mm 0 2.5mm; border-top: 0.35pt solid var(--line); color: var(--ink-2); min-width: 0; }
+dl.pr dd b { color: var(--ink); font-weight: 650; }
+dl.pr dd.regel { font-size: 11pt; line-height: 1.34; font-weight: 600; color: var(--ink); text-wrap: pretty; }
+dl.pr dt:first-of-type, dl.pr dd:first-of-type { border-top: 1.2pt solid var(--ink); }
+.pr2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10mm; align-items: start; }
+.pr2 dl.pr dt:first-of-type, .pr2 dl.pr dd:first-of-type { border-top: 0.35pt solid var(--line); }
+.pr2 dl.pr:first-child dt:first-of-type, .pr2 dl.pr:first-child dd:first-of-type { border-top: 1.2pt solid var(--ink); }
+.blau { color: #1657D9; font-weight: 650; }
+ol.nrl { list-style: none; margin: 2.4mm 0 0; padding: 0; counter-reset: n; font-size: 7.6pt; line-height: 1.36; color: var(--ink-2); }
+ol.nrl li { counter-increment: n; position: relative; padding-left: 5.2mm; margin: 0 0 0.9mm; }
+ol.nrl li::before { content: counter(n); position: absolute; left: 0; top: 0.1mm; width: 3.6mm; height: 3.6mm; border-radius: 50%; background: #1657D9; color: #fff; font-size: 5.8pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+ol.nrl b { color: var(--ink); font-weight: 650; }
+table.pt { width: 100%; border-collapse: collapse; }
+table.pt th { font-size: 6.3pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); text-align: left; padding: 0 3mm 1.6mm 0; border-bottom: 1.2pt solid var(--ink); }
+table.pt td { font-size: 8.2pt; line-height: 1.4; padding: 1.7mm 3mm 1.7mm 0; border-bottom: 0.35pt solid var(--line); vertical-align: top; color: var(--ink-2); }
+table.pt { table-layout: fixed; }
+table.pt td:first-child { color: var(--ink); white-space: normal; font-weight: 400; padding-right: 4mm; }
+table.pt td b { color: var(--ink); font-weight: 650; }
+table.pt .ok { color: var(--ink); font-weight: 650; white-space: nowrap; }
+table.pt .offen { color: var(--red-text); font-weight: 650; white-space: nowrap; }
+table.pt--eng td { font-size: 7.8pt; padding-top: 1.35mm; padding-bottom: 1.35mm; }
+.marke { font-size: 6.3pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red-text); }
+.eigen { font-size: 6.3pt; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); border: 0.35pt solid var(--ink-3); border-radius: 1mm; padding: 0 1.1mm; white-space: nowrap; }
+/* Wege mit Telefon links und Text rechts */
+.wz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; }
+.wz .weg { display: grid; grid-template-columns: 34mm 1fr; gap: 0 4mm; align-content: start; }
+.wz .weg .phone { grid-row: 1 / span 12; flex: none; width: 34mm; margin: 0.6mm 0 0; }
+.wz .weg > :not(.phone) { grid-column: 2; min-width: 0; }
+.wz .weg h2 { font-size: 10pt; }
+.wz .weg p { font-size: 7.9pt; line-height: 1.4; margin-bottom: 1.3mm; }
+.wz--draw .weg { display: block; }
+.wz--draw .weg .draw { margin: 0.6mm 0 2mm; }
+.p0-vorher { display: grid; grid-template-columns: 58mm 1fr; gap: 0 10mm; align-items: start; }
+.p0-vorher .q { padding: 2.1mm 0 1.8mm; }
+.p0-vorher .q__t { font-size: 9.4pt; margin-bottom: 0.4mm; }
+.p0-vorher .q__o { font-size: 8.2pt; line-height: 1.4; }
+.p0-ende-mark { display: flex; flex-direction: column; align-items: center; gap: 6mm; }
+</style>
+
+<section class="page page--ground cover page--nonum">
+  <p class="eyebrow">Gestaltungsprinzipien · Fassung 1 · 4. Dezember 2026</p>
+  <div class="cover__mark"><span data-mark="150"></span><span data-wordmark="46"></span></div>
+  <h1>Wo jedes Teil steht, und weshalb</h1>
+  <p>Elf Regeln mit Mass, Grund und Probe. Zuerst am Reel angewandt, dann an jedem Bildschirm. Alles, was ab jetzt gezeichnet wird, folgt diesem Heft.</p>
+</section>
+
+<section class="page">
+  <p class="eyebrow">Inhalt</p>
+  <h1>Was in diesem Heft steht</h1>
+  <div class="toc" data-toc></div>
+</section>
+
+<section class="page" data-k="Worum es geht">
+  <h1>Erst die Regel, dann das Bild</h1>
+  <div class="p0-vorher">
+    <figure class="phone phone--l"><div data-screen="PZ_vorher"></div><figcaption><b>Vorher</b>Der Stand vor diesem Heft, nachgestellt und grau, damit ihn niemand für einen Vorschlag hält.</figcaption></figure>
+    <div>
+      <p class="lead" style="max-width:none">Du hast gesagt: «Jetzt sieht es nicht überlegt aus, nur draufgeworfen.» Das stimmt. Die Teile standen dort, wo gerade Platz war. Dieses Heft dreht die Reihenfolge um: zuerst die Regel, dann das Mass, dann erst das Bild.</p>
+      <h2>Was am alten Bild nicht stimmte</h2>
+      <div>
+        <div class="q"><span class="q__n">1</span><div><p class="q__t">Schriftgrössen ohne Stufen.</p><p class="q__o">Die kleinste lag bei 10 Punkt und damit unter Apples Untergrenze von 11<span data-studie="hig-typo"></span>.</p></div></div>
+        <div class="q"><span class="q__n">2</span><div><p class="q__t">Drei Teile für dieselbe Frage.</p><p class="q__o">Punkte oben, eine Kartenkachel unten, ein Zähler: alle drei sagen «da kommt noch mehr».</p></div></div>
+        <div class="q"><span class="q__n">3</span><div><p class="q__t">Zahlen, die nichts über das Bild sagen.</p><p class="q__o">Unter jedem Zeichen ein Zähler. Er sagt, wie beliebt etwas ist, nicht, ob es gut ist<span data-studie="salganik2006"></span>.</p></div></div>
+        <div class="q"><span class="q__n">4</span><div><p class="q__t">Kein gemeinsames Mass.</p><p class="q__o">Die Abstände folgten keiner Reihe. Kaum etwas stand auf einer gemeinsamen Linie mit etwas anderem.</p></div></div>
+        <div class="q"><span class="q__n">5</span><div><p class="q__t">Zeichen im Rand des Systems.</p><p class="q__o">Die Zeichen der Leiste reichten 2 Punkt, ihre Tippflächen 18 Punkt in den Bereich, der dem Heim-Strich gehört<span data-studie="hig-layout"></span>.</p></div></div>
+        <div class="q"><span class="q__n">6</span><div><p class="q__t">Linien wie mit dem Lineal.</p><p class="q__o">Nichts liess erkennen, dass hier jemand von Hand gearbeitet hat.</p></div></div>
+      </div>
+      <h2 class="mt">Was dieses Heft dagegen festlegt</h2>
+      <p style="font-size:9pt;max-width:150mm">Elf Regeln. Jede hat ein Mass in Zahlen, einen Grund und eine Probe, die man am fertigen Bild machen kann. Alle Zahlen stehen in einer einzigen Datei. Die Bilder der App und die Skizzen in diesem Heft werden aus dieser Datei gezeichnet: Ändert sich eine Zahl, ändert sich jedes Bild mit. Kontraste und Millimeter in diesem Heft sind gerechnet, nicht geschätzt.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page" data-k="Worum es geht">
+  <h1>Deine Wünsche und wo sie stehen</h1>
+  <table class="pt pt--eng">
+    <thead><tr><th style="width:96mm">Du hast gesagt</th><th>Was daraus wurde</th><th style="width:38mm">Wo es steht</th></tr></thead>
+    <tbody>
+      <tr><td>«Ich finde den Text zu gross zum Bild. Alles soll filigraner wirken.»</td><td>Sechs Grössen, Lauftext 15. Schrift steht nur im unteren Fünftel.</td><td>Regel 1 und 7</td></tr>
+      <tr><td>«Achte auf Abstände, jetzt ist vieles zu nahe.»</td><td>Jeder Abstand kommt aus einer Reihe von sieben Zahlen.</td><td>Regel 3</td></tr>
+      <tr><td>«Likes, Kommentare und Gespeichert an der rechten Seite, gut betätigbar von der Grösse.»</td><td>Spalte rechts ab halber Höhe, jede Tippfläche 56 Punkt.</td><td>Regel 4, <span data-nr="p-aktionen"></span></td></tr>
+      <tr><td>«Ein Icon eines echten Herzens.» Und: «Stein passt nicht, es soll gut erkennbar und verständlich sein.»</td><td>Bekannte Formen. Eigen ist nur der Strich.</td><td>Regel 5</td></tr>
+      <tr><td>«Icons, Linien und Co. dürfen mehr hervorstechen und dicker sein.»</td><td>Strich 2,4. In der Leiste 3,2 für den Ort, an dem man ist.</td><td>Regel 5</td></tr>
+      <tr><td>«Im Allgemeinen nicht gerade Linien, es soll handgemacht wirken.»</td><td>Jede Linie, jede Fotokante und jedes Zeichen ist von Hand gezogen.</td><td>Regel 6, <span data-nr="p-hand"></span></td></tr>
+      <tr><td>«Die Leiste unten soll kleiner sein und sicher keinen Text haben, sondern nur Icons.»</td><td>Drei Zeichen ohne Wort. Was das kostet, steht bei der Entscheidung.</td><td><span data-nr="p-leiste"></span></td></tr>
+      <tr><td>«Die Icons unten sollen gleiche Abstände auch zu den Seiten haben.»</td><td>Vier gleiche Lücken von <span data-zahl="luecke"></span> Punkt.</td><td>Seite <span data-seite-von="leiste"></span></td></tr>
+      <tr><td>«Kein extra Punkt unter dem, wo man schon ist, sondern nur das Icon dicker.»</td><td>So gezeichnet: Strich <span data-zahl="laut"></span> statt <span data-zahl="leise"></span>.</td><td><span data-nr="p-aktiv"></span></td></tr>
+      <tr><td>«Einfach 4 Punkte und keine Karte, und alle Punkte links von dem, wo man ist, auch ausgefüllt.»</td><td>So gezeichnet. Gefüllt heisst gesehen, leer heisst kommt noch.</td><td><span data-nr="p-punkte"></span></td></tr>
+      <tr><td>«Am Ende eine Linie, die aus Strava oder Co. kommt und zeigt, wo man durchging.»</td><td>Die Linie am Schluss, ohne Karte. Woher sie kommen darf, steht bei der Entscheidung.</td><td><span data-nr="p-strecke"></span></td></tr>
+      <tr><td>«Kommentare mit GIFs auch.»</td><td>Gezeichnet. Der Anbieter ist offen, einer ist weggefallen.</td><td><span data-nr="p-gif"></span></td></tr>
+      <tr><td>«Das Notizbuch, wo man Texte und Bilder einkleben und schreiben kann, fehlt.»</td><td>Eigener Bildschirm: ein Blatt je Treffen.</td><td>Kapitel «Das Notizbuch»</td></tr>
+      <tr><td>«Zuerst ein normaler Feed, aber man kann nicht liken, kommentieren und hat kein Profil. Zwischen 20 und 60 Sekunden, dann einloggen.»</td><td>Gast sein, dann ein Blatt zur Anmeldung. Drei Wege für den Moment.</td><td><span data-nr="p-gast"></span></td></tr>
+      <tr><td>«Brauche den Skill mehr.» Und: «Reviewe deine Designs selbst auch mehr.»</td><td>Apples Richtlinien als fester Massstab. Eine Prüfung mit Zahlen und offenen Befunden.</td><td>Kapitel «Die eigene Prüfung»</td></tr>
+      <tr><td>«Das Notizbuch soll ein Lederbuch sein, welches man per Animation öffnet, mit Papierhintergrund.»</td><td>Der Papiergrund ist da. Einband und Öffnen sind noch nicht gezeichnet.</td><td>Offen, Seite <span data-seite-von="offen"></span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page" data-k="Worum es geht">
+  <h1>So liest du dieses Heft</h1>
+  <div class="cols cols--2">
+    <div class="col">
+      <h2>Jede Regel hat vier Teile</h2>
+      <dl class="pr">
+        <dt>Regel</dt><dd>Ein Satz, den man sich merken kann.</dd>
+        <dt>Mass</dt><dd>Die Zahlen dazu, in Punkt. Sie stehen in einer Datei und gelten für jedes Bild.</dd>
+        <dt>Grund</dt><dd>Dein Wunsch, eine Studie, eine Richtlinie oder eine eigene Überlegung. Was es ist, steht immer dabei.</dd>
+        <dt>Probe</dt><dd>Eine Frage, die man am fertigen Bild stellen kann. Besteht das Bild sie nicht, ist es nicht fertig.</dd>
+      </dl>
+      <h2 class="mt">Danach kommen Entscheidungen</h2>
+      <p style="font-size:9pt">Wo es mehr als einen guten Weg gibt, stehen drei Wege nebeneinander, mit dem, was jeder auslöst, einer Empfehlung und Platz für deine Wahl. Schreib mir Nummer und Buchstabe, zum Beispiel «3 B». Alle Entscheidungen stehen ab Seite <span data-seite-von="uebersicht"></span> in einer Tabelle. Gebaut ist nichts.</p>
+      <p class="small mt">Dieses Heft ersetzt das UX-Handbuch nicht. Das Handbuch sagt, was die App tun soll. Dieses Heft sagt, wie es auf dem Bildschirm steht. Wo es vom Handbuch abweicht, steht das auf Seite <span data-seite-von="anders"></span>.</p>
+    </div>
+    <div class="col">
+      <h2>Was die Farben und Wörter bedeuten</h2>
+      <ul class="plain" style="font-size:9pt">
+        <li><b class="blau">Blau</b> ist immer eine Masslinie oder eine Nummer aus dem Heft. Blau ist nie ein Teil der App.</li>
+        <li><b>Punkt</b> ist die Einheit des Telefons. Auf dem Bezugstelefon (6,1 Zoll, 390 Punkt breit) ist ein Punkt <span data-zahl="mm"></span> mm gross.</li>
+        <li><span class="eigen">Eigene Überlegung</span> heisst: Dazu habe ich keine Studie und keine Richtlinie. Es ist mein Urteil und gehört mit echten Leuten geprüft.</li>
+        <li><span class="eigen">Annahme</span> heisst: Ich weiss es nicht sicher. <span class="eigen">Rechtlich prüfen</span> heisst: Das muss jemand vom Fach ansehen, bevor gebaut wird.</li>
+      </ul>
+      <h2 class="mt">Apple als Massstab</h2>
+      <p style="font-size:9pt">Du wolltest Apples Richtlinien stärker drin haben. Ich habe 19 Seiten der «Human Interface Guidelines» geöffnet und gelesen, am 4. Dezember 2026. Zitiert wird nur, was ich dort gelesen habe, mit Seite und Abschnitt.</p>
+      <p style="font-size:9pt">inscunter ist heute eine Web-App. Apples Grundsätze zu Schrift, Farbe, Abstand und Zugänglichkeit gelten dafür genauso. Die Regeln für Bauteile des iPhones (Leiste, Blatt, Punkte) gelten streng erst, wenn daraus eine iPhone-App wird. Ich lege sie trotzdem jetzt an, damit später nichts umgebaut werden muss.</p>
+      <p class="small">Die Prüfregeln des App Store habe ich nicht nachgelesen. Wo ich sie aus dem Gedächtnis nenne, steht das dabei.</p>
+    </div>
+  </div>
+</section>

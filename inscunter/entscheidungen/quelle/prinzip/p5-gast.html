@@ -1,0 +1,91 @@
+<style>
+.p5-gast { display: grid; grid-template-columns: 1fr 138mm; gap: 0 11mm; align-items: start; }
+.p5-zeit { width: 158mm; margin: 0 0 2mm; }
+.p5-blatt { display: grid; grid-template-columns: 62mm 1fr; gap: 0 11mm; align-items: start; }
+.p5-blatt .phone { flex: none; width: 62mm; }
+</style>
+
+<!-- ============ Gast sein ============ -->
+<section class="page" data-k="Gast und Anmeldung">
+  <h1>Erst schauen, dann anmelden</h1>
+  <div class="p5-gast">
+    <div>
+      <p class="lead" style="max-width:none;font-size:11pt">Du hast gesagt: «Wenn man die App öffnet, soll es zuerst ein normaler Feed sein, aber man kann nicht liken, kommentieren und hat kein Profil. Man soll zwischen 20 und 60 Sekunden die App brauchen können und dann einloggen müssen, mit Google oder anderen.»</p>
+      <p style="font-size:9pt">Wer die App zum ersten Mal öffnet, ist Gast. Ein Gast sieht sofort ein Reel, ohne Begrüssung und ohne Formular. Das hatte schon das Handbuch so entschieden. Neu ist das Fenster: Nach einer halben Minute ist Schluss mit Zuschauen.</p>
+      <h2 class="mt">Was die App sich merkt</h2>
+      <p style="font-size:9pt">Tippt ein Gast auf das Herz, erscheint das Blatt zur Anmeldung. Danach ist das Herz gegeben, und man steht wieder beim selben Bild. Niemand tippt zweimal. <span class="eigen">Eigene Überlegung</span></p>
+      <h2 class="mt">Was ein Gast nicht sieht</h2>
+      <p style="font-size:9pt">Ein Gast ist ein Fremder. Darum zeigt ein Treffen ihm Titel, Tag und Gegend, aber weder den genauen Treffpunkt noch die Namen der Runde. Kommentare bleiben zu, denn darin stehen Namen. <span class="eigen">Eigene Überlegung</span> Das Handbuch regelt bei «Wer sieht was», was Fremde von einem Profil sehen. Ein Gast zählt als Fremder.</p>
+    </div>
+    <div>
+      <table class="pt pt--eng">
+        <thead><tr><th style="width:44mm">Was</th><th>Als Gast</th><th style="width:36mm">Mit Konto</th></tr></thead>
+        <tbody>
+          <tr><td><b>Reels ansehen, wischen</b></td><td class="ok">ja</td><td class="ok">ja</td></tr>
+          <tr><td><b>Die Strecke am Schluss</b></td><td class="ok">ja</td><td class="ok">ja</td></tr>
+          <tr><td><b>Ein Treffen ansehen</b></td><td>Titel, Tag, Gegend</td><td>alles, auch Treffpunkt und Runde</td></tr>
+          <tr><td><b>Ein Profil ansehen</b></td><td>Name, Bild, öffentliche Reels</td><td>je nach Freigabe</td></tr>
+          <tr><td><b>Herz, Merken</b></td><td class="offen" style="white-space:normal">öffnet die Anmeldung</td><td class="ok">ja</td></tr>
+          <tr><td><b>Kommentare lesen und schreiben</b></td><td class="offen" style="white-space:normal">öffnet die Anmeldung</td><td class="ok">ja</td></tr>
+          <tr><td><b>«Ich komm mit»</b></td><td class="offen" style="white-space:normal">öffnet die Anmeldung</td><td class="ok">ja</td></tr>
+          <tr><td><b>Der dritte Ort, «Ich»</b></td><td class="offen" style="white-space:normal">öffnet die Anmeldung</td><td>Profil und Notizbuch</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:3mm">Die Zeichen für Herz, Sprechblase und Merken stehen auch für Gäste da, an denselben Orten. Sie sind nicht grau und nicht versteckt: Apple rät, Bedienteile an gleichbleibenden Orten zu halten (Design principles › Familiarity)<span data-studie="hig-grund"></span>. Wer tippt, erfährt, wozu es ein Konto braucht.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Entscheidung: Moment der Anmeldung ============ -->
+<section class="page" data-k="Gast und Anmeldung">
+  <h1>Die Anmeldung kommt beim Wechsel zum nächsten Reel, nie mitten im Bild</h1>
+  <div class="draw p5-zeit" data-draw="PZ_zeit"></div>
+  <div class="wege">
+    <div class="weg">
+      <p class="weg__b">Weg A · dein Wunsch</p><h2>Nach Zeit</h2>
+      <p>Irgendwann zwischen Sekunde 20 und 60 erscheint die Anmeldung, wo auch immer man gerade ist.</p>
+      <p class="loest"><b>Löst aus:</b> Einfach und klar. Aber die Wand fällt mitten in ein Bild oder einen Satz, und wer noch nichts gefunden hat, das ihn hält, geht.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg B · so stand es im Handbuch</p><h2>Nur beim Tun</h2>
+      <p>Nie nach Zeit. Die Anmeldung kommt, wenn man ein Herz geben, schreiben oder zusagen will.</p>
+      <p class="loest"><b>Löst aus:</b> Niemand wird unterbrochen. Aber wer nur schaut, meldet sich nie an, und dein Fenster gibt es nicht.</p>
+    </div>
+    <div class="weg weg--empf">
+      <p class="weg__b">Weg C · Empfehlung</p><h2>Beides, am richtigen Ort</h2>
+      <p>Beim Tun sofort. Sonst beim ersten Wechsel zum nächsten Reel nach Sekunde 20, spätestens bei Sekunde 60.</p>
+      <p class="loest"><b>Löst aus:</b> Dein Fenster gilt. Die Frage kommt dort, wo ohnehin eine Pause ist, oder genau dann, wenn jemand etwas will.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Nach einer halben Minute ein Blatt von unten. Das Bild bleibt dahinter sichtbar.</div>
+    <div><b>Fühlt</b>«Jetzt schon?» Oder: «Gut, ich will ja mit.»</div>
+    <div><b>Denkt</b>«Das geht in zwei Sekunden.»</div>
+    <div><b>Tut</b>Tippt einen der drei Knöpfe oder schliesst die App.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Wer in einem Feldversuch früh um die Anmeldung gebeten wurde, meldete sich um 58 Prozent häufiger an; das war ein Online-Laden, keine App wie diese<span data-studie="huang2021"></span>. Ob jemand die Anmeldung abschliesst, hing davon ab, wie klar der Nutzen schon war<span data-studie="malheiros2013"></span>. Wer sich gedrängt fühlt, wehrt sich<span data-studie="brehm1966"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="p-gast" data-kurz="Moment der Anmeldung" data-ziel="Dass jemand zuerst sieht, wofür es sich lohnt, und sich dann anmeldet, ohne sich überrumpelt zu fühlen." data-studien="huang2021,malheiros2013,brehm1966,hig-konto,fogg2009" data-haengt="p-autor,p-zahlen" data-frage="Wann muss sich ein Gast anmelden?" data-wege="A Nach Zeit · B Nur beim Tun · C Beides, beim Wechsel" data-empf="C. Beim Tun sofort, sonst beim Wechsel nach Sekunde 20, spätestens bei 60.">Dein Fenster von 20 bis 60 Sekunden bleibt. Neu ist nur der Ort im Ablauf: nie mitten in einem Bild. Das Blatt lässt sich nicht wegwischen, weil du «einloggen müssen» gesagt hast; wer nicht will, kann die App nur schliessen. Dagegen spricht: Apple rät, die Anmeldung so lange wie möglich hinauszuschieben, weil Menschen Apps verlassen, die sie dazu zwingen, bevor sie etwas Nützliches tun konnten (Managing accounts › Best practices)<span data-studie="hig-konto"></span>. <span class="eigen">Annahme</span> Zwei bis drei Reels genügen, um zu sehen, worum es geht. Die Wechsel in der Zeichnung sind angenommen, nicht gemessen.</div>
+</section>
+
+<!-- ============ Das Blatt zur Anmeldung ============ -->
+<section class="page" data-k="Gast und Anmeldung">
+  <h1>Das Blatt zur Anmeldung: erst der Grund, dann die Wahl</h1>
+  <div class="p5-blatt">
+    <figure class="phone"><div data-screen="AB_gast"></div><figcaption><b>Die Anmeldung</b>Das Reel bleibt in der oberen Hälfte sichtbar. Die Knöpfe zeigen nur Wörter: Die Zeichen der Anbieter kommen erst mit deren Regeln dazu.</figcaption></figure>
+    <div class="pr2">
+      <dl class="pr">
+        <dt>Regel</dt><dd class="regel">Zuerst ein Satz, wozu das Konto dient. Dann drei Wege, sich anzumelden. Kein Formular.</dd>
+        <dt>Mass</dt><dd>Das Blatt beginnt auf 446 und hat oben einen Griff. Rubrik 11, Kopf 22, zwei Zeilen Text 15. Drei Knöpfe, jeder <span data-zahl="tipp"></span> hoch und die ganze Zeile breit, 12 auseinander. Der unterste liegt auf 772, der Linie des Hauptschritts. Der erste ist gefüllt, die anderen haben nur einen Rand.</dd>
+        <dt>Grund</dt><dd>Du: «einloggen müssen, mit Google oder anderen». Apple: Wer ein Konto verlangt, erklärt kurz und freundlich, wozu (Managing accounts › Best practices)<span data-studie="hig-konto"></span>, nennt zuerst den Grund, lässt dann die Art der Anmeldung wählen und verlangt so wenige Angaben wie möglich (Sign in with Apple › Offering Sign in with Apple, Collecting data)<span data-studie="hig-anm"></span>.</dd>
+        <dt>Probe</dt><dd>Lies nur den Kopf. Weisst du, was du davon hast? Zähl die Felder, die du ausfüllen musst: Es sind null.</dd>
+      </dl>
+      <dl class="pr">
+        <dt>Befund</dt><dd><b>Der gefüllte Knopf steht oben,</b> nicht auf 772. Bei drei gleichwertigen Wegen zählt die Lesereihenfolge mehr als die Nähe zum Daumen. Auf einem iPhone steht Apple zuerst, auf anderen Geräten Google. <span class="eigen">Eigene Überlegung</span></dd>
+        <dt>Offen</dt><dd><b>Die echten Knöpfe.</b> Apple schreibt Form, Farbe und Wortlaut seines Knopfes vor (Sign in with Apple › Displaying buttons)<span data-studie="hig-anm"></span>. Die Regeln von Google habe ich nicht gelesen. <span class="eigen">Rechtlich prüfen</span></dd>
+        <dt>Offen</dt><dd><b>Prüfregeln des App Store.</b> Aus dem Gedächtnis, nicht nachgelesen: Wer die Anmeldung über einen fremden Dienst anbietet, muss daneben eine gleichwertige anbieten, die wenig Daten verlangt; und wer ein Konto anlegen lässt, muss es in der App löschen lassen. <span class="eigen">Rechtlich prüfen</span></dd>
+        <dt>Offen</dt><dd><b>Konto löschen.</b> Apple verlangt in den Richtlinien einen Weg, das Konto in der App zu löschen (Managing accounts › Deleting accounts)<span data-studie="hig-konto"></span>. Noch nicht gezeichnet.</dd>
+        <dt>Offen</dt><dd><b>Was nach dem Knopf kommt.</b> Name, Alter und die Regeln der Runde stehen im Handbuch und sind hier nicht neu gezeichnet.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
