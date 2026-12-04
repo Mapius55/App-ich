@@ -1,16 +1,16 @@
 // Ein Reel bearbeiten (AB_schnitt): drei Vorlagen, mehr nicht. Wort, Linie, Kreis.
 // Gezogenes zieht sich in 0,3 Sekunden, Gesetztes steht in 0,1 da (Entscheidungen 16 bis 18).
-// Was nach «Fertig» kommt, ist im Heft nicht gezeichnet: Hier ist es ein Blatt mit dem einen Satz.
+// Was nach «Fertig» kommt, ist im Heft nicht gezeichnet: ein Blatt mit zwei Wegen, Beitrag (mit dem einen Satz) oder Story.
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import type { Part } from "../../domain/types";
 import { CAPTION_MAX, PARTS_PER_SLIDE, WORD_MAX, canAddPart, clampCaption, clampWord } from "../../domain/rules";
 import { fmtClock } from "../../domain/time";
-import { postReel } from "../../app/actions";
-import { Blatt, Feld, Heim, Szene, Tipp, useApp, useBuehne, useNav, useRuhig, useSzene } from "../basis";
+import { postReel, postStory } from "../../app/actions";
+import { Blatt, Feld, Heim, ORT, Szene, Tipp, useApp, useBuehne, useNav, useRuhig, useSzene, type ZeigeArt } from "../basis";
 import { Bild } from "../bild";
 import { Vorlagen, teilHtml, useBildMass, wortX } from "../teile";
-import { AB, BR, INK, INK3, M, R, RE, RED, WHITE, breite, dot, grenze } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, breite, dot, grenze } from "../z";
 
 type Art = Part["kind"];
 const NAME: Record<Art, string> = { wort: "Wort", linie: "Linie", kreis: "Kreis" };
@@ -80,32 +80,47 @@ interface Griff {
 
 // ====================== Das Blatt nach «Fertig» ======================
 
-function Zeigen({ onClose, onZeigen, onVerwerfen }: { onClose: () => void; onZeigen: (satz: string) => void; onVerwerfen: () => void }) {
+/** Zwei Wege: ein Beitrag, der bleibt (mit einem Satz), oder eine Story, die 24 Stunden zu sehen ist. */
+function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt; bilder: number; onClose: () => void; onZeigen: (art: ZeigeArt, satz: string) => void; onVerwerfen: () => void }) {
+  const [art, setArt] = useState<ZeigeArt>(als);
   const [satz, setSatz] = useState("");
   const [sicher, setSicher] = useState(false);
-  const gut = satz.trim().length >= 2;
+  const beitrag = art === "beitrag";
+  const gut = !beitrag || satz.trim().length >= 2;
+  const mitte = M.B / 2;
   const html = useSzene(
     () =>
-      AB.t(R, 54, "REEL ZEIGEN", "rubrik", { fill: INK3 }) +
-      AB.t(R, 88, "Ein Satz dazu.", "kopf") +
-      AB.t(RE, 88, `${satz.length} von ${CAPTION_MAX}`, "klein", { fill: INK3, anchor: "end" }) +
-      AB.flaeche(R, 108, BR, 56, AB.SOFT, { r: 28, amp: 0.5, seed: "g4" }) +
-      AB.t(R, 196, "Wer ein Reel zeigt, den findet die Suche.", "klein", { stark: true }) +
-      AB.t(R, 214, "Bis dahin findet dich dort niemand.", "klein", { fill: INK3 }) +
-      AB.knopf(282, "Zeigen", gut ? "Dann steht es unter «Entdecken»." : "Zuerst fehlt der Satz.", { fill: gut ? INK : AB.GRAU }) +
-      AB.t(RE, 287, sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", { stark: true, anchor: "end", fill: sicher ? RED : INK }),
-    [satz.length, gut, sicher],
+      AB.t(R, 54, "ZEIGEN", "rubrik", { fill: INK3 }) +
+      AB.t((R + mitte) / 2, 96, "Beitrag", "text", beitrag ? { stark: true, anchor: "middle" } : { fill: INK3, anchor: "middle" }) +
+      AB.t((mitte + RE) / 2, 96, "Story", "text", beitrag ? { fill: INK3, anchor: "middle" } : { stark: true, anchor: "middle" }) +
+      AB.haar(R, 110, RE) +
+      (beitrag ? AB.strecke(R, 110, mitte, 110, { w: 2.4, wackel: 0.4 }) : AB.strecke(mitte, 110, RE, 110, { w: 2.4, wackel: 0.4 })) +
+      (beitrag
+        ? AB.t(R, 150, "Ein Satz dazu.", "titel") +
+          AB.t(RE, 150, `${satz.length} von ${CAPTION_MAX}`, "klein", { fill: INK3, anchor: "end" }) +
+          AB.flaeche(R, 166, BR, 56, AB.SOFT, { r: 28, amp: 0.5, seed: "g4" }) +
+          AB.t(R, 250, "Wer einen Beitrag zeigt, den findet die Suche.", "klein", { stark: true }) +
+          AB.t(R, 268, "Bis dahin findet dich dort niemand.", "klein", { fill: INK3 })
+        : AB.t(R, 150, "24 Stunden zu sehen.", "titel") +
+          AB.t(R, 176, "Deine Story steht oben auf «Start», im Kreis", "text", { fill: INK2 }) +
+          AB.t(R, 196, "mit deinem Bild. Danach ist sie weg.", "text", { fill: INK2 }) +
+          AB.t(R, 232, bilder > 1 ? `Jedes der ${bilder} Bilder wird eine eigene Story.` : "Ohne Satz: Was du sagen willst, steht im Bild.", "klein", { fill: INK3 })) +
+      AB.knopf(322, "Zeigen", beitrag ? (gut ? "Auf «Start» und «Entdecken»." : "Zuerst fehlt der Satz.") : "Oben auf «Start».", { fill: gut ? INK : AB.GRAU }) +
+      AB.t(RE, 327, sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", { stark: true, anchor: "end", fill: sicher ? RED : INK }),
+    [satz.length, gut, sicher, beitrag, bilder, mitte],
   );
   return (
-    <Blatt top={446} onClose={onClose} label="Reel zeigen" mitTastatur grund={0.45}>
+    <Blatt top={406} onClose={onClose} label="Zeigen" mitTastatur grund={0.45}>
       {(zu) => {
-        const los = () => gut && zu(() => onZeigen(satz));
+        const los = () => gut && zu(() => onZeigen(art, satz));
         return (
           <>
-            <Szene html={html} h={398} />
-            <Feld x={R + 24} y={112} w={BR - 48} wert={satz} onWert={(v) => setSatz(clampCaption(v))} label="Ein Satz zum Reel" leer="Zum Beispiel: Kaffee um zehn, oben." max={CAPTION_MAX} onFertig={los} fokus />
-            <Tipp x={R - 8} y={282 - 28} w={200} label="Zeigen" onTap={los} />
-            <Tipp x={RE - 150} y={282 - 28} w={158} label={sicher ? "Wirklich verwerfen: Bilder und Vorlagen gehen verloren" : "Verwerfen"} onTap={() => (sicher ? zu(onVerwerfen) : setSicher(true))} />
+            <Szene html={html} h={438} />
+            <Tipp x={R} y={68} w={BR / 2} h={48} label="Als Beitrag zeigen: Er bleibt" an={beitrag} onTap={() => setArt("beitrag")} />
+            <Tipp x={mitte} y={68} w={BR / 2} h={48} label="Als Story zeigen: 24 Stunden zu sehen" an={!beitrag} onTap={() => setArt("story")} />
+            {beitrag && <Feld x={R + 24} y={170} w={BR - 48} wert={satz} onWert={(v) => setSatz(clampCaption(v))} label="Ein Satz zum Beitrag" leer="Zum Beispiel: Kaffee um zehn, oben." max={CAPTION_MAX} onFertig={los} />}
+            <Tipp x={R - 8} y={322 - 28} w={200} label="Zeigen" onTap={los} />
+            <Tipp x={RE - 150} y={322 - 28} w={158} label={sicher ? "Wirklich verwerfen: Bilder und Vorlagen gehen verloren" : "Verwerfen"} onTap={() => (sicher ? zu(onVerwerfen) : setSicher(true))} />
           </>
         );
       }}
@@ -386,7 +401,13 @@ export function Schnitt() {
   }
 
   const kreuz = gewaehlt ? kreuzOrt(gewaehlt) : null;
-  const zeigen = (satz: string) => {
+  const zeigen = (art: ZeigeArt, satz: string) => {
+    if (art === "story") {
+      // Jedes Bild wird eine eigene Story, in der gewählten Reihenfolge.
+      slides.forEach((m, i) => postStory(app, { media: m, parts: alle[i] }));
+      nav.pop(true);
+      return nav.go(ORT.start);
+    }
     const reel = postReel(app, { slides, parts: alle, caption: satz });
     nav.pop(true);
     if (reel) nav.zeigeReel(reel.id);
@@ -463,12 +484,12 @@ export function Schnitt() {
           }}
         />
       )}
-      <Tipp x={RE - 76} y={M.rubrikY - 30} w={84} label="Fertig: Reel zeigen" onTap={() => setBlatt(true)} />
+      <Tipp x={RE - 76} y={M.rubrikY - 30} w={84} label="Fertig: als Beitrag oder Story zeigen" onTap={() => setBlatt(true)} />
       {WERKZEUG.map((art, i) => (
         <Tipp key={art} cx={R + 14 + i * 64} cy={Y + 8} h={64} label={voll ? `${NAME[art]}: Drei Teile sind das Mass für ein Bild` : `${NAME[art]} auf das Bild setzen`} an={gewaehlt?.kind === art} onTap={() => nimm(art)} />
       ))}
       <Heim hell />
-      {blatt && <Zeigen onClose={() => setBlatt(false)} onZeigen={zeigen} onVerwerfen={() => nav.pop()} />}
+      {blatt && <Zeigen als={nav.entwurfAls} bilder={slides.length} onClose={() => setBlatt(false)} onZeigen={zeigen} onVerwerfen={() => nav.pop()} />}
     </div>
   );
 }

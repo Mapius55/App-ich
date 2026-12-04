@@ -17,6 +17,9 @@ export function createMemoryPersistence(): Persistence {
     async save<T>(key: string, value: T) {
       kv.set(key, value);
     },
+    async remove(key: string) {
+      kv.delete(key);
+    },
     async putBlob(id, blob) {
       blobs.set(id, blob);
     },
@@ -71,6 +74,9 @@ export function createIndexedDbPersistence(db: IDBDatabase): Persistence {
     async save<T>(key: string, value: T) {
       await run(db, KV, "readwrite", (s) => s.put(value, key));
     },
+    async remove(key: string) {
+      await run(db, KV, "readwrite", (s) => s.delete(key));
+    },
     async putBlob(id, blob) {
       await run(db, BLOBS, "readwrite", (s) => s.put(blob, id));
     },
@@ -119,6 +125,7 @@ export function withBlobCache(inner: Persistence): Persistence {
     durable: inner.durable,
     load: (key) => inner.load(key),
     save: (key, value) => inner.save(key, value),
+    remove: (key) => inner.remove(key),
     async putBlob(id, blob) {
       cache.set(id, blob);
       await inner.putBlob(id, blob);

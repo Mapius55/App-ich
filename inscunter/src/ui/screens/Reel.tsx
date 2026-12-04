@@ -7,15 +7,15 @@ import { ME } from "../../domain/types";
 import { initials, nextLine, nextMeetupOf, shortName } from "../../domain/rules";
 import { fmtKm, fmtTrackTime } from "../../domain/time";
 import { toggleLike, toggleSave } from "../../app/actions";
-import { Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
+import { ORT, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
 import { Bild } from "../bild";
 import { Vorlagen } from "../teile";
-import { AB, BR, M, NIGHT, R, RE, WHITE, breite, dot, kuerzen, stillOf } from "../z";
+import { AB, BR, M, NIGHT, R, RE, WHITE, bildnis, breite, dot, kuerzen, stillOf } from "../z";
 
 const GR = M.zeichen.gross;
 
 /** Ein Zeichen mit zwei Zuständen. Der Wechsel blendet in 0,1 Sekunden über, nichts hüpft. */
-function Zeichen({ x, y, aus, an, ist }: { x: number; y: number; aus: string; an: string; ist: boolean }) {
+export function Zeichen({ x, y, aus, an, ist }: { x: number; y: number; aus: string; an: string; ist: boolean }) {
   return (
     <div className="zeichen" style={{ left: x - M.tipp / 2, top: y - M.tipp / 2 }}>
       <Szene html={aus} h={M.tipp} w={M.tipp} style={{ opacity: ist ? 0 : 1 }} />
@@ -25,9 +25,9 @@ function Zeichen({ x, y, aus, an, ist }: { x: number; y: number; aus: string; an
 }
 
 const mitte = M.tipp / 2;
-const HERZ = [AB.ikon("herz", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("herz", mitte, mitte, GR, { c: WHITE, rand: true, voll: true })];
-const BLASE = [AB.ikon("blase", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("blase", mitte, mitte, GR, { c: WHITE, rand: true, punkte: true })];
-const MERKEN = [AB.ikon("merken", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("merken", mitte, mitte, GR, { c: WHITE, rand: true, voll: true })];
+export const HERZ = [AB.ikon("herz", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("herz", mitte, mitte, GR, { c: WHITE, rand: true, voll: true })];
+export const BLASE = [AB.ikon("blase", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("blase", mitte, mitte, GR, { c: WHITE, rand: true, punkte: true })];
+export const MERKEN = [AB.ikon("merken", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("merken", mitte, mitte, GR, { c: WHITE, rand: true, voll: true })];
 
 /** Am Schluss die Strecke: eine weisse Linie ohne Karte, drei Zahlen, die Fotos an ihrer Stelle. */
 function Strecke({ reel, aktiv }: { reel: Reel; aktiv: boolean }) {
@@ -89,6 +89,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
   const now = useNow();
   const { H, dy } = useBuehne();
   const ruhig = useRuhig();
+  const blobs = useBlobs();
   const bilder = useRef<HTMLDivElement>(null);
   const [akt, setAkt] = useState(0);
   const [halt, setHalt] = useState(false);
@@ -119,8 +120,9 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
           AB.t(R, M.satzY + 7 + dy, eigen ? "Anfang und Ende schneidest du selbst." : "Anfang und Ende sind weggeschnitten.", "klein", { fill: WHITE })
         : AB.t(R, M.satzY + dy, satz, "text", { fill: WHITE })) +
       AB.autor({ y: M.autorY + dy, ini, name, weiter, pfeilX }) +
+      bildnis(author, R + 20, M.autorY + dy, 20) +
       (n > 1 ? AB.weg(n, akt, { y: M.autorY + dy }) : ""),
-    [satz, ini, name, weiter, pfeilX, n, akt, dy, aufStrecke, eigen, vorname],
+    [satz, ini, name, weiter, pfeilX, n, akt, dy, aufStrecke, eigen, vorname, author, blobs],
   );
 
   const geh = (i: number) => bilder.current?.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * M.B, behavior: ruhig ? "auto" : "smooth" });
@@ -150,7 +152,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
   };
 
   if (!author) return <section className="reel" style={{ height: H }} />;
-  const zumMenschen = () => (author.id === ME ? nav.go(2) : nav.push({ k: "profil", userId: author.id }));
+  const zumMenschen = () => (author.id === ME ? nav.go(ORT.ich) : nav.push({ k: "profil", userId: author.id }));
   const sy = (i: number) => M.spalte.ys[i] + dy / 2;
 
   return (

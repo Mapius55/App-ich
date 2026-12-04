@@ -1,12 +1,13 @@
 // Fotos und Videos zeigen, und Dateien vom Gerät dafür vorbereiten.
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import type { Media } from "../domain/types";
 import type { AppContext } from "../app/actions";
 import { storeBlob } from "../app/actions";
+import { SLIDES_MAX } from "../domain/rules";
 import { CREDITS } from "../data/seed";
 import { isImage, isVideo, prepareImage, probeVideo } from "../infra/media";
-import { useBlobs } from "./basis";
+import { useApp, useBlobs } from "./basis";
 import { rememberBlob, srcOf, stillOf } from "./z";
 
 const GESEHEN = new Map(CREDITS.map((c) => [c.id, c.seen]));
@@ -77,4 +78,34 @@ export async function aufnehmen(app: AppContext, file: File): Promise<Media | st
   } catch (e) {
     return e instanceof Error ? e.message : "Diese Datei lässt sich nicht öffnen.";
   }
+}
+
+/**
+ * Fotos und Videos vom Gerät wählen: ein unsichtbares Feld, eine Funktion, die es öffnet,
+ * und ein Satz, wenn etwas nicht geht. `nurBild` nimmt genau ein Foto.
+ */
+export function useAuswahl(fertig: (slides: Media[]) => void, nurBild = false): { feld: ReactNode; oeffne: () => void; stand: string } {
+  const app = useApp();
+  const ref = useRef<HTMLInputElement>(null);
+  const [stand, setStand] = useState("");
+  const melde = useRef(fertig);
+  melde.current = fertig;
+  const gewaehlt = async (e: ChangeEvent<HTMLInputElement>) => {
+    const files = [...(e.target.files ?? [])].slice(0, nurBild ? 1 : SLIDES_MAX);
+    e.target.value = "";
+    if (files.length === 0) return;
+    setStand("Einen Moment …");
+    const slides: Media[] = [];
+    let fehler = "";
+    for (const f of files) {
+      const m = nurBild && !isImage(f) ? "Diese Datei ist kein Foto." : await aufnehmen(app, f);
+      if (typeof m === "string") fehler = m;
+      else slides.push(m);
+    }
+    if (slides.length === 0) return setStand(fehler || "Das hat nicht geklappt.");
+    setStand("");
+    melde.current(slides);
+  };
+  const feld = <input ref={ref} className="datei" type="file" accept={nurBild ? "image/*" : "image/*,video/*"} multiple={!nurBild} onChange={(e) => void gewaehlt(e)} tabIndex={-1} aria-hidden="true" />;
+  return { feld, oeffne: () => ref.current?.click(), stand };
 }

@@ -31,6 +31,9 @@ MASS.sicherUnten = MASS.H - MASS.unten;                                         
 MASS.leiste.luecke = (MASS.B - 3 * MASS.leiste.feld) / 4;                       // 79,5
 MASS.leiste.xs = [0, 1, 2].map((i) => MASS.leiste.luecke + MASS.leiste.feld / 2 + i * (MASS.leiste.feld + MASS.leiste.luecke));
 MASS.leiste.oben = MASS.leiste.y - MASS.tipp / 2;                               // 762
+// Die App hat vier Orte (Start, Entdecken, Treffen, Ich): dieselben Felder, fünf gleiche Lücken.
+MASS.leiste.vier = { luecke: (MASS.B - 4 * MASS.leiste.feld) / 5 };             // 58,8
+MASS.leiste.vier.xs = [0, 1, 2, 3].map((i) => MASS.leiste.vier.luecke + MASS.leiste.feld / 2 + i * (MASS.leiste.feld + MASS.leiste.vier.luecke));
 MASS.spalte.x = MASS.B - MASS.rand - MASS.zeichen.gross / 2;                    // 352: rechte Kante auf dem Rand
 MASS.spalte.ys = [0, 1, 2].map((i) => MASS.spalte.y0 + i * MASS.spalte.schritt);
 MASS.mmJePunkt = 25.4 * 6.1 * 9 / Math.hypot(19.5, 9) / 390;                     // gerechnet: 6,1 Zoll, 19,5 zu 9, 390 Punkt breit
@@ -121,6 +124,7 @@ const AB = (() => {
 
   // ---------- Zeichen: im 24er-Feld, jeder Zug einzeln von Hand. Einmal gezeichnet, überall gleich. ----------
   const ZEICHEN = {
+    haus: ['M2.8 11.8L12 3.6L21.2 11.8', 'M5.8 9.8V20.2H18.2V9.8'],
     spiel: ['M6.6 3.6L19.8 12L6.6 20.4Z'],
     berg: ['M1.6 20L9 4.4L13.8 11.6L16.2 8.2L22.4 20'],
     kreis: [blob(12, 12, 8.8, 'ich')],

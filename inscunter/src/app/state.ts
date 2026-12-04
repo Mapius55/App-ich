@@ -1,18 +1,24 @@
 // Alles, was eine Person in der App selbst anlegt oder verändert.
-// Nur dieser Teil wird auf dem Gerät gespeichert; die Beispiel-Welt wird
+// Nur dieser Teil wird auf dem Gerät gespeichert, je Konto getrennt; die Beispiel-Welt wird
 // bei jedem Start neu aus `data/seed.ts` gebaut.
 
-import type { Comment, Id, Media, Meetup, Page, Reel } from "../domain/types";
+import type { Comment, Id, Media, Meetup, Page, Reel, Story } from "../domain/types";
 
-export const STATE_VERSION = 2;
-
-export type SignInWay = "apple" | "google" | "email";
+export const STATE_VERSION = 3;
 
 export interface UserState {
   version: number;
-  /** null heisst Gast: schauen ja, Herz, Kommentar, Zusage und «Ich» nein. */
-  account: { via: SignInWay } | null;
-  me: { name: string; photo?: Media };
+  /** null heisst Gast: schauen ja, Herz, Kommentar, Zusage und «Ich» nein. Das Passwort steht nie hier. */
+  account: { id: Id; email: string; username: string } | null;
+  me: {
+    name: string;
+    /** Das Bild oben über der Bergkette */
+    photo?: Media;
+    /** Das runde Profilbild */
+    avatar?: Media;
+    /** Ein Satz über mich */
+    about?: string;
+  };
   liked: Id[];
   /** gemerkte Reels */
   saved: Id[];
@@ -25,6 +31,10 @@ export interface UserState {
   meetups: Meetup[];
   /** eigene Reels */
   reels: Reel[];
+  /** eigene Stories; nach 24 Stunden zeigt sie niemand mehr */
+  stories: Story[];
+  /** Stories, die ich schon angesehen habe */
+  seenStories: Id[];
   comments: Comment[];
   /** Blätter im Notizbuch, die ich angelegt oder verändert habe */
   pages: Record<Id, Page>;
@@ -32,6 +42,8 @@ export interface UserState {
   answers: Record<Id, "gern" | "nichts">;
   /** Wo ich einsteige. Nur die App kennt den Ort. */
   stop: string;
+  /** Der Rundgang nach dem Erstellen des Kontos ist gesehen oder übersprungen. */
+  tourDone: boolean;
 }
 
 export function initialState(): UserState {
@@ -46,10 +58,13 @@ export function initialState(): UserState {
     joined: [],
     meetups: [],
     reels: [],
+    stories: [],
+    seenStories: [],
     comments: [],
     pages: {},
     answers: {},
     stop: "Domat/Ems, Crusch",
+    tourDone: false,
   };
 }
 

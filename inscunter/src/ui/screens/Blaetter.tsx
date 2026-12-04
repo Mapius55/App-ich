@@ -1,20 +1,19 @@
-// Die Blätter von unten: Kommentare (AB_kommentare), Leute suchen (AB_suche), Anmelden (AB_gast).
+// Die Blätter von unten: Kommentare (AB_kommentare), Leute suchen (AB_suche), das Konto (AB_gast).
 // Dazu drei Blätter, die in den Heften nicht gezeichnet sind und aus denselben Bausteinen bestehen:
 // Treffen suchen, «Bearbeiten» unter «Ich» und die Bildnachweise.
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { Id, Media, User } from "../../domain/types";
 import { ME } from "../../domain/types";
-import { SLIDES_MAX, initials, lastShared, lastSharedLine, nextLine, nextMeetupOf, searchPeople, shortName } from "../../domain/rules";
+import { USERNAME_MAX, emailError, lastShared, lastSharedLine, nameError, nextLine, nextMeetupOf, passwordError, searchPeople, shortName, usernameError } from "../../domain/rules";
 import { fmtAgo, fmtDay, fmtWhen } from "../../domain/time";
-import { addComment, setName, setPhoto, signIn, signOut } from "../../app/actions";
-import type { SignInWay } from "../../app/state";
+import { ABOUT_MAX, NAME_MAX, addComment, deleteAccount, login, register, setAbout, setAvatar, setName, setPhoto, setTourDone, signOut } from "../../app/actions";
 import { commentsOf, upcomingMeetups } from "../../app/world";
 import { CREDITS } from "../../data/seed";
 import { prepareImage } from "../../infra/media";
-import { Blatt, Feld, Szene, Tipp, Verweis, useApp, useAppState, useBlobs, useNav, useNow, useSzene, useWorld } from "../basis";
-import { aufnehmen, beschreibung } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, kuerzen, srcOf, stillOf, umbruch } from "../z";
+import { Blatt, Feld, ORT, Szene, Tipp, Verweis, useApp, useAppState, useBlobs, useNav, useNow, useSzene, useWorld } from "../basis";
+import { aufnehmen, beschreibung, useAuswahl } from "../bild";
+import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch } from "../z";
 
 const SOFT = AB.SOFT;
 
@@ -100,7 +99,7 @@ export function Kommentare({ reelId }: { reelId: Id }) {
             .map(({ c, y, zeilen: zz, linkY }) => {
               const u = w.users[c.fromId];
               return (
-                AB.mensch(R + 16, y, u ? initials(u.name) : "?", { r: 16, fill: INK, ink: WHITE }) +
+                gesicht(u, R + 16, y, { r: 16, fill: INK, ink: WHITE }) +
                 AB.t(72, y - 4, u ? shortName(u.name) : "", "klein", { stark: true }) +
                 AB.t(RE, y - 4, fmtAgo(new Date(c.at), now), "klein", { fill: INK3, anchor: "end" }) +
                 zz.map((z, i) => AB.t(72, y + 16 + i * 20, z, "text", { fill: INK2 })).join("") +
@@ -203,7 +202,7 @@ export function Suche() {
             .map((u, i) => {
               const y = 32 + i * 64;
               return (
-                AB.mensch(R + 20, y, initials(u.name), { r: 20, fill: INK, ink: WHITE }) +
+                gesicht(u, R + 20, y, { r: 20, fill: INK, ink: WHITE }) +
                 AB.t(R + 52, y - 4, shortName(u.name), "titel") +
                 AB.t(R + 52, y + 15, kuerzen(zweite(u), "klein", BR - 52), "klein", { fill: INK3 }) +
                 (i < leute.length - 1 ? AB.haar(R + 52, y + 32, RE) : "")
@@ -306,76 +305,172 @@ export function Treffensuche() {
   );
 }
 
-// ====================== Anmelden ======================
+// ====================== Konto: erstellen, anmelden, Profil ======================
 
-const WEGE: { via: SignInWay; wort: string }[] = [
-  { via: "apple", wort: "Weiter mit Apple" },
-  { via: "google", wort: "Weiter mit Google" },
-  { via: "email", wort: "Weiter mit E-Mail" },
-];
+type Modus = "neu" | "rein" | "profil";
+/** Felder mit dem Wort davor, damit es stehen bleibt, wenn man schreibt. */
+const FELD_H = 52, FELD_Y = [152, 212, 272], WORT_B = 128;
+/** Das Profil: Bild, zwei Felder, Knopf, Hinweis. */
+const PROFIL = { bild: 144, felder: [190, 250], knopf: 318, hinweis: 398 };
+const pille = (y: number, wort: string, seed: string) => AB.flaeche(R, y, BR, FELD_H, SOFT, { r: 26, amp: 0.5, seed }) + AB.t(R + 20, y + 31, wort, "klein", { fill: INK3 });
+const knopfBreit = (y: number, wort: string, an: boolean) => AB.flaeche(R, y, BR, 56, an ? INK : AB.GRAU, { r: 28, amp: 0.5, seed: "g1" }) + AB.t(M.B / 2, y + 34, wort, "titel", { fill: WHITE, anchor: "middle" });
+/** Höchstens zwei Zeilen unter dem Knopf: ein Hinweis, oder was noch fehlt. */
+const hinweis = (y: number, text: string | string[], stark: boolean) =>
+  (Array.isArray(text) ? text : umbruch(text, "klein", BR, stark))
+    .slice(0, 2)
+    .map((z, i) => AB.t(R, y + i * 18, z, "klein", stark ? { stark: true } : { fill: INK3 }))
+    .join("");
 
 /**
- * Das Blatt lässt sich nicht wegwischen (Entscheidung 15, Weg C).
- * Was nach dem Knopf kommt, ist im Heft nicht gezeichnet: Hier ist es ein Feld für den Namen.
- * Die Anmeldung ist gespielt, es gibt keinen Server und keinen fremden Dienst.
+ * Das Blatt lässt sich nicht wegwischen (Entscheidung 15, Weg C). Was auf ihm steht, ist im Heft nicht gezeichnet:
+ * ein Konto mit E-Mail-Adresse, Benutzername und Passwort, danach das Profil mit Bild.
+ * Das Konto liegt auf diesem Gerät. Es gibt keinen Server; darum geht keine E-Mail hinaus.
  */
 export function Anmelden({ onFertig }: { onFertig: () => void }) {
   const app = useApp();
+  const s = useAppState();
+  const w = useWorld();
   const nav = useNav();
-  const [weg, setWeg] = useState<SignInWay | null>(null);
-  const [name, setNameWert] = useState("");
-  const gut = name.trim().length >= 2;
-  const y0 = [162, 231, 299];
+  const blobs = useBlobs();
+  const [modus, setModus] = useState<Modus>(() => (s.account ? "profil" : app.accounts.length > 0 ? "rein" : "neu"));
+  const [email, setEmail] = useState("");
+  const [benutzer, setBenutzer] = useState("");
+  const [wer, setWer] = useState("");
+  const [pw, setPw] = useState("");
+  const [name, setNameWert] = useState(s.me.name);
+  const [satz, setSatz] = useState(s.me.about ?? "");
+  const [offen, setOffen] = useState(false);
+  const [versucht, setVersucht] = useState(false);
+  const [antwort, setAntwort] = useState("");
+  const [laeuft, setLaeuft] = useState(false);
+  const bild = useAuswahl((slides) => void setAvatar(app, slides[0] ?? null), true);
+
+  const fehlt =
+    modus === "neu"
+      ? emailError(email) || usernameError(benutzer) || passwordError(pw)
+      : modus === "rein"
+        ? (wer.trim() ? "" : "E-Mail-Adresse oder Benutzername fehlt.") || (pw ? "" : "Das Passwort fehlt.")
+        : nameError(name);
+  const gut = !fehlt && !laeuft;
+  const felder = modus === "rein" ? 2 : 3;
+  const KY = FELD_Y[felder - 1] + FELD_H + 16, HY = KY + 80, LY = HY + 58;
+  const wechsel = modus === "neu" ? "Ich habe schon ein Konto" : "Neu hier? Konto erstellen";
+  const meldung = antwort || (versucht ? fehlt : "");
 
   const html = useSzene(() => {
-    const kopf = AB.t(R, 54, "ANMELDEN", "rubrik", { fill: INK3 });
-    if (weg === null) {
+    const auge = AB.t(RE - 20, FELD_Y[modus === "neu" ? 2 : 1] + 31, offen ? "Verbergen" : "Zeigen", "klein", { stark: true, anchor: "end" });
+    const ruhig = app.persistence.durable
+      ? ["Dein Konto liegt nur auf diesem Gerät.", "Es geht keine E-Mail hinaus."]
+      : ["Dieses Fenster speichert nichts auf Dauer:", "Nach dem Schliessen ist das Konto wieder weg."];
+    if (modus === "neu") {
       return (
-        kopf +
+        AB.t(R, 54, "KONTO ERSTELLEN", "rubrik", { fill: INK3 }) +
         AB.t(R, 88, "Damit du mitkommen kannst.", "kopf") +
         AB.t(R, 116, "Mit einem Konto gibst du Herzen, schreibst", "text", { fill: INK2 }) +
         AB.t(R, 136, "und sagst bei einem Treffen zu.", "text", { fill: INK2 }) +
-        AB.flaeche(R, y0[0], BR, 56, INK, { r: 28, amp: 0.5, seed: "g1" }) +
-        AB.t(M.B / 2, y0[0] + 34, WEGE[0].wort, "titel", { fill: WHITE, anchor: "middle" }) +
-        AB.rahmen(R + 1, y0[1], BR - 2, 54, { r: 27, amp: 0.5, w: M.strich.klein, seed: "g2" }) +
-        AB.t(M.B / 2, y0[1] + 33, WEGE[1].wort, "titel", { anchor: "middle" }) +
-        AB.rahmen(R + 1, y0[2], BR - 2, 54, { r: 27, amp: 0.5, w: M.strich.klein, seed: "g3" }) +
-        AB.t(M.B / 2, y0[2] + 33, WEGE[2].wort, "titel", { anchor: "middle" })
+        pille(FELD_Y[0], "E-Mail", "k1") +
+        pille(FELD_Y[1], "Benutzername", "k2") +
+        pille(FELD_Y[2], "Passwort", "k3") +
+        auge +
+        knopfBreit(KY, laeuft ? "Einen Moment …" : "Konto erstellen", gut) +
+        (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ruhig, false)) +
+        AB.t(M.B / 2, LY, wechsel, "text", { stark: true, anchor: "middle" })
       );
     }
+    if (modus === "rein") {
+      return (
+        AB.t(R, 54, "ANMELDEN", "rubrik", { fill: INK3 }) +
+        AB.t(R, 88, "Willkommen zurück.", "kopf") +
+        AB.t(R, 116, "Mit E-Mail-Adresse oder Benutzername", "text", { fill: INK2 }) +
+        AB.t(R, 136, "und deinem Passwort.", "text", { fill: INK2 }) +
+        pille(FELD_Y[0], "Konto", "k1") +
+        pille(FELD_Y[1], "Passwort", "k3") +
+        auge +
+        knopfBreit(KY, laeuft ? "Einen Moment …" : "Anmelden", gut) +
+        (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ["Ein vergessenes Passwort lässt sich nicht zurück-", "holen: Das Konto liegt nur auf diesem Gerät."], false)) +
+        AB.t(M.B / 2, LY, wechsel, "text", { stark: true, anchor: "middle" })
+      );
+    }
+    const ich = w.users[ME];
     return (
-      kopf +
-      AB.t(RE, 56, "Zurück", "text", { stark: true, anchor: "end" }) +
-      AB.t(R, 88, "Wie heisst du?", "kopf") +
-      AB.t(R, 116, "Vorname und Name. Gezeigt wird «Vorname N.».", "text", { fill: INK2 }) +
-      AB.flaeche(R, y0[0], BR, 56, SOFT, { r: 28, amp: 0.5, seed: "g4" }) +
-      AB.flaeche(R, y0[1], BR, 56, gut ? INK : AB.GRAU, { r: 28, amp: 0.5, seed: "g1" }) +
-      AB.t(M.B / 2, y0[1] + 34, "Weiter", "titel", { fill: WHITE, anchor: "middle" }) +
-      AB.t(R, y0[2] + 22, "Im Prototyp ist die Anmeldung gespielt:", "klein", { fill: INK3 }) +
-      AB.t(R, y0[2] + 40, "Es entsteht kein Konto, nichts wird verschickt.", "klein", { fill: INK3 })
+      AB.t(R, 54, "DEIN PROFIL", "rubrik", { fill: INK3 }) +
+      AB.t(R, 88, "So sehen dich die anderen.", "kopf") +
+      (bildnis(ich, R + 28, PROFIL.bild, 28) || dot(R + 28, PROFIL.bild, 28, SOFT, "pb") + AB.ikon("foto", R + 28, PROFIL.bild, 22, { c: INK2, w: 1.9 })) +
+      AB.t(R + 72, PROFIL.bild - 4, ich?.avatar ? "Profilbild ändern" : "Profilbild wählen", "titel") +
+      AB.t(R + 72, PROFIL.bild + 15, kuerzen(bild.stand || "Ein Foto von dir. Es geht auch ohne.", "klein", BR - 72), "klein", { fill: INK3 }) +
+      pille(PROFIL.felder[0], "Name", "k1") +
+      pille(PROFIL.felder[1], "Ein Satz", "k2") +
+      knopfBreit(PROFIL.knopf, "Fertig", gut) +
+      (meldung ? hinweis(PROFIL.hinweis, meldung, true) : hinweis(PROFIL.hinweis, [`Gezeigt wird «${shortName(name) || "Vorname N."}»`, `und dein Benutzername @${s.account?.username ?? ""}.`], false))
     );
-  }, [weg, gut]);
+  }, [modus, offen, laeuft, gut, meldung, KY, HY, LY, wechsel, name, s.account, w.users, blobs, bild.stand, app.persistence.durable]);
 
   return (
-    <Blatt top={446} onClose={nav.close} fest label="Anmelden" mitTastatur grund={0.45}>
+    <Blatt top={312} onClose={nav.close} fest label={modus === "profil" ? "Dein Profil" : modus === "neu" ? "Konto erstellen" : "Anmelden"} mitTastatur grund={0.45}>
       {(zu) => {
-        const fertig = () => {
-          if (!gut || !weg) return;
-          signIn(app, weg, name);
-          zu(onFertig);
+        const tippt = (setze: (v: string) => void) => (v: string) => {
+          setAntwort("");
+          setze(v);
         };
+        const zuModus = (m: Modus) => {
+          setModus(m);
+          setVersucht(false);
+          setAntwort("");
+          setPw("");
+          setOffen(false);
+        };
+        const los = async () => {
+          setVersucht(true);
+          if (!gut) return;
+          if (modus === "profil") {
+            setName(app, name);
+            setAbout(app, satz);
+            return zu(onFertig);
+          }
+          setLaeuft(true);
+          const r = modus === "neu" ? await register(app, { email, username: benutzer, password: pw }) : await login(app, wer, pw);
+          setLaeuft(false);
+          if (!r.ok) return setAntwort(r.error);
+          const ich = app.store.getState().me;
+          // Wer schon ein Profil hat, ist fertig. Sonst kommt es jetzt.
+          if (modus === "rein" && ich.name) return zu(onFertig);
+          setNameWert(ich.name);
+          setSatz(ich.about ?? "");
+          zuModus("profil");
+        };
+        const fx = R + WORT_B, fw = BR - WORT_B - 16, pwW = fw - 70;
+        const pwFeld = (y: number, neu: boolean) => (
+          <>
+            <Feld key={`pw${offen}`} x={fx} y={y + 2} w={pwW} wert={pw} onWert={tippt(setPw)} label="Passwort" leer={neu ? "ab 8 Zeichen" : ""} typ={offen ? "text" : "password"} auto={neu ? "new-password" : "current-password"} max={200} onFertig={() => void los()} />
+            <Tipp x={RE - 84} y={y - 2} w={84} label={offen ? "Passwort verbergen" : "Passwort zeigen"} an={offen} onTap={() => setOffen((o) => !o)} />
+          </>
+        );
         return (
           <>
-            <Szene html={html} h={398} />
-            {weg === null ? (
-              WEGE.map((g, i) => <Tipp key={g.via} x={R} y={y0[i]} w={BR} h={56} label={g.wort} onTap={() => setWeg(g.via)} />)
-            ) : (
+            <Szene html={html} h={532} />
+            {bild.feld}
+            {modus === "neu" && (
               <>
-                <Tipp x={RE - 72} y={22} w={80} label="Zurück" onTap={() => setWeg(null)} />
-                <Feld x={R + 24} y={y0[0] + 4} w={BR - 48} wert={name} onWert={setNameWert} label="Vorname und Name" leer="Vorname Name" art="feld--titel" max={40} onFertig={fertig} fokus />
-                <Tipp x={R} y={y0[1]} w={BR} h={56} label="Weiter" onTap={fertig} />
+                <Feld x={fx} y={FELD_Y[0] + 2} w={fw} wert={email} onWert={tippt(setEmail)} label="E-Mail-Adresse" leer="du@beispiel.ch" typ="email" auto="email" tastatur="email" max={120} onFertig={() => void los()} />
+                <Feld x={fx} y={FELD_Y[1] + 2} w={fw} wert={benutzer} onWert={tippt((v) => setBenutzer(v.toLowerCase().replace(/\s/g, "")))} label="Benutzername" leer="zum Beispiel nina.c" auto="username" max={USERNAME_MAX} onFertig={() => void los()} />
+                {pwFeld(FELD_Y[2], true)}
               </>
             )}
+            {modus === "rein" && (
+              <>
+                <Feld x={fx} y={FELD_Y[0] + 2} w={fw} wert={wer} onWert={tippt(setWer)} label="E-Mail-Adresse oder Benutzername" leer="E-Mail oder Benutzername" auto="username" tastatur="email" max={120} onFertig={() => void los()} />
+                {pwFeld(FELD_Y[1], false)}
+              </>
+            )}
+            {modus === "profil" && (
+              <>
+                <Tipp x={R} y={PROFIL.bild - 32} w={BR} h={64} label={w.users[ME]?.avatar ? "Profilbild ändern" : "Profilbild wählen"} onTap={bild.oeffne} />
+                <Feld x={fx} y={PROFIL.felder[0] + 2} w={fw} wert={name} onWert={tippt(setNameWert)} label="Vorname und Name" leer="Vorname Name" auto="name" max={NAME_MAX} onFertig={() => void los()} />
+                <Feld x={fx} y={PROFIL.felder[1] + 2} w={fw} wert={satz} onWert={setSatz} label="Ein Satz über dich, wenn du magst" leer="fährt Velo, kocht gern" max={ABOUT_MAX} onFertig={() => void los()} />
+              </>
+            )}
+            <Tipp x={R} y={modus === "profil" ? PROFIL.knopf : KY} w={BR} h={56} label={modus === "profil" ? "Fertig" : modus === "neu" ? "Konto erstellen" : "Anmelden"} onTap={() => void los()} />
+            {modus !== "profil" && <Tipp x={R} y={LY - 34} w={BR} h={56} label={wechsel} onTap={() => zuModus(modus === "neu" ? "rein" : "neu")} />}
           </>
         );
       }}
@@ -388,49 +483,46 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
 export function IchBlatt() {
   const app = useApp();
   const s = useAppState();
+  const w = useWorld();
   const nav = useNav();
+  const blobs = useBlobs();
   const [name, setNameWert] = useState(s.me.name);
+  const [satz, setSatz] = useState(s.me.about ?? "");
   const [stand, setStand] = useState("");
-  const [sicher, setSicher] = useState(false);
-  const reel = useRef<HTMLInputElement>(null);
+  const [sicher, setSicher] = useState<"" | "ab" | "weg">("");
+  const schliesse = useRef<(d?: () => void) => void>(() => undefined);
+  const zeigen = useAuswahl((slides) => schliesse.current(() => nav.bearbeite(slides)));
+  const profilbild = useAuswahl((slides) => void setAvatar(app, slides[0] ?? null), true);
   const foto = useRef<HTMLInputElement>(null);
-  const ys = [164, 228, 292, 356];
+  const ys = [300, 364, 428, 492, 556, 620];
+  const konto = s.account;
 
   useEffect(() => {
     if (!sicher) return;
-    const t = setTimeout(() => setSicher(false), 4000);
+    const t = setTimeout(() => setSicher(""), 4000);
     return () => clearTimeout(t);
   }, [sicher]);
 
   const html = useSzene(() => {
     const zeile = (y: number, a: string, b: string, pfeil = true, strich = true) =>
-      AB.t(R, y - 4, a, "titel") + AB.t(R, y + 15, b, "klein", { fill: INK3 }) + (pfeil ? AB.ikon("weiter", RE - 6, y, 12, { w: 1.8 }) : "") + (strich ? AB.haar(R, y + 32, RE) : "");
+      AB.t(R, y - 4, a, "titel") + AB.t(R, y + 15, kuerzen(b, "klein", BR - 24), "klein", { fill: INK3 }) + (pfeil ? AB.ikon("weiter", RE - 6, y, 12, { w: 1.8 }) : "") + (strich ? AB.haar(R, y + 32, RE) : "");
+    const ich = w.users[ME];
     return (
       AB.t(M.B / 2, 54, "Bearbeiten", "titel", { anchor: "middle" }) +
-      AB.flaeche(R, 78, BR, 48, SOFT, { r: 24, amp: 0.5 }) +
-      zeile(ys[0], "Reel zeigen", stand || "Fotos oder Videos wählen, höchstens acht.") +
+      (bildnis(ich, R + 28, 110, 28) || dot(R + 28, 110, 28, SOFT, "pb") + AB.ikon("foto", R + 28, 110, 22, { c: INK2, w: 1.9 })) +
+      AB.t(R + 72, 106, ich?.avatar ? "Profilbild ändern" : "Profilbild wählen", "titel") +
+      AB.t(R + 72, 125, kuerzen(profilbild.stand || `@${konto?.username ?? ""} · ${konto?.email ?? ""}`, "klein", BR - 72), "klein", { fill: INK3 }) +
+      pille(152, "Name", "k1") +
+      pille(152 + 56, "Ein Satz", "k2") +
+      zeile(ys[0], "Zeigen", zeigen.stand || stand || "Fotos oder Videos wählen: als Beitrag oder Story.") +
       zeile(ys[1], "Bild oben ändern", "Das Foto über deiner Bergkette.") +
-      zeile(ys[2], "Bildnachweise", "Woher die Fotos der Beispielwelt sind.") +
-      zeile(ys[3], sicher ? "Wirklich abmelden?" : "Abmelden", sicher ? "Tippe noch einmal. Das lässt sich nicht zurückholen." : "Löscht alles Eigene auf diesem Gerät.", false, false)
+      zeile(ys[2], "Rundgang ansehen", "Noch einmal kurz durch die vier Orte.") +
+      zeile(ys[3], "Bildnachweise", "Woher die Fotos der Beispielwelt sind.") +
+      zeile(ys[4], sicher === "ab" ? "Wirklich abmelden?" : "Abmelden", sicher === "ab" ? "Tippe noch einmal." : "Dein Konto bleibt auf diesem Gerät.", false) +
+      zeile(ys[5], sicher === "weg" ? "Wirklich löschen?" : "Konto löschen", sicher === "weg" ? "Tippe noch einmal. Das lässt sich nicht zurückholen." : "Samt allem Eigenen auf diesem Gerät.", false, false)
     );
-  }, [stand, sicher]);
+  }, [stand, sicher, zeigen.stand, profilbild.stand, konto, w.users, blobs]);
 
-  const reelGewaehlt = async (e: ChangeEvent<HTMLInputElement>, zu: (d?: () => void) => void) => {
-    const files = [...(e.target.files ?? [])].slice(0, SLIDES_MAX);
-    e.target.value = "";
-    if (files.length === 0) return;
-    setStand("Einen Moment …");
-    const slides: Media[] = [];
-    let fehler = "";
-    for (const f of files) {
-      const m = await aufnehmen(app, f);
-      if (typeof m === "string") fehler = m;
-      else slides.push(m);
-    }
-    if (slides.length === 0) return setStand(fehler || "Das hat nicht geklappt.");
-    setStand("");
-    zu(() => nav.bearbeite(slides));
-  };
   const fotoGewaehlt = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -438,38 +530,42 @@ export function IchBlatt() {
     try {
       const fertig = await prepareImage(file);
       await setPhoto(app, fertig.blob);
+      setStand("");
     } catch {
       setStand("Dieses Bild lässt sich nicht öffnen.");
     }
   };
 
   return (
-    <Blatt top={328} onClose={nav.close} label="Bearbeiten" mitTastatur>
-      {(zu) => (
-        <>
-          <Szene html={html} h={516} />
-          <Feld x={R + 20} y={78} w={BR - 40} wert={name} onWert={setNameWert} label="Dein Name" leer="Vorname Name" max={40} onLos={() => setName(app, name)} onFertig={() => setName(app, name)} />
-          <input ref={reel} className="datei" type="file" accept="image/*,video/*" multiple onChange={(e) => void reelGewaehlt(e, zu)} tabIndex={-1} aria-hidden="true" />
-          <input ref={foto} className="datei" type="file" accept="image/*" onChange={(e) => void fotoGewaehlt(e)} tabIndex={-1} aria-hidden="true" />
-          <Tipp x={R} y={ys[0] - 32} w={BR} h={64} label="Reel zeigen: Fotos oder Videos wählen" onTap={() => reel.current?.click()} />
-          <Tipp x={R} y={ys[1] - 32} w={BR} h={64} label="Bild oben ändern" onTap={() => foto.current?.click()} />
-          <Tipp x={R} y={ys[2] - 32} w={BR} h={64} label="Bildnachweise" onTap={() => zu(() => nav.open({ k: "nachweise" }))} />
-          <Tipp
-            x={R}
-            y={ys[3] - 32}
-            w={BR}
-            h={64}
-            label={sicher ? "Wirklich abmelden" : "Abmelden"}
-            onTap={() => {
-              if (!sicher) return setSicher(true);
-              zu(() => {
-                nav.go(0);
-                void signOut(app);
-              });
-            }}
-          />
-        </>
-      )}
+    <Blatt top={152} onClose={nav.close} label="Bearbeiten" mitTastatur>
+      {(zu) => {
+        schliesse.current = zu;
+        const zweimal = (art: "ab" | "weg", tun: () => Promise<void>) => () => {
+          if (sicher !== art) return setSicher(art);
+          zu(() => {
+            nav.go(ORT.start);
+            void tun();
+          });
+        };
+        const fx = R + WORT_B, fw = BR - WORT_B - 16;
+        return (
+          <>
+            <Szene html={html} h={692} />
+            {zeigen.feld}
+            {profilbild.feld}
+            <input ref={foto} className="datei" type="file" accept="image/*" onChange={(e) => void fotoGewaehlt(e)} tabIndex={-1} aria-hidden="true" />
+            <Tipp x={R} y={78} w={BR} h={64} label={w.users[ME]?.avatar ? "Profilbild ändern" : "Profilbild wählen"} onTap={profilbild.oeffne} />
+            <Feld x={fx} y={154} w={fw} wert={name} onWert={setNameWert} label="Dein Name" leer="Vorname Name" max={NAME_MAX} onLos={() => setName(app, name)} onFertig={() => setName(app, name)} />
+            <Feld x={fx} y={154 + 56} w={fw} wert={satz} onWert={setSatz} label="Ein Satz über dich" leer="fährt Velo, kocht gern" max={ABOUT_MAX} onLos={() => setAbout(app, satz)} onFertig={() => setAbout(app, satz)} />
+            <Tipp x={R} y={ys[0] - 32} w={BR} h={64} label="Zeigen: Fotos oder Videos wählen, als Beitrag oder Story" onTap={zeigen.oeffne} />
+            <Tipp x={R} y={ys[1] - 32} w={BR} h={64} label="Bild oben ändern" onTap={() => foto.current?.click()} />
+            <Tipp x={R} y={ys[2] - 32} w={BR} h={64} label="Rundgang ansehen" onTap={() => zu(() => setTourDone(app, false))} />
+            <Tipp x={R} y={ys[3] - 32} w={BR} h={64} label="Bildnachweise" onTap={() => zu(() => nav.open({ k: "nachweise" }))} />
+            <Tipp x={R} y={ys[4] - 32} w={BR} h={64} label={sicher === "ab" ? "Wirklich abmelden" : "Abmelden"} onTap={zweimal("ab", () => signOut(app))} />
+            <Tipp x={R} y={ys[5] - 32} w={BR} h={64} label={sicher === "weg" ? "Wirklich löschen: Das lässt sich nicht zurückholen" : "Konto löschen"} onTap={zweimal("weg", () => deleteAccount(app))} />
+          </>
+        );
+      }}
     </Blatt>
   );
 }

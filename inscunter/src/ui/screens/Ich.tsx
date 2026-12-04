@@ -7,7 +7,7 @@ import { shortName } from "../../domain/rules";
 import { fmtDay } from "../../domain/time";
 import { myHistory, myPages, myUpcoming, peopleMet } from "../../app/world";
 import { Szene, Tipp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK3, K3, M, R, RE, WHITE, grenze, k3x, kuerzen, stillOf } from "../z";
+import { AB, BR, INK3, K3, M, R, RE, WHITE, bildnis, grenze, k3x, kuerzen, stillOf } from "../z";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 /** So breit liegt das Buch auf dem Bildschirm «Ich». */
@@ -51,17 +51,21 @@ export function Ich() {
   const kopf = useSzene(() => {
     const foto = stillOf(s.me.photo) || stillOf(d.naechstes?.cover) || "media/r02.jpg";
     const a = reiter === "buch";
+    // Mit Profilbild rückt der Name daneben.
+    const ich = w.users[ME], portrait = bildnis(ich, R + 24, 462, 24), nx = portrait ? R + 60 : R;
+    const zweite = [s.account ? `@${s.account.username}` : "", d.taeler.length ? "Das Tal siehst nur du." : d.gipfel ? "Jedes Treffen ein Gipfel." : "Hier wächst deine Bergkette."].filter(Boolean).join(" · ");
     return (
       AB.kopfbild(foto, 420, AB.hauch(0, 120, 0.4, 0) + AB.hauch(290, 424, 0, 0.55) + (d.gipfel ? AB.kette(386, { seed: 7, n: d.gipfel, taeler: d.taeler, lichter: grenze(d.lichter * 4, 6, 34) }) : "")) +
-      AB.t(R, 462, kuerzen(shortName(s.me.name) || "Du", "kopf", BR - 110), "kopf") +
-      AB.t(R, 482, d.taeler.length ? "Das Tal siehst nur du." : d.gipfel ? "Jedes Treffen ein Gipfel." : "Hier wächst deine Bergkette.", "klein", { fill: INK3 }) +
+      portrait +
+      AB.t(nx, 462, kuerzen(shortName(s.me.name) || "Du", "kopf", RE - nx - 110), "kopf") +
+      AB.t(nx, 482, kuerzen(zweite, "klein", RE - nx), "klein", { fill: INK3 }) +
       AB.t(RE, 462, "Bearbeiten", "text", { stark: true, anchor: "end" }) +
       AB.t((R + mitte) / 2, 524, "Notizbuch", "text", a ? { stark: true, anchor: "middle" } : { fill: INK3, anchor: "middle" }) +
       AB.t((mitte + RE) / 2, 524, "Gemerkt", "text", a ? { fill: INK3, anchor: "middle" } : { stark: true, anchor: "middle" }) +
       AB.haar(R, 538, RE) +
       (a ? AB.strecke(R, 538, mitte, 538, { w: 2.4, wackel: 0.4 }) : AB.strecke(mitte, 538, RE, 538, { w: 2.4, wackel: 0.4 }))
     );
-  }, [s.me, d, reiter, blobs]);
+  }, [s.me, s.account, w.users, d, reiter, blobs]);
 
   const buch = useSzene(() => {
     if (!letzte) return AB.t(R, 600, "Noch kein Blatt.", "titel") + AB.t(R, 620, "Nach deinem ersten Treffen liegt hier eines.", "klein", { fill: INK3 });

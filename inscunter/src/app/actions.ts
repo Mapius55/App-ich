@@ -2,17 +2,32 @@
 // eigenen Zustand über den Store; die Regeln dazu kommen aus `domain/rules`.
 // Was ein Konto braucht, tut ohne Konto nichts: Die Oberfläche öffnet dann die Anmeldung.
 
-import type { Comment, Id, Media, Meetup, Page, PageItem, Part, Reel, Track, World } from "../domain/types";
+import type { Comment, Id, Media, Meetup, Page, PageItem, Part, Reel, Story, Track, World } from "../domain/types";
 import { ME } from "../domain/types";
-import { PARTS_PER_SLIDE, SLIDES_MAX, clampCaption, clampWord, placesLeft } from "../domain/rules";
-import type { Persistence } from "./ports";
-import type { Store } from "./store";
-import type { SignInWay, UserState } from "./state";
+import { PARTS_PER_SLIDE, SLIDES_MAX, clampCaption, clampWord, cleanEmail, cleanUsername, emailError, passwordError, placesLeft, usernameError } from "../domain/rules";
+import type { PasswordHasher, PasswordRecord, Persistence } from "./ports";
+import { GUEST_KEY, stateKey, type Store } from "./store";
+import { initialState, type UserState } from "./state";
 import { buildWorld } from "./world";
+
+/** Ein Konto auf diesem Gerät. Vom Passwort liegt nur der Abdruck da. */
+export interface Account {
+  id: Id;
+  email: string;
+  username: string;
+  password: PasswordRecord;
+  createdAt: string;
+}
+
+export const ACCOUNTS_KEY = "accounts";
+export const SESSION_KEY = "session";
 
 export interface AppContext {
   store: Store;
   persistence: Persistence;
+  hasher: PasswordHasher;
+  /** Die Konten dieses Geräts. Beim Start geladen, bei jeder Änderung gesichert. */
+  accounts: Account[];
   seed: World;
   clock: () => Date;
 }
@@ -41,15 +56,143 @@ function withAccount(app: AppContext, change: (s: UserState) => UserState): bool
 }
 
 // ---------- Konto ----------
+// Das Konto liegt auf diesem Gerät: E-Mail-Adresse, Benutzername und der Abdruck des Passworts.
+// Es gibt keinen Server. Darum geht keine E-Mail hinaus und ein vergessenes Passwort lässt sich nicht zurückholen.
 
-/** Die Anmeldung ist im Prototyp gespielt: Es gibt keinen Server und keinen fremden Dienst. */
-export function signIn(app: AppContext, via: SignInWay, name: string): void {
-  app.store.update((s) => ({ ...s, account: { via }, me: { ...s.me, name: name.trim().replace(/\s+/g, " ").slice(0, 40) } }));
+export type AccountField = "email" | "username" | "password" | "who";
+export type AccountResult = { ok: true } | { ok: false; field: AccountField; error: string };
+const no = (field: AccountField, error: string): AccountResult => ({ ok: false, field, error });
+
+async function load(p: Persistence, key: string): Promise<unknown> {
+  try {
+    return await p.load(key);
+  } catch {
+    return undefined;
+  }
+}
+async function save(p: Persistence, key: string, value: unknown): Promise<void> {
+  try {
+    await p.save(key, value);
+  } catch {
+    // Speicher voll oder gesperrt: Die App läuft mit dem Stand im Arbeitsspeicher weiter.
+  }
+}
+async function remove(p: Persistence, key: string): Promise<void> {
+  try {
+    await p.remove(key);
+  } catch {
+    // siehe oben
+  }
 }
 
+const isAccount = (a: unknown): a is Account => !!a && typeof a === "object" && typeof (a as Account).id === "string" && typeof (a as Account).email === "string" && typeof (a as Account).username === "string" && !!(a as Account).password;
+
+/** Beim Start: die Konten dieses Geräts, und wer zuletzt angemeldet war. */
+export async function openSession(p: Persistence): Promise<{ accounts: Account[]; key: string; loaded: unknown }> {
+  const raw = await load(p, ACCOUNTS_KEY);
+  const accounts = Array.isArray(raw) ? raw.filter(isAccount) : [];
+  const id = await load(p, SESSION_KEY);
+  const acc = typeof id === "string" ? accounts.find((a) => a.id === id) : undefined;
+  const key = stateKey(acc?.id ?? null);
+  const loaded = await load(p, key);
+  return { accounts, key, loaded: acc ? forAccount(loaded, acc) : loaded };
+}
+
+/** Der Stand eines Kontos trägt immer dessen Angaben, auch wenn er neu ist oder verloren ging. */
+function forAccount(loaded: unknown, acc: Account, base: UserState = initialState()): UserState {
+  const s = loaded && typeof loaded === "object" && (loaded as UserState).version === base.version ? (loaded as UserState) : base;
+  return { ...s, account: { id: acc.id, email: acc.email, username: acc.username } };
+}
+
+export async function register(app: AppContext, d: { email: string; username: string; password: string }): Promise<AccountResult> {
+  const email = cleanEmail(d.email), username = cleanUsername(d.username);
+  const e1 = emailError(email);
+  if (e1) return no("email", e1);
+  const e2 = usernameError(username);
+  if (e2) return no("username", e2);
+  const e3 = passwordError(d.password);
+  if (e3) return no("password", e3);
+  if (app.accounts.some((a) => a.email === email)) return no("email", "Mit dieser E-Mail-Adresse gibt es auf diesem Gerät schon ein Konto.");
+  if (app.accounts.some((a) => a.username === username)) return no("username", "Diesen Benutzernamen gibt es auf diesem Gerät schon.");
+  const acc: Account = { id: newId("a"), email, username, password: await app.hasher.make(d.password), createdAt: app.clock().toISOString() };
+  app.accounts = [...app.accounts, acc];
+  await save(app.persistence, ACCOUNTS_KEY, app.accounts);
+  // Was ein Gast schon eingestellt hat, kommt mit.
+  const guest = app.store.getState();
+  await app.store.use(stateKey(acc.id), forAccount(undefined, acc, { ...initialState(), stop: guest.stop, seenStories: guest.seenStories }));
+  await app.store.flush();
+  await save(app.persistence, SESSION_KEY, acc.id);
+  return { ok: true };
+}
+
+/** Anmelden mit E-Mail-Adresse oder Benutzername. Die Antwort verrät nicht, was von beidem falsch war. */
+export async function login(app: AppContext, who: string, password: string): Promise<AccountResult> {
+  const w = who.trim().toLowerCase();
+  if (!w) return no("who", "E-Mail-Adresse oder Benutzername fehlt.");
+  if (!password) return no("password", "Das Passwort fehlt.");
+  const acc = app.accounts.find((a) => a.email === cleanEmail(w) || a.username === cleanUsername(w));
+  // Auch ohne Treffer wird gerechnet: So dauert beides gleich lang.
+  const ok = acc ? await app.hasher.check(password, acc.password) : (await app.hasher.make(password), false);
+  if (!acc || !ok) return no("who", "Das passt nicht zusammen. Prüfe beides noch einmal.");
+  await app.store.use(stateKey(acc.id), forAccount(await load(app.persistence, stateKey(acc.id)), acc));
+  await save(app.persistence, SESSION_KEY, acc.id);
+  return { ok: true };
+}
+
+/** Abmelden: Das Konto und alles Eigene bleiben auf dem Gerät. Die App ist wieder die eines Gastes. */
+export async function signOut(app: AppContext): Promise<void> {
+  await app.store.use(GUEST_KEY, await load(app.persistence, GUEST_KEY));
+  await remove(app.persistence, SESSION_KEY);
+}
+
+function blobsOf(s: UserState): Id[] {
+  const ids: Id[] = [];
+  const add = (m?: Media) => {
+    if (m?.blob) ids.push(m.blob);
+    if (m?.posterBlob) ids.push(m.posterBlob);
+  };
+  add(s.me.photo);
+  add(s.me.avatar);
+  for (const r of s.reels) r.slides.forEach(add);
+  for (const st of s.stories) add(st.media);
+  for (const m of s.meetups) add(m.cover);
+  for (const c of s.comments) add(c.loop);
+  for (const p of Object.values(s.pages)) for (const it of p.items) if (it.kind === "foto") add(it.media);
+  return ids;
+}
+
+/** Löscht das Konto mit allem, was dazu auf diesem Gerät liegt. Das lässt sich nicht zurückholen. */
+export async function deleteAccount(app: AppContext): Promise<void> {
+  const s = app.store.getState();
+  if (!s.account) return;
+  const id = s.account.id;
+  await app.store.use(GUEST_KEY, await load(app.persistence, GUEST_KEY), true);
+  app.accounts = app.accounts.filter((a) => a.id !== id);
+  await save(app.persistence, ACCOUNTS_KEY, app.accounts);
+  await remove(app.persistence, SESSION_KEY);
+  await remove(app.persistence, stateKey(id));
+  for (const b of blobsOf(s)) {
+    try {
+      await app.persistence.deleteBlob(b);
+    } catch {
+      // Die Datei bleibt liegen, das Konto ist trotzdem weg.
+    }
+  }
+}
+
+const cleanLine = (text: string, max: number) => text.trim().replace(/\s+/g, " ").slice(0, max);
+export const NAME_MAX = 40;
+export const ABOUT_MAX = 40;
+
 export function setName(app: AppContext, name: string): void {
-  const clean = name.trim().replace(/\s+/g, " ").slice(0, 40);
+  const clean = cleanLine(name, NAME_MAX);
   if (clean) withAccount(app, (s) => ({ ...s, me: { ...s.me, name: clean } }));
+}
+
+/** Ein Satz über mich. Leer ist erlaubt. */
+export function setAbout(app: AppContext, about: string): void {
+  const clean = cleanLine(about, ABOUT_MAX);
+  withAccount(app, (s) => ({ ...s, me: { ...s.me, about: clean || undefined } }));
 }
 
 export async function storeBlob(app: AppContext, blob: Blob): Promise<Id> {
@@ -67,9 +210,41 @@ export async function setPhoto(app: AppContext, blob: Blob | null): Promise<void
   withAccount(app, (s) => ({ ...s, me: { ...s.me, photo } }));
 }
 
-/** Abmelden löscht alles Eigene auf diesem Gerät. */
-export async function signOut(app: AppContext): Promise<void> {
-  await app.store.reset();
+/** Das runde Profilbild: ein Foto, das schon auf dem Gerät gespeichert ist. */
+export function setAvatar(app: AppContext, avatar: Media | null): void {
+  withAccount(app, (s) => ({ ...s, me: { ...s.me, avatar: avatar ?? undefined } }));
+}
+
+/** Der Rundgang ist gesehen oder übersprungen; `false` zeigt ihn noch einmal. */
+export function setTourDone(app: AppContext, done: boolean): void {
+  withAccount(app, (s) => (s.tourDone === done ? s : { ...s, tourDone: done }));
+}
+
+// ---------- Story ----------
+
+export interface StoryDraft {
+  media: Media;
+  parts?: Part[];
+  meetupId?: Id;
+}
+
+const cleanParts = (parts: Part[] | undefined): Part[] =>
+  // Ein leeres Wort zählt nicht zu den dreien.
+  (parts ?? []).map((p) => (p.kind === "wort" ? { ...p, text: clampWord(p.text).trim() } : p)).filter((p) => p.kind !== "wort" || p.text).slice(0, PARTS_PER_SLIDE);
+
+/** Eine Story zeigen: Sie steht 24 Stunden oben auf «Start». */
+export function postStory(app: AppContext, d: StoryDraft): Story | null {
+  const story: Story = { id: newId("s"), authorId: ME, media: d.media, parts: cleanParts(d.parts), at: app.clock().toISOString(), meetupId: d.meetupId };
+  return withAccount(app, (s) => ({ ...s, stories: [...s.stories, story] })) ? story : null;
+}
+
+export function deleteStory(app: AppContext, storyId: Id): void {
+  withAccount(app, (s) => ({ ...s, stories: s.stories.filter((x) => x.id !== storyId) }));
+}
+
+/** Eine Story ist angesehen. Das merkt sich die App auch für einen Gast. */
+export function seeStory(app: AppContext, storyId: Id): void {
+  app.store.update((s) => (s.seenStories.includes(storyId) ? s : { ...s, seenStories: [...s.seenStories, storyId].slice(-400) }));
 }
 
 // ---------- Reel ----------
@@ -114,10 +289,7 @@ export function postReel(app: AppContext, d: ReelDraft): Reel | null {
     id: newId("r"),
     authorId: ME,
     slides,
-    parts: slides.map((_, i) =>
-      // Ein leeres Wort zählt nicht zu den dreien.
-      (d.parts[i] ?? []).map((p) => (p.kind === "wort" ? { ...p, text: clampWord(p.text).trim() } : p)).filter((p) => p.kind !== "wort" || p.text).slice(0, PARTS_PER_SLIDE),
-    ),
+    parts: slides.map((_, i) => cleanParts(d.parts[i])),
     caption: clampCaption(d.caption.trim()),
     takenAt: app.clock().toISOString(),
     meetupId: d.meetupId,

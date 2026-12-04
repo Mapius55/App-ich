@@ -4,7 +4,7 @@
 // Die Fotos und Videos sind von Wikimedia Commons (siehe media-credits.json).
 // Sie zeigen nicht die erfundenen Menschen und oft nicht den genannten Ort.
 
-import type { Comment, Id, LineForm, Media, Meetup, Page, Reel, Track, User, World } from "../domain/types";
+import type { Comment, Id, LineForm, Media, Meetup, Page, Reel, Story, Track, User, World } from "../domain/types";
 import { ME } from "../domain/types";
 import { HOUR, MIN, addDays, atTime } from "../domain/time";
 import rawCredits from "./media-credits.json";
@@ -168,6 +168,19 @@ function reels(now: Date): Reel[] {
   ];
 }
 
+// ---------- Stories: was heute war, 24 Stunden lang ----------
+
+function stories(now: Date): Story[] {
+  const ago = (h: number) => new Date(now.getTime() - h * HOUR).toISOString();
+  return [
+    { id: "s_kajak", authorId: "u_gian", media: media("r01"), at: ago(2) },
+    { id: "s_setzling", authorId: "u_seraina", media: media("r16"), at: ago(3), meetupId: "m_capuns", parts: [{ kind: "wort", at: 0, x: 24, y: 644, text: "Mangold für die Capuns.", align: "links" }] },
+    { id: "s_pass", authorId: "u_flurin", media: media("r14"), at: ago(7) },
+    { id: "s_porsche", authorId: "u_flurin", media: media("r03"), at: ago(5), parts: [{ kind: "kreis", at: 0, x: 196, y: 470, r: 78, wide: 1.5 }] },
+    { id: "s_beach", authorId: "u_luca", media: media("r15"), at: ago(11) },
+  ];
+}
+
 function comments(now: Date): Comment[] {
   const ago = (min: number) => new Date(now.getTime() - min * MIN).toISOString();
   const c = (id: Id, reelId: Id, fromId: Id, min: number, text: string, extra: Partial<Comment> = {}): Comment => ({ id, reelId, fromId, text, at: ago(min), ...extra });
@@ -209,5 +222,5 @@ export function buildSeed(now: Date): World {
   for (const u of PEOPLE) users[u.id] = u;
   const ms: Record<Id, Meetup> = {};
   for (const m of meetups(now)) ms[m.id] = m;
-  return { users, meetups: ms, reels: reels(now), comments: comments(now), pages: pages() };
+  return { users, meetups: ms, reels: reels(now), stories: stories(now), comments: comments(now), pages: pages() };
 }

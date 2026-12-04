@@ -7,7 +7,7 @@ import { isUpcoming, joinMeetup } from "../domain/rules";
 import type { UserState } from "./state";
 
 export function buildWorld(seed: World, s: UserState): World {
-  const me: User = { id: ME, name: s.me.name || "Du", region: "Chur", followers: 0, photo: s.me.photo };
+  const me: User = { id: ME, name: s.me.name || "Du", region: "Chur", followers: 0, photo: s.me.photo, avatar: s.me.avatar, about: s.me.about, username: s.account?.username };
   const users: Record<Id, User> = { ...seed.users, [ME]: me };
   for (const id of s.following) {
     const u = users[id];
@@ -30,6 +30,7 @@ export function buildWorld(seed: World, s: UserState): World {
     users,
     meetups,
     reels: [...s.reels, ...seed.reels],
+    stories: [...s.stories, ...seed.stories],
     comments: [...seed.comments, ...s.comments],
     pages,
   };

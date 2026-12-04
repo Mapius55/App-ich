@@ -1,9 +1,10 @@
 import "./ui/styles/app.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import type { AppContext } from "./app/actions";
-import { loadStore } from "./app/store";
+import { openSession, type AppContext } from "./app/actions";
+import { createStore } from "./app/store";
 import { buildSeed } from "./data/seed";
+import { createHasher } from "./infra/passwort";
 import { openPersistence, withBlobCache } from "./infra/persistence";
 import { App } from "./ui/App";
 import { AppProvider } from "./ui/basis";
@@ -20,11 +21,15 @@ async function boot() {
   const root = document.getElementById("root");
   if (!root) return;
   const [persistence] = await Promise.all([openPersistence().then(withBlobCache), schriften()]);
-  const store = await loadStore(persistence);
+  // Wer zuletzt angemeldet war, ist es wieder: Sein Stand liegt unter seinem eigenen Schlüssel.
+  const sitzung = await openSession(persistence);
+  const store = createStore(persistence, sitzung.loaded, 250, sitzung.key);
   setBlobLoader((id) => persistence.getBlob(id));
   const app: AppContext = {
     store,
     persistence,
+    hasher: createHasher(),
+    accounts: sitzung.accounts,
     seed: buildSeed(new Date()),
     clock: () => new Date(),
   };

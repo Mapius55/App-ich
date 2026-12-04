@@ -12,9 +12,12 @@ import {
   deleteReel,
   join,
   leave,
+  login,
+  openSession,
   postReel,
+  register,
   savePage,
-  signIn,
+  setName,
   signOut,
   toggleFollow,
   toggleLike,
@@ -23,17 +26,26 @@ import {
   type AppContext,
 } from "../src/app/actions";
 import { STATE_VERSION, initialState, reviveState } from "../src/app/state";
-import { createStore, loadStore } from "../src/app/store";
+import { createStore, stateKey } from "../src/app/store";
 import { commentsOf, myHistory, myPages, myUpcoming, peopleMet, pendingAfter, reelsOf } from "../src/app/world";
 import { CREDITS, buildSeed } from "../src/data/seed";
+import { createHasher } from "../src/infra/passwort";
 import { createMemoryPersistence } from "../src/infra/persistence";
 
 const NOW = new Date(2026, 11, 3, 10, 0);
 const FOTO = { kind: "photo" as const, url: "media/r02.jpg" };
 
+/** Wenige Runden: Die Prüfung soll schnell sein, nicht das Passwort schützen. */
+const hasher = createHasher(globalThis.crypto, { "pbkdf2-sha256": 200, "sha256-iter": 20 });
+const MARTA = { email: "marta@beispiel.ch", username: "marta.b", password: "kaffee-um-zehn" };
+
 function neu(): AppContext {
   const persistence = createMemoryPersistence();
-  return { store: createStore(persistence, undefined, 0), persistence, seed: buildSeed(NOW), clock: () => NOW };
+  return { store: createStore(persistence, undefined, 0), persistence, hasher, accounts: [], seed: buildSeed(NOW), clock: () => NOW };
+}
+async function mitKonto(a: AppContext, name = "Marta Beispiel"): Promise<void> {
+  expect(await register(a, MARTA)).toEqual({ ok: true });
+  setName(a, name);
 }
 const stand = (app: AppContext) => app.store.getState();
 
@@ -96,7 +108,7 @@ describe("Gast", () => {
 });
 
 describe("Mit Konto", () => {
-  beforeEach(() => signIn(app, "email", "  Marta   Beispiel "));
+  beforeEach(() => mitKonto(app, "  Marta   Beispiel "));
 
   it("merkt den Namen und bringt die Bergkette mit: sieben Gipfel, ein Tal", () => {
     expect(stand(app).me.name).toBe("Marta Beispiel");
@@ -184,29 +196,33 @@ describe("Mit Konto", () => {
     expect(c).toMatchObject({ fromId: ME, text: "Nächstes Mal bin ich dabei." });
     expect(commentsOf(currentWorld(app), "r_huette").at(-1)?.id).toBe(c?.id);
   });
-  it("löscht beim Abmelden alles Eigene auf dem Gerät", async () => {
+  it("behält beim Abmelden alles Eigene: Wer sich wieder anmeldet, findet es", async () => {
     toggleLike(app, "r_huette");
     join(app, "m_boulder");
-    await app.store.flush();
-    expect(await app.persistence.load("state")).toMatchObject({ liked: ["r_huette"] });
+    const id = stand(app).account?.id ?? "";
     await signOut(app);
     expect(stand(app)).toEqual(initialState());
-    expect(await app.persistence.load("state")).toBeUndefined();
+    expect(await app.persistence.load("session")).toBeUndefined();
+    expect(await app.persistence.load(stateKey(id))).toMatchObject({ liked: ["r_huette"], joined: ["m_boulder"] });
+    expect(await login(app, "Marta@Beispiel.ch", MARTA.password)).toEqual({ ok: true });
+    expect(stand(app)).toMatchObject({ liked: ["r_huette"], joined: ["m_boulder"], me: { name: "Marta Beispiel" } });
   });
 });
 
 describe("Speicher", () => {
-  it("findet den Stand nach einem Neustart wieder", async () => {
-    signIn(app, "apple", "Marta Beispiel");
+  it("findet den Stand nach einem Neustart wieder: dasselbe Konto, dieselbe Zusage", async () => {
+    await mitKonto(app);
     join(app, "m_ski");
     await app.store.flush();
-    const wieder = await loadStore(app.persistence);
-    expect(wieder.getState()).toMatchObject({ account: { via: "apple" }, joined: ["m_ski"] });
+    const wieder = await openSession(app.persistence);
+    expect(wieder.accounts.map((a) => a.username)).toEqual(["marta.b"]);
+    expect(wieder.key).toBe(stateKey(stand(app).account?.id ?? ""));
+    expect(createStore(app.persistence, wieder.loaded, 0, wieder.key).getState()).toMatchObject({ account: { username: "marta.b", email: "marta@beispiel.ch" }, joined: ["m_ski"] });
   });
   it("beginnt neu, wenn der gespeicherte Stand nicht passt, und ergänzt, was fehlt", () => {
     expect(reviveState(null)).toEqual(initialState());
     expect(reviveState({ version: STATE_VERSION - 1, liked: ["x"] })).toEqual(initialState());
-    expect(reviveState({ version: STATE_VERSION, liked: ["x"], me: {} })).toMatchObject({ liked: ["x"], me: { name: "" }, pages: {}, joined: [] });
+    expect(reviveState({ version: STATE_VERSION, liked: ["x"], me: {} })).toMatchObject({ liked: ["x"], me: { name: "" }, pages: {}, joined: [], stories: [], seenStories: [], tourDone: false });
   });
   it("meldet Änderungen und läuft weiter, wenn das Gerät nicht speichern kann", async () => {
     const kaputt = { ...createMemoryPersistence(), save: async () => Promise.reject(new Error("voll")) };

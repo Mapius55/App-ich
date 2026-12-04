@@ -2,9 +2,11 @@
 // Jede Änderung wird leicht verzögert auf dem Gerät gesichert.
 
 import type { Persistence } from "./ports";
-import { initialState, reviveState, type UserState } from "./state";
+import { reviveState, type UserState } from "./state";
 
-const KEY = "state";
+/** Unter diesem Schlüssel liegt der Stand eines Gastes; der eines Kontos liegt unter `stateKey(id)`. */
+export const GUEST_KEY = "state";
+export const stateKey = (accountId: string | null): string => (accountId ? `state:${accountId}` : GUEST_KEY);
 
 export interface Store {
   getState(): UserState;
@@ -12,10 +14,12 @@ export interface Store {
   update(change: (s: UserState) => UserState): void;
   /** Schreibt sofort, ohne auf die Verzögerung zu warten. */
   flush(): Promise<void>;
-  reset(): Promise<void>;
+  /** Wechselt zu einem anderen Stand (anderes Konto oder Gast). Der bisherige wird vorher gesichert, ausser er soll verworfen werden. */
+  use(key: string, loaded: unknown, discard?: boolean): Promise<void>;
 }
 
-export function createStore(persistence: Persistence, loaded?: unknown, saveDelayMs = 250): Store {
+export function createStore(persistence: Persistence, loaded?: unknown, saveDelayMs = 250, startKey = GUEST_KEY): Store {
+  let key = startKey;
   let state = reviveState(loaded);
   const listeners = new Set<() => void>();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -23,7 +27,7 @@ export function createStore(persistence: Persistence, loaded?: unknown, saveDela
   const write = async () => {
     timer = undefined;
     try {
-      await persistence.save(KEY, state);
+      await persistence.save(key, state);
     } catch {
       // Speicher voll oder gesperrt: Die App läuft mit dem Stand im Arbeitsspeicher weiter.
     }
@@ -46,26 +50,23 @@ export function createStore(persistence: Persistence, loaded?: unknown, saveDela
       if (timer !== undefined) clearTimeout(timer);
       await write();
     },
-    async reset() {
+    async use(nextKey, nextLoaded, discard) {
       if (timer !== undefined) clearTimeout(timer);
       timer = undefined;
-      try {
-        await persistence.clear();
-      } catch {
-        // siehe oben
-      }
-      state = initialState();
+      if (!discard) await write();
+      key = nextKey;
+      state = reviveState(nextLoaded);
       listeners.forEach((l) => l());
     },
   };
 }
 
-export async function loadStore(persistence: Persistence): Promise<Store> {
+export async function loadStore(persistence: Persistence, key = GUEST_KEY): Promise<Store> {
   let raw: unknown;
   try {
-    raw = await persistence.load(KEY);
+    raw = await persistence.load(key);
   } catch {
     raw = undefined;
   }
-  return createStore(persistence, raw);
+  return createStore(persistence, raw, 250, key);
 }

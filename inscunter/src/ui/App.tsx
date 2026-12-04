@@ -1,18 +1,21 @@
-// Das Gerüst: drei Orte, jeder mit seinem eigenen Stapel. Was darüber kommt, schiebt sich von rechts herein.
+// Das Gerüst: vier Orte, jeder mit seinem eigenen Stapel. Was darüber kommt, schiebt sich von rechts herein.
 // Ein Gast schaut 20 bis 60 Sekunden, dann kommt die Anmeldung (Entscheidung 15, Weg C).
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Id, Media } from "../domain/types";
 import { guestMustSignIn } from "../domain/rules";
 import { pendingAfter } from "../app/world";
-import { BuehneRahmen, Leiste, NavCtx, useApp, useAppState, useNow, useWorld, type Nav, type Sheet, type View } from "./basis";
+import { BuehneRahmen, Leiste, NavCtx, ORT, useApp, useAppState, useNow, useWorld, type Nav, type Sheet, type View, type ZeigeArt } from "./basis";
 import { Anmelden, IchBlatt, Kommentare, Nachweise, Suche, Treffensuche } from "./screens/Blaetter";
 import { Einladen } from "./screens/Einladen";
 import { Ich } from "./screens/Ich";
 import { Notiz } from "./screens/Notiz";
 import { Profil } from "./screens/Profil";
 import { Entdecken } from "./screens/Reel";
+import { Rundgang } from "./screens/Rundgang";
 import { Schnitt } from "./screens/Schnitt";
+import { Start } from "./screens/Start";
+import { StoryAnsicht } from "./screens/Story";
 import { Danach, Hinkommen, Treffen, Woche } from "./screens/Treffen";
 
 interface Eintrag {
@@ -30,16 +33,24 @@ interface Lage {
 
 let zaehler = 10;
 const eintrag = (view: View, rein: Eintrag["rein"] = ""): Eintrag => ({ key: ++zaehler, view, rein });
-const ANFANG: Lage = { tab: 0, stacks: [[{ key: 0, view: { k: "reel" }, rein: "" }], [{ key: 1, view: { k: "woche" }, rein: "" }], [{ key: 2, view: { k: "ich" }, rein: "" }]] };
+// Die App beginnt auf «Start». Die Reihenfolge ist die der Leiste (ORT).
+const ANFANG: Lage = {
+  tab: ORT.start,
+  stacks: [[{ key: 0, view: { k: "start" }, rein: "" }], [{ key: 1, view: { k: "reel" }, rein: "" }], [{ key: 2, view: { k: "woche" }, rein: "" }], [{ key: 3, view: { k: "ich" }, rein: "" }]],
+};
 const lebend = (st: Eintrag[]) => st.filter((e) => !e.raus);
 const mitStapel = (l: Lage, tab: number, f: (st: Eintrag[]) => Eintrag[]): Lage => ({ ...l, stacks: l.stacks.map((st, i) => (i === tab ? f(st) : st)) });
-/** Die Leiste steht, wo sie gezeichnet ist: an den drei Orten und was direkt zu ihnen gehört. */
-const MIT_LEISTE = new Set<View["k"]>(["reel", "woche", "treffen", "hinkommen", "profil", "ich"]);
+/** Die Leiste steht, wo sie gezeichnet ist: an den vier Orten und was direkt zu ihnen gehört. */
+const MIT_LEISTE = new Set<View["k"]>(["start", "reel", "woche", "treffen", "hinkommen", "profil", "ich"]);
 /** Diese Bildschirme schliessen sich selbst (das Buch klappt zu, der Entwurf fragt nach). */
 const EIGENER_ABGANG = new Set<View["k"]>(["notiz", "schnitt"]);
 
 function Bildschirm({ view, aktiv, ziel, onWechsel }: { view: View; aktiv: boolean; ziel: { reelId: Id; n: number } | null; onWechsel: () => void }) {
   switch (view.k) {
+    case "start":
+      return <Start />;
+    case "story":
+      return <StoryAnsicht authorId={view.authorId} aktiv={aktiv} />;
     case "reel":
       return <Entdecken aktiv={aktiv} ziel={ziel} onWechsel={onWechsel} />;
     case "profil":
@@ -71,12 +82,15 @@ function Innen() {
   const [lage, setLage] = useState<Lage>(ANFANG);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [entwurf, setEntwurf] = useState<Media[] | null>(null);
+  const [entwurfAls, setEntwurfAls] = useState<ZeigeArt>("beitrag");
   const [ziel, setZiel] = useState<{ reelId: Id; n: number } | null>(null);
   const offen = useRef<(() => void) | null>(null);
   const gefragt = useRef(new Set<Id>());
   const sek = useRef(0);
   const stand = useRef({ w, now, sheet });
   stand.current = { w, now, sheet };
+  const lageRef = useRef(lage);
+  lageRef.current = lage;
 
   const nav = useMemo<Nav>(() => {
     const konto = () => !!app.store.getState().account;
@@ -85,12 +99,19 @@ function Innen() {
       offen.current = action;
       setSheet({ k: "anmelden" });
     };
-    const go = (tab: number) => {
-      if (tab === 2 && !konto()) return tun(() => go(2));
+    /** Ein Gast, der schon eine Weile schaut, meldet sich an einer solchen Stelle an; danach geht es von selbst weiter. */
+    const schwelle = (action: () => void) => {
+      if (konto() || !guestMustSignIn(sek.current, "wechsel")) return action();
+      offen.current = action;
+      setSheet({ k: "anmelden" });
+    };
+    const go = (tab: number, still?: boolean) => {
+      if (tab === ORT.ich && !konto()) return tun(() => go(ORT.ich));
+      if (!konto() && tab !== lageRef.current.tab && guestMustSignIn(sek.current, "wechsel")) return schwelle(() => go(tab));
       setSheet(null);
       // Unter «Treffen» wartet nach einem Treffen einmal die Frage «Wie war’s?».
       const { w: welt, now: jetzt } = stand.current;
-      const war = tab === 1 ? pendingAfter(welt, app.store.getState(), jetzt) : undefined;
+      const war = tab === ORT.treffen && !still ? pendingAfter(welt, app.store.getState(), jetzt) : undefined;
       setLage((l) => {
         if (l.tab === tab) {
           // Der Ort, an dem man schon ist, führt an seinen Anfang zurück.
@@ -98,9 +119,9 @@ function Innen() {
           return st.length <= 1 ? l : mitStapel(l, tab, () => [st[0], { ...st[st.length - 1], raus: "raus" }]);
         }
         const next = { ...l, tab };
-        if (war && !gefragt.current.has(war.id) && lebend(l.stacks[1]).length === 1) {
+        if (war && !gefragt.current.has(war.id) && lebend(l.stacks[ORT.treffen]).length === 1) {
           gefragt.current.add(war.id);
-          return mitStapel(next, 1, (st) => [...lebend(st), eintrag({ k: "danach", id: war.id })]);
+          return mitStapel(next, ORT.treffen, (st) => [...lebend(st), eintrag({ k: "danach", id: war.id })]);
         }
         return next;
       });
@@ -109,6 +130,7 @@ function Innen() {
       tab: 0,
       sheet: null,
       entwurf: null,
+      entwurfAls: "beitrag",
       go,
       tun,
       push: (view) => setLage((l) => mitStapel(l, l.tab, (st) => [...st, eintrag(view, "rein")])),
@@ -131,31 +153,39 @@ function Innen() {
         ),
       open: setSheet,
       close: () => setSheet(null),
-      zeigeReel: (reelId) => {
-        setSheet(null);
-        setLage((l) => mitStapel({ ...l, tab: 0 }, 0, (st) => [st[0]]));
-        setZiel((z) => ({ reelId, n: (z?.n ?? 0) + 1 }));
-      },
+      zeigeReel: (reelId) =>
+        schwelle(() => {
+          setSheet(null);
+          setLage((l) => mitStapel({ ...l, tab: ORT.entdecken }, ORT.entdecken, (st) => [st[0]]));
+          setZiel((z) => ({ reelId, n: (z?.n ?? 0) + 1 }));
+        }),
+      zeigeStory: (authorId) =>
+        schwelle(() => {
+          setSheet(null);
+          setLage((l) => mitStapel(l, l.tab, (st) => [...lebend(st).filter((e) => e.view.k !== "story"), eintrag({ k: "story", authorId }, "rein")]));
+        }),
       zeigeTreffen: (id, hin) => {
         setSheet(null);
         setLage((l) => {
-          const da = l.tab === 1;
+          const da = l.tab === ORT.treffen;
           const oben: Eintrag[] = hin ? [eintrag({ k: "treffen", id }), eintrag({ k: "hinkommen", id }, da ? "rein" : "")] : [eintrag({ k: "treffen", id }, da ? "rein" : "")];
-          return mitStapel({ ...l, tab: 1 }, 1, (st) => [st[0], ...oben]);
+          // Wer von einer Story kommt, findet sie beim Zurückgehen nicht mehr offen.
+          return mitStapel({ ...l, tab: ORT.treffen, stacks: l.stacks.map((st) => st.filter((e) => e.view.k !== "story")) }, ORT.treffen, (st) => [st[0], ...oben]);
         });
       },
       zeigeNotiz: (pageId, von) => {
         setSheet(null);
-        setLage((l) => mitStapel({ ...l, tab: 2 }, 2, (st) => [...lebend(st), eintrag({ k: "notiz", pageId, von }, von === "buch" || l.tab !== 2 ? "" : "rein")]));
+        setLage((l) => mitStapel({ ...l, tab: ORT.ich }, ORT.ich, (st) => [...lebend(st), eintrag({ k: "notiz", pageId, von }, von === "buch" || l.tab !== ORT.ich ? "" : "rein")]));
       },
-      bearbeite: (slides) => {
+      bearbeite: (slides, als) => {
         setEntwurf(slides);
+        setEntwurfAls(als ?? "beitrag");
         setSheet(null);
         setLage((l) => mitStapel(l, l.tab, (st) => [...st, eintrag({ k: "schnitt" }, "rein")]));
       },
     };
   }, [app]);
-  const wert = useMemo<Nav>(() => ({ ...nav, tab: lage.tab, sheet, entwurf }), [nav, lage.tab, sheet, entwurf]);
+  const wert = useMemo<Nav>(() => ({ ...nav, tab: lage.tab, sheet, entwurf, entwurfAls }), [nav, lage.tab, sheet, entwurf, entwurfAls]);
 
   // Wer hinausging, wird nach seiner Bewegung weggeräumt.
   useEffect(() => {
@@ -217,6 +247,8 @@ function Innen() {
         }),
       )}
       {MIT_LEISTE.has(top.view.k) && <Leiste dunkel={top.view.k === "reel"} />}
+      {/* Nach dem Erstellen des Kontos führt ein kurzer Rundgang durch die vier Orte. */}
+      {!!s.account && !s.tourDone && !sheet && <Rundgang />}
       {sheet?.k === "kommentare" && <Kommentare reelId={sheet.reelId} />}
       {sheet?.k === "suche" && <Suche />}
       {sheet?.k === "treffensuche" && <Treffensuche />}

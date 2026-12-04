@@ -16,7 +16,7 @@ declare module "virtual:zeichnung" {
     gewicht: { normal: number; stark: number };
     radius: { bild: number; blatt: number };
     rubrikY: number;
-    leiste: { y: number; feld: number; luecke: number; xs: number[]; oben: number };
+    leiste: { y: number; feld: number; luecke: number; xs: number[]; oben: number; vier: { luecke: number; xs: number[] } };
     spalte: { y0: number; schritt: number; x: number; ys: number[] };
     hauptY: number;
     hauptOhneY: number;
@@ -33,7 +33,7 @@ declare module "virtual:zeichnung" {
   export type O = Record<string, unknown>;
   export type Punkt = [number, number];
   export type ZeichenName =
-    | "spiel" | "berg" | "kreis" | "herz" | "blase" | "merken" | "lupe" | "plus" | "weiter" | "hoch" | "haken"
+    | "haus" | "spiel" | "berg" | "kreis" | "herz" | "blase" | "merken" | "lupe" | "plus" | "weiter" | "hoch" | "haken"
     | "hinaus" | "mikro" | "foto" | "wort" | "stift" | "zu" | "linie" | "ring";
   export type FormArt = "g" | "w" | "d" | "h" | Punkt[];
 

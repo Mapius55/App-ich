@@ -2,7 +2,8 @@
 // Dateien wie das Heft «Gestaltungsprinzipien» (siehe vite.config.ts): eine Quelle für beides.
 
 import { AB, GELAENDE, MASS, setBildUrl, type Art, type FormArt, type Punkt } from "virtual:zeichnung";
-import type { LineForm, Media } from "../domain/types";
+import type { LineForm, Media, User } from "../domain/types";
+import { initials } from "../domain/rules";
 
 export { AB, MASS };
 export { INK, INK2, INK3, RED, HAIR, WHITE, NIGHT, blob, dot, esc, f1, yAt, sample, rng, hash } from "virtual:zeichnung";
@@ -75,6 +76,19 @@ export function stillOf(m: Media | undefined): string {
   if (!m) return "";
   if (m.kind === "video") return m.posterBlob ? blobUrl(m.posterBlob) : m.poster ? `media/${m.poster}` : "";
   return srcOf(m);
+}
+
+// ---------- Menschen ----------
+
+/** Das runde Profilbild eines Menschen an seinem Ort. Leer, wenn er keines hat. */
+export function bildnis(u: User | undefined, x: number, y: number, r: number): string {
+  const src = stillOf(u?.avatar);
+  return src ? AB.bild(src, x - r, y - r, 2 * r, 2 * r, { r, amp: 0.4, ecke: 0.6, seed: `bn${r}` }) : "";
+}
+
+/** Ein Mensch als Punkt: sein Profilbild, sonst die Anfangsbuchstaben. */
+export function gesicht(u: User | undefined, x: number, y: number, o: { r?: number; fill?: string; ink?: string } = {}): string {
+  return bildnis(u, x, y, o.r ?? 10) || AB.mensch(x, y, u ? initials(u.name) : "?", o);
 }
 
 // ---------- Schrift messen ----------

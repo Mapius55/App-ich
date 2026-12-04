@@ -27,6 +27,10 @@ export interface User {
   followers: number;
   /** Das Bild oben im Profil */
   photo?: Media;
+  /** Benutzername, ohne das Zeichen @ */
+  username?: string;
+  /** Das runde Profilbild. Ohne Bild stehen die Anfangsbuchstaben da. */
+  avatar?: Media;
 }
 
 /** Die Form der Linie über dem Bild: Berg, Welle, Dach, Hügel oder echtes Gelände. */
@@ -121,11 +125,25 @@ export interface Page {
   shown: boolean;
 }
 
+/** Eine Story: ein Foto oder Video, das nach 24 Stunden verschwindet. */
+export interface Story {
+  id: Id;
+  authorId: Id;
+  media: Media;
+  /** Vorlagen auf dem Bild, wie beim Reel */
+  parts?: Part[];
+  /** Wann sie gezeigt wurde, ISO */
+  at: string;
+  /** Das Treffen, zu dem sie einlädt */
+  meetupId?: Id;
+}
+
 /** Die Welt, wie sie die App zeigt: Beispiel-Inhalte plus alles Eigene. */
 export interface World {
   users: Record<Id, User>;
   meetups: Record<Id, Meetup>;
   reels: Reel[];
+  stories: Story[];
   comments: Comment[];
   pages: Page[];
 }

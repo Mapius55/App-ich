@@ -1,7 +1,7 @@
 // Die Regeln der App als reine Funktionen. Jede steht so im Heft «Gestaltungsprinzipien»
 // oder im UX-Handbuch; die Nummer der Entscheidung steht dabei.
 
-import type { Id, Meetup, Part, Reel, User } from "./types";
+import type { Id, Meetup, Part, Reel, Story, User } from "./types";
 import { fmtDate, fmtDay } from "./time";
 
 // ---------- Namen ----------
@@ -43,6 +43,84 @@ export function guestMustSignIn(seconds: number, event: GuestEvent): boolean {
   if (event === "tun") return true;
   if (event === "wechsel") return seconds >= GUEST_MIN_SECONDS;
   return seconds >= GUEST_MAX_SECONDS;
+}
+
+// ---------- Konto: E-Mail-Adresse, Benutzername, Passwort ----------
+
+export const USERNAME_MIN = 3;
+export const USERNAME_MAX = 20;
+export const PASSWORD_MIN = 8;
+
+export const cleanEmail = (email: string): string => email.trim().toLowerCase();
+/** Der Benutzername ist klein geschrieben und steht ohne das Zeichen @. */
+export const cleanUsername = (name: string): string => name.trim().replace(/^@+/, "").toLowerCase();
+
+/** Jede Prüfung gibt einen Satz zurück, der sagt, was fehlt. Leer heisst: gut. */
+export function emailError(email: string): string {
+  const e = cleanEmail(email);
+  if (!e) return "Die E-Mail-Adresse fehlt.";
+  if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(e) || e.length > 120) return "Das ist keine E-Mail-Adresse. Sie braucht ein @ und dahinter einen Punkt.";
+  return "";
+}
+
+export function usernameError(name: string): string {
+  const n = cleanUsername(name);
+  if (n.length < USERNAME_MIN) return `Der Benutzername braucht mindestens ${USERNAME_MIN} Zeichen.`;
+  if (n.length > USERNAME_MAX) return `Der Benutzername hat höchstens ${USERNAME_MAX} Zeichen.`;
+  if (!/^[a-z0-9][a-z0-9._]*$/.test(n)) return "Im Benutzernamen gehen Buchstaben ohne Umlaut, Zahlen, Punkt und Unterstrich.";
+  return "";
+}
+
+export function passwordError(password: string): string {
+  if (password.length < PASSWORD_MIN) return `Das Passwort braucht mindestens ${PASSWORD_MIN} Zeichen.`;
+  if (password.length > 200) return "Das Passwort ist zu lang.";
+  return "";
+}
+
+export function nameError(name: string): string {
+  return name.trim().length < 2 ? "Dein Name fehlt." : "";
+}
+
+// ---------- Stories: 24 Stunden, dann sind sie weg ----------
+
+export const STORY_HOURS = 24;
+
+/** Die Uhr eines Bildschirms geht bis zu einer Minute nach. Eine Story von eben ist trotzdem schon da. */
+export const STORY_SLACK_MS = 5 * 60_000;
+
+export function isStoryLive(s: Story, now: Date): boolean {
+  const age = now.getTime() - new Date(s.at).getTime();
+  return age > -STORY_SLACK_MS && age < STORY_HOURS * 3_600_000;
+}
+
+export interface StoryRow {
+  authorId: Id;
+  /** die älteste zuerst, so wie man sie ansieht */
+  stories: Story[];
+  /** alle schon angesehen */
+  seen: boolean;
+}
+
+/** Eine Reihe je Mensch: zuerst die eigene, dann Ungesehenes, dann Gesehenes; darin die neueste Story zuerst. */
+export function storyRows(stories: Story[], meId: Id | null, seen: Id[], now: Date): StoryRow[] {
+  const by = new Map<Id, Story[]>();
+  for (const s of stories) {
+    if (!isStoryLive(s, now)) continue;
+    by.set(s.authorId, [...(by.get(s.authorId) ?? []), s]);
+  }
+  const at = (s: Story) => new Date(s.at).getTime();
+  const rows = [...by.entries()].map(([authorId, list]) => {
+    const sorted = [...list].sort((a, b) => at(a) - at(b));
+    return { authorId, stories: sorted, seen: sorted.every((s) => seen.includes(s.id)) };
+  });
+  const newest = (r: StoryRow) => at(r.stories[r.stories.length - 1]);
+  return rows.sort((a, b) => Number(b.authorId === meId) - Number(a.authorId === meId) || Number(a.seen) - Number(b.seen) || newest(b) - newest(a));
+}
+
+/** Die erste Story einer Reihe, die noch niemand angesehen hat; sonst die erste. */
+export function firstUnseen(row: StoryRow, seen: Id[]): number {
+  const i = row.stories.findIndex((s) => !seen.includes(s.id));
+  return i < 0 ? 0 : i;
 }
 
 // ---------- Treffen ----------

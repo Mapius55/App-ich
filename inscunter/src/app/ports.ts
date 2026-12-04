@@ -6,8 +6,22 @@ export interface Persistence {
   readonly durable: boolean;
   load<T>(key: string): Promise<T | undefined>;
   save<T>(key: string, value: T): Promise<void>;
+  remove(key: string): Promise<void>;
   putBlob(id: string, blob: Blob): Promise<void>;
   getBlob(id: string): Promise<Blob | undefined>;
   deleteBlob(id: string): Promise<void>;
   clear(): Promise<void>;
+}
+
+/** Was von einem Passwort gespeichert wird: nie das Passwort selbst. */
+export interface PasswordRecord {
+  algo: string;
+  salt: string;
+  hash: string;
+  rounds: number;
+}
+
+export interface PasswordHasher {
+  make(password: string): Promise<PasswordRecord>;
+  check(password: string, record: PasswordRecord): Promise<boolean>;
 }

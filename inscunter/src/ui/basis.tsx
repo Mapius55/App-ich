@@ -167,7 +167,12 @@ export function useTastatur(): number {
 
 // ---------- Wege durch die App ----------
 
+/** Die vier Orte der Leiste, in ihrer Reihenfolge. */
+export const ORT = { start: 0, entdecken: 1, treffen: 2, ich: 3 } as const;
+
 export type View =
+  | { k: "start" }
+  | { k: "story"; authorId: Id }
   | { k: "reel" }
   | { k: "profil"; userId: Id }
   | { k: "woche" }
@@ -188,10 +193,13 @@ export type Sheet =
   | { k: "nachweise" };
 
 
+/** Was aus den gewählten Bildern wird: ein Beitrag, der bleibt, oder eine Story für 24 Stunden. */
+export type ZeigeArt = "beitrag" | "story";
+
 export interface Nav {
   tab: number;
-  /** Zu einem der drei Orte. Der Ort, an dem man schon ist, führt an seinen Anfang zurück. */
-  go(tab: number): void;
+  /** Zu einem der vier Orte. Der Ort, an dem man schon ist, führt an seinen Anfang zurück. `still`: ohne die Frage «Wie war’s?». */
+  go(tab: number, still?: boolean): void;
   push(view: View): void;
   /** Zurück. `sofort` ohne Bewegung: wenn der Bildschirm seinen Abgang selbst gezeigt hat. */
   pop(sofort?: boolean): void;
@@ -203,13 +211,16 @@ export interface Nav {
   tun(action: () => void): void;
   /** Ein Reel im Ort «Entdecken» zeigen. */
   zeigeReel(reelId: Id): void;
+  /** Die Stories eines Menschen ansehen, über dem Ort, an dem man ist. */
+  zeigeStory(authorId: Id): void;
   /** Ein Treffen gehört zum Ort «Treffen»: dorthin wechseln und es zeigen. `hin` öffnet gleich den Weg dorthin. */
   zeigeTreffen(id: Id, hin?: boolean): void;
   /** Ein Blatt des Notizbuchs aufschlagen. `von` sagt, ob das Buch dabei aufgeht. */
   zeigeNotiz(pageId: Id, von?: "buch"): void;
-  /** Fotos und Videos für ein Reel: Damit beginnt das Bearbeiten. */
-  bearbeite(slides: Media[]): void;
+  /** Fotos und Videos zum Zeigen: Damit beginnt das Bearbeiten. `als` wählt vor, was daraus wird. */
+  bearbeite(slides: Media[], als?: ZeigeArt): void;
   entwurf: Media[] | null;
+  entwurfAls: ZeigeArt;
 }
 
 export const NavCtx = createContext<Nav | null>(null);
@@ -374,6 +385,12 @@ export function Feld(p: {
   onFertig?: () => void;
   onLos?: () => void;
   zahl?: boolean;
+  /** «password» verbirgt, was geschrieben wird. */
+  typ?: string;
+  /** Was der Browser hier vorschlagen darf: «email», «username», «new-password» … */
+  auto?: string;
+  /** Welche Tastatur das Telefon zeigt: «email» … */
+  tastatur?: "email" | "text";
   fokus?: boolean;
   feldRef?: (el: HTMLInputElement | null) => void;
   stil?: CSSProperties;
@@ -390,6 +407,7 @@ export function Feld(p: {
         el.current = x;
         p.feldRef?.(x);
       }}
+      type={p.typ ?? "text"}
       className={p.art ? `feld ${p.art}` : "feld"}
       style={{ left: p.x, top: p.y, width: p.w, height: p.h ?? 48, ...p.stil }}
       value={p.wert}
@@ -404,9 +422,10 @@ export function Feld(p: {
       placeholder={p.leer}
       aria-label={p.label}
       maxLength={p.max}
-      inputMode={p.zahl ? "numeric" : undefined}
+      inputMode={p.zahl ? "numeric" : p.tastatur}
       enterKeyHint="done"
-      autoComplete="off"
+      autoComplete={p.auto ?? "off"}
+      autoCapitalize={p.auto || p.tastatur ? "none" : undefined}
       autoCorrect="off"
       spellCheck={false}
     />
@@ -415,17 +434,21 @@ export function Feld(p: {
 
 // ---------- Leiste unten ----------
 
-const ORTE: { zeichen: "spiel" | "berg" | "kreis"; name: string }[] = [
+/** Die Masse der Leiste mit vier Orten. */
+export const LEISTE = { ...M.leiste, ...M.leiste.vier };
+
+export const ORTE: { zeichen: "haus" | "spiel" | "berg" | "kreis"; name: string }[] = [
+  { zeichen: "haus", name: "Start" },
   { zeichen: "spiel", name: "Entdecken" },
   { zeichen: "berg", name: "Treffen" },
   { zeichen: "kreis", name: "Ich" },
 ];
 
-/** Drei Zeichen, vier gleiche Lücken. Wo du bist, ist der Strich dicker. Kein Punkt, kein Wort. */
+/** Vier Zeichen, fünf gleiche Lücken. Wo du bist, ist der Strich dicker. Kein Punkt, kein Wort. */
 export function Leiste({ dunkel }: { dunkel: boolean }) {
   const { H, dy, rahmen } = useBuehne();
   const nav = useNav();
-  const L = M.leiste;
+  const L = LEISTE;
   const html = useSzene(() => {
     const on = dunkel ? WHITE : INK, off = dunkel ? "#C9CED3" : AB.GRAU;
     const grund = dunkel ? "" : `<rect x="0" y="${L.oben + dy}" width="${M.B}" height="${H - L.oben - dy}" fill="#fff"/>` + AB.haar(0, L.oben + dy, M.B);
