@@ -3,10 +3,12 @@
 // Alle Zeiten werden beim Start relativ zu «jetzt» berechnet, damit immer etwas ansteht.
 // Die Fotos und Videos sind von Wikimedia Commons (siehe media-credits.json).
 // Sie zeigen nicht die erfundenen Menschen und oft nicht den genannten Ort.
+// Mit Server ist die Welt die gemeinsame Beispiel-Welt (supabase/beispielwelt.json): Ihre Fotos stehen in beispiel-credits.json.
 
 import type { Comment, Id, LineForm, Media, Meetup, Page, Reel, Story, Track, User, World } from "../domain/types";
 import { ME } from "../domain/types";
 import { HOUR, MIN, addDays, atTime } from "../domain/time";
+import rawBeispiel from "./beispiel-credits.json";
 import rawCredits from "./media-credits.json";
 
 export interface Credit {
@@ -24,8 +26,14 @@ export interface Credit {
   seen: string;
 }
 
-export const CREDITS: Credit[] = rawCredits as unknown as Credit[];
-const CREDIT_BY_ID = new Map(CREDITS.map((c) => [c.id, c]));
+const EIGENE = rawCredits as unknown as Credit[];
+/** Mit Server zeigt die App die gemeinsame Beispiel-Welt, ohne ihn die Welt aus dieser Datei. */
+export const MIT_SERVER = !!import.meta.env.VITE_SUPABASE_URL;
+/** Diese zwei Bilder stehen auch mit Server ein, wenn sonst keines da ist. */
+const IMMER = new Set(["r02", "r09"]);
+/** Was unter «Bildnachweise» steht: die Bilder der Welt, die die App gerade zeigt. */
+export const CREDITS: Credit[] = MIT_SERVER ? [...(rawBeispiel as unknown as Credit[]), ...EIGENE.filter((c) => IMMER.has(c.id))] : EIGENE;
+const CREDIT_BY_ID = new Map(EIGENE.map((c) => [c.id, c]));
 
 /** Foto oder Video aus den mitgelieferten Dateien. */
 export function media(id: string): Media {

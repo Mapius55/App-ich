@@ -46,6 +46,7 @@ body {
 .rolle { position: absolute; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .rolle::-webkit-scrollbar { display: none; }
 .rolle > .inhalt { position: relative; width: 390px; }
+.nachweis-bild { position: absolute; width: 48px; height: 48px; object-fit: cover; border-radius: 8px; background: #E9EEF2; }
 
 /* Leiste */
 .leiste { position: absolute; inset: 0; pointer-events: none; z-index: 20; }

@@ -43,6 +43,13 @@ for (const name of [...wanted].sort()) {
   files[`media/${name}`] = `media/${name}`;
   bytes += statSync(from).size;
 }
+// Die Lieder gehören zur App.
+mkdirSync(join(out, "lied"), { recursive: true });
+for (const name of readdirSync(join(dist, "lied")).filter((f) => f.endsWith(".mp3")).sort()) {
+  copyFileSync(join(dist, "lied", name), join(out, "lied", name));
+  files[`lied/${name}`] = `lied/${name}`;
+  bytes += statSync(join(dist, "lied", name)).size;
+}
 copyFileSync(join(dist, "app.js"), join(out, "app.js"));
 bytes += statSync(join(dist, "app.js")).size;
 

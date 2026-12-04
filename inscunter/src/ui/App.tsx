@@ -7,7 +7,7 @@ import { guestMustSignIn } from "../domain/rules";
 import { pendingAfter } from "../app/world";
 import { BuehneRahmen, Leiste, NavCtx, ORT, Szene, useApp, useAppState, useNotice, useNow, useSzene, useWorld, type Nav, type Sheet, type View, type ZeigeArt } from "./basis";
 import { AB, BR, INK, M, R, WHITE, umbruch } from "./z";
-import { Anmelden, IchBlatt, Kommentare, Nachweise, Suche, Treffensuche } from "./screens/Blaetter";
+import { Anmelden, IchBlatt, Kommentare, Nachweise, Suche, Treffensuche, Neues } from "./screens/Blaetter";
 import { Einladen } from "./screens/Einladen";
 import { Ich } from "./screens/Ich";
 import { Notiz } from "./screens/Notiz";
@@ -278,6 +278,7 @@ function Innen() {
       {sheet?.k === "treffensuche" && <Treffensuche />}
       {sheet?.k === "ich" && <IchBlatt />}
       {sheet?.k === "nachweise" && <Nachweise />}
+      {sheet?.k === "neu" && <Neues />}
       {sheet?.k === "anmelden" && <Anmelden onFertig={nachAnmeldung} />}
       <Meldung />
     </NavCtx.Provider>

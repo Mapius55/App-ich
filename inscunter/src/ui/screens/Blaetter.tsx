@@ -1,20 +1,21 @@
 // Die Blätter von unten: Kommentare (AB_kommentare), Leute suchen (AB_suche), das Konto (AB_gast).
 // Dazu drei Blätter, die in den Heften nicht gezeichnet sind und aus denselben Bausteinen bestehen:
-// Treffen suchen, «Bearbeiten» unter «Ich» und die Bildnachweise.
+// Treffen suchen, «Bearbeiten» unter «Ich», die Bildnachweise und, für wen aufräumen darf, «Neu von Leuten».
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { Id, Media, User } from "../../domain/types";
 import { ME } from "../../domain/types";
 import { USERNAME_MAX, emailError, lastShared, lastSharedLine, nameError, nextLine, nextMeetupOf, passwordError, searchPeople, shortName, usernameError } from "../../domain/rules";
 import { fmtAgo, fmtDay, fmtWhen } from "../../domain/time";
-import { ABOUT_MAX, NAME_MAX, addComment, chooseUsername, deleteAccount, login, loginWith, providers, register, setAbout, setAvatar, setName, setPhoto, setTourDone, signOut } from "../../app/actions";
+import { ABOUT_MAX, NAME_MAX, addComment, chooseUsername, deleteAccount, login, loginWith, providers, register, removeAsAdmin, setAbout, setAvatar, setName, setPhoto, setTourDone, signOut } from "../../app/actions";
 import type { Provider } from "../../app/ports";
 import { commentsOf, upcomingMeetups } from "../../app/world";
-import { CREDITS } from "../../data/seed";
+import { CREDITS, MIT_SERVER } from "../../data/seed";
 import { prepareImage } from "../../infra/media";
 import { Blatt, Feld, ORT, Szene, Tipp, Verweis, useApp, useAppState, useBlobs, useNav, useNow, useSzene, useWorld } from "../basis";
+import { HEIM_SATZ, heim, useHeim } from "../heim";
 import { aufnehmen, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch } from "../z";
 
 const SOFT = AB.SOFT;
 
@@ -567,7 +568,17 @@ export function IchBlatt() {
   const zeigen = useAuswahl((slides) => schliesse.current(() => nav.bearbeite(slides)));
   const profilbild = useAuswahl((slides) => void setAvatar(app, slides[0] ?? null), true);
   const foto = useRef<HTMLInputElement>(null);
-  const ys = [300, 364, 428, 492, 556, 620];
+  const heimWeg = useHeim();
+  // Im Browser kommt eine Zeile dazu: wie inscunter auf den Home-Bildschirm kommt. Dann rücken die Zeilen zusammen.
+  const mitApp = heimWeg !== "app";
+  // Wer aufräumen darf, hat eine Zeile mehr: was Leute zuletzt gezeigt haben.
+  const admin = app.sync.admin;
+  const zahl = 6 + (mitApp ? 1 : 0) + (admin ? 1 : 0);
+  const ZH = zahl > 6 ? 56 : 64;
+  const TOP = zahl > 7 ? 96 : 152;
+  const ys = Array.from({ length: zahl }, (_, i) => (zahl > 6 ? 296 : 300) + i * ZH);
+  let frei = 4;
+  const yNeu = admin ? ys[frei++] : 0, yApp = mitApp ? ys[frei++] : 0, yAb = ys[frei++], yWeg = ys[frei];
   const konto = s.account;
 
   useEffect(() => {
@@ -578,7 +589,7 @@ export function IchBlatt() {
 
   const html = useSzene(() => {
     const zeile = (y: number, a: string, b: string, pfeil = true, strich = true) =>
-      AB.t(R, y - 4, a, "titel") + AB.t(R, y + 15, kuerzen(b, "klein", BR - 24), "klein", { fill: INK3 }) + (pfeil ? AB.ikon("weiter", RE - 6, y, 12, { w: 1.8 }) : "") + (strich ? AB.haar(R, y + 32, RE) : "");
+      AB.t(R, y - 4, a, "titel") + AB.t(R, y + 15, kuerzen(b, "klein", BR - 24), "klein", { fill: INK3 }) + (pfeil ? AB.ikon("weiter", RE - 6, y, 12, { w: 1.8 }) : "") + (strich ? AB.haar(R, y + ZH / 2, RE) : "");
     const ich = w.users[ME];
     return (
       AB.t(M.B / 2, 54, "Bearbeiten", "titel", { anchor: "middle" }) +
@@ -591,10 +602,12 @@ export function IchBlatt() {
       zeile(ys[1], "Bild oben ändern", "Das Foto über deiner Bergkette.") +
       zeile(ys[2], "Rundgang ansehen", "Noch einmal kurz durch die vier Orte.") +
       zeile(ys[3], "Bildnachweise", "Woher die Fotos der Beispielwelt sind.") +
-      zeile(ys[4], sicher === "ab" ? "Wirklich abmelden?" : "Abmelden", sicher === "ab" ? "Tippe noch einmal." : app.remote ? "Dein Konto bleibt. Du kannst dich wieder anmelden." : "Dein Konto bleibt auf diesem Gerät.", false) +
-      zeile(ys[5], sicher === "weg" ? "Wirklich löschen?" : "Konto löschen", sicher === "weg" ? "Tippe noch einmal. Das lässt sich nicht zurückholen." : app.remote ? "Samt allem, was du gezeigt hast." : "Samt allem Eigenen auf diesem Gerät.", false, false)
+      (admin ? zeile(yNeu, "Neu von Leuten", "Was zuletzt gezeigt wurde. Du darfst aufräumen.") : "") +
+      (heimWeg !== "app" ? zeile(yApp, "Als App behalten", HEIM_SATZ[heimWeg], heimWeg === "knopf") : "") +
+      zeile(yAb, sicher === "ab" ? "Wirklich abmelden?" : "Abmelden", sicher === "ab" ? "Tippe noch einmal." : app.remote ? "Dein Konto bleibt. Du kannst dich wieder anmelden." : "Dein Konto bleibt auf diesem Gerät.", false) +
+      zeile(yWeg, sicher === "weg" ? "Wirklich löschen?" : "Konto löschen", sicher === "weg" ? "Tippe noch einmal. Das lässt sich nicht zurückholen." : app.remote ? "Samt allem, was du gezeigt hast." : "Samt allem Eigenen auf diesem Gerät.", false, false)
     );
-  }, [stand, sicher, zeigen.stand, profilbild.stand, konto, w.users, blobs, app.remote]);
+  }, [stand, sicher, zeigen.stand, profilbild.stand, konto, w.users, blobs, app.remote, heimWeg, admin]);
 
   const fotoGewaehlt = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -610,7 +623,7 @@ export function IchBlatt() {
   };
 
   return (
-    <Blatt top={152} onClose={nav.close} label="Bearbeiten" mitTastatur>
+    <Blatt top={TOP} onClose={nav.close} label="Bearbeiten" mitTastatur>
       {(zu) => {
         schliesse.current = zu;
         const zweimal = (art: "ab" | "weg", tun: () => Promise<unknown>) => () => {
@@ -623,19 +636,21 @@ export function IchBlatt() {
         const fx = R + WORT_B, fw = BR - WORT_B - 16;
         return (
           <>
-            <Szene html={html} h={692} />
+            <Szene html={html} h={844 - TOP} />
             {zeigen.feld}
             {profilbild.feld}
             <input ref={foto} className="datei" type="file" accept="image/*" onChange={(e) => void fotoGewaehlt(e)} tabIndex={-1} aria-hidden="true" />
             <Tipp x={R} y={78} w={BR} h={64} label={w.users[ME]?.avatar ? "Profilbild ändern" : "Profilbild wählen"} onTap={profilbild.oeffne} />
             <Feld x={fx} y={154} w={fw} wert={name} onWert={setNameWert} label="Dein Name" leer="Vorname Name" max={NAME_MAX} onLos={() => setName(app, name)} onFertig={() => setName(app, name)} />
             <Feld x={fx} y={154 + 56} w={fw} wert={satz} onWert={setSatz} label="Ein Satz über dich" leer="fährt Velo, kocht gern" max={ABOUT_MAX} onLos={() => setAbout(app, satz)} onFertig={() => setAbout(app, satz)} />
-            <Tipp x={R} y={ys[0] - 32} w={BR} h={64} label="Zeigen: Fotos oder Videos wählen, als Beitrag oder Story" onTap={zeigen.oeffne} />
-            <Tipp x={R} y={ys[1] - 32} w={BR} h={64} label="Bild oben ändern" onTap={() => foto.current?.click()} />
-            <Tipp x={R} y={ys[2] - 32} w={BR} h={64} label="Rundgang ansehen" onTap={() => zu(() => setTourDone(app, false))} />
-            <Tipp x={R} y={ys[3] - 32} w={BR} h={64} label="Bildnachweise" onTap={() => zu(() => nav.open({ k: "nachweise" }))} />
-            <Tipp x={R} y={ys[4] - 32} w={BR} h={64} label={sicher === "ab" ? "Wirklich abmelden" : "Abmelden"} onTap={zweimal("ab", () => signOut(app))} />
-            <Tipp x={R} y={ys[5] - 32} w={BR} h={64} label={sicher === "weg" ? "Wirklich löschen: Das lässt sich nicht zurückholen" : "Konto löschen"} onTap={zweimal("weg", () => deleteAccount(app))} />
+            <Tipp x={R} y={ys[0] - ZH / 2} w={BR} h={ZH} label="Zeigen: Fotos oder Videos wählen, als Beitrag oder Story" onTap={zeigen.oeffne} />
+            <Tipp x={R} y={ys[1] - ZH / 2} w={BR} h={ZH} label="Bild oben ändern" onTap={() => foto.current?.click()} />
+            <Tipp x={R} y={ys[2] - ZH / 2} w={BR} h={ZH} label="Rundgang ansehen" onTap={() => zu(() => setTourDone(app, false))} />
+            <Tipp x={R} y={ys[3] - ZH / 2} w={BR} h={ZH} label="Bildnachweise" onTap={() => zu(() => nav.open({ k: "nachweise" }))} />
+            {admin && <Tipp x={R} y={yNeu - ZH / 2} w={BR} h={ZH} label="Neu von Leuten: was zuletzt gezeigt wurde" onTap={() => zu(() => nav.open({ k: "neu" }))} />}
+            {heimWeg === "knopf" && <Tipp x={R} y={yApp - ZH / 2} w={BR} h={ZH} label="Als App behalten: inscunter zu deinen Apps legen" onTap={() => void heim.ablegen()} />}
+            <Tipp x={R} y={yAb - ZH / 2} w={BR} h={ZH} label={sicher === "ab" ? "Wirklich abmelden" : "Abmelden"} onTap={zweimal("ab", () => signOut(app))} />
+            <Tipp x={R} y={yWeg - ZH / 2} w={BR} h={ZH} label={sicher === "weg" ? "Wirklich löschen: Das lässt sich nicht zurückholen" : "Konto löschen"} onTap={zweimal("weg", () => deleteAccount(app))} />
           </>
         );
       }}
@@ -651,12 +666,11 @@ export function Nachweise() {
   const h = KOPF + CREDITS.length * ZH + 8;
   const zeilen = useSzene(
     () =>
-      AB.t(R, 14, "Fotos und Videos der Beispielwelt: Wikimedia Commons.", "klein", { fill: INK2 }) +
+      AB.t(R, 14, MIT_SERVER ? "Fotos der Beispielwelt: Unsplash und Wikimedia Commons." : "Fotos und Videos der Beispielwelt: Wikimedia Commons.", "klein", { fill: INK2 }) +
       AB.t(R, 32, "Sie zeigen nicht die erfundenen Menschen.", "klein", { fill: INK2 }) +
       CREDITS.map((c, i) => {
         const y = KOPF + i * ZH + ZH / 2;
         return (
-          AB.bild(`media/${c.poster ?? c.file}`, R, y - 24, 48, 48) +
           AB.t(R + 60, y - 12, kuerzen(c.title.replace(/\.(jpe?g|png|webm|ogv|mp4)$/i, ""), "klein", BR - 60 - 18, true), "klein", { stark: true }) +
           AB.t(R + 60, y + 6, kuerzen(`${c.author} · ${c.license}`, "klein", BR - 60 - 18), "klein", { fill: INK3 }) +
           AB.t(R + 60, y + 24, kuerzen(c.changes, "klein", BR - 60 - 18), "klein", { fill: INK3 }) +
@@ -675,8 +689,119 @@ export function Nachweise() {
           <div className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>
             <div className="inhalt" style={{ height: h }}>
               <Szene html={zeilen} h={h} />
+              {/* Die kleinen Bilder laden erst, wenn ihre Zeile in Sicht kommt: Es sind viele. */}
+              {CREDITS.map((c, i) => (
+                <img key={c.id} className="nachweis-bild" style={{ left: R, top: KOPF + i * ZH + ZH / 2 - 24 }} src={`media/${c.poster ?? c.file}`} width={48} height={48} loading="lazy" decoding="async" alt="" />
+              ))}
               {CREDITS.map((c, i) => (
                 <Verweis key={c.id} x={R} y={KOPF + i * ZH} w={BR} h={ZH} href={c.source} label={`${c.title}, ${c.author}, ${c.license}. Quelle öffnen`} />
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </Blatt>
+  );
+}
+
+// ====================== Neu von Leuten ======================
+
+interface Neu {
+  key: string;
+  table: "reels" | "stories" | "comments" | "meetups";
+  id: Id;
+  wer: Id;
+  art: string;
+  text: string;
+  at: string;
+  bild?: Media;
+  auf: () => void;
+}
+
+/**
+ * Für wen aufräumen darf: was echte Leute zuletzt gezeigt haben, das Neueste zuoberst.
+ * Ein Tipp öffnet es, «Entfernen» nimmt es nach einem zweiten Tipp für alle weg.
+ */
+export function Neues() {
+  const app = useApp();
+  const w = useWorld();
+  const nav = useNav();
+  const now = useNow();
+  useBlobs();
+  const [sicher, setSicher] = useState("");
+  const [weg, setWeg] = useState<string[]>([]);
+  const TOP = 120, LISTE = 74, LISTE_H = 844 - TOP - LISTE - 40, ZH = 84, KOPF = 56, MAX = 60;
+
+  useEffect(() => {
+    if (!sicher) return;
+    const t = setTimeout(() => setSicher(""), 4000);
+    return () => clearTimeout(t);
+  }, [sicher]);
+
+  const liste = useMemo<Neu[]>(() => {
+    const echt = (id: Id) => id !== ME && !!w.users[id] && !w.users[id].sample;
+    const reelBild = new Map(w.reels.map((r) => [r.id, r.slides[0]]));
+    const alle: Neu[] = [
+      ...w.reels.filter((r) => echt(r.authorId)).map((r): Neu => ({ key: `r${r.id}`, table: "reels", id: r.id, wer: r.authorId, art: r.slides.length > 1 ? `Beitrag, ${r.slides.length} Bilder` : "Beitrag", text: r.caption || (r.song ? `Lied: ${r.song.title}` : "Ohne Satz"), at: r.takenAt, bild: r.slides[0], auf: () => nav.zeigeReel(r.id) })),
+      ...w.stories.filter((x) => echt(x.authorId)).map((x): Neu => ({ key: `s${x.id}`, table: "stories", id: x.id, wer: x.authorId, art: "Story", text: x.song ? `Lied: ${x.song.title}` : "24 Stunden zu sehen", at: x.at, bild: x.media, auf: () => nav.zeigeStory(x.authorId) })),
+      ...w.comments.filter((c) => echt(c.fromId)).map((c): Neu => ({ key: `c${c.id}`, table: "comments", id: c.id, wer: c.fromId, art: "Kommentar", text: c.text, at: c.at, bild: reelBild.get(c.reelId), auf: () => nav.zeigeReel(c.reelId) })),
+      ...Object.values(w.meetups).filter((m) => !m.sample && echt(m.hostId)).map((m): Neu => ({ key: `m${m.id}`, table: "meetups", id: m.id, wer: m.hostId, art: "Treffen", text: `${m.title} · ${fmtDay(new Date(m.start))}`, at: m.start, bild: m.cover, auf: () => nav.zeigeTreffen(m.id) })),
+    ];
+    // Ein Treffen steht mit seinem Beginn in der Liste: Liegt er vorn, gilt «jetzt».
+    const zeit = (n: Neu) => Math.min(new Date(n.at).getTime(), now.getTime());
+    return alle.filter((n) => !weg.includes(n.key)).sort((a, b) => zeit(b) - zeit(a)).slice(0, MAX);
+  }, [w, now, weg, nav]);
+
+  const h = KOPF + Math.max(1, liste.length) * ZH + 8;
+  const zeilen = useSzene(
+    () =>
+      AB.t(R, 14, "Was Leute zuletzt gezeigt haben, ohne die Beispiele.", "klein", { fill: INK2 }) +
+      AB.t(R, 32, "Nur wer aufräumen darf, sieht diese Liste.", "klein", { fill: INK2 }) +
+      (liste.length === 0
+        ? AB.t(R, KOPF + 40, "Noch nichts.", "titel") + AB.t(R, KOPF + 62, "Sobald jemand etwas zeigt, steht es hier.", "klein", { fill: INK3 })
+        : liste
+            .map((n, i) => {
+              const y = KOPF + i * ZH + ZH / 2, u = w.users[n.wer], ab = sicher === n.key;
+              const wann = new Date(n.at) > now ? "steht an" : fmtAgo(new Date(n.at), now) === "jetzt" ? "jetzt" : `vor ${fmtAgo(new Date(n.at), now)}`;
+              return (
+                (n.bild ? "" : dot(R + 24, y, 24, SOFT, "neu" + n.key)) +
+                AB.t(R + 60, y - 12, kuerzen(`${shortName(u?.name ?? "")} · ${n.art}`, "klein", BR - 60 - 88, true), "klein", { stark: true }) +
+                AB.t(R + 60, y + 6, kuerzen(n.text, "klein", BR - 60 - 88), "klein", { fill: INK2 }) +
+                AB.t(R + 60, y + 24, kuerzen(`@${u?.username ?? ""} · ${wann}`, "klein", BR - 60 - 88), "klein", { fill: INK3 }) +
+                AB.t(RE, y + 6, ab ? "Wirklich?" : "Entfernen", "klein", { stark: true, anchor: "end", fill: ab ? RED : INK }) +
+                (i < liste.length - 1 ? AB.haar(R + 60, y + ZH / 2, RE) : "")
+              );
+            })
+            .join("")),
+    [liste, sicher, w.users, now],
+  );
+  const fest = useSzene(() => AB.t(M.B / 2, 54, "Neu von Leuten", "titel", { anchor: "middle" }), []);
+  return (
+    <Blatt top={TOP} onClose={nav.close} label="Neu von Leuten">
+      {(zu) => (
+        <>
+          <Szene html={fest} h={80} />
+          <div className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>
+            <div className="inhalt" style={{ height: h }}>
+              <Szene html={zeilen} h={h} />
+              {liste.map((n, i) => n.bild && <img key={n.key} className="nachweis-bild" style={{ left: R, top: KOPF + i * ZH + ZH / 2 - 24 }} src={stillOf(n.bild)} width={48} height={48} loading="lazy" decoding="async" alt="" />)}
+              {liste.map((n, i) => (
+                <Tipp key={n.key} x={R} y={KOPF + i * ZH} w={BR - 92} h={ZH} label={`${shortName(w.users[n.wer]?.name ?? "")}, ${n.art}: ${n.text}. Ansehen`} onTap={() => zu(n.auf)} />
+              ))}
+              {liste.map((n, i) => (
+                <Tipp
+                  key={`x${n.key}`}
+                  x={RE - 84}
+                  y={KOPF + i * ZH + ZH / 2 - 28}
+                  w={92}
+                  label={sicher === n.key ? `Wirklich entfernen: ${n.art} von ${shortName(w.users[n.wer]?.name ?? "")}, für alle` : `${n.art} von ${shortName(w.users[n.wer]?.name ?? "")} entfernen`}
+                  onTap={() => {
+                    if (sicher !== n.key) return setSicher(n.key);
+                    setSicher("");
+                    setWeg((a) => [...a, n.key]);
+                    removeAsAdmin(app, n.table, n.id);
+                  }}
+                />
               ))}
             </div>
           </div>

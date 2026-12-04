@@ -204,7 +204,8 @@ export type Sheet =
   | { k: "treffensuche" }
   | { k: "anmelden" }
   | { k: "ich" }
-  | { k: "nachweise" };
+  | { k: "nachweise" }
+  | { k: "neu" };
 
 
 /** Was aus den gewählten Bildern wird: ein Beitrag, der bleibt, oder eine Story für 24 Stunden. */

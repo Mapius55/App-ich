@@ -70,6 +70,12 @@ async function ohneServer(persistence: Awaited<ReturnType<typeof openPersistence
   return createContext({ store, persistence, hasher: createHasher(), clock, seed: buildSeed(new Date()), accounts: sitzung.accounts });
 }
 
+/** Als eigenständige Seite bleibt die Hülle der App auf dem Gerät: Sie startet dann auch ohne Netz. In einem Artifact gibt es das nicht. */
+function huelleBehalten(): void {
+  if (!import.meta.env.PROD || !("serviceWorker" in navigator) || !document.querySelector('link[rel="manifest"]')) return;
+  void navigator.serviceWorker.register("sw.js").catch(() => undefined);
+}
+
 async function boot() {
   const root = document.getElementById("root");
   if (!root) return;
@@ -88,6 +94,7 @@ async function boot() {
       </AppProvider>
     </StrictMode>,
   );
+  huelleBehalten();
 }
 
 void boot();

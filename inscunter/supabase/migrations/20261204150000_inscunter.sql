@@ -88,7 +88,7 @@ create table public.meetups (
   -- Ein Beispiel-Treffen mit diesem Zeichen steht jede Woche wieder an.
   weekly boolean not null default false,
   created_at timestamptz not null default now(),
-  constraint meetups_id_form check (id ~ '^[A-Za-z0-9_-]{3,60}$'),
+  constraint meetups_id_form check (id ~ '^[A-Za-z0-9_~-]{3,60}$'),
   constraint meetups_title_len check (char_length(title) between 1 and 60),
   constraint meetups_text_len check (char_length(short) <= 40 and char_length(runde) <= 60 and char_length(place) <= 80 and char_length(region) <= 40 and char_length(facts) <= 120 and (after is null or char_length(after) <= 60)),
   constraint meetups_duration check (duration_min between 30 and 1440),
@@ -139,7 +139,7 @@ create table public.stories (
   meetup_id text,
   song jsonb,
   sample boolean not null default false,
-  constraint stories_id_form check (id ~ '^[A-Za-z0-9_-]{3,60}$'),
+  constraint stories_id_form check (id ~ '^[A-Za-z0-9_~-]{3,60}$'),
   constraint stories_media_ok check (jsonb_typeof(media) = 'object' and public.medium_ok(media)),
   constraint stories_parts_size check (parts is null or (jsonb_typeof(parts) = 'array' and octet_length(parts::text) <= 8000)),
   constraint stories_song_ok check (public.lied_ok(song))
@@ -176,7 +176,7 @@ create table public.saves (
   created_at timestamptz not null default now(),
   primary key (user_id, kind, target),
   constraint saves_kind check (kind in ('reel', 'treffen')),
-  constraint saves_target_form check (target ~ '^[A-Za-z0-9_-]{3,60}$')
+  constraint saves_target_form check (target ~ '^[A-Za-z0-9_~-]{3,60}$')
 );
 
 create table public.follows (
@@ -481,7 +481,12 @@ declare
   ich uuid := auth.uid();
   antwort jsonb;
 begin
-  perform public.beispiel_pflegen();
+  -- Die Pflege der Beispiel-Welt darf das Lesen nie aufhalten.
+  begin
+    perform public.beispiel_pflegen();
+  exception when others then
+    raise warning 'beispiel_pflegen: %', sqlerrm;
+  end;
   select jsonb_build_object(
     'now', now(),
     'me', ich,

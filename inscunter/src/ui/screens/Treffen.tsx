@@ -156,13 +156,13 @@ export function Treffen({ id }: { id: Id }) {
     const haupt = !kommt
       ? AB.t(R, y + 6, "Das Treffen ist vorbei.", "titel", { fill: INK3 })
       : dabei
-        ? AB.knopf(y, "Hinkommen", "Du bist dabei.")
+        ? AB.knopf(y, "Hinkommen", m.sample ? "Du bist dabei. Beispiel: findet nicht statt." : "Du bist dabei.")
         : voll
           ? AB.ring(R + 16, y, 14.8, { c: AB.GRAU }) + AB.t(R + 48, y - 3, "Voll", "titel", { fill: INK3 }) + AB.t(R + 48, y + 15, "Kein Platz mehr frei.", "klein", { fill: INK3 })
-          : dot(R + 16, y, 16, RED, "ab" + m.title) + AB.t(R + 48, y - 3, "Ich komm mit", "titel") + AB.t(R + 48, y + 15, placesLine(m), "klein", { fill: INK3 });
+          : dot(R + 16, y, 16, RED, "ab" + m.title) + AB.t(R + 48, y - 3, "Ich komm mit", "titel") + AB.t(R + 48, y + 15, m.sample ? "Beispiel: findet nicht statt." : placesLine(m), "klein", { fill: INK3 });
     return (
       AB.kopfbild(stillOf(m.cover), 556 + dy, AB.dach() + AB.hauch(396 + dy, 560 + dy, 0, 0.3)) +
-      AB.rubrik(m.group.toUpperCase(), { fill: WHITE }) +
+      AB.rubrik(kuerzen(`${m.sample ? "Beispiel · " : ""}${m.group}`.toUpperCase(), "rubrik", BR - 40), { fill: WHITE }) +
       AB.zug(d) +
       andere.map((pid, i) => AB.mensch(g.start + i * g.schritt, yAt(d, g.start + i * g.schritt) - 15, gast ? "" : initials(w.users[pid]?.name ?? ""))).join("") +
       (dabei ? dot(g.start + andere.length * g.schritt, yAt(d, g.start + andere.length * g.schritt) - 15, 10, RED, "ich" + m.id) : "") +
@@ -182,7 +182,7 @@ export function Treffen({ id }: { id: Id }) {
 
   return (
     <div className="ansicht">
-      <h1 className="vorlesen">{m ? `${m.title}. ${gast ? fmtDay(new Date(m.start)) : fmtWhen(new Date(m.start))}. ${gast ? m.region : m.place}. ${gast ? "" : m.facts}` : "Treffen"}</h1>
+      <h1 className="vorlesen">{m ? `${m.title}. ${m.sample ? "Beispiel-Treffen, es findet nicht statt. " : ""}${gast ? fmtDay(new Date(m.start)) : fmtWhen(new Date(m.start))}. ${gast ? m.region : m.place}. ${gast ? "" : m.facts}` : "Treffen"}</h1>
       <Szene html={html} h={H} />
       {m && kommt && (dabei || !voll) && (
         <Tipp x={R - 8} y={M.hauptY + dy - 28} w={236} label={dabei ? "Hinkommen. Du bist dabei." : `Ich komm mit. ${placesLine(m)}`} onTap={() => (dabei ? nav.push({ k: "hinkommen", id }) : nav.tun(mit))} />

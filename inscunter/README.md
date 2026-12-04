@@ -6,7 +6,7 @@ Menschen mit einem gemeinsamen Interesse verabreden sich, treffen sich und zeige
 
 Gebaut ist, was im Heft «Gestaltungsprinzipien» (`entscheidungen/gestaltungsprinzipien.pdf`, Fassung 3) gezeichnet ist, und bei drei Wegen der empfohlene. Die Begründungen stehen dort und im UX-Handbuch (`entscheidungen/ux-handbuch.pdf`).
 
-Neuer als das Heft sind der Ort «Start», die Stories, das Konto mit E-Mail-Adresse, Benutzername und Passwort und der Rundgang. Sie folgen denselben Massen und Bausteinen; im Heft stehen noch drei Orte und die gespielte Anmeldung.
+Neuer als das Heft sind der Ort «Start», die Stories, das Konto, der Rundgang, der gemeinsame Server, Lieder und Ton, Stift, Farben und Farbstimmungen im Schnitt und die freien Blätter im Notizbuch. Sie folgen denselben Massen und Bausteinen; im Heft stehen noch drei Orte und die gespielte Anmeldung.
 
 ## Starten
 
@@ -14,9 +14,37 @@ Neuer als das Heft sind der Ort «Start», die Stories, das Konto mit E-Mail-Adr
 npm install
 npm run dev        # Entwicklung, http://localhost:5173
 npm test           # Regeln, Aktionen und Speicher prüfen
-npm run build      # Typen prüfen und nach dist/ bauen
+npm run build      # Typen prüfen und nach dist/ bauen (ohne Server: alles auf dem Gerät)
+npm run build:server   # dasselbe mit dem gemeinsamen Server (siehe «Mit Server»)
 npm run artifact   # dist/ als claude.ai-Artifact verpacken (artifact/)
 ```
+
+## Zwei Arten zu laufen
+
+- **Ohne Server** (`npm run build`): Die Welt ist die kleine Beispiel-Welt aus `src/data/seed.ts`, alles Eigene bleibt im Browser. So läuft das Artifact.
+- **Mit Server** (`npm run build:server`): Konto, Beiträge, Stories, Kommentare, Treffen und Hochgeladenes liegen bei Supabase und sind für alle dieselben. Die App arbeitet zuerst auf dem Gerät und gleicht dann ab; ohne Netz startet sie mit dem letzten Stand.
+
+## Mit Server
+
+1. Bei Supabase ein Projekt anlegen.
+2. Im SQL-Editor `supabase/migrations/20261204150000_inscunter.sql` ausführen, danach `supabase/seed.sql` (die Beispiel-Welt: 50 erfundene Profile, 121 Beiträge, 25 Treffen).
+3. Unter Authentication → Sign In / Providers bei «Email» die Bestätigung per E-Mail ausschalten, solange kein eigener Mail-Versand eingerichtet ist. Unter URL Configuration die Adresse der App als Site URL und als Redirect URL eintragen.
+4. Adresse und öffentlichen Schlüssel in `.env.server.local` schreiben:
+   ```
+   VITE_SUPABASE_URL=https://<projekt>.supabase.co
+   VITE_SUPABASE_KEY=<publishable key>
+   ```
+5. `npm run build:server`, dann `dist/` ausliefern (zum Beispiel über GitHub Pages).
+
+Wer aufräumen darf, steht in der Tabelle `admins` (`insert into admins (user_id) select id from profiles where username = '…'`). Diese Person sieht unter Ich → Bearbeiten die Zeile «Neu von Leuten»: was zuletzt gezeigt wurde, mit «Entfernen».
+
+Google und Apple erscheinen als Knöpfe, sobald sie im Supabase-Projekt eingeschaltet sind (Google: OAuth-Client aus der Google Cloud Console; Apple: Apple-Developer-Mitgliedschaft). Ohne das zeigt die App sie nicht.
+
+Lokal geht es mit `npx supabase start` (Docker); die Angaben dazu gibt `npx supabase status` aus.
+
+## Als App auf dem Telefon
+
+Die ausgelieferte Seite lässt sich auf den Home-Bildschirm legen (`public/manifest.webmanifest`, Icons aus `scripts/make-icons.mjs`). `public/sw.js` behält die Hülle und gesehene Bilder auf dem Gerät: Die App startet dann auch ohne Netz. Der letzte Schritt des Rundgangs und die Zeile «Als App behalten» unter Ich → Bearbeiten sagen, wie es auf dem jeweiligen Gerät geht.
 
 ## Was der Prototyp kann
 
@@ -28,26 +56,31 @@ Vier Orte, unten als Zeichen ohne Wort: Start, Entdecken, Treffen, Ich.
 - **Konto**: E-Mail-Adresse, Benutzername und Passwort, danach Name, ein Satz und ein Profilbild. Nach dem Erstellen führt ein Rundgang in fünf Schritten durch die App; er lässt sich überspringen und unter Ich → Bearbeiten wieder ansehen.
 - **Treffen**: die Woche mit dem nächsten Treffen oben, ein Treffen mit Zusage und Absage, der Weg dorthin, nach dem Treffen einmal «Wie war’s?». Selbst einladen mit einem Satz: Die App schlägt Was, Wann und Wo vor.
 - **Ich**: dein Bild mit der Bergkette (jedes Treffen ein Gipfel, ein verpasstes ein Tal, das nur du siehst), das Notizbuch und das Gemerkte.
-- **Notizbuch**: ein Lederbuch, das aufgeht. Ein Blatt je Treffen: Fotos einkleben, schreiben, zeichnen, alles verschieben. Nur du siehst es, bis du es der Runde zeigst.
-- **Zeigen**: über das Plus auf «Start» bis zu acht Fotos oder Videos wählen. Je Bild höchstens drei Vorlagen: Wort, Linie, Kreis. Sie kommen im Reel mit derselben Bewegung wie in der App. Am Schluss die Wahl: als Beitrag, der bleibt, oder als Story.
+- **Notizbuch**: ein Lederbuch, das aufgeht. Ein Blatt je Treffen und beliebig viele freie Blätter: Fotos einkleben, schreiben, zeichnen, alles verschieben, blättern. Nur du siehst es, bis du ein Blatt der Runde zeigst.
+- **Zeigen**: über das Plus auf «Start» bis zu acht Fotos oder Videos wählen. Je Bild höchstens drei Vorlagen (Wort, Linie, Kreis) in sechs Farben, dazu bis zu sechs freie Striche mit dem Stift und eine von sechs Farbstimmungen. Die Vorlagen kommen im Reel mit derselben Bewegung wie in der App. Am Schluss die Wahl: als Beitrag, der bleibt, oder als Story.
+- **Lieder und Ton**: Zu Beitrag und Story passt eines von sechs Liedern, die zur App gehören (eigene Stücke, erzeugt mit `scripts/make-lieder.py`), oder eine eigene Tondatei. Ein Lied ersetzt den Ton eines Videos. In Reel und Story schaltet ein Zeichen den Ton aus und ein; lässt der Browser Ton noch nicht zu, läuft das Bild stumm weiter, bis man es antippt.
 
 ## Was gespielt ist
 
-Es gibt keinen Server. Alles, was man anlegt, liegt im Browser (IndexedDB) und bleibt auf dem Gerät.
+Ohne Server liegt alles, was man anlegt, im Browser (IndexedDB) und bleibt auf dem Gerät.
 
-- Das Konto liegt nur auf diesem Gerät: Es geht keine E-Mail hinaus, die Adresse wird nicht geprüft, und ein vergessenes Passwort lässt sich nicht zurückholen. Gespeichert ist vom Passwort nur ein Abdruck (PBKDF2 mit SHA-256, 150 000 Runden). «Abmelden» behält die Daten des Kontos, «Konto löschen» entfernt sie. Auf einem zweiten Gerät gibt es das Konto nicht; dafür braucht es einen Server.
-- Menschen und Treffen der Beispiel-Welt sind erfunden. Die Zeiten werden beim Start relativ zu «jetzt» berechnet, damit immer etwas ansteht.
+- Ohne Server liegt das Konto nur auf diesem Gerät: Es geht keine E-Mail hinaus, die Adresse wird nicht geprüft, und ein vergessenes Passwort lässt sich nicht zurückholen. Gespeichert ist vom Passwort nur ein Abdruck (PBKDF2 mit SHA-256, 150 000 Runden). «Abmelden» behält die Daten des Kontos, «Konto löschen» entfernt sie. Auf einem zweiten Gerät gibt es das Konto nicht; dafür braucht es einen Server.
+- Mit Server meldet Supabase an. Ein vergessenes Passwort lässt sich erst zurückholen, wenn ein eigener Mail-Versand eingerichtet ist.
+- Menschen und Treffen der Beispiel-Welt sind erfunden. Die Zeiten werden relativ zu «jetzt» berechnet, damit immer etwas ansteht. Mit Server tragen Beispiel-Profile und Beispiel-Treffen das Wort «Beispiel»; ein Beispiel-Treffen findet nicht statt.
 - Die Zeiten unter «Hinkommen» sind ein Beispiel, kein Fahrplan.
 - Die Strecke am Schluss eines Reels ist gezeichnet, nicht aus einer Uhr gelesen.
-- Videos laufen ohne Ton.
+- Notizbuch, Antworten auf «Wie war’s?» und der eigene Einstieg bleiben auch mit Server auf dem Gerät.
+- Rechtlich zu prüfen vor einem echten Start: eigene Tondateien (Rechte an Musik), bekannte Lieder (brauchen Lizenzen), die Beispielfotos unter der Unsplash-Lizenz.
+- Nicht auf einem iPhone geprüft: Ton und die Anmeldung mit Google oder Apple in der abgelegten App.
 
 ## Aufbau
 
 ```
 src/domain   Typen, Zeit und Regeln, ohne Browser und ohne React
-src/app      Zustand, Aktionen, Abfragen
-src/infra    Speicher (IndexedDB mit Ersatz im Arbeitsspeicher), Abdruck des Passworts
-src/data     Beispiel-Welt und Bildnachweise
+src/app      Zustand, Aktionen, Abfragen, Abgleich mit dem Server (sync.ts)
+src/infra    Speicher (IndexedDB mit Ersatz im Arbeitsspeicher), Abdruck des Passworts, Supabase
+src/data     Beispiel-Welt, Lieder und Bildnachweise
+supabase     Datenbank mit Rechten (migrations/), Beispiel-Welt für den Server (beispielwelt.json → seed.sql über scripts/make-seed.mjs)
 src/ui       Gerüst (App.tsx), Bausteine (basis.tsx, teile.tsx, bild.tsx), Bildschirme (screens/), ein Stylesheet
 tests        Regeln, Zeit, Aktionen und Konto gegen die Beispiel-Welt
 ```
@@ -62,4 +95,4 @@ Die Bildschirme sind gezeichnet, nicht gesetzt: Jeder ist eine SVG-Szene aus den
 
 ## Bilder
 
-Fotos und Videos der Beispiel-Welt stammen von Wikimedia Commons (CC0, gemeinfrei, CC BY, CC BY-SA). Urheberinnen, Urheber, Lizenzen und Änderungen stehen in `src/data/media-credits.json` und in der App unter Ich → Bearbeiten → Bildnachweise. Die Fotos zeigen nicht die erfundenen Menschen und oft nicht den genannten Ort.
+Fotos und Videos der Beispiel-Welt ohne Server stammen von Wikimedia Commons (CC0, gemeinfrei, CC BY, CC BY-SA); sie stehen in `src/data/media-credits.json`. Die 183 Fotos der Beispiel-Welt für den Server (`public/media/b*.jpg`) stammen von Unsplash (über picsum.photos, Unsplash-Lizenz); sie stehen in `src/data/beispiel-credits.json`. In der App steht beides unter Ich → Bearbeiten → Bildnachweise. Die Fotos zeigen nicht die erfundenen Menschen und nicht den genannten Ort.

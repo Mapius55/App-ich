@@ -37,7 +37,8 @@ export function Profil({ userId }: { userId: Id }) {
 
   const html = useSzene(() => {
     if (!u) return AB.rubrik("PROFIL", { fill: INK3 }) + AB.t(R, 112, "Dieses Profil gibt es nicht.", "titel");
-    const zeile = [u.region, u.about, followersLine(u.followers)].filter(Boolean).join(" · ");
+    // Ein erfundener Mensch der Beispiel-Welt ist als solcher zu erkennen.
+    const zeile = [u.sample ? "Beispiel" : "", u.region, u.about, followersLine(u.followers)].filter(Boolean).join(" · ");
     let s2 =
       AB.kopfbild(stillOf(u.photo), 430, AB.hauch(0, 120, 0.4, 0) + AB.hauch(300, 434, 0, 0.55) + AB.kette(392, { seed: 1 + (hash(u.id) % 97), n: grenze(d.gipfel + 5, 5, 10), lichter: grenze(d.lichter * 5 + 4, 8, 38) })) +
       AB.t(R, 472, shortName(u.name), "kopf") +
@@ -72,7 +73,7 @@ export function Profil({ userId }: { userId: Id }) {
     <div className="ansicht">
       <div className="rolle" style={{ left: 0, top: 0, width: M.B, height: H }}>
         <div className="inhalt" style={{ height: h }}>
-          <h1 className="vorlesen">{`${name}. ${[u.region, u.about, followersLine(u.followers)].filter(Boolean).join(", ")}`}</h1>
+          <h1 className="vorlesen">{`${name}. ${[u.sample ? "Beispiel-Profil" : "", u.region, u.about, followersLine(u.followers)].filter(Boolean).join(", ")}`}</h1>
           <Szene html={html} h={h} />
           <Tipp x={RE - 84} y={434} w={92} label={folgt ? `Du folgst ${name}. Nicht mehr folgen` : `${name} folgen`} an={folgt} onTap={() => nav.tun(() => toggleFollow(app, userId))} />
           {next && <Tipp x={R} y={546} w={BR} h={84} label={`Nächstes offenes Treffen: ${next.title}, ${fmtDay(new Date(next.start))}`} onTap={() => nav.zeigeTreffen(next.id)} />}
