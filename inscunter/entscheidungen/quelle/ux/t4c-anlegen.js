@@ -41,7 +41,7 @@
   SCREENS.T4C_neu = () => phone(profilSeite({
     sicht: 'ich', stufe: 0, treffen: 0, kommend: 1, seed: 3, freunde: [],
     name: 'Seraina C.', ini: 'SC', unter: 'Chur · seit heute dabei', zeile: 'Am Samstag kommt dein erster Gipfel',
-    abenteuer: [['Sa 5. Dez', 'Skitour Dreibündenstein', 'dabei']], abTitel: 'DEIN NÄCHSTES ABENTEUER · SEHEN FREUNDE', foto: null,
+    abenteuer: [['Sa 5. Dez', 'Skitour Dreibündenstein', 'dabei']], abTitel: 'DEIN NÄCHSTES ABENTEUER · SEHEN FREUNDE', foto: null, bilder: null,
   }));
 
   // ---------- Was jemand gern macht ----------
@@ -66,26 +66,26 @@
     );
   };
 
-  const MARIA = { sicht: 'alle', stufe: 0, treffen: 14, seed: 4, name: 'Maria T.', ini: 'MT', zeile: '' };
+  const MARIA = { sicht: 'alle', stufe: 0, treffen: 14, seed: 4, name: 'Maria T.', ini: 'MT', zeile: '', bild: 'r12-poster' };
 
   /** Weg B: nur Sätze in eigenen Worten. Der Kopf bleibt das Profil, darunter stehen die Sätze. */
   SCREENS.T4C_intB = () => {
-    const s = (y, t) => txt(24, y, t, { size: 19, weight: 600, ls: -0.3, lh: 25 });
+    const s = (y, t) => txt(24, y, t, { size: 17, weight: 600, ls: -0.3, lh: 22 });
     return phone(
       profilSeite({ ...MARIA, unter: 'Thusis', naechstes: null })
-      + `<rect x="0" y="424" width="390" height="326" fill="${WHITE}"/>`
-      + caps(24, 452, 'ICH KOMME MIT, WENN …', { fill: INK3 })
-      + s(490, '… man dabei reden kann.') + hair(24, 512, 366)
-      + s(550, '… gekocht wird. Capuns\nkann ich im Schlaf.') + hair(24, 598, 366)
-      + s(636, '… es nicht auf Ski ist.') + hair(24, 658, 366)
-      + s(696, '… jemand die Scheibe\nzum ersten Mal dreht.'),
+      + `<rect x="0" y="520" width="390" height="230" fill="${WHITE}"/>`
+      + caps(24, 548, 'ICH KOMME MIT, WENN …', { fill: INK3 })
+      + s(580, '… man dabei reden kann.') + hair(24, 596, 366)
+      + s(624, '… gekocht wird. Capuns\nkann ich im Schlaf.') + hair(24, 664, 366)
+      + s(692, '… es nicht auf Ski ist.') + hair(24, 708, 366)
+      + s(736, '… jemand die Scheibe dreht.'),
     );
   };
 
   /** Weg C, oben: ein Satz unter dem Namen, sonst das Profil wie immer. */
   SCREENS.T4C_intC1 = () => phone(profilSeite({
     ...MARIA, unter: 'Thusis · «Lieber reden als rennen.»',
-    naechstes: ['Do 10. Dez · 14:00', 'Capuns kochen bei Maria', 'Thusis · 3 von 6 frei'], foto: 'r04-2',
+    naechstes: ['Do 10. Dez · 14:00', 'Capuns kochen bei Maria', 'Thusis · 3 von 6 frei'], naechstesBild: 'r04-2',
   }));
 
   /** Weg C, weiter unten: Jedes Bild trägt den Namen des Treffens, aus dem es kommt. */

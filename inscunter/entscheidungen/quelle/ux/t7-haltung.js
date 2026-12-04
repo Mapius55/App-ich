@@ -263,7 +263,7 @@ ${y0 < 40 ? '<rect x="141" y="12" width="108" height="30" rx="15" fill="#10151c"
   /** Weg C: Grosses Profil wie alle, mit zwei Worten «Name geprüft». Der rote Punkt bleibt der Knopf. */
   SCREENS.T7_echt = () => phone(profilSeite({
     sicht: 'alle', stufe: 4, treffen: 160, seed: 11, name: 'Ursina T.', ini: 'UT', unter: 'Pontresina · Bergführerin · Name geprüft',
-    zeile: 'rund 240 000 folgen', naechstes: ['Sa 5. Dez · 08:00', 'Eisklettern für Neue · Angebot, 140 Fr.', 'Raum Engadin · 3 von 8 frei'], foto: 'p03',
+    zeile: 'rund 240 000 folgen', naechstes: ['Sa 5. Dez · 08:00', 'Eisklettern für Neue · Angebot, 140 Fr.', 'Raum Engadin · 3 von 8 frei'], bild: 'r13-2', naechstesBild: 'p03',
   }));
 
   // ====================== Aufhören und schützen ======================

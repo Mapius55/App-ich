@@ -35,6 +35,13 @@
     const m = ridge([{ x: xl, y: base, k: 't' }, { x: xp, y: yp, k: 'g' }, { x: xr, y: base + 2, k: 't' }]);
     return { d, m, base, yp };
   }
+  /** Wie berg(), aber in der Form der Art: 'g' Berg, 'w' Welle, 'd' Dach, 'h' Hügel, oder echtes Gelände (Array). */
+  function linie(form, yp, base) {
+    if (!form || form === 'g') return berg(26, 236, yp, 330, base);
+    const gel = Array.isArray(form); const fk = formKeys(form, gel ? -6 : 26, gel ? 398 : 346, base, base - yp);
+    const d = ridge([{ x: -30, y: base + 2, k: 't' }, { x: gel ? -6 : 26, y: base, k: 't' }, ...fk.keys, { x: 430, y: base + 2, k: 't' }]);
+    return { d, m: d, base, yp: fk.top[1] };
+  }
   const bergLinie = (b, w = 12, fill = INK, opacity) => stroke(b.d, { w, profile: byHeight(b.base + 2, b.yp), taper: [false, false], fill, opacity });
   /** Der Treffpunkt im Foto: sauberer Ring, nicht gezeichnet. */
   const ort = (x, y, c = WHITE) => `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="${c}" stroke-width="2.6"/><circle cx="${x}" cy="${y}" r="3.4" fill="${c}"/>`;
@@ -299,6 +306,51 @@
     );
   };
 
+  // ====================== Einladen in eigenen Worten (Ladinas Telefon) ======================
+
+  const SATZ = 'Samstag früh Skitour auf den\nDreibündenstein. Wir treffen uns\n6:42 bei der Talstation Brambrüesch,\nzurück gegen Mittag.';
+  const satzFeld = (y, h, o = {}) => `<rect x="24" y="${y}" width="342" height="${h}" rx="14" fill="${o.fill ?? '#EEF1F4'}"/>`
+    + txt(42, y + 34, SATZ, { size: 16, lh: 23, fill: INK })
+    + (o.mic ? `<circle cx="338" cy="${y + h - 26}" r="15" fill="${INK}"/><rect x="334" y="${y + h - 36}" width="8" height="13" rx="4" fill="${WHITE}"/><path d="M330 ${y + h - 28}a8 8 0 0 0 16 0M338 ${y + h - 20}v4" fill="none" stroke="${WHITE}" stroke-width="1.6" stroke-linecap="round"/>` : '');
+  const haken = (x, y) => `<path d="${brush(`M${x - 5} ${y}L${x - 1.5} ${y + 4.5}L${x + 6} ${y - 5}`, { w: 3, profile: 'gleich', step: 1, smooth: 1, wobble: 0.2, taperLen: 4 })}" fill="${INK}"/>`;
+
+  /** B: Ein Satz, die KI füllt alles aus und erzeugt das Bild. */
+  SCREENS.T3B_beschB = () => phone(
+    caps(24, 80, 'EINLADEN · EIN SATZ GENÜGT', { fill: INK3 })
+    + satzFeld(100, 140)
+    + img('r02', 24, 266, 342, 288, 'clip-path="inset(0 round 12)"')
+    + `<rect x="38" y="280" width="122" height="26" rx="13" fill="${WHITE}" opacity="0.92"/>` + txt(52, 298, 'Von KI erzeugt', { size: 12.5, weight: 650 })
+    + txt(24, 600, 'Skitour Dreibündenstein', { size: 24, weight: 750, ls: -0.6 })
+    + txt(24, 626, 'Sa 06:42 · Talstation Brambrüesch', { size: 14.5, fill: INK2 })
+    + txt(24, 650, 'Plätze, Dauer, Hinkommen: geschätzt', { size: 13, fill: INK3 })
+    + knopf(48, 750, 'Einladen', 'Alles von der KI ausgefüllt.'),
+  );
+
+  /** C: In eigenen Worten, die KI füllt vor und fragt nur, was fehlt. Bilder: echte Fotos vom Ort. */
+  SCREENS.T3B_beschC = () => {
+    const zeile = (y, a, b) => txt(24, y, a, { size: 13, fill: INK3 }) + txt(104, y, b, { size: 15, weight: 600 }) + haken(352, y - 5);
+    const thumbs = [['r02', 'Januar'], ['r13-1', 'Juli'], ['r13-3', 'Juli']];
+    return phone(
+      caps(24, 80, 'EINLADEN · IN DEINEN WORTEN', { fill: INK3 })
+      + satzFeld(98, 140, { mic: true })
+      + caps(24, 276, 'DARAUS GEMACHT · STIMMT ES?', { fill: INK3 })
+      + zeile(310, 'Was', 'Skitour Dreibündenstein') + hair(24, 326, 366)
+      + zeile(350, 'Wann', 'Sa 5. Dez, 06:42 bis etwa 12') + hair(24, 366, 366)
+      + zeile(390, 'Wo', 'Talstation Brambrüesch, Chur') + hair(24, 406, 366)
+      + `<circle cx="352" cy="436" r="9" fill="none" stroke="${INK}" stroke-width="1.8"/>`
+      + txt(24, 442, 'Wie viele können mit?', { size: 17, weight: 700, ls: -0.2 }) + txt(24, 464, 'Das fehlt noch, sonst nichts.', { size: 13, fill: INK3 })
+      + caps(24, 516, 'FOTOS VOM ORT', { fill: INK3 })
+      + thumbs.map(([f, m], i) => img(f, 24 + i * 117, 530, 108, 96, 'clip-path="inset(0 round 8)"') + txt(24 + i * 117, 646, m, { size: 12, fill: INK3 })).join('')
+      + `<rect x="25" y="531" width="106" height="94" rx="8" fill="none" stroke="${INK}" stroke-width="2.2"/>`
+      + txt(24, 676, 'Foto vom Ort, nicht von diesem Treffen.', { size: 13, weight: 600 })
+      + txt(24, 696, 'Aus früheren Treffen hier, mit Namen.', { size: 12.5, fill: INK3 })
+      + knopf(48, 770, 'Weiter', 'Als Nächstes: der Treffpunkt im Foto.'),
+    );
+  };
+
+  /** So sieht das Bild im fertigen Treffen aus: die Herkunft steht dabei. */
+  SCREENS.T3B_beschFertig = () => SCREENS.T3B_trSki({ herkunft: 'Foto vom Ort · Nina C., Januar 2026' });
+
   SCREENS.T3B_niemand = () => {
     const b = berg(26, 236, 180, 330, 372);
     return phone(
@@ -357,11 +409,12 @@
 
   /** Derselbe Bildschirm für jedes Interesse. Der Gipfel ist überall gleich hoch. */
   function treffen(o) {
-    const b = berg(26, 236, 170, 330, 382);
+    const b = linie(o.form, 170, 382);
     return phone(
       caps(24, 80, o.gruppe, { fill: INK3 })
-      + clipTo(b.m, 386, img(o.foto, 10, 130, 340, 262)) + bergLinie(b)
-      + crowd(b.d, o.leute.map((ini, i) => [88 + i * 28, ini]), 12, INK, WHITE)
+      + clipTo(b.m, 386, o.form ? img(o.foto, 0, 130, 390, 262) : img(o.foto, 10, 130, 340, 262)) + bergLinie(b)
+      + crowd(b.d, o.leute.map((ini, i) => [o.form === 'd' ? [104, 132, 160, 214, 242][i] : 88 + i * 28, ini]), 12, INK, WHITE)
+      + (o.herkunft ? txt(366, 414, o.herkunft, { size: 12, fill: INK3, anchor: 'end' }) : '')
       + txt(24, 474, o.titel, { size: 25, weight: 750, ls: -0.7 })
       + txt(24, 548, o.zeit, { size: 62, weight: 800, ls: -2.6 })
       + txt(24, 584, o.ort, { size: 18, weight: 650, ls: -0.2 })
@@ -369,10 +422,74 @@
       + cta(48, 754, 'Ich komm mit', { sub: o.frei }),
     );
   }
-  SCREENS.T3B_trSki = () => treffen({ gruppe: 'SCHNEE · FRÜHSCHICHT', titel: 'Skitour Dreibündenstein', foto: 'r02', leute: ['LD', 'NC', 'LB', 'AC'], zeit: 'SA 06:42', ort: 'Talstation Brambrüesch', angabe: '4 Stunden · 780 Höhenmeter · Bus 06:18', frei: 'Noch 2 Plätze' });
+  SCREENS.T3B_trSki = (x = {}) => treffen({ ...x, form: [[1618, 1380], ...GELAENDE.dreibuendenstein.filter(([x]) => x > 1618)], gruppe: 'SCHNEE · FRÜHSCHICHT', titel: 'Skitour Dreibündenstein', foto: 'r02', leute: ['LD', 'NC', 'LB', 'AC'], zeit: 'SA 06:42', ort: 'Talstation Brambrüesch', angabe: '4 Stunden · 780 Höhenmeter · Bus 06:18', frei: 'Noch 2 Plätze', ...x });
   SCREENS.T3B_trPass = () => treffen({ gruppe: 'MOTOR · SCHRAUBER DOMAT/EMS', titel: 'Ausfahrt über den Pass', foto: 'r03', leute: ['FB', 'GD', 'MR'], zeit: 'SO 10:00', ort: 'Tankstelle Domat/Ems', angabe: '5 Stunden · gemütlich · Kinder ja', frei: 'Noch 3 Plätze' });
-  SCREENS.T3B_trTon = () => treffen({ gruppe: 'HANDWERK · OFFENE WERKSTATT', titel: 'Töpfern am Abend', foto: 'r12-poster', leute: ['MT', 'SC', 'NC'], zeit: 'MI 19:00', ort: 'Werkstatt, Thusis', angabe: '2 Stunden · ohne Vorkenntnis · 8 Franken', frei: 'Noch 3 Plätze' });
-  SCREENS.T3B_trSpiel = () => treffen({ gruppe: 'SPIELE · FREITAGSRUNDE', titel: 'Spielabend im Quartier', foto: 'r08', leute: ['MR', 'AC', 'SC', 'GD', 'MT'], zeit: 'FR 19:30', ort: 'Bei Mirjam, Chur', angabe: '3 Stunden · Kinder ab 10', frei: 'Noch 1 Platz' });
+  SCREENS.T3B_trTon = () => treffen({ form: 'd', gruppe: 'HANDWERK · OFFENE WERKSTATT', titel: 'Töpfern am Abend', foto: 'r12-poster', leute: ['MT', 'SC', 'NC'], zeit: 'MI 19:00', ort: 'Werkstatt, Thusis', angabe: '2 Stunden · ohne Vorkenntnis · 8 Franken', frei: 'Noch 3 Plätze' });
+  SCREENS.T3B_trSpiel = () => treffen({ form: 'd', gruppe: 'SPIELE · FREITAGSRUNDE', titel: 'Spielabend im Quartier', foto: 'r08', leute: ['MR', 'AC', 'SC', 'GD', 'MT'], zeit: 'FR 19:30', ort: 'Bei Mirjam, Chur', angabe: '3 Stunden · Kinder ab 10', frei: 'Noch 1 Platz' });
+
+  // ====================== Immer ein Berg? ======================
+
+  /** Ein kleines Treffen-Bild: Foto in der Form, darüber die Linie. */
+  function formFeld(x, y, w, h, form, foto, label, o = {}) {
+    const base = y + h - 14, hh = h * 0.6;
+    const flach = form === 'flach';
+    const fk = flach ? { keys: [{ x: x + w, y: base, k: 'l' }] } : formKeys(form, x + (Array.isArray(form) ? 0 : w * 0.06), x + (Array.isArray(form) ? w : w * 0.94), base, hh, o);
+    const d = ridge([{ x, y: base, k: 't' }, ...(Array.isArray(form) ? [] : [{ x: x + w * 0.06, y: base, k: 't' }]), ...fk.keys, ...(Array.isArray(form) || flach ? [] : [{ x: x + w, y: base, k: 't' }])]);
+    const id = 'ff' + x + '-' + y;
+    return `<defs><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/></clipPath></defs><g clip-path="url(#${id})">`
+      + clipTo(d, y + h + 2, img(foto, x, y, w, h)) + stroke(d, { w: o.lw ?? 3.2, profile: 'gleich', taper: [false, false], fill: INK, wobble: 0.25 }) + '</g>'
+      + `<rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="${h - 1}" rx="8" fill="none" stroke="${HAIR}"/>`
+      + txt(x, y + h + 19, label[0], { size: 13.5, weight: 650 }) + txt(x, y + h + 36, label[1], { size: 12, fill: INK3 });
+  }
+  const DREI = [[['Skitour', 'Dreibündenstein'], 'r02'], [['Paddeln', 'Heidsee'], 'r10'], [['Töpfern', 'Werkstatt'], 'r12-poster']];
+  const formWeg = (formen, o = {}) => () => svg(400, 140, DREI.map(([l, f], i) => formFeld(i * 136, 0, 128, 96, formen[i], f, l, o)).join(''));
+  SCREENS.T3B_formA = formWeg(['g', 'g', 'g']);
+  SCREENS.T3B_formB = formWeg(['g', 'w', 'd']);
+  SCREENS.T3B_formC = formWeg([GELAENDE.dreibuendenstein, GELAENDE.heidsee, 'flach'], { mProHh: 1600 });
+
+  /** Die fünf Formen und wofür sie stehen. */
+  SCREENS.T3B_formen = () => {
+    const F = [['g', 'Berg', 'Schnee, Fels, Wandern,\nPässe'], ['w', 'Welle', 'Wasser: Paddeln,\nSchwimmen, Fischen'], ['h', 'Hügel', 'Laufen, Velo, Wald,\nunterwegs ohne Gipfel'], ['d', 'Dach', 'drinnen: Küche, Werkstatt,\nSpiele, Musik'], [GELAENDE.dreibuendenstein, 'Echtes Gelände', 'eingezeichneter Weg,\nder wirklich hinaufgeht']];
+    const w = 176, g = 30, base = 92;
+    return svg(1000, 166, F.map(([f, a, b], i) => {
+      const x = i * (w + g); const gel = Array.isArray(f); const fk = formKeys(f, x + (gel ? 0 : 18), x + (gel ? w : w - 18), base, 64);
+      const d = ridge([{ x, y: base, k: 't' }, ...(gel ? [] : [{ x: x + 18, y: base, k: 't' }]), ...fk.keys, ...(gel ? [] : [{ x: x + w, y: base, k: 't' }])]);
+      return stroke(d, { w: 4.2, profile: 'gleich', taper: [true, true], fill: INK, wobble: 0.3 }) + dot(fk.top[0], fk.top[1] - 12, 7, i === 0 ? RED : INK3, 'fo' + i)
+        + txt(x, base + 30, a, { size: 15, weight: 700 }) + txt(x, base + 50, b, { size: 13, fill: INK2, lh: 17 });
+    }).join(''));
+  };
+
+  /** Das echte Gelände: Dreibündenstein und Heidsee im selben Massstab. */
+  SCREENS.T3B_gelaende = () => {
+    const base = 176, mPx = 1600 / 120;
+    const zug = (pts, x0, w) => { const d0 = pts[0][0], d1 = pts[pts.length - 1][0]; return pts.map(([m, z]) => [x0 + ((m - d0) / (d1 - d0)) * w, base - (z - 593) / mPx]); };
+    const D = zug(GELAENDE.dreibuendenstein, 0, 600), H = zug(GELAENDE.heidsee, 690, 600 * (1306 / 9098));
+    const pfad = (P) => 'M' + P.map((p) => f1(p[0]) + ' ' + f1(p[1])).join('L');
+    const g = D.reduce((a, b) => (b[1] < a[1] ? b : a));
+    return svg(1000, 222,
+      `<path d="M0 ${base}H${600}M690 ${base}H${690 + 600 * (1306 / 9098)}" stroke="${HAIR}" stroke-width="1"/>`
+      + stroke(pfad(D), { w: 3.4, profile: 'gleich', taper: [false, false], fill: INK, wobble: 0.15 }) + stroke(pfad(H), { w: 3.4, profile: 'gleich', taper: [false, false], fill: INK, wobble: 0.15 })
+      + dot(g[0], g[1] - 11, 6.5, RED, 'gel') + caps(g[0], g[1] - 26, 'DREIBÜNDENSTEIN 2160 M', { anchor: 'middle', fill: INK })
+      + txt(0, base + 18, '593 m · Talstation Brambrüesch, Chur', { size: 11.5, fill: INK2 }) + txt(600, D[D.length - 1][1] + 22, '1766 m', { size: 11.5, fill: INK2, anchor: 'end' })
+      + txt(0, base + 36, '9,1 km Luftlinie, 1567 Höhenmeter hinauf', { size: 11.5, fill: INK3 })
+      + `<circle cx="${f1(1618 / 9098 * 600)}" cy="${f1(base - 787 / mPx)}" r="4.2" fill="${WHITE}" stroke="${INK}" stroke-width="1.8"/>` + txt(1618 / 9098 * 600 + 12, base - 787 / mPx + 22, '1380 m · ab hier die 780 Höhenmeter der Beispieltour', { size: 11, fill: INK3 })
+      + caps(690, H[0][1] - 40, 'HEIDSEE', { fill: INK }) + txt(690, H[0][1] - 22, '1473 bis 1496 m auf 1,3 km', { size: 11.5, fill: INK2 })
+      + txt(690, base + 18, 'Im selben Massstab: fast eine Gerade.', { size: 11.5, fill: INK3 })
+      + txt(1000, 218, 'Höhen 13-fach überhöht · Höhenmodell swisstopo, abgefragt am 3. Dezember 2026', { size: 10, fill: INK3, anchor: 'end' }));
+  };
+
+  /** Im Profil mischt die Linie die Formen: Man sieht, was jemand draussen macht. */
+  SCREENS.T3B_mischen = () => {
+    const L = [['Ladina D.', 'Skitouren, Wandern, ein Lauf', ['g', 'g', 'h', 'g', 'g'], 'LD'], ['Reto M.', 'Paddeln, einmal ein Pass', ['w', 'w', 'g', 'w', 'w'], 'RM'], ['Maria T.', 'Kochen, Töpfern, ein Spaziergang', ['d', 'd', 'h', 'd', 'd'], 'MT']];
+    const w = 300, h = 96, g = 50;
+    return svg(1000, 172, L.map(([n, t, formen, ini], i) => {
+      const x = i * (w + g), r = rng(70 + i), base = 80, sp = (w - 24) / 5; let keys = [{ x, y: base, k: 't' }];
+      formen.forEach((f, j) => { const a = x + 12 + j * sp; keys.push({ x: a + sp * 0.06, y: base, k: 't' }, ...formKeys(f, a + sp * 0.06, a + sp * 0.94, base, 30 + r() * 26).keys); });
+      keys.push({ x: x + w, y: base, k: 't' });
+      return stroke(ridge(keys), { w: 3.2, profile: 'gleich', taper: [true, true], fill: INK, wobble: 0.2 }) + `<rect x="${x + 0.5}" y="0.5" width="${w - 1}" height="${h - 1}" rx="8" fill="none" stroke="${HAIR}"/>`
+        + txt(x, h + 26, n, { size: 18, weight: 700 }) + txt(x, h + 50, t.replace(', ein', ',\nein'), { size: 16, fill: INK2, lh: 20 });
+    }).join(''));
+  };
 
   /** Eine Monatslinie mit vier Gipfeln und Menschen darauf. */
   function monat(x0, base, hs, n, w) {

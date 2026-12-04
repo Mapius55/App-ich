@@ -8,6 +8,8 @@
 .t3b-stapel .small, .t3b-stapel .warn { margin: 2.4mm 0 0; }
 .t3b-hoehe .draw { margin: 1.2mm 0 1.6mm; }
 .t3b-hoehe .draw svg { width: 46mm; }
+.t3b-form .draw { margin: 1.4mm 0 2mm; }
+.t3b-zw { font-size: 10.5pt; margin: 4mm 0 1.4mm; flex: none; }
 .t3b-summe { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.4mm 7mm; align-content: start; }
 .t3b-offen { border-top: 1.2pt solid var(--ink); padding-top: 2.6mm; }
 .t3b-offen h2 { font-size: 10.5pt; margin: 0 0 2mm; }
@@ -247,6 +249,38 @@
   <div class="entscheid" data-id="einladen" data-kurz="Einladen" data-ziel="Dass schon beim ersten Mal eine vollständige Einladung entsteht, mit allem, was andere zum Zusagen brauchen." data-studien="seckler2014,chernev2015" data-haengt="treffpunkt,anreise,niveau,plaetze,zeichnen" data-frage="Wie lädt man ein?" data-wege="A Ein Formular · B Vier Fragen, je ein Bildschirm · C Erst Bild und Satz, Rest später" data-empf="B.">Hier kommt zusammen, was Teil 3 entschieden hat: Treffpunkt mit Kreis (<span data-nr="treffpunkt"></span>), Anreise (<span data-nr="anreise"></span>), Angaben statt Stufen (<span data-nr="niveau"></span>), ein Platz für jemand Neues (<span data-nr="plaetze"></span>). Die Liste zum Mitnehmen ist freiwillig.</div>
 </section>
 
+<section class="page" data-k="Einladen" id="einladen-worte-seite">
+  <h1>Einladen in eigenen Worten</h1>
+  <div class="cols t3b-fest" style="grid-template-columns: 158mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:6mm">
+      <figure class="phone phone--xs" data-screen="T3B_anl1"><figcaption><b>A · Vier Fragen</b>Feld um Feld.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T3B_beschB"><figcaption><b>B · Die KI macht alles</b>Auch das Bild ist erzeugt.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T3B_beschC"><figcaption><b>C · Du prüfst</b>Nur was fehlt.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T3B_beschFertig"><figcaption><b>C · Im Treffen</b>Mit Herkunft.</figcaption></figure>
+    </div>
+    <div class="col t3b-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Nur die vier Fragen</h2>
+        <p>Wie auf der Seite vorher.</p>
+        <p class="loest"><b>Löst aus:</b> «Ich hab es doch als Satz im Kopf.»</p></div>
+      <div class="weg"><p class="weg__b">Weg B</p><h2>Ein Satz, die KI macht den Rest</h2>
+        <p>Sie füllt alle Felder und erzeugt ein Bild dazu.</p>
+        <p class="loest"><b>Löst aus:</b> «Schnell.» Am Treffpunkt sieht es anders aus als im Bild.</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg C · empfohlen</p><h2>Ein Satz, die KI füllt vor, du prüfst</h2>
+        <p>Schreiben oder sprechen. Daraus werden die vier Fragen, mit Haken zum Prüfen. Gefragt wird nur, was fehlt. Bilder sind echte Fotos vom Ort, mit Herkunft.</p>
+        <p class="loest"><b>Löst aus:</b> «Zwanzig Sekunden, fertig.» Und das Foto zeigt den Ort, wie er ist.</p></div>
+    </div>
+  </div>
+  <p class="small" style="margin:3mm 0 0; flex:none"><b>Woher die Fotos kommen:</b> zuerst aus früheren Treffen am selben Ort, wenn die Person, die es gemacht hat, das erlaubt (<span data-nr="zeigen"></span>). Sonst freie Fotos mit Ortsangabe, etwa von Wikimedia Commons, mit Name und Lizenz; die Suche nach Koordinaten wurde aus dieser Umgebung abgewiesen, also nicht getestet. Ohne Foto bleibt die Linie leer. <b>Rechtlich prüfen:</b> Lizenzen, und was mit Text und Stimme bei einer fremden KI geschieht.</p>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Den eigenen Satz, darunter drei Haken und eine offene Frage.</div>
+    <div><b>Fühlt</b>Verstanden, nicht ausgefragt.</div>
+    <div><b>Denkt</b>«Plätze: sechs. Das war's.»</div>
+    <div><b>Tut</b>Tippt eine Zahl und «Weiter».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Bei gemischten echten und erzeugten Bildern lagen Menschen bei 38,7 Prozent falsch<span data-studie="lu2023"></span>: Ein erzeugtes Bild würde als Foto gelesen. Formulare, die vorher sagen, was nötig ist, gingen schneller<span data-studie="seckler2014"></span>. Dass Sprechen beim Einladen hilft, ist eine Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="einladen-worte" data-kurz="In eigenen Worten" data-ziel="Dass Einladen so schnell geht wie eine Nachricht an Freunde und trotzdem nichts Erfundenes im Treffen steht." data-studien="lu2023,seckler2014" data-haengt="einladen,zeigen,treffpunkt,fahrplan" data-frage="Darf man einfach erzählen, und woher kommen die Bilder?" data-wege="A Nur die vier Fragen · B Ein Satz, die KI macht den Rest · C Ein Satz, die KI füllt vor, du prüfst" data-empf="C, nie mit erzeugten Bildern.">Die KI schlägt vor, der Mensch bestätigt. Was unklar ist, bleibt leer statt geschätzt. Die vier Fragen (<span data-nr="einladen"></span>) bleiben darunter, für alle, die lieber tippen.</div>
+</section>
+
 <section class="page" data-k="Einladen">
   <h1>Den Treffpunkt einzeichnen: ein Kreis, ein Strich</h1>
   <div class="cols t3b-fest" style="grid-template-columns: 146mm 1fr; gap: 9mm">
@@ -316,15 +350,15 @@
 <section class="page" data-k="Für alle" id="gipfel-ohne-berg">
   <h1>Für alle: derselbe Bildschirm für jedes Interesse</h1>
   <div class="phones" style="gap:9mm; flex:none">
-    <figure class="phone" data-screen="T3B_trSki"><figcaption><b>Skitour</b>4 Stunden, 780 Höhenmeter.</figcaption></figure>
+    <figure class="phone" data-screen="T3B_trSki"><figcaption><b>Skitour</b>Die Linie ist das echte Gelände.</figcaption></figure>
     <figure class="phone" data-screen="T3B_trPass"><figcaption><b>Ausfahrt über den Pass</b>5 Stunden, Kinder willkommen.</figcaption></figure>
-    <figure class="phone" data-screen="T3B_trTon"><figcaption><b>Töpfern am Abend</b>2 Stunden, ohne Vorkenntnis.</figcaption></figure>
-    <figure class="phone" data-screen="T3B_trSpiel"><figcaption><b>Spielabend</b>3 Stunden, Kinder ab 10.</figcaption></figure>
+    <figure class="phone" data-screen="T3B_trTon"><figcaption><b>Töpfern am Abend</b>Drinnen: die Linie wird ein Dach.</figcaption></figure>
+    <figure class="phone" data-screen="T3B_trSpiel"><figcaption><b>Spielabend</b>Dasselbe Dach, andere Leute.</figcaption></figure>
   </div>
   <div class="cols" style="grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 9mm; flex:none; margin-top:4mm">
-    <p class="lead" style="font-size:10.5pt; margin:0">Eine Skitour und ein Spielabend bekommen denselben Aufbau, denselben Berg, denselben Knopf.</p>
-    <p class="small" style="margin:0"><b>Gleich für alle:</b> Aufbau, Schrift, der Berg mit den Menschen darauf, «Ich komm mit».</p>
-    <p class="small" style="margin:0"><b>Anders:</b> das Foto, die Angaben, wer kommt.</p>
+    <p class="lead" style="font-size:10.5pt; margin:0">Skitour und Spielabend: derselbe Aufbau, derselbe Knopf, Menschen auf der Linie. Nur ihre Form folgt der Art (<span data-nr="linie-form"></span>).</p>
+    <p class="small" style="margin:0"><b>Gleich für alle:</b> Aufbau, Schrift, der Pinsel, die Menschen auf der Linie, «Ich komm mit».</p>
+    <p class="small" style="margin:0"><b>Anders:</b> das Foto, die Form der Linie, die Angaben, wer kommt.</p>
     <p class="small" style="margin:0"><b>Nie gefragt:</b> wie sportlich oder wie wichtig ein Treffen ist. Das sagen die Angaben selbst (<span data-nr="niveau"></span>).</p>
   </div>
   <div class="wirkung wirkung--breit mt-auto">
@@ -333,6 +367,58 @@
     <div><b>Denkt</b>«Töpfern am Mittwoch. Warum nicht?»</div>
     <div><b>Tut</b>Schaut auch Treffen an, die nicht seine sind.</div>
     <div class="wirkung__m"><b>Dahinter</b>An Tagen mit mehr Kontakten zu losen Bekannten fühlten sich Leute glücklicher und zugehöriger<span data-studie="sandstrom2014"></span>. Gezählt wurde die Begegnung, nicht ihr Anlass. Dass gleiche Form Gleichwert vermittelt, ist eine Annahme.</div>
+  </div>
+</section>
+
+<section class="page" data-k="Für alle" id="immer-berg">
+  <h1>Immer ein Berg?</h1>
+  <p class="lead" style="flex:none; margin:0 0 2.6mm; max-width:none; font-size:11pt">Gleich bleibt, woran man inscunter erkennt. Verschieden wird, was etwas über das Treffen sagt.</p>
+  <div class="wege t3b-form" style="flex:none">
+    <div class="weg"><p class="weg__b">Weg A</p><h2>Überall derselbe Berg</h2>
+      <div class="draw" data-draw="T3B_formA"></div>
+      <p>Jedes Treffen steckt im selben Gipfel, auch die Werkstatt.</p>
+      <p class="loest"><b>Löst aus:</b> Sofort wiedererkannt. Beim Töpfern aber: «Warum ein Berg?» Nach dem zehnten Treffen sieht man den Berg nicht mehr.</p></div>
+    <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Eine Form je Art</h2>
+      <div class="draw" data-draw="T3B_formB"></div>
+      <p>Berg, Welle, Hügel, Dach. Derselbe Pinsel, dieselben Menschen darauf. Geht ein eingezeichneter Weg wirklich hinauf, wird die Linie zum echten Gelände.</p>
+      <p class="loest"><b>Löst aus:</b> «Wasser, das ist das Paddeln.» Die Art ist klar, bevor man den Titel liest, und es bleibt inscunter.</p></div>
+    <div class="weg"><p class="weg__b">Weg C</p><h2>Nur das echte Gelände</h2>
+      <div class="draw" data-draw="T3B_formC"></div>
+      <p>Die Linie ist immer das Höhenprofil des Ortes.</p>
+      <p class="loest"><b>Löst aus:</b> Am Berg grossartig. Am See und in der Werkstatt bleibt ein Strich, das Foto verschwindet, ausgerechnet bei den Treffen, die schon fürchten, weniger zu zählen.</p></div>
+  </div>
+  <div class="cols cols--3" style="gap:8mm; flex:none; margin-top:4mm">
+    <p class="small" style="margin:0"><b>Gleich bei jedem Treffen:</b> der Pinsel aus dem Logo, die Dicke der Linie, die Menschen darauf, ein roter Punkt, der Knopf.</p>
+    <p class="small" style="margin:0"><b>Verschieden:</b> die Form und das Foto darin. Alle Formen sind gleich hoch, auch echtes Gelände: Kein Treffen wirkt grösser, weil es höher geht.</p>
+    <p class="small" style="margin:0"><b>Im Profil bleibt die Bergkette,</b> für alle gleich. Warum, steht auf der nächsten Seite.</p>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Drei Treffen untereinander: ein Gipfel, eine Welle, ein Dach.</div>
+    <div><b>Fühlt</b>Vertraut, aber nicht eintönig.</div>
+    <div><b>Denkt</b>«Drinnen. Das ist die Werkstatt.»</div>
+    <div><b>Tut</b>Erkennt die Art, bevor er liest, und bleibt bei dem, was passt.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Am besten gefällt, was typisch ist und doch neu<span data-studie="hekkert2003"></span>. Was man oft sieht, mag man mehr<span data-studie="zajonc1968"></span>, und was sich leicht erkennen lässt, fühlt sich gut an<span data-studie="reber2004"></span>. Die eine Linie hält das Vertraute, die Form bringt das Neue. Dass fünf Formen nicht zu viele sind, ist eine Annahme.</div>
+  </div>
+  <div class="entscheid" data-id="linie-form" data-kurz="Form der Linie" data-ziel="Dass jedes Treffen sofort nach inscunter aussieht und man trotzdem auf einen Blick sieht, wohin es geht." data-studien="hekkert2003,zajonc1968,reber2004" data-haengt="treffen-form,gipfel-hoehe,draussen-heisst,linie-mass" data-frage="Ist jedes Treffen ein Berg?" data-wege="A Überall derselbe Berg · B Eine Form je Art · C Nur das echte Gelände" data-empf="B, dazu echtes Gelände, wo ein Weg hinaufgeht.">Die Form kommt aus der Art, die man beim Einladen ohnehin wählt, nicht aus einem eigenen Feld. Wer einlädt, sieht sie in der Vorschau und kann eine andere nehmen.</div>
+</section>
+
+<section class="page" data-k="Für alle">
+  <h1>Fünf Formen, eine Linie</h1>
+  <div class="draw" data-draw="T3B_formen" style="flex:none"></div>
+  <div class="cols cols--3" style="gap:8mm; flex:none; margin-top:2mm">
+    <p class="small" style="margin:0"><b>Woher die Form kommt.</b> Aus der Art des Treffens. Wasser wird Welle, drinnen wird Dach, unterwegs ohne Gipfel wird Hügel, alles andere Berg. Hat ein eingezeichneter Weg Höhenmeter, wird es das echte Gelände.</p>
+    <p class="small" style="margin:0"><b>Nicht mehr als fünf.</b> Jede Form ist von Hand gezeichnet, wie der Pinsel im Logo (<span data-nr="hand-satz"></span>). Eine sechste käme nur, wenn viele Treffen in keine passen.</p>
+    <p class="small" style="margin:0"><b>Was nie davon abhängt:</b> wie oft ein Treffen gezeigt wird und wie hoch es im Profil steht (<span data-nr="gipfel-hoehe"></span>). Ein Dach zählt wie ein Gipfel.</p>
+  </div>
+  <h2 class="t3b-zw">Echtes Gelände: getestet</h2>
+  <div class="cols t3b-fest" style="grid-template-columns: 1fr 64mm; gap: 8mm; align-items: end">
+  <div class="draw" data-draw="T3B_gelaende"></div>
+  <p class="small" style="margin:0">Am 3. Dezember 2026 abgefragt: Das Höhenmodell der swisstopo gibt zu einer Linie in der Schweiz das Höhenprofil zurück, ohne Schlüssel. Ein See wird im selben Massstab fast eine Gerade. Darum werden alle Linien auf dieselbe Höhe gebracht, und am Wasser bleibt die Welle. <b>Rechtlich prüfen:</b> Quellenangabe und erlaubte Zahl der Abfragen für eine App.</p>
+  </div>
+  <h2 class="t3b-zw">Und im Profil?</h2>
+  <div class="cols t3b-fest" style="grid-template-columns: 1fr 64mm; gap: 8mm; align-items: start">
+  <div class="draw" data-draw="T3B_mischen"></div>
+  <p class="small" style="margin:0">Gross erkennt man Ladina, Reto und Maria an ihrer Linie. Im Profil ist ein Gipfel auf dem Telefon aber nur etwa 50 Punkte breit, und Welle und Dach werden zu Gekritzel; wir haben es gezeichnet. Darum bleibt das Profil eine Bergkette, für alle gleich. Hier ist gleich gut: Die Kette ist das Zeichen der App, nicht des Hobbys. Ob jemand die Formen im Profil vermisst, klärt der Test.</p>
   </div>
 </section>
 
@@ -462,12 +548,13 @@
 <section class="page" data-k="Teil 3 in Sätzen">
   <h1>Teil 3 in Sätzen, wenn du allen Empfehlungen folgst</h1>
   <div class="t3b-summe">
-    <div><p class="t3b-summe__n"><span data-nr="treffen-form"></span> · Weg B</p><p>Ein Treffen ist ein Berg, auf dem die Menschen stehen, die kommen.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="treffen-form"></span> · Weg B</p><p>Ein Treffen ist eine Linie, auf der die Menschen stehen, die kommen.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="zusage"></span> · Weg A</p><p>Es gibt nur «Ich komm mit». «Später» merkt sich das Treffen still für dich.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="plaetze"></span> · Weg C</p><p>Bis einen Tag vorher bleibt ein Platz für jemand Neues.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="absagen"></span> · Weg A</p><p>Absagen geht mit einem Tipp, ohne Grund und ohne Zahl im Profil.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="treffpunkt"></span> · Weg C</p><p>Der Treffpunkt ist ein Foto mit einem Kreis, dazu der Link zur Karte.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="anreise"></span> · Weg C</p><p>Die App schlägt die Verbindung vor, Mitfahren bietet an, wer will.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="fahrplan"></span> · Weg B</p><p>Du sagst einmal, wo du einsteigst. Die App rechnet den Bus.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="mitnehmen"></span> · Weg B und C</p><p>Eine eigene Liste zum Abhaken, dazu, wer was für alle bringt.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="verhaeltnisse"></span> · Weg C</p><p>Ein Mensch sagt, ob es geht, darunter die Quellen. Die App urteilt nie.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="niveau"></span> · Weg C</p><p>Messbare Angaben und ein Satz. Menschen tragen keine Stufe.</p></div>
@@ -479,8 +566,10 @@
     <div><p class="t3b-summe__n"><span data-nr="zeigen"></span> · Weg B</p><p>Ein Reel sieht erst die Runde, alle erst, wenn jede auf dem Bild Ja sagt.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="nochmal"></span> · Weg B</p><p>Nochmal geht mit einem Tipp. Eine Serie, die von selbst läuft, gibt es nicht.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="einladen"></span> · Weg B</p><p>Einladen sind vier Fragen, je ein Bildschirm, am Schluss die Vorschau.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="einladen-worte"></span> · Weg C</p><p>Man darf einfach erzählen. Die KI füllt vor, du prüfst, Fotos sind echt.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="zeichnen"></span> · Weg B</p><p>Ins Foto zeichnet man einen Kreis und einen Strich, in einer Farbe.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="erste-einladung"></span> · Weg B</p><p>Wer zum ersten Mal einlädt, wird so gezeigt und kann selbst fragen.</p></div>
+    <div><p class="t3b-summe__n"><span data-nr="linie-form"></span> · Weg B</p><p>Jedes Treffen hat die Form seiner Art, am Berg das echte Gelände.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="gipfel-hoehe"></span> · Weg B</p><p>Ein Gipfel ist so hoch wie die gemeinsamen Stunden, egal wofür.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="draussen-heisst"></span> · Weg B</p><p>Jedes Treffen zählt gleich. Draussen heisst: aus dem Haus, zu Menschen.</p></div>
     <div><p class="t3b-summe__n"><span data-nr="spontan"></span> · Weg B</p><p>«Heute noch» gilt bis Mitternacht. Wo jemand gerade ist, zeigt die App nie.</p></div>

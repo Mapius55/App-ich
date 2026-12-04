@@ -8,6 +8,8 @@
 .t3a-ablauf .loest { margin: 1.4mm 0 0; }
 .t3a-eng td { padding-top: 1.5mm; padding-bottom: 1.5mm; font-size: 8.2pt; }
 .t3a-nie td:first-child { color: var(--red-text); }
+.t3a-test { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin-top: 3.4mm; border-top: 1.2pt solid var(--ink); padding-top: 2.2mm; }
+.t3a-test p { margin: 0; font-size: 8.4pt; line-height: 1.45; color: var(--ink-2); }
 </style>
 
 <section class="page page--ground teil" data-teil="Teil 3 · Draussen">
@@ -88,7 +90,7 @@
     <div><b>Tut</b>Schaut, wer die vier sind. Tippt auf den Punkt.</div>
     <div class="wirkung__m"><b>Dahinter</b>Der Hinweis, welche Freunde schon wählen gegangen waren, brachte mehr Leute an die Urne, fast nur über enge Freunde<span data-studie="bond2012"></span>. Ob ein Anlass Zusagen bekommt, hing vor allem davon ab, wer in der Gruppe schon mitgeht<span data-studie="zhang2017"></span>. Darum stehen die Menschen vorne.</div>
   </div>
-  <div class="entscheid" data-id="treffen-form" data-kurz="Wie ein Treffen" data-ziel="Dass man auf einen Blick sieht, wer kommt, und erst danach, was es kostet." data-studien="bond2012,zhang2017,schroeder2022" data-haengt="zusage,reel-schluss,profil-form,niveau" data-frage="Wie sieht ein Treffen aus?" data-wege="A Karte wie heute · B Berg mit den Menschen · C Foto als Fenster" data-empf="B, mit dem Strich aus C.">Nur B zeigt zuerst die Menschen und kommt ohne Foto aus. Wo ein Foto da ist, steckt es im Berg, und wer einlädt, kann den Weg hineinzeichnen.</div>
+  <div class="entscheid" data-id="treffen-form" data-kurz="Wie ein Treffen" data-ziel="Dass man auf einen Blick sieht, wer kommt, und erst danach, was es kostet." data-studien="bond2012,zhang2017,schroeder2022" data-haengt="zusage,reel-schluss,profil-form,niveau,linie-form" data-frage="Wie sieht ein Treffen aus?" data-wege="A Karte wie heute · B Berg mit den Menschen · C Foto als Fenster" data-empf="B, mit dem Strich aus C.">Nur B zeigt zuerst die Menschen und kommt ohne Foto aus. Ein Foto steckt im Berg, den Weg kann man hineinzeichnen. Der Berg ist eine von fünf Formen (<span data-nr="linie-form"></span>).</div>
 </section>
 
 <section class="page" data-k="Zusagen">
@@ -245,7 +247,7 @@
       </div>
       <div class="cols" style="grid-template-columns: 1fr 78mm; gap:8mm; margin-top:4mm; flex:none">
         <p class="small" style="margin:0"><b>Gerecht heisst hier:</b> Jedes Treffen zeigt, ob man es ohne Auto erreicht: mit dem ÖV, mit Mitfahren oder gar nicht. Maria nimmt das Postauto, Seraina hat kein Auto, Gian reist mit zwei Kindern und Hund. Wer einlädt, sieht die Zeile schon beim Anlegen und kann den Treffpunkt an eine Haltestelle legen.</p>
-        <div class="warn" style="margin:0"><b>Annahme, nicht geprüft.</b> Die offenen Fahrplandaten der Schweiz liefern solche Verbindungen. Mitfahren unter Fremden braucht eigene Regeln; das gehört zur Sicherheit in Teil 7.</div>
+        <div class="warn" style="margin:0"><b>Getestet:</b> Die offenen Fahrplandaten liefern solche Verbindungen (Seite <span data-seite-von="fahrplan-seite"></span>). Die Zeiten hier sind Beispiele. Mitfahren unter Fremden braucht eigene Regeln, siehe Teil 7.</div>
       </div>
     </div>
   </div>
@@ -256,7 +258,42 @@
     <div><b>Tut</b>Stellt den Wecker auf 05:30.</div>
     <div class="wirkung__m"><b>Dahinter</b>Wer Tag und Uhrzeit selbst eintragen sollte, liess sich öfter impfen<span data-studie="milkman2011"></span>; wer sagte, wann und wie er wählen geht, ging öfter hin, wenn er allein wohnte<span data-studie="nickerson2010"></span>. Die Verbindung ist so ein Plan.</div>
   </div>
-  <div class="entscheid" data-id="anreise" data-kurz="Anreise" data-ziel="Dass jedes Treffen auch ohne Auto erreichbar ist und der Weg schon geplant ist, bevor die Frage kommt." data-studien="gollwitzer2006,milkman2011,nickerson2010" data-haengt="treffpunkt,erinnerung,mitnehmen" data-frage="Wie hilft die App beim Hinkommen?" data-wege="A Gar nicht · B Wer einlädt, schreibt es hin · C Die App schlägt die Verbindung vor" data-empf="C, mit B als Anfang.">«Für alle» heisst auch für Leute ohne Auto, und mitfahren lassen kann jede. Bis die Fahrplandaten geprüft sind, reicht beim Einladen ein Pflichtfeld «So kommt man hin».</div>
+  <div class="entscheid" data-id="anreise" data-kurz="Anreise" data-ziel="Dass jedes Treffen auch ohne Auto erreichbar ist und der Weg schon geplant ist, bevor die Frage kommt." data-studien="gollwitzer2006,milkman2011,nickerson2010" data-haengt="treffpunkt,erinnerung,mitnehmen" data-frage="Wie hilft die App beim Hinkommen?" data-wege="A Gar nicht · B Wer einlädt, schreibt es hin · C Die App schlägt die Verbindung vor" data-empf="C, mit B als Anfang.">«Für alle» heisst auch ohne Auto, und mitfahren lassen kann jede. Den Bus rechnet die App aus offenen Daten (<span data-nr="fahrplan"></span>).</div>
+</section>
+
+<section class="page" data-k="Treffpunkt und Anreise" id="fahrplan-seite">
+  <h1>Fahrplan: wann du auf welchen Bus musst</h1>
+  <div class="cols t3a-fest" style="grid-template-columns: 158mm 1fr; gap: 9mm">
+    <div class="phones" style="gap:6mm">
+      <figure class="phone phone--xs" data-screen="T3A_fpA"><figcaption><b>A · Ein Link</b>Suchen musst du selbst.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T3A_fpB"><figcaption><b>B · Dein Einstieg</b>Die App rechnet.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T3A_fpC"><figcaption><b>C · Immer der Standort</b>Dialog als Schema.</figcaption></figure>
+      <figure class="phone phone--xs" data-screen="T3A_fpAbend"><figcaption><b>B · Am Vorabend</b>Mit dem Plan.</figcaption></figure>
+    </div>
+    <div class="col t3a-stapel">
+      <div class="weg"><p class="weg__b">Weg A</p><h2>Ein Link in den SBB-Fahrplan</h2>
+        <p>Ein Knopf öffnet den Fahrplan der SBB mit Ziel und Zeit.</p>
+        <p class="loest"><b>Löst aus:</b> «Also doch selbst suchen.»</p></div>
+      <div class="weg weg--empf"><p class="weg__b">Weg B · empfohlen</p><h2>Du sagst einmal, wo du einsteigst</h2>
+        <p>Eine Haltestelle, nicht deine Adresse. Die App rechnet die späteste Verbindung mit zehn Minuten Puffer.</p>
+        <p class="loest"><b>Löst aus:</b> «05:46 los. Mehr muss ich nicht wissen.»</p></div>
+      <div class="weg"><p class="weg__b">Weg C</p><h2>Immer vom Standort aus</h2>
+        <p>Die App plant laufend neu, wo du gerade bist.</p>
+        <p class="loest"><b>Löst aus:</b> Bequem, aber die App weiss immer, wo du bist (<span data-nr="spontan"></span>).</p></div>
+    </div>
+  </div>
+  <div class="t3a-test">
+    <p><b>Getestet am 3. Dezember 2026. Geht:</b> transport.opendata.ch, ohne Schlüssel, Sa 5. Dezember, Domat/Ems, Crusch nach Chur, Brambrüeschb./Stadthalle: 05:46 zu Fuss, Bus 10 ab Unterdorf 05:56, an 06:07. Auch search.ch liefert Verbindungen (1000 Routen am Tag), OJP mit kostenlosem Schlüssel.</p>
+    <p><b>Geht nicht:</b> einen Plan in die SBB-App schreiben; eine Schnittstelle dafür fanden wir nicht. Ein Link in den SBB-Fahrplan mit Start, Ziel und Zeit ist denkbar, sein Format nicht geprüft. <b>Rechtlich prüfen:</b> Bedingungen bei vielen Abfragen.</p>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>«05:46 los», darunter vier Zeilen bis zum Treffpunkt.</div>
+    <div><b>Fühlt</b>Entlastet. Der Morgen ist schon gedacht.</div>
+    <div><b>Denkt</b>«Wecker auf 05:15.»</div>
+    <div><b>Tut</b>Tippt «Plan steht».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Wer vorher festlegt, wann und wie er etwas tut, setzt es öfter um<span data-studie="gollwitzer2006"></span>. Wer Tag und Uhrzeit selbst notieren sollte, liess sich öfter impfen<span data-studie="milkman2011"></span>. Die Verbindung ist so ein Plan, fertig gerechnet.</div>
+  </div>
+  <div class="entscheid" data-id="fahrplan" data-kurz="Fahrplan" data-ziel="Dass niemand selbst suchen muss, wann welcher Bus fährt, und die App trotzdem nie weiss, wo jemand gerade ist." data-studien="gollwitzer2006,milkman2011,tsai2010" data-haengt="anreise,erinnerung,spontan,einladen-worte" data-frage="Wie kommt der Fahrplan in die App?" data-wege="A Ein Link in den SBB-Fahrplan · B Du sagst einmal, wo du einsteigst · C Immer vom Standort aus" data-empf="B, dazu der Link für das Billett.">Die Haltestelle sieht niemand, auch nicht, wer einlädt. Den Standort muss nie jemand teilen<span data-studie="tsai2010"></span>. Das Billett kauft man bei der SBB.</div>
 </section>
 
 <section class="page" data-k="Mitnehmen">

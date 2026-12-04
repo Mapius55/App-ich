@@ -1,7 +1,7 @@
 <style>
 .t4b-summe { flex: none; border-top: 0.3mm solid var(--ink); padding-top: 4mm; }
 .t4b-summe h2 { margin: 0 0 3mm; }
-.t4b-summe__g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm 7mm; }
+.t4b-summe__g { display: grid; grid-template-columns: repeat(var(--sp, 4), 1fr); gap: 4mm 7mm; }
 .t4b-summe__g p { margin: 0; font-size: 8.6pt; line-height: 1.42; color: var(--ink-2); }
 .t4b-summe__g .t4b-summe__n { font-size: 6.6pt; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red-text); margin-bottom: 1mm; }
 .t4b-start { display: grid; grid-template-columns: 1fr 138mm; gap: 0 10mm; align-items: start; }
@@ -35,6 +35,7 @@
 .t4b-risiko p { font-size: 8.5pt; line-height: 1.45; color: var(--ink-2); margin: 0 0 2.4mm; }
 .t4b-risiko p b { color: var(--ink); }
 .t4b-offen td { font-size: 7.9pt; padding-top: 1.6mm; padding-bottom: 1.6mm; }
+#profil-offen .t4b-offen td { padding-top: 1.1mm; padding-bottom: 1.1mm; }
 .t4b-offen td:first-child { white-space: normal; width: 62mm; }
 .t4b-fehlt { list-style: none; margin: 0; padding: 0; }
 .t4b-fehlt li { font-size: 8.3pt; line-height: 1.42; color: var(--ink-2); border-top: 0.35pt solid var(--line); padding: 1.7mm 0 1.6mm; }
@@ -49,7 +50,7 @@
     <div class="col">
       <p class="lead" style="max-width:none">Wer ein Reel bis zum Schluss sieht, will wissen, wer dahinter steht. Das Profil antwortet auf drei Fragen, jede an einem festen Ort.</p>
       <div class="q"><span class="q__n">1</span><div><p class="q__t">Wer ist das?</p><p class="q__o">Name, Gemeinde, ein Satz in ihren Worten. Für den ersten Eindruck reicht das: Urteile über Gesichter nach einer Zehntelsekunde stimmten eng mit Urteilen ohne Zeitdruck überein<span data-studie="willis2006"></span>.</p></div></div>
-      <div class="q"><span class="q__n">2</span><div><p class="q__t">Was macht sie draussen?</p><p class="q__o">Die Landschaft oben: Jedes Treffen, bei dem sie dabei war, ist ein Gipfel. Darunter wenige grosse Bilder.</p></div></div>
+      <div class="q"><span class="q__n">2</span><div><p class="q__t">Was macht sie draussen?</p><p class="q__o">Ein grosses Bild von ihr draussen. An seinem Rand laufen ihre Berge: Jedes Treffen, bei dem sie dabei war, ist ein Gipfel.</p></div></div>
       <div class="q"><span class="q__n">3</span><div><p class="q__t">Kann ich mitkommen?</p><p class="q__o">Das nächste offene Treffen, das sie selbst ausschreibt, mit dem roten Punkt: «Ich komm mit». Das Profil endet nicht bei der Person, sondern bei einem Tag draussen.</p></div></div>
       <p class="note" style="margin-top:2.4mm">Ins Profil kommt man auch aus einem Treffen («wer kommt mit») und aus «Ich» (Freunde). Es sieht überall gleich aus.</p>
     </div>
@@ -60,11 +61,11 @@
     </div>
   </div>
   <div class="wirkung wirkung--breit mt-auto">
-    <div><b>Sieht</b>Oben eine Landschaft im Licht dieser Person, darunter einen Namen und einen Tag.</div>
+    <div><b>Sieht</b>Oben ein Bild dieser Person draussen, darüber ihre Berge, darunter einen Namen und einen Tag.</div>
     <div><b>Fühlt</b>Hier ist ein Mensch, kein Kanal. Nichts zählt hoch.</div>
     <div><b>Denkt</b>«Die ist oft draussen. Am Samstag hat es noch zwei Plätze.»</div>
     <div><b>Tut</b>Tippt «Ich komm mit», folgt, oder wischt zurück ins Reel.</div>
-    <div class="wirkung__m"><b>Dahinter</b>Aus Ausschnitten von unter einer halben Minute liess sich recht gut vorhersagen, wie Begegnungen mit einem Menschen ausgehen<span data-studie="ambady1992"></span>. Ein Profil wird also schnell beurteilt. Darum steht oben, was jemand draussen tut, und nicht, wie viele zuschauen. Ob ähnliche Menschen Mut machen, ist offen: Ähnlichkeit hilft einzuschätzen, was man selbst kann, wirkt aber nicht von selbst<span data-studie="schunk1987"></span>.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Aus Ausschnitten von unter einer halben Minute liess sich recht gut vorhersagen, wie Begegnungen mit einem Menschen ausgehen<span data-studie="ambady1992"></span>. Ein Profil wird also schnell beurteilt. Darum steht oben ein Bild davon, was jemand draussen tut, und nicht, wie viele zuschauen. Ob ähnliche Menschen Mut machen, ist offen: Ähnlichkeit hilft einzuschätzen, was man selbst kann, wirkt aber nicht von selbst<span data-studie="schunk1987"></span>.</div>
   </div>
   <p class="schleife"><i>Die Schleife</i><b>Auslöser</b>Der Kreis im Reel. <b>Erwartung</b>«Wer ist das?» <b>Belohnung</b>Ein Mensch und ein Tag, an dem man dabei sein kann. <b>Vorhersehbar</b>Ja. Jedes Profil ist gleich gebaut. <b>Ende</b>Ja. Unter dem letzten Bild steht, seit wann sie dabei ist. Nichts lädt nach.</p>
 </section>
@@ -89,7 +90,7 @@
       <div class="t4b-reihe" style="grid-template-columns: 30mm 1fr">
         <figure class="phone" data-screen="PR_formB"></figure>
         <div>
-          <p>Oben die Landschaft aus den Treffen. Darunter Name, ein Satz, das nächste offene Treffen. Bilder und Reels einzeln, über die ganze Breite.</p>
+          <p>Oben die Landschaft aus den Treffen, über einem grossen Bild. Darunter Name, ein Satz, das nächste offene Treffen. Bilder statt Zeilen.</p>
           <p class="loest"><b>Löst aus:</b> Ein Blick sagt, wie jemand draussen ist. Jedes Bild hat Platz. Name, Knopf und Bilder bleiben dort, wo man sie sucht. Annahme.</p>
         </div>
       </div>
@@ -113,7 +114,52 @@
     <div class="wirkung__m"><b>Dahinter</b>Mehr leerer Raum zwischen den Dingen liess jedes einzelne schöner und wertvoller wirken<span data-studie="sevilla2016"></span>. Für das erste Gefallen zählte, wie unruhig eine Seite ist, mehr als ihre Farben<span data-studie="reinecke2013"></span>. Und Seiten, die einfach aussehen und so aufgebaut sind, wie man es erwartet, gefielen am besten<span data-studie="tuch2012"></span>.</div>
   </div>
   <p class="schleife"><i>Die Schleife</i><b>Auslöser</b>Ein Bild. <b>Erwartung</b>«Wie war es dort?» <b>Belohnung</b>Das Reel, und an seinem Schluss das nächste Treffen. <b>Vorhersehbar</b>Ja. <b>Ende</b>Ja. Die Bilder einer Person sind endlich, nichts Fremdes wird angehängt.</p>
-  <div class="entscheid" data-id="profil-form" data-kurz="Form des Profils" data-ziel="Ein Profil, das man in einem Blick als Mensch draussen liest und das nicht wie eine Insta-Kopie aussieht." data-studien="sevilla2016,reinecke2013,tuch2012,hekkert2003" data-haengt="profil-stufen,reel-kreuz,linie-mass,hochwertig" data-frage="Welche Form hat ein Profil?" data-wege="A Zahlen und Raster · B Landschaft, darunter grosse Bilder · C Nur eine Liste" data-empf="B.">Du willst keine Insta-Kopie. Weg B ändert, was oben steht, und lässt, wo man etwas sucht: Typisch und neu gefallen beide, obwohl sie sich gegenseitig bremsen<span data-studie="hekkert2003"></span>. Die Landschaft ist einer der vier Orte, an denen die Berglinie vorkommt (<span data-nr="linie-mass"></span>).</div>
+  <div class="entscheid" data-id="profil-form" data-kurz="Form des Profils" data-ziel="Ein Profil, das man in einem Blick als Mensch draussen liest und das nicht wie eine Insta-Kopie aussieht." data-studien="sevilla2016,reinecke2013,tuch2012,hekkert2003" data-haengt="profil-stufen,reel-kreuz,linie-mass,hochwertig" data-frage="Welche Form hat ein Profil?" data-wege="A Zahlen und Raster · B Landschaft, darunter grosse Bilder · C Nur eine Liste" data-empf="B.">Du willst keine Insta-Kopie. Weg B ändert, was oben steht, und lässt, wo man etwas sucht: Typisch und neu gefallen beide, obwohl sie sich gegenseitig bremsen<span data-studie="hekkert2003"></span>. Die Landschaft ist einer der vier Orte, an denen die Berglinie vorkommt (<span data-nr="linie-mass"></span>). Wie viel Bild es braucht, entscheidet die nächste Seite.</div>
+</section>
+
+<section class="page" data-k="Die Form des Profils" id="profil-bild">
+  <h1>Mehr Bild, weniger Text</h1>
+  <div class="wege t4b-wege">
+    <div class="weg">
+      <p class="weg__b">Weg A</p><h2>Landschaft, darunter Sätze</h2>
+      <div class="t4b-reihe" style="grid-template-columns: 30mm 1fr">
+        <figure class="phone" data-screen="PR_bildA"></figure>
+        <div>
+          <p>Die Landschaft als Zeichnung, darunter Name, drei Zeilen und ein Knopf. Das erste Bild kommt erst danach.</p>
+          <p class="loest"><b>Löst aus:</b> Ruhig und klar. Aber du hast es gesagt: zu viel Text, zu wenig von der Person. Man liest über einen Menschen, statt ihn zu sehen.</p>
+        </div>
+      </div>
+    </div>
+    <div class="weg weg--empf">
+      <p class="weg__b">Weg B · Empfehlung</p><h2>Ein grosses Bild, die Berge darüber</h2>
+      <div class="t4b-reihe" style="grid-template-columns: 30mm 1fr">
+        <figure class="phone" data-screen="PR_bildB"></figure>
+        <div>
+          <p>Oben ein Bild, das sie selbst wählt, über die halbe Höhe. An seinem Rand laufen ihre Berge. Darunter Name und eine Zeile im Licht ihrer Stufe, dann Bilder statt Zeilen.</p>
+          <p class="loest"><b>Löst aus:</b> Der erste Blick trifft einen Menschen draussen. Text bleibt, aber nur drei kurze Zeilen. Annahme.</p>
+        </div>
+      </div>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg C</p><h2>Oben läuft das neueste Reel</h2>
+      <div class="t4b-reihe" style="grid-template-columns: 30mm 1fr">
+        <figure class="phone" data-screen="PR_bildC"></figure>
+        <div>
+          <p>Wie B, aber oben spielt das neueste Reel ohne Ton, immer wieder.</p>
+          <p class="loest"><b>Löst aus:</b> Am lebendigsten. Aber jedes Profil wird ein Video, kostet Akku und Daten, und die Bewegung zieht den Blick von Name und Tag weg. Wer will, tippt bei B aufs Bild und sieht das Reel.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Zuerst einen Menschen draussen, dann einen Namen, dann einen Tag.</div>
+    <div><b>Fühlt</b>Neugier auf die Person, nicht auf eine Zahl.</div>
+    <div><b>Denkt</b>«So ist sie unterwegs. Da will ich mit.»</div>
+    <div><b>Tut</b>Tippt aufs Bild und sieht das Reel, oder tippt «Ich komm mit».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Gesichter zogen den Blick 16,6-mal so stark an wie gleich grosse Vergleichsflächen<span data-studie="cerf2009"></span>. Auf Webseiten schauen Menschen Bilder an, die etwas mitteilen, echte Menschen vor allem. Porträts bekamen mehr Blickzeit als Lebensläufe, die 316 Prozent mehr Platz hatten<span data-studie="nielsen2010"></span>. Und bei Airbnb wurden Gastgeber, deren Foto vertrauenswürdiger wirkte, eher gewählt<span data-studie="ert2016"></span>.</div>
+  </div>
+  <p class="schleife"><i>Die Schleife</i><b>Auslöser</b>Ein Bild. <b>Erwartung</b>«Wie ist sie draussen?» <b>Belohnung</b>Ein Mensch und sein nächster Tag draussen. <b>Vorhersehbar</b>Ja. Jedes Profil ist gleich gebaut. <b>Ende</b>Ja. Kein Bild lädt nach.</p>
+  <div class="entscheid" data-id="profil-bild" data-kurz="Bild im Profil" data-ziel="Dass man im Profil zuerst einen Menschen draussen sieht und erst dann liest." data-studien="cerf2009,nielsen2010,ert2016,willis2006" data-haengt="profil-form,profil-stufen,profil-anlegen,profil-sichtbar" data-frage="Wie viel Bild, wie viel Text im Profil?" data-wege="A Landschaft, darunter Sätze · B Ein grosses Bild, die Berge darüber · C Oben läuft das neueste Reel" data-empf="B. Das Bild muss kein Gesicht zeigen.">Weg B dreht die Reihenfolge um: Bild, Name, Tag. Ein Rücken am Grat reicht als Bild. Ein Gesicht hilft beim Erkennen am Treffpunkt, wird aber sofort beurteilt: nach einer Zehntelsekunde fast gleich wie ohne Zeitdruck<span data-studie="willis2006"></span>. Wer noch kein Bild hat, bekommt seine Initialen auf ruhigem Grund.</div>
 </section>
 
 <section class="page" data-k="Die Form des Profils" id="profil-anatomie">
@@ -121,21 +167,21 @@
   <div class="t4b-anat">
     <figure class="phone phone--l" data-screen="PR_anatomie"><figcaption><b>So sieht es eine Freundin</b>Wer nur folgt, sieht 1, 2, 6, 7 und 9 und statt der Abenteuer das nächste offene Treffen.</figcaption></figure>
     <ol>
-      <li><span>1</span><div><b>Das Licht</b>Wie viele folgen, zeigt der Himmel, ohne Zahl. Sechs Stufen, Seite <span data-seite-von="profil-licht"></span>.</div></li>
+      <li><span>1</span><div><b>Das Bild</b>Eines, das sie selbst wählt, über die halbe Höhe. Ein Tipp öffnet das Reel dazu.</div></li>
       <li><span>2</span><div><b>Die Berge</b>Jedes Treffen, bei dem sie dabei war, ist ein Gipfel. Ältere Treffen werden zu Ketten dahinter.</div></li>
       <li><span>3</span><div><b>Freunde auf den Gipfeln</b>Wer auf einem Gipfel steht, war bei diesem Treffen dabei. Sehen nur Freunde.</div></li>
       <li><span>4</span><div><b>Dein Punkt</b>Steht auf einem Gipfel, den ihr zusammen habt. Gibt es ein offenes Treffen, sitzt er stattdessen im Knopf «Ich komm mit».</div></li>
       <li><span>5</span><div><b>Was kommt</b>Künftige Treffen als blasse Umrisse rechts von heute. Sehen nur Freunde.</div></li>
     </ol>
     <ol>
-      <li><span>6</span><div><b>Name und ein Satz</b>Gemeinde, und was sie draussen macht, in ihren Worten.</div></li>
-      <li><span>7</span><div><b>Die eine Zeile</b>Für Freunde die gemeinsame Geschichte: «Ihr wart viermal zusammen draussen». Für alle anderen «rund 800 folgen». Rechts das eine Wort für den nächsten Schritt: Folgen, Schreiben, Bearbeiten.</div></li>
-      <li><span>8</span><div><b>Die nächsten Abenteuer</b>Drei, mit Tag und freien Plätzen. Sehen nur Freunde, jedes Treffen lässt sich ausnehmen.</div></li>
-      <li><span>9</span><div><b>Bilder und Reels</b>Einzeln, über die ganze Breite, das neueste zuerst. Ein Tipp öffnet das Reel.</div></li>
+      <li><span>6</span><div><b>Das Licht</b>Der Boden unter den Bergen zeigt, wie viele folgen, ohne Zahl. Sechs Stufen, Seite <span data-seite-von="profil-licht"></span>.</div></li>
+      <li><span>7</span><div><b>Name, Gemeinde, eine Zeile</b>Für Freunde die gemeinsame Geschichte: «Ihr wart viermal zusammen draussen». Für alle anderen «rund 800 folgen». Rechts das eine Wort für den nächsten Schritt.</div></li>
+      <li><span>8</span><div><b>Die nächsten Abenteuer</b>Drei Karten mit Bild, Tag und freien Plätzen. Sehen nur Freunde, jedes Treffen lässt sich ausnehmen.</div></li>
+      <li><span>9</span><div><b>Bilder und Reels</b>Das neueste zuerst. Ein Tipp öffnet das Reel.</div></li>
       <li style="margin-top:4mm"><span style="border-color:var(--red)"></span><div><b>Bewusst nicht da</b>Keine Zahl der Beiträge, keine Zahl, wie vielen sie folgt, keine Zahl der Freunde. Kein Abzeichen, kein Name für die Stufe. Kein Raster zu dritt, keine Reihe runder Kreise. Kein «zuletzt online».</div></li>
     </ol>
   </div>
-  <p class="small mt-auto" style="max-width:240mm">Die Landschaft nimmt ein Drittel des Bildschirms ein und ist die einzige Zeichnung. Alles darunter ist Satz auf dem normalen Grund: hell am Tag, dunkel in der Nacht, wie die ganze App (<span data-nr="farbwelt"></span>). Das Licht der Person gehört nur ins Band oben.</p>
+  <p class="small mt-auto" style="max-width:240mm">Bild und Landschaft nehmen gut die Hälfte des Bildschirms ein, die Landschaft ist die einzige Zeichnung. Das Licht der Person gehört nur in den Boden unter den Bergen. Alles darunter steht auf dem normalen Grund: hell am Tag, dunkel in der Nacht, wie die ganze App (<span data-nr="farbwelt"></span>).</p>
 </section>
 
 <!-- =============================== Folgen und Freunde =============================== -->
@@ -216,7 +262,7 @@
       <thead><tr><th></th><th>Alle, auch Follower</th><th>Freunde</th><th>Du selbst</th></tr></thead>
       <tbody>
         <tr><td>Name, Gemeinde, ein Satz</td><td>ja</td><td>ja</td><td>ja</td></tr>
-        <tr><td>Die Landschaft, Bilder und Reels</td><td>ja</td><td>ja</td><td>ja</td></tr>
+        <tr><td>Das grosse Bild, die Landschaft, Bilder und Reels</td><td>ja</td><td>ja</td><td>ja</td></tr>
         <tr><td>Offene Treffen, die sie ausschreibt</td><td>Tag und Region</td><td>Tag und Region</td><td>alles</td></tr>
         <tr><td>Genauer Treffpunkt</td><td>nach der Zusage</td><td>nach der Zusage</td><td>ja</td></tr>
         <tr><td>Wer auf den Gipfeln steht</td><td class="nein">nein</td><td>ja</td><td>ja</td></tr>
@@ -225,6 +271,7 @@
         <tr><td>Wie viele folgen</td><td>gerundet, ab 100</td><td>gerundet, ab 100</td><td>gerundet</td></tr>
         <tr><td>Wer folgt, als Liste zum Entfernen</td><td class="nein">nein</td><td class="nein">nein</td><td>ja</td></tr>
         <tr><td>Wie viele Freunde</td><td class="nein">nein</td><td class="nein">nein</td><td>ja</td></tr>
+        <tr><td>Ein Tal, wenn sie nicht kam (S. <span data-seite-von="profil-tal"></span>)</td><td class="nein">nein</td><td class="nein">nein</td><td>ja</td></tr>
         <tr><td>Wo sie wohnt, wo sie gerade ist</td><td class="nein">nie</td><td class="nein">nie</td><td class="nein">nie</td></tr>
       </tbody>
     </table>
@@ -338,18 +385,18 @@
 
 <section class="page" data-k="Das Profil, das mitwächst" id="profil-licht">
   <h1>Sechs Stufen Licht</h1>
-  <p class="lead" style="max-width:250mm">Dasselbe Profil, sechsmal. Nur das Band oben wechselt. Die Namen der Stufen sind Arbeitsnamen für dieses Heft. In der App steht nirgends ein Name.</p>
+  <p class="lead" style="max-width:250mm">Dasselbe Profil, sechsmal. Nur der Boden unter den Bergen wechselt. Die Namen der Stufen sind Arbeitsnamen für dieses Heft. In der App steht nirgends ein Name.</p>
   <div class="t4b-stufen">
     <figure class="phone" data-screen="PR_stufe0"><figcaption><b>Erstes Licht</b>bis 100 Follower<i>Bergweg · keine Zahl</i></figcaption></figure>
     <figure class="phone" data-screen="PR_stufe1"><figcaption><b>Tag</b>bis 1000<i>Föhnfenster</i></figcaption></figure>
     <figure class="phone" data-screen="PR_stufe2"><figcaption><b>Abend</b>bis 10 000<i>Lärchen im Oktober</i></figcaption></figure>
-    <figure class="phone" data-screen="PR_stufe3"><figcaption><b>Blaue Stunde</b>bis 100 000<i>Rheinschlucht · erste Lichter im Tal</i></figcaption></figure>
-    <figure class="phone" data-screen="PR_stufe4"><figcaption><b>Nacht</b>bis 1 Million<i>Sternennacht · das Tal voller Lichter</i></figcaption></figure>
-    <figure class="phone" data-screen="PR_stufe5"><figcaption><b>Sternennacht</b>über 1 Million<i>Sternennacht · der ganze Himmel</i></figcaption></figure>
+    <figure class="phone" data-screen="PR_stufe3"><figcaption><b>Blaue Stunde</b>bis 100 000<i>Rheinschlucht · erste Lichter</i></figcaption></figure>
+    <figure class="phone" data-screen="PR_stufe4"><figcaption><b>Nacht</b>bis 1 Million<i>Sternennacht · voller Lichter</i></figcaption></figure>
+    <figure class="phone" data-screen="PR_stufe5"><figcaption><b>Sternennacht</b>über 1 Million<i>Sternennacht · dazu die Milchstrasse</i></figcaption></figure>
   </div>
   <div class="cols cols--3 mt-auto" style="flex:none">
-    <div class="col"><h2>Nur das Band</h2><p class="small">Das Licht gehört in die Landschaft oben. Alles darunter bleibt auf dem normalen Grund, damit Schrift und Knöpfe überall gleich lesbar sind. Die Kontraste der fünf Farbsätze sind in Teil 6 nachgerechnet (Seite <span data-seite-von="licht"></span>).</p></div>
-    <div class="col"><h2>Lichter im Tal</h2><p class="small">Ab der blauen Stunde brennen Lichter im Tal: die Menschen, die folgen, als Menge, ohne Zahl und ohne Gesichter. Freunde stehen auf den Gipfeln, nicht im Tal.</p></div>
+    <div class="col"><h2>Nur der Boden</h2><p class="small">Das Licht liegt im Boden unter den Bergen, wo Name und Zeile stehen. Die graue Schrift darauf hält auf allen Stufen mindestens 4,8 zu 1. Alles darunter bleibt auf dem normalen Grund. Die Kontraste der fünf Farbsätze sind in Teil 6 nachgerechnet (Seite <span data-seite-von="licht"></span>).</p></div>
+    <div class="col"><h2>Lichter unten</h2><p class="small">Ab der blauen Stunde brennen Lichter neben dem Namen: die Menschen, die folgen, als Menge, ohne Zahl und ohne Gesichter. Freunde stehen auf den Gipfeln, nicht im Tal.</p></div>
     <div class="col"><h2>Langsam und ohne Rückfall</h2><p class="small">Das Licht folgt dem Mittel über 90 Tage, ein Reel, das plötzlich weit herumgeht, färbt nicht über Nacht. Es geht nie zurück, und wer will, trägt ein früheres Licht. Die Gründe stehen auf Seite <span data-seite-von="profil-regeln"></span>.</p></div>
   </div>
 </section>
@@ -364,7 +411,82 @@
   </div>
   <h2 class="mt">Wo dein Punkt steht</h2>
   <div class="draw" data-draw="PR_punkt" style="margin:1mm 0 2mm"></div>
-  <p class="small" style="max-width:250mm">Der rote Punkt bist du oder dein Tipp, einmal pro Bildschirm (<span data-nr="rot"></span>). Im Profil ist er entweder dein nächster Schritt oder dein Platz: Gibt es ein offenes Treffen, sitzt er im Knopf «Ich komm mit». Sonst steht er dort, wo du in dieser Landschaft vorkommst. Wer nur folgt, kommt darin nicht vor, denn Folgen baut keine Berge. Im farbigen Band nimmt der Punkt die Punktfarbe des Farbsatzes an.</p>
+  <p class="small" style="max-width:250mm">Der rote Punkt bist du oder dein Tipp, einmal pro Bildschirm (<span data-nr="rot"></span>). Im Profil ist er entweder dein nächster Schritt oder dein Platz: Gibt es ein offenes Treffen, sitzt er im Knopf «Ich komm mit». Sonst steht er dort, wo du in dieser Landschaft vorkommst. Wer nur folgt, kommt darin nicht vor, denn Folgen baut keine Berge. Auf farbigem Boden nimmt der Punkt die Punktfarbe des Farbsatzes an.</p>
+</section>
+
+<section class="page" data-k="Das Profil, das mitwächst" id="profil-tal">
+  <h1>Und wenn jemand nicht kommt?</h1>
+  <div class="wege t4b-wege">
+    <div class="weg">
+      <p class="weg__b">Weg A</p><h2>Kein Tal</h2>
+      <div class="t4b-reihe" style="grid-template-columns: 30mm 1fr">
+        <figure class="phone" data-screen="PR_talA"></figure>
+        <div>
+          <p>Wer zusagt und wegbleibt, hinterlässt keine Spur. Nur die Leitung merkt den leeren Platz.</p>
+          <p class="loest"><b>Löst aus:</b> Freundlich. Aber die Linie zeigt nur, was gelang, und nichts erinnert an das gegebene Wort.</p>
+        </div>
+      </div>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg B</p><h2>Ein Tal für alle, es bleibt</h2>
+      <div class="t4b-reihe" style="grid-template-columns: 30mm 1fr">
+        <figure class="phone" data-screen="PR_talB"></figure>
+        <div>
+          <p>Jedes Wegbleiben gräbt ein Tal, das alle sehen, für immer.</p>
+          <p class="loest"><b>Löst aus:</b> Es wirkt, aber über Scham. Es wäre die Zahl für Zuverlässigkeit, die beim Absagen abgelehnt ist, nur gezeichnet. Wer krank war, trägt es weiter.</p>
+        </div>
+      </div>
+    </div>
+    <div class="weg weg--empf">
+      <p class="weg__b">Weg C · Empfehlung</p><h2>Ein Tal nur für dich</h2>
+      <div class="t4b-reihe" style="grid-template-columns: 30mm 1fr">
+        <figure class="phone" data-screen="PR_talC"></figure>
+        <div>
+          <p>Zugesagt, nicht abgesagt, nicht gekommen: Die Linie geht nach unten. Nur du siehst es. Das nächste Treffen füllt das Tal.</p>
+          <p class="loest"><b>Löst aus:</b> Deine Idee, ohne Pranger. Absagen ist immer besser als Wegbleiben, und aus dem Tal führt nur ein Weg: nach draussen.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>In der eigenen Linie eine Senke, gleich vor den kommenden Treffen.</div>
+    <div><b>Fühlt</b>Einen kleinen Stich, aber keinen Blick von anderen.</div>
+    <div><b>Denkt</b>«Das nächste Mal sage ich ab, wenn es nicht geht. Oder ich komme.»</div>
+    <div><b>Tut</b>Sagt rechtzeitig ab oder kommt zum nächsten Treffen.</div>
+    <div class="wirkung__m"><b>Dahinter</b>In einem Feldversuch mit 180 002 Haushalten gingen ohne Brief 29,7 Prozent wählen. Wer die eigene bisherige Beteiligung sah, ging zu 34,5 Prozent, wer wusste, dass auch die Nachbarn sie sehen, zu 37,8 Prozent<span data-studie="gerber2008"></span>. Sich selbst zu sehen wirkt also schon. Strafen dagegen können kippen: Eine Busse für zu spätes Abholen machte Eltern unpünktlicher<span data-studie="gneezy2000"></span>.</div>
+  </div>
+  <p class="schleife"><i>Die Schleife</i><b>Auslöser</b>Ein Tal in der eigenen Linie. <b>Erwartung</b>«Das nächste Treffen füllt es.» <b>Belohnung</b>Der Tag draussen, die Linie ist wieder ganz. <b>Vorhersehbar</b>Ja. Ein Treffen füllt ein Tal. <b>Ende</b>Ja. Es gibt höchstens ein Tal, und es wird nicht tiefer.</p>
+  <div class="entscheid" data-id="profil-tal" data-kurz="Tal" data-ziel="Dass Wegbleiben ohne Absage eine Spur hinterlässt, die zum nächsten Treffen führt und niemanden vor anderen blossstellt." data-studien="gerber2008,gneezy2000,kahneman1979,milkman2021" data-haengt="absagen,wer-war-dabei,erinnerung,profil-stufen" data-frage="Was zeigt das Profil, wenn jemand zusagt und nicht kommt?" data-wege="A Kein Tal · B Ein Tal für alle, es bleibt · C Ein Tal nur für dich, das nächste Treffen füllt es" data-empf="C.">Du wolltest, dass es «ein Tal gegen unten geht». Weg C nimmt das wörtlich und hält zu <span data-nr="absagen"></span>: keine öffentliche Zahl für Zuverlässigkeit. Belohnt wird das Wiederkommen; bei 61 293 Mitgliedern von Fitnessstudios wirkte genau das am besten<span data-studie="milkman2021"></span>.</div>
+</section>
+
+<section class="page" data-k="Das Profil, das mitwächst" id="tal-regeln">
+  <h1>Wann ein Tal entsteht, und wann nicht</h1>
+  <div class="draw" data-draw="PR_talRegel" style="width:252mm; margin:0 0 5mm"></div>
+  <div class="cols" style="grid-template-columns: 1fr 92mm; gap: 12mm">
+    <div class="col">
+      <table class="t4b-offen">
+        <thead><tr><th>Was passiert ist</th><th>Was die Linie macht</th></tr></thead>
+        <tbody>
+          <tr><td>Zugesagt und dabei, jemand bestätigt es</td><td>Ein Gipfel (<span data-nr="wer-war-dabei"></span>).</td></tr>
+          <tr><td>Abgesagt, egal wie spät, bis zum Beginn</td><td>Nichts. Kurzfristige Absagen sieht nur, wer einlädt (<span data-nr="absagen"></span>).</td></tr>
+          <tr><td>Zugesagt, nicht abgesagt, nicht gekommen</td><td>Ein Tal, am Tag danach. Nur du siehst es. Die Leitung kennt nur ihren leeren Platz.</td></tr>
+          <tr><td>Da gewesen, aber niemand hat es bestätigt</td><td>«Ich war dabei» tippen, eine andere Person bestätigt, und aus dem Tal wird ein Gipfel.</td></tr>
+          <tr><td>Unterwegs ist etwas passiert</td><td>Ein Tal wie jedes andere. Keine Begründung, kein Formular.</td></tr>
+          <tr><td>Das Treffen fällt aus</td><td>Nichts (<span data-nr="ausfall"></span>).</td></tr>
+          <tr><td>Etwas verpasst, ohne zugesagt zu haben</td><td>Nichts. Gezeigt wird Kommendes, nicht Verpasstes (<span data-nr="verpasst"></span>).</td></tr>
+          <tr><td>Zweimal hintereinander nicht gekommen</td><td>Weiter ein Tal, nicht tiefer, nicht zwei.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col t4b-risiko">
+      <h2>Die drei Fragen</h2>
+      <p><b>Stimmt es?</b> Ja. Das Tal zeigt nur, was war.</p>
+      <p><b>Führt es nach draussen?</b> Ja. Aus dem Tal kommt man nur mit einem Treffen.</p>
+      <p><b>Wärst du in einer Woche froh darüber?</b> Wenn es nur du siehst, wohl ja. Für alle sichtbar, wohl nicht. Annahme, Seite <span data-seite-von="drei-tests"></span>.</p>
+      <h2 class="mt">Was es nicht gibt</h2>
+      <p>Keine Mitteilung «Du hast ein Tal». Keine Zahl, keinen Zähler, keinen Vergleich. Kein Tal bei anderen. Verluste wiegen schwerer als gleich grosse Gewinne<span data-studie="kahneman1979"></span>, darum darf das Tal nie zur Serie werden, die reisst. Ist es gefüllt, ist es weg, auch aus den Daten.</p>
+    </div>
+  </div>
 </section>
 
 <section class="page" data-k="Das Profil, das mitwächst">
@@ -374,7 +496,7 @@
       <figure class="phone" data-screen="PR_neu"></figure>
       <div>
         <h2>Seraina C., neu</h2>
-        <p>Ein Treffen, ein Hügel. Erstes Licht, keine Zahl. «Noch nichts geplant.»</p>
+        <p>Ein Treffen, ein Hügel. Erstes Licht, keine Zahl. Darunter zwei Bilder von diesem ersten Tag.</p>
         <p class="loest"><b>Löst aus:</b> Neu sein sieht ruhig aus, nicht leer.</p>
         <p>Unter 100 Followern steht keine Zahl. Jugendliche, die weniger Likes bekamen als andere, fühlten sich stärker abgelehnt<span data-studie="lee2020"></span>.</p>
       </div>
@@ -392,7 +514,7 @@
       <figure class="phone" data-screen="PR_million"></figure>
       <div>
         <h2>Mia K., 1,2 Millionen, 9 Treffen</h2>
-        <p>Sternennacht über zwei Ketten. Die Plätze gehen per Los.</p>
+        <p>Nachtblauer Boden voller Lichter unter zwei Ketten. Die Plätze gehen per Los.</p>
         <p class="loest"><b>Löst aus:</b> Staunen.</p>
         <p>Profile mit sehr vielen Followern wirkten sympathischer, vor allem weil sie beliebter erschienen<span data-studie="deveirman2017"></span>. Die Berge sagen trotzdem ehrlich, dass sie neunmal draussen war.</p>
       </div>
@@ -442,7 +564,7 @@
       <p class="loest"><b>Löst aus:</b> Man weiss ungefähr, woran man ist. Zum Nachzählen taugt es nicht.</p>
     </div>
     <div class="weg">
-      <p class="weg__b">Weg C</p><h2>Keine Zahl, nur der Himmel</h2>
+      <p class="weg__b">Weg C</p><h2>Keine Zahl, nur das Licht</h2>
       <div class="draw" data-draw="PR_zahlC"></div>
       <p>Das Licht allein sagt es.</p>
       <p class="loest"><b>Löst aus:</b> Am ruhigsten. Aber das Licht wird zum Rätsel, und Leute suchen die Zahl anderswo. Annahme.</p>
@@ -456,7 +578,7 @@
     <div class="wirkung__m"><b>Dahinter</b>Mehr Likes als erhofft senkten die Einsamkeit, erhöhten aber auch schlechte Gefühle, besonders wenn andere die Zahl sahen<span data-studie="wallace2021"></span>. Der Zähler ist nicht an allem schuld: Ob viele oder wenige Likes unter einem Bild standen, änderte die Unzufriedenheit mit dem eigenen Körper nicht<span data-studie="tiggemann2018"></span>.</div>
   </div>
   <p class="schleife"><i>Die Schleife</i> fällt weg. <b>Auslöser</b>Keiner: Es gibt keine Mitteilung bei neuen Followern. <b>Erwartung</b>Keine: Die gerundete Zeile springt selten. Was nicht springt, schaut man nicht nach (Annahme).</p>
-  <div class="entscheid" data-id="profil-zahlen" data-kurz="Zahl im Profil" data-ziel="Dass man weiss, ob jemand bekannt ist, ohne dass eine Zahl zum Nachschauen und Vergleichen einlädt." data-studien="salganik2006,wallace2021,tiggemann2018" data-haengt="profil-stufen,reel-rueckmeldung,folgen-freunde,erfolg" data-frage="Steht eine Zahl im Profil?" data-wege="A Genaue Zahl · B Gerundet in Worten, nur im Profil · C Keine Zahl, nur der Himmel" data-empf="B.">Gerundet wird auf eine Stelle: rund 800, rund 8000, ab einer Million auf eine Stelle nach dem Komma. Wie vielen jemand folgt, steht nirgends. Die Zahl der Freunde sieht nur man selbst. Wer dir folgt, siehst du als Liste, damit du jemanden entfernen kannst. Sahen Leute, wie oft ein Lied schon geladen worden war, wurden wenige zu Riesenerfolgen und welche, liess sich schlechter vorhersagen<span data-studie="salganik2006"></span>.</div>
+  <div class="entscheid" data-id="profil-zahlen" data-kurz="Zahl im Profil" data-ziel="Dass man weiss, ob jemand bekannt ist, ohne dass eine Zahl zum Nachschauen und Vergleichen einlädt." data-studien="salganik2006,wallace2021,tiggemann2018" data-haengt="profil-stufen,reel-rueckmeldung,folgen-freunde,erfolg" data-frage="Steht eine Zahl im Profil?" data-wege="A Genaue Zahl · B Gerundet in Worten, nur im Profil · C Keine Zahl, nur das Licht" data-empf="B.">Gerundet wird auf eine Stelle: rund 800, rund 8000, ab einer Million auf eine Stelle nach dem Komma. Wie vielen jemand folgt, steht nirgends. Die Zahl der Freunde sieht nur man selbst. Wer dir folgt, siehst du als Liste, damit du jemanden entfernen kannst. Sahen Leute, wie oft ein Lied schon geladen worden war, wurden wenige zu Riesenerfolgen und welche, liess sich schlechter vorhersagen<span data-studie="salganik2006"></span>.</div>
 </section>
 
 <section class="page" data-k="Zahl und Andrang">
@@ -520,26 +642,30 @@
         <thead><tr><th>Frage</th><th>Wie wir es herausfinden</th></tr></thead>
         <tbody>
           <tr><td>Liest man das Licht als Reichweite?</td><td>Fünf Profile zeigen und fragen, wer wohl am meisten Follower hat. Ohne Erklärung.</td></tr>
-          <tr><td>Wird der rote Punkt im Profil als «ich» gelesen?</td><td>Fragen, was der Punkt auf dem Gipfel bedeutet. Zusammen mit dem Test aus Teil 6.</td></tr>
+          <tr><td>Liest man den roten Punkt als «ich»?</td><td>Fragen, was der Punkt auf dem Gipfel bedeutet (mit dem Test aus Teil 6).</td></tr>
           <tr><td>Ist «Gern wieder» leicht oder peinlich?</td><td>Nach echten Treffen fragen, wer getippt hat, und wer nicht, warum.</td></tr>
-          <tr><td>Zeigen Freunde ihre Abenteuer?</td><td>Zählen, wie viele Treffen ausgenommen werden, ohne zu sehen, welche.</td></tr>
+          <tr><td>Zeigen Freunde ihre Abenteuer?</td><td>Zählen, wie viele Treffen ausgenommen werden, nicht welche.</td></tr>
+          <tr><td>Wirkt das Bild auch ohne Gesicht?</td><td>Fünf Profile drei Sekunden zeigen: Was macht diese Person draussen?</td></tr>
+          <tr><td>Hilft das Tal, oder kränkt es?</td><td>Nach einem verpassten Treffen fragen, was man sah und fühlte.</td></tr>
           <tr><td>Wie viele Ketten unterscheidet das Auge?</td><td>Landschaften mit einer bis sechs Ketten ordnen lassen.</td></tr>
           <tr><td>Wird das Los angenommen?</td><td>Mit einer Gruppe ausprobieren, die oft ausgebucht ist.</td></tr>
-          <tr><td>Braucht es eine Obergrenze für Freunde?</td><td>Beobachten, ab wie vielen Freunden die Abenteuer nicht mehr gelesen werden.</td></tr>
+          <tr><td>Braucht es eine Obergrenze für Freunde?</td><td>Beobachten, ab wie vielen Freunden niemand mehr die Abenteuer liest.</td></tr>
         </tbody>
       </table>
       <p class="note" style="margin-top:3mm">Wie man ein Profil anlegt und zeigt, was man gern macht, folgt im nächsten Kapitel.</p>
     </div>
   </div>
   <div class="t4b-summe mt-auto">
-    <h2>Das Kapitel in acht Sätzen, wenn du allen Empfehlungen folgst</h2>
-    <div class="t4b-summe__g">
-      <div><p class="t4b-summe__n"><span data-nr="profil-form"></span> · Weg B</p><p>Die Landschaft oben, darunter grosse Bilder. Kein Raster, keine Zahlenreihe.</p></div>
+    <h2>Das Kapitel in zehn Sätzen, wenn du allen Empfehlungen folgst</h2>
+    <div class="t4b-summe__g" style="--sp:5; gap:3mm 6mm">
+      <div><p class="t4b-summe__n"><span data-nr="profil-form"></span> · Weg B</p><p>Die Landschaft aus Treffen, dazu grosse Bilder. Kein Raster, keine Zahlenreihe.</p></div>
+      <div><p class="t4b-summe__n"><span data-nr="profil-bild"></span> · Weg B</p><p>Zuerst ein grosses Bild, die Berge laufen darüber. Erst dann Name und Tag.</p></div>
       <div><p class="t4b-summe__n"><span data-nr="folgen-freunde"></span> · Weg C</p><p>Folgen und Freunde, klar getrennt. Keine dritte Stufe.</p></div>
       <div><p class="t4b-summe__n"><span data-nr="freunde-werden"></span> · Weg B</p><p>Freunde wird, wer nach einem Treffen beide «Gern wieder» tippen.</p></div>
       <div><p class="t4b-summe__n"><span data-nr="profil-sichtbar"></span> · Weg B</p><p>Drei Spalten: was alle sehen, was Freunde sehen, was nur du siehst.</p></div>
       <div><p class="t4b-summe__n"><span data-nr="naechste-drei"></span> · Weg B</p><p>Die nächsten Abenteuer sehen nur Freunde, jedes Treffen lässt sich ausnehmen.</p></div>
       <div><p class="t4b-summe__n"><span data-nr="profil-stufen"></span> · Weg C</p><p>Treffen bauen die Berge, Reichweite ändert nur das Licht.</p></div>
+      <div><p class="t4b-summe__n"><span data-nr="profil-tal"></span> · Weg C</p><p>Wer zusagt und wegbleibt, sieht ein Tal, nur selbst. Das nächste Treffen füllt es.</p></div>
       <div><p class="t4b-summe__n"><span data-nr="profil-zahlen"></span> · Weg B</p><p>Follower gerundet, in Worten, nur im Profil. Unter 100 keine Zahl.</p></div>
       <div><p class="t4b-summe__n"><span data-nr="ansturm"></span> · Weg D</p><p>Erst die Nahen, dann das Los, zu einer bekannten Zeit. Kein Countdown.</p></div>
     </div>

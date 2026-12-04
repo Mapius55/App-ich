@@ -120,7 +120,9 @@ function ridge(keys) {
   let d = `M${keys[0].x} ${keys[0].y}`;
   for (let i = 1; i < keys.length; i++) {
     const a = keys[i - 1], b = keys[i]; const dx = b.x - a.x, dy = b.y - a.y;
-    if (b.k === 'g') d += `C${a.x + 0.5 * dx} ${a.y + 0.14 * dy} ${a.x + 0.84 * dx} ${a.y + 0.58 * dy} ${b.x} ${b.y}`;
+    if (b.k === 'l') d += `L${b.x} ${b.y}`;
+    else if (b.k === 'r') d += `C${a.x + 0.42 * dx} ${a.y} ${a.x + 0.58 * dx} ${b.y} ${b.x} ${b.y}`;
+    else if (b.k === 'g') d += `C${a.x + 0.5 * dx} ${a.y + 0.14 * dy} ${a.x + 0.84 * dx} ${a.y + 0.58 * dy} ${b.x} ${b.y}`;
     else if (a.k === 'g') d += `C${a.x + 0.3 * dx} ${a.y + 0.22 * dy} ${a.x + 0.76 * dx} ${a.y + 0.7 * dy} ${b.x} ${b.y}`;
     else d += `C${a.x + 0.4 * dx} ${a.y + 0.1 * dy} ${a.x + 0.6 * dx} ${a.y + 0.9 * dy} ${b.x} ${b.y}`;
   }
@@ -277,8 +279,9 @@ function landschaft(x, y, w, h, o = {}) {
   const ketten = n <= 6 ? 1 : n <= 30 ? 2 : n <= 120 ? 3 : 4;
   const base = y + h * (o.base ?? 0.78), hoch = base - y, lw = o.lw ?? Math.max(2, w / 64);
   const id = 'ls' + ++_g;
-  let s = `<defs><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx ?? 0}"/></clipPath></defs><g clip-path="url(#${id})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${S.g}"/>`;
-  if (S.sterne) { const k = Math.round((w * hoch) / 330); for (let i = 0; i < k; i++) s += `<circle cx="${f1(x + r() * w)}" cy="${f1(y + r() * hoch * 0.96)}" r="${f1((0.35 + r() * r() * 1.5) * Math.max(0.8, w / 300))}" fill="${S.l}" opacity="${f1(0.45 + r() * 0.55)}"/>`; }
+  const himmel = o.himmel !== false;
+  let s = `<defs><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx ?? 0}"/></clipPath></defs><g clip-path="url(#${id})">` + (himmel ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${S.g}"/>` : '');
+  if (S.sterne && himmel) { const k = Math.round((w * hoch) / 330); for (let i = 0; i < k; i++) s += `<circle cx="${f1(x + r() * w)}" cy="${f1(y + r() * hoch * 0.96)}" r="${f1((0.35 + r() * r() * 1.5) * Math.max(0.8, w / 300))}" fill="${S.l}" opacity="${f1(0.45 + r() * 0.55)}"/>`; }
   // hintere Ketten: je mehr draussen war, desto mehr Ketten stehen hintereinander
   for (let k = ketten - 1; k >= 1; k--) {
     const hk = hoch * (0.4 + 0.17 * k); const m = 3 + k; const span = (w * 1.16) / m;
@@ -292,15 +295,22 @@ function landschaft(x, y, w, h, o = {}) {
   const keys = [{ x: x - 14, y: base, k: 't' }, { x: Math.min(x0, px), y: base - 0.6, k: 't' }];
   if (px > x0 + 4) keys.push({ x: px, y: base, k: 't' });
   for (let j = 0; j < m; j++) {
-    const hh = hoch * (0.14 + r() * 0.22); const gx = px + span * (0.52 + r() * 0.12); gipfel.push([gx, base - hh]);
+    const hh = hoch * (0.14 + r() * 0.22); const gx = px + span * (0.52 + r() * 0.12); const tal = (o.taeler || []).includes(j), voll = (o.gefuellt || []).includes(j);
+    // Ein Tal: zugesagt, nicht gekommen, nicht abgesagt. Gefüllt: wieder dabei gewesen, die Linie liegt flach.
+    if (tal || voll) { keys.push({ x: gx, y: voll ? base : base + hoch * (o.talTiefe ?? 0.13), k: voll ? 't' : 'g' }); px += span; keys.push({ x: px, y: base, k: 't' }); continue; }
+    const form = (o.formen || [])[j];
+    if (form && form !== 'g') { const fk = formKeys(form, px + span * 0.08, px + span * 0.96, base, hh * 1.1); keys.push({ x: px + span * 0.08, y: base, k: 't' }, ...fk.keys); gipfel.push(fk.top); px += span; keys.push({ x: px, y: base, k: 't' }); continue; }
+    gipfel.push([gx, base - hh]);
     keys.push({ x: gx, y: base - hh, k: 'g' }); px += span; keys.push({ x: px, y: base - (j === m - 1 ? 0 : hh * (0.12 + r() * 0.3)), k: 't' });
   }
   keys.push({ x: x + w + 14, y: base, k: 't' });
   const d = ridge(keys);
   s += `<path d="${d}L${x + w + 14} ${y + h}L${x - 14} ${y + h}Z" fill="${S.g}"/>`;
   // Lichter im Tal: die Menschen, die folgen
-  const nl = Math.round(((S.lichter || 0) * w) / 150); const ty = base + lw + 4, th = y + h - ty - 5;
-  for (let i = 0; i < nl; i++) s += `<circle cx="${f1(x + 5 + r() * (w - 10))}" cy="${f1(ty + r() * th)}" r="${f1((0.9 + r() * 0.7) * Math.max(1, w / 280))}" fill="${S.l}"/>`;
+  const nl = Math.round(((S.lichter || 0) * w * (o.lichterMal ?? 1)) / 150); const ty = Math.max(base + lw + 4, o.lichterVon ?? 0), th = y + h - ty - 5;
+  const lx0 = x + 5 + w * (o.lichterAb ?? 0); for (let i = 0; i < nl; i++) s += `<circle cx="${f1(lx0 + r() * (x + w - 5 - lx0))}" cy="${f1(ty + r() * th)}" r="${f1((0.9 + r() * 0.7) * Math.max(1, w / 280))}" fill="${S.l}"/>`;
+  // Ohne Himmel (Profil mit Bild) liegt die Sternennacht als feines Band am unteren Rand.
+  if (S.sterne && !himmel) { const k = Math.round(w / 1.7); for (let i = 0; i < k; i++) s += `<circle cx="${f1(x + 4 + r() * (w - 8))}" cy="${f1(y + h - 16 + r() * r() * 13)}" r="${f1(0.5 + r() * r() * 1.5)}" fill="${S.l}" opacity="${f1(0.4 + r() * 0.6)}"/>`; }
   // künftige Treffen: blasse Umrisse rechts von «jetzt»
   if (o.kommend) { const sp = (x + w * 0.97 - jetzt) / o.kommend; for (let j = 0; j < o.kommend; j++) { const a = jetzt + sp * j + 3, hh = hoch * (0.2 + r() * 0.14); s += stroke(ridge([{ x: a, y: base, k: 't' }, { x: a + sp * 0.55, y: base - hh, k: 'g' }, { x: a + sp - 3, y: base, k: 't' }]), { w: lw * 0.42, profile: 'gleich', wobble: 0.15, fill: S.l, opacity: 0.55, taper: [false, false], seed: 40 + j }); } }
   s += stroke(d, { w: lw, profile: 'gleich', wobble: 0.3, fill: S.l, seed: (o.seed ?? 1) + 3, taper: [false, false] });
@@ -314,6 +324,39 @@ function landschaft(x, y, w, h, o = {}) {
   return s + '</g>';
 }
 
+/**
+ * Echtes Gelände aus dem Höhenmodell von swisstopo (api3.geo.admin.ch, profile.json), abgefragt am 3. Dezember 2026.
+ * Je [Meter entlang der Linie, Meter über Meer], gerade Linien, nicht der Wanderweg.
+ */
+const GELAENDE = {
+  // Talstation Brambrüesch in Chur, über den Dreibündenstein, dann 3,5 km nach Westen
+  dreibuendenstein: [[0,593],[171,595],[400,701],[571,811],[800,992],[971,1077],[1143,1157],[1371,1289],[1542,1348],[1714,1420],[1942,1520],[2114,1565],[2342,1648],[2514,1669],[2685,1703],[2914,1724],[3085,1738],[3313,1743],[3485,1779],[3656,1814],[3885,1861],[4056,1884],[4227,1908],[4456,1961],[4627,1990],[4856,2042],[5027,2089],[5199,2106],[5427,2139],[5598,2160],[5771,2148],[6000,2117],[6172,2076],[6402,2022],[6574,1976],[6746,1938],[6975,1902],[7148,1980],[7377,1928],[7549,1920],[7721,1955],[7951,1927],[8123,1923],[8295,1941],[8525,1923],[8697,1895],[8926,1840],[9098,1766]],
+  // Heidsee, Lenzerheide, 1,3 km quer über den See
+  heidsee: [[0,1484],[45,1484],[90,1484],[135,1484],[180,1484],[225,1484],[270,1484],[315,1484],[360,1484],[405,1483],[450,1483],[495,1483],[540,1483],[585,1483],[629,1483],[694,1483],[738,1483],[781,1479],[825,1475],[869,1475],[913,1474],[956,1473],[1000,1478],[1044,1478],[1087,1476],[1131,1481],[1175,1484],[1218,1489],[1262,1493],[1306,1495]],
+};
+
+/**
+ * Eine Form je Art (Entscheidung «Immer ein Berg?»): alle gleich hoch, alle mit demselben Pinsel.
+ * f: 'g' Berg · 'w' Welle · 'd' Dach · 'h' Hügel · oder Gelände [[m, m ü. M.], …].
+ * Gelände wird auf die Höhe hh gebracht, ausser o.mProHh ist gesetzt (dann echte Massstäbe: so viele Meter sind hh).
+ * Gibt die Schlüsselpunkte nach (x0, base) bis x1 zurück, und top: den höchsten Punkt, auf dem jemand stehen kann.
+ */
+function formKeys(f, x0, x1, base, hh, o = {}) {
+  const w = x1 - x0, X = (a) => x0 + w * a;
+  if (Array.isArray(f)) {
+    const d0 = f[0][0], d1 = f[f.length - 1][0], lo = Math.min(...f.map((p) => p[1])), hi = Math.max(...f.map((p) => p[1]));
+    const sc = o.mProHh ? hh / o.mProHh : hh / Math.max(1, hi - lo);
+    const keys = f.map(([m, z]) => ({ x: x0 + ((m - d0) / (d1 - d0)) * w, y: base - (z - lo) * sc, k: 'l' }));
+    const top = keys.reduce((a, b) => (b.y < a.y ? b : a));
+    return { keys, top: [top.x, top.y] };
+  }
+  if (f === 'w' && x1 - x0 < 90) return { keys: [{ x: X(0.34), y: base - hh, k: 'r' }, { x: X(0.6), y: base - hh * 0.36, k: 'r' }, { x: X(0.8), y: base - hh * 0.66, k: 'r' }, { x: x1, y: base, k: 'r' }], top: [X(0.34), base - hh] };
+  if (f === 'w') return { keys: [{ x: X(0.3), y: base - hh, k: 'r' }, { x: X(0.47), y: base - hh * 0.3, k: 'r' }, { x: X(0.63), y: base - hh * 0.62, k: 'r' }, { x: X(0.77), y: base - hh * 0.18, k: 'r' }, { x: X(0.89), y: base - hh * 0.34, k: 'r' }, { x: x1, y: base, k: 'r' }], top: [X(0.3), base - hh] };
+  if (f === 'd') return { keys: [{ x: X(0.2), y: base, k: 'l' }, { x: X(0.2), y: base - hh * 0.46, k: 'l' }, { x: X(0.5), y: base - hh, k: 'l' }, { x: X(0.8), y: base - hh * 0.46, k: 'l' }, { x: X(0.8), y: base, k: 'l' }, { x: x1, y: base, k: 'l' }], top: [X(0.5), base - hh] };
+  if (f === 'h') return { keys: [{ x: X(0.5), y: base - hh, k: 'r' }, { x: x1, y: base, k: 'r' }], top: [X(0.5), base - hh] };
+  return { keys: [{ x: X(0.55), y: base - hh, k: 'g' }, { x: x1, y: base, k: 't' }], top: [X(0.55), base - hh] };
+}
+
 /** Die drei nächsten Abenteuer, die in den Skizzen von Teil 4 und 5 vorkommen. */
 const PROFIL_AB = [['Sa 5. Dez', 'Skitour Dreibündenstein', '2 frei'], ['Do 10. Dez', 'Bouldern nach Feierabend', 'offen'], ['So 20. Dez', 'Schlitteln Brambrüesch', '4 frei']];
 
@@ -323,7 +366,7 @@ const PROFIL_AB = [['Sa 5. Dez', 'Skitour Dreibündenstein', '2 frei'], ['Do 10.
  * Sonst steht er dort, wo du in der Landschaft vorkommst: bei Freunden auf den gemeinsamen Gipfeln, im eigenen Profil auf dem jüngsten.
  * Wer nur folgt, kommt in der Landschaft nicht vor.
  */
-function profilSeite(o = {}) {
+function profilSeiteAlt(o = {}) {
   const sicht = o.sicht ?? 'alle', BAND = 292;
   const kommend = o.kommend ?? (sicht === 'freund' || sicht === 'ich' ? 3 : 0);
   const liste = o.abenteuer !== false && (kommend || o.abenteuer);
@@ -349,6 +392,54 @@ function profilSeite(o = {}) {
   s += hair(24, 592, 366) + (o.foto === null
     ? txt(24, 640, o.leer ?? 'Noch keine Bilder.', { size: 15, weight: 650, fill: INK2 }) + txt(24, 662, o.leer2 ?? 'Nach dem ersten Treffen steht hier, wie es war.', { size: 13, fill: INK3 })
     : img(o.foto ?? 'r02', 24, 608, 342, 180, 'clip-path="inset(0 round 10)"'));
+  return s + dreiOrte(o.ort ?? (sicht === 'ich' ? 2 : 0), { bg: WHITE });
+}
+
+/** Bilder zu den drei nächsten Abenteuern (Beispielfotos von Wikimedia Commons, Nachweis im Heft). */
+const PROFIL_AB_BILD = ['r10', 'r07', 'p03'];
+
+/**
+ * Das Profil, Bild zuerst (Teil 4): oben ein grosses Bild der Person draussen, darüber laufen ihre Berge,
+ * darunter liegt der Boden im Licht ihrer Stufe mit Name, Ort und einer Zeile. Darunter Bilder statt Zeilen.
+ * o wie profilSeiteAlt, dazu bild (Bild der Person, null = noch keines) und bilder (zwei Bilder von früher).
+ */
+function profilSeite(o = {}) {
+  if (o.alt) return profilSeiteAlt(o);
+  const sicht = o.sicht ?? 'alle'; const S = LICHT_STUFEN[o.stufe ?? 1];
+  const kommend = o.kommend ?? (sicht === 'freund' || sicht === 'ich' ? 3 : 0);
+  const liste = o.abenteuer !== false && (kommend || o.abenteuer);
+  const knopf = !liste && o.naechstes !== null;
+  const du = knopf ? null : o.du !== undefined ? o.du : { freund: 'grat', ich: 'gipfel' }[sicht] ?? null;
+  const freunde = o.freunde ?? (sicht === 'freund' ? ['NC', 'LB', 'AC'] : sicht === 'ich' ? ['NC', 'LB', 'AC', 'MS'] : null);
+  const bild = o.bild !== undefined ? o.bild : o.foto !== undefined ? o.foto : 'r02';
+  const L = S.l, L2 = mischen(S.g, S.l, 0.84); // L2 hält auf allen sechs Stufen mindestens 4.8 zu 1
+  let s = bild ? img(bild, 0, 0, 390, 440) + shade(0, 90, 'rgba(11,24,38,0.32)', 'rgba(11,24,38,0)')
+    : `<rect width="390" height="440" fill="${mischen(S.g, S.l, 0.1)}"/>` + person(195, 170, 46, o.ini ?? 'LD', S.l, S.g) + txt(195, 250, 'Noch kein Bild', { size: 13.5, fill: L2, anchor: 'middle' });
+  s += landschaft(0, 280, 390, 240, { himmel: false, base: 0.5, lichterAb: 0.56, lichterVon: 482, lichterMal: 0.45, talTiefe: o.talTiefe ?? 0.3, stufe: o.stufe ?? 1, treffen: o.treffen ?? 23, seed: o.seed ?? 7, du, freunde, kommend, taeler: o.taeler, formen: o.formen, lw: 5.2, rf: 10.5, rd: 12 });
+  const zeile = o.zeile ?? { alle: 'rund 800 folgen', folgt: 'rund 800 folgen', freund: 'Ihr wart viermal zusammen draussen', ich: 'rund 800 folgen dir · 14 Freunde' }[sicht];
+  const rel = { alle: 'Folgen', folgt: 'Du folgst', freund: 'Schreiben', ich: 'Bearbeiten' }[sicht];
+  s += txt(24, 449, o.name ?? 'Ladina D.', { size: 28, weight: 780, ls: -0.9, fill: L }) + txt(24, 472, o.unter ?? 'Chur · leitet die Frühschicht', { size: 14, fill: L2 })
+    + (zeile ? txt(24, 497, zeile, { size: 13, fill: L2 }) : '') + txt(366, 449, o.rel ?? rel, { size: 15, weight: 680, fill: sicht === 'folgt' ? L2 : L, anchor: 'end' });
+  const karte = (x, y, w, h, b, a, c, gross) => img(b, x, y, w, h, 'clip-path="inset(0 round 10)"')
+    + `<defs><linearGradient id="kv${x}${y}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.35" stop-color="#0B1826" stop-opacity="0"/><stop offset="1" stop-color="#0B1826" stop-opacity="0.72"/></linearGradient></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="url(#kv${x}${y})"/>`
+    + txt(x + 12, y + h - (gross ? 32 : 28), a, { size: gross ? 21 : 14.5, weight: 760, ls: gross ? -0.6 : -0.2, fill: WHITE }) + txt(x + 12, y + h - (gross ? 12 : 11), c, { size: gross ? 13.5 : 11.5, fill: '#E6EDF3' });
+  if (liste) {
+    const ab = o.abenteuer || PROFIL_AB;
+    s += caps(24, 547, o.abTitel ?? (sicht === 'ich' ? 'DEINE ABENTEUER · SEHEN FREUNDE' : 'NÄCHSTE ABENTEUER · FÜR FREUNDE'), { fill: INK3 });
+    if (ab.length === 1) s += karte(24, 560, 342, 120, (o.abBilder || PROFIL_AB_BILD)[0], ab[0][0], ab[0][1] + ' · ' + ab[0][2], true);
+    else ab.slice(0, 3).forEach(([tag, was, rest], i) => { s += karte(24 + i * 117, 560, 108, 120, (o.abBilder || PROFIL_AB_BILD)[i], tag, was.split(' ')[0] + ' · ' + rest); });
+    const fr = o.bilder !== undefined ? o.bilder : ['r13-3', 'r17'];
+    if (fr) s += img(fr[0], 24, 690, 167, 52, 'clip-path="inset(0 round 8)"') + img(fr[1], 199, 690, 167, 52, 'clip-path="inset(0 round 8)"');
+  } else if (knopf) {
+    const N = o.naechstes ?? ['Sa 5. Dez · 06:42', 'Skitour Dreibündenstein', 'Raum Chur · 2 von 6 frei'];
+    s += caps(24, 547, 'NÄCHSTES OFFENES TREFFEN', { fill: INK3 }) + karte(24, 560, 342, 118, o.naechstesBild ?? 'r10', N[0], N[1], true)
+      + dot(42, 712, 17, RED, 'knopf' + (o.seed ?? 7)) + txt(70, 718, o.knopf ?? 'Ich komm mit', { size: 18, weight: 700, ls: -0.2 }) + txt(366, 717, N[2].split(' · ').pop(), { size: 12.5, fill: INK3, anchor: 'end' });
+  } else if (o.bilder !== null && bild) {
+    const fr = o.bilder ?? ['r13-3', 'r17'];
+    s += caps(24, 547, 'ZULETZT DRAUSSEN', { fill: INK3 }) + img(fr[0], 24, 560, 167, 178, 'clip-path="inset(0 round 10)"') + img(fr[1], 199, 560, 167, 178, 'clip-path="inset(0 round 10)"');
+  } else {
+    s += txt(24, 572, o.leer ?? 'Noch keine Bilder.', { size: 15, weight: 650, fill: INK2 }) + txt(24, 594, o.leer2 ?? 'Nach dem ersten Treffen steht hier, wie es war.', { size: 13, fill: INK3 });
+  }
   return s + dreiOrte(o.ort ?? (sicht === 'ich' ? 2 : 0), { bg: WHITE });
 }
 

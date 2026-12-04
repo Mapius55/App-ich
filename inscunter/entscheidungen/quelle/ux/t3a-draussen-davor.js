@@ -375,17 +375,72 @@
     );
   };
 
+  // ====================== Fahrplan: getestet mit offenen Daten, 3. Dezember 2026 ======================
+  // Abfrage transport.opendata.ch: Domat/Ems, Crusch -> Chur, Brambrüeschb./Stadthalle, Sa 5. Dez 2026, an bis 06:35.
+  // Antwort: 05:46 zu Fuss bis Domat/Ems, Unterdorf (05:56), Bus 10 05:56 -> 06:07.
+
+  const fpKopf = (sub) => caps(24, 78, 'SA 5. DEZ · HINKOMMEN', { fill: INK3 })
+    + txt(24, 128, 'Talstation Brambrüesch', { size: 24, weight: 750, ls: -0.6 }) + txt(24, 154, sub, { size: 14, fill: INK2 });
+  const extern = (x, y) => `<path d="M${x} ${y + 8}L${x + 8} ${y}M${x + 2} ${y}H${x + 8}V${y + 6}" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+  /** A: Nur ein Link in den Fahrplan der SBB. */
+  SCREENS.T3A_fpA = () => phone(
+    fpKopf('Treffen 06:42 · Haltestelle Brambrüeschb./Stadthalle')
+    + hair(24, 190, 366)
+    + `<rect x="24" y="218" width="342" height="64" rx="32" fill="none" stroke="${INK}" stroke-width="1.6"/>`
+    + txt(52, 257, 'Im Fahrplan der SBB öffnen', { size: 17, weight: 650 }) + extern(330, 244)
+    + txt(24, 314, 'Ziel und Ankunft sind eingetragen.', { size: 13.5, fill: INK3 }) + txt(24, 334, 'Den Rest suchst du dort selbst.', { size: 13.5, fill: INK3 })
+    + hair(24, 372, 366)
+    + lab(24, 404, 'Dein Plan') + txt(24, 432, 'Noch keiner.', { size: 16.5, weight: 650, fill: INK3 })
+    + lab(24, 470, 'Am Vorabend') + txt(24, 498, 'Erinnerung ohne Verbindung.', { size: 16.5, weight: 650, fill: INK3 }),
+  );
+
+  /** B: Du sagst einmal, wo du einsteigst. Die App rechnet, zeigt den Plan und erinnert daran. */
+  SCREENS.T3A_fpB = () => {
+    const d = 'M44 236C45 300 43 380 44 470';
+    const halt = (y, t, a, b) => ring(44, y, 6.5, INK, '', '#fff') + txt(70, y + 6, t, { size: 18, weight: 750, ls: -0.3 }) + txt(130, y + 6, a, { size: 15, weight: 600 }) + (b ? txt(130, y + 26, b, { size: 13, fill: INK3 }) : '');
+    return phone(
+      caps(24, 78, 'SA 5. DEZ · SO KOMMST DU HIN', { fill: INK3 })
+      + txt(24, 150, '05:46', { size: 64, weight: 800, ls: -2.8 }) + txt(214, 130, 'los', { size: 22, weight: 700 }) + txt(214, 152, 'ab Crusch', { size: 14, fill: INK2 })
+      + stroke(d, { w: 6, profile: 'gleich', taper: [false, false], fill: INK })
+      + dot(44, 236, 11, RED, 'fpdu') + txt(70, 242, '05:46', { size: 18, weight: 750, ls: -0.3 }) + txt(130, 242, 'zu Fuss, 10 Minuten', { size: 15, weight: 600 })
+      + halt(318, '05:56', 'Bus 10', 'ab Domat/Ems, Unterdorf') + halt(394, '06:07', 'an Brambrüeschbahn', 'dann 35 Minuten Zeit')
+      + halt(470, '06:42', 'Talstation', 'mit Ladina und Nina') + person(326, 470, 12, 'LD', INK, WHITE) + person(354, 470, 12, 'NC', INK, WHITE)
+      + hair(24, 512, 366)
+      + lab(24, 542, 'Dein Einstieg') + txt(24, 566, 'Domat/Ems, Crusch', { size: 16.5, weight: 650 }) + txt(366, 566, 'Ändern', { size: 14, weight: 600, fill: INK2, anchor: 'end' })
+      + txt(24, 588, 'Nur die App kennt ihn. Niemand sonst sieht ihn.', { size: 13, fill: INK3 })
+      + hair(24, 612, 366)
+      + lab(24, 642, 'Billett') + txt(24, 666, 'Im Fahrplan der SBB öffnen', { size: 16.5, weight: 650 }) + extern(352, 654)
+      + knopf('Plan steht', 'Am Vorabend steht er in der Erinnerung.', '', 762, false),
+    );
+  };
+
+  /** C: Die App plant laufend vom Standort aus. Der Dialog gehört dem Telefon: graues Schema. */
+  SCREENS.T3A_fpC = () => phone(
+    fpKopf('Treffen 06:42')
+    + box(0, 190, 390, 380, 0, G)
+    + `<circle cx="150" cy="380" r="34" fill="${G2}"/><circle cx="150" cy="380" r="10" fill="${INK3}"/>`
+    + box(40, 300, 310, 210, 22, '#FFFFFF')
+    + txt(195, 346, 'Standort immer', { size: 17, weight: 700, anchor: 'middle' }) + txt(195, 368, 'verwenden, auch im Hintergrund?', { size: 15, anchor: 'middle', fill: INK2 })
+    + bar(64, 404, 262, G2, 34) + txt(195, 427, 'Immer erlauben', { size: 15, weight: 600, anchor: 'middle' })
+    + bar(64, 450, 262, G, 34) + txt(195, 473, 'Nur beim Verwenden', { size: 15, weight: 600, anchor: 'middle' })
+    + txt(24, 616, 'Plant jederzeit neu, wo du gerade bist.', { size: 16.5, weight: 650 })
+    + txt(24, 640, 'Dafür weiss die App immer, wo du bist.', { size: 13.5, fill: INK3 }),
+  );
+
+  SCREENS.T3A_fpAbend = () => SCREENS.T3A_mitteilung({ zeilen: ['05:46 los. Bus 10 ab Unterdorf 05:56.', 'Ladina: Schnee trägt. Wir gehen.'] });
+
   /** Sperrbildschirm am Vorabend. Der Kasten gehört dem Telefon, nicht der App. */
-  SCREENS.T3A_mitteilung = () => {
-    const ink = '#C9D4E6';
+  SCREENS.T3A_mitteilung = (o = {}) => {
+    const ink = '#C9D4E6'; const z = o.zeilen ?? ['Bus 1 ab Bahnhof 06:18.', 'Ladina: Schnee trägt. Wir gehen.'];
     return phone(
       txt(195, 150, 'Freitag, 4. Dezember', { size: 17, weight: 500, fill: ink, anchor: 'middle' })
       + txt(195, 244, '19:00', { size: 92, weight: 600, fill: ink, anchor: 'middle', ls: -3 })
       + `<rect x="14" y="318" width="362" height="150" rx="26" fill="rgba(201,212,230,.14)"/>`
       + mark(30, 336, 30, '#FFFFFF', '#FF7A66') + caps(70, 352, 'INSCUNTER', { fill: ink }) + txt(358, 352, 'jetzt', { size: 12, fill: ink, anchor: 'end', opacity: 0.7 })
       + txt(30, 386, 'Morgen 06:42, Talstation Brambrüesch', { size: 15, weight: 650, fill: WHITE })
-      + txt(30, 410, 'Bus 1 ab Bahnhof 06:18.', { size: 14.5, fill: WHITE, opacity: 0.92 })
-      + txt(30, 432, 'Ladina: Schnee trägt. Wir gehen.', { size: 14.5, fill: WHITE, opacity: 0.92 })
+      + txt(30, 410, z[0], { size: 14.5, fill: WHITE, opacity: 0.92 })
+      + txt(30, 432, z[1], { size: 14.5, fill: WHITE, opacity: 0.92 })
       + `<rect x="130" y="822" width="130" height="5" rx="2.5" fill="${ink}" opacity=".6"/>`,
       { bg: '#0B1020', ink },
     );

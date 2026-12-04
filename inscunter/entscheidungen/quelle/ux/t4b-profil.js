@@ -42,7 +42,7 @@
 
   // ---------- Anatomie ----------
   SCREENS.PR_anatomie = () => phone(profil({ sicht: 'freund' })
-    + num(352, 58, '1') + num(40, 206, '2') + num(150, 104, '3') + num(244, 124, '4') + num(352, 172, '5') + num(352, 334, '6') + num(352, 372, '7') + num(352, 441, '8') + num(352, 640, '9'));
+    + num(352, 120, '1') + num(40, 318, '2') + num(150, 316, '3') + num(247, 330, '4') + num(352, 336, '5') + num(352, 496, '6') + num(190, 441, '7') + num(352, 574, '8') + num(352, 716, '9'));
 
   // ---------- sechs Stufen Licht ----------
   const ZL = ['', 'rund 800 folgen', 'rund 8000 folgen', 'rund 80 000 folgen', 'rund 800 000 folgen', 'rund 1,2 Millionen folgen'];
@@ -52,6 +52,34 @@
   SCREENS.PR_neu = P({ sicht: 'alle', stufe: 0, treffen: 1, seed: 3, name: 'Seraina C.', ini: 'SC', unter: 'Chur · neu hier', zeile: '', naechstes: null, foto: 'r13-1' });
   SCREENS.PR_draussen = P({ sicht: 'alle', stufe: 0, treffen: 300, seed: 5, name: 'Reto M.', ini: 'RM', unter: 'Trin · leitet die Rhein-Paddler', zeile: '', naechstes: ['Mi 9. Dez · 18:15', 'Feierabendrunde am Crestasee', 'Raum Flims · 5 von 8 frei'], foto: 'p03' });
   SCREENS.PR_million = P({ sicht: 'alle', stufe: 5, treffen: 9, seed: 9, name: 'Mia K.', ini: 'MK', unter: 'Ilanz', zeile: 'rund 1,2 Millionen folgen', naechstes: ['Sa 12. Dez · 05:30', 'Sonnenaufgang Piz Mundaun', 'Raum Ilanz · Plätze per Los'], foto: 'r07' });
+
+  // ---------- mehr Bild, weniger Text: drei Wege mit derselben Person ----------
+  SCREENS.PR_bildA = P({ sicht: 'alle', alt: true });
+  SCREENS.PR_bildB = P({ sicht: 'alle' });
+  /** Weg C: oben läuft das neueste Reel, ohne Ton. */
+  SCREENS.PR_bildC = () => phone(profil({ sicht: 'alle' })
+    + `<rect x="24" y="58" width="342" height="3" rx="1.5" fill="#fff" opacity=".38"/><rect x="24" y="58" width="128" height="3" rx="1.5" fill="#fff"/>`
+    + `<g transform="translate(340 252)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-9 -4H-5L1 -9V9L-5 4H-9Z" fill="#fff" stroke="none"/><path d="M5 -5L13 5M13 -5L5 5"/></g>`);
+
+  // ---------- das Tal ----------
+  SCREENS.PR_talA = P({ sicht: 'ich' });
+  SCREENS.PR_talB = P({ sicht: 'alle', taeler: [3, 5] });
+  SCREENS.PR_talC = P({ sicht: 'ich', taeler: [5], zeile: 'Das Tal siehst nur du.' });
+  /** Wann ein Tal entsteht, und wie es sich wieder füllt. Vier Mal dieselbe kurze Linie. */
+  SCREENS.PR_talRegel = () => {
+    const w = 229, h = 112, g = 28;
+    const fall = [
+      [{ treffen: 5, du: 'gipfel' }, 'Zugesagt und dabei', 'Ein Gipfel, sobald jemand bestätigt.'],
+      [{ treffen: 4 }, 'Abgesagt, auch spät', 'Nichts. Absagen kostet nichts.'],
+      [{ treffen: 5, taeler: [4] }, 'Zugesagt, nicht gekommen', 'Ein Tal. Siehst nur du.'],
+      [{ treffen: 6, gefuellt: [4], du: 'gipfel' }, 'Wieder dabei', 'Das Tal füllt sich, ein neuer Gipfel.'],
+    ];
+    return svg(1000, h + 50, fall.map(([o, a, b], i) => {
+      const x = i * (w + g);
+      return bandBild(x, 0, w, h, { stufe: 0, seed: 41, lw: 3, rd: 7, talTiefe: 0.2, ...o }) + txt(x, h + 22, a, { size: 13.5, weight: 700 }) + txt(x, h + 40, b, { size: 12, fill: INK2 })
+        + (i < 3 ? `<path d="M${x + w + 7} ${h / 2}h13M${x + w + 15} ${h / 2 - 5}l5 5l-5 5" fill="none" stroke="${INK3}" stroke-width="1.3" stroke-linecap="round"/>` : '');
+    }).join(''));
+  };
 
   // ---------- Zeichnungen: die Landschaft allein ----------
   const rahmen = (x, y, w, h, r = 8) => `<rect x="${x + 0.5}" y="${y + 0.5}" width="${w - 1}" height="${h - 1}" rx="${r}" fill="none" stroke="${HAIR}" stroke-width="1"/>`;
