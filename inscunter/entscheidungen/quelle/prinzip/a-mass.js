@@ -23,6 +23,8 @@ const MASS = {
   schleier: 0.6,                        // so dunkel ist das Foto unter weisser Schrift mindestens
   hand: { haar: 0.9, strich: 0.5, zeichen: 0.18, schnitt: 0.8, ecke: 1.1 }, // Ausschlag der Hand in Punkt
   bewegung: { zeichen: 0.1, blatt: 0.3, buch: 0.6, ruhig: 0.2 },           // Sekunden. Was man oft tut, ist kurz. Nur das Buch nimmt sich Zeit.
+                                                                           // Gesetztes (Wort, Zeichen) steht in 0,1 da, Gezogenes (Linie, Kreis) zieht sich in 0,3.
+  vorlage: { strich: 3.6, rand: 1, wort: 'kopf', zeichen: 24, jeBild: 3, schleier: 0.45 }, // Wort, Linie, Kreis auf einem Video: Strich wie die Linie eines Tages
   buch: { b: 110, h: 210 },                                                // Verhältnis eines Reise-Notizbuchs in Millimetern: fast das des Telefons
 };
 MASS.sicherUnten = MASS.H - MASS.unten;                                         // 810
@@ -136,6 +138,8 @@ const AB = (() => {
     wort: ['M5.5 6.5V5H18.5V6.5', 'M12 5V19.5', 'M9.5 19.5H14.5'],
     stift: ['M5 19L6.2 14.6L15.8 5L19 8.2L9.4 17.8Z', 'M13.6 7.2L16.8 10.4'],
     zu: ['M6 6L18 18', 'M18 6L6 18'],
+    linie: ['M4.4 18.8C8.2 15.4 11.6 13.6 14.2 10.6C16 8.6 17.6 7 19.6 5.2'],
+    ring: ['M6.6 8.6C9.4 3.8 17.4 4 19.8 9.6C22 15 17.6 20.4 12 20.2C6.2 20 2.8 14.6 4.8 9.6C6.2 6 9.8 3.6 14.4 3.2'],
   };
   /** o.c Farbe · o.voll gefüllt · o.punkte drei Punkte in der Blase · o.w Strich in Punkt · o.rand dunkler Rand für helle Fotos */
   function ikon(name, cx, cy, gr = M.zeichen.mittel, o = {}) {

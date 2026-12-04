@@ -1,0 +1,176 @@
+<style>
+.p5b-teile { display: grid; grid-template-columns: 62mm 1fr; gap: 0 11mm; align-items: start; }
+.p5b-teile .phone { flex: none; width: 62mm; }
+.p5b-bew { display: grid; grid-template-columns: repeat(3, 38mm) 1fr; gap: 0 6mm; align-items: start; }
+.p5b-bew .phone { flex: none; width: 38mm; }
+.p5b-bew .phone figcaption { font-size: 7.4pt; }
+.p5b-bew > div { padding-left: 4mm; min-width: 0; }
+.p5b-vor .weg .draw { margin-bottom: 2.4mm; }
+</style>
+
+<!-- ============ Video bearbeiten: Teile ============ -->
+<section class="page" data-k="Video bearbeiten" id="schnitt">
+  <h1>Video bearbeiten: drei Vorlagen und ein Zeitstrahl</h1>
+  <div class="p5b-teile">
+    <figure class="phone"><div data-screen="PZ_schnittNr"></div><figcaption><b>Ein Bild bearbeiten</b>Der Kreis ist gewählt und hat zwei Griffe. Die blauen Nummern gehören zum Heft.</figcaption></figure>
+    <div>
+      <p class="lead" style="max-width:none;font-size:11pt;margin-bottom:4mm">Du hast gesagt: «Mache für das Editing von Videos, dass es Texte, Linie und Kreise gibt als Vorlage mit denselben Animationen.»</p>
+      <table class="pt pt--eng">
+        <thead><tr><th style="width:8mm">Nr.</th><th style="width:36mm">Teil</th><th style="width:34mm">Seine Frage</th><th>Wo es steht, wie gross es ist</th><th style="width:15mm">Regel</th></tr></thead>
+        <tbody>
+          <tr><td><b class="blau">1</b></td><td><b>Das Bild</b></td><td>Was zeige ich?</td><td>Die ganze Fläche, im Seitenverhältnis der Aufnahme (Playing video › Best practices)<span data-studie="hig-video"></span>.</td><td>1</td></tr>
+          <tr><td><b class="blau">2</b></td><td><b>Die Rubrik</b></td><td>Wo bin ich?</td><td>Links auf 72: «Reel · Bild 3 von 4». Ein Reel hat mehrere Bilder, bearbeitet wird eines.</td><td>10</td></tr>
+          <tr><td><b class="blau">3</b></td><td><b>«Fertig»</b></td><td>Wie komme ich weiter?</td><td>Rechts auf 72, Text 15 stark. Tippfläche <span data-zahl="tipp"></span>.</td><td>4</td></tr>
+          <tr><td><b class="blau">4</b></td><td><b>Die Teile auf dem Bild</b></td><td>Was habe ich hingelegt?</td><td>Dort, wo du sie hinziehst. Das gewählte Teil hat zwei Griffe: der Punkt ändert die Grösse, das Kreuz nimmt es weg.</td><td>5, 6</td></tr>
+          <tr><td><b class="blau">5</b></td><td><b>Der Zeitstrahl</b></td><td>Wo im Video bin ich?</td><td>Auf 720. Der Punkt: Da steht das Video. Der kleine Ring: Da beginnt ein Teil.</td><td>6</td></tr>
+          <tr><td><b class="blau">6</b></td><td><b>Die drei Vorlagen</b></td><td>Was kann ich dazulegen?</td><td>Auf 772, der Linie des Hauptschritts: Wort, Linie, Kreis. Zeichen 24, darunter das Wort.</td><td>4, 5</td></tr>
+          <tr><td><b class="blau">7</b></td><td><b>Die Angabe</b></td><td>Ab wann, wie lange?</td><td>Rechts auf 772, zwei Zeilen 13: «Kreis ab 0:04, bleibt bis zum Schluss».</td><td>9</td></tr>
+        </tbody>
+      </table>
+      <div class="cols cols--2" style="gap:10mm;margin-top:4.5mm">
+        <div class="col">
+          <h2>Was fest ist</h2>
+          <ul class="plain" style="font-size:8.4pt">
+            <li><b>Strich 3,6, weiss,</b> mit dunklem Rand von 1 Punkt. Es ist der Strich, mit dem die App die Linie eines Tages zieht.</li>
+            <li><b>Ein Wort:</b> Kopf 22, eine Zeile, höchstens 24 Zeichen. Darunter liegt ein weicher Schleier: Weiss steht dann auch auf Schnee bei <span data-zahl="wort-video"></span> zu 1.</li>
+            <li><b>Höchstens drei Teile</b> je Bild. Wörter rasten an den drei Linien ein. <span class="eigen">Eigene Überlegung</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <h2>Was noch nicht gezeichnet ist</h2>
+          <ul class="plain" style="font-size:8.4pt">
+            <li><b>Ein Foto statt ein Video.</b> Dann fehlt der Zeitstrahl, und die Teile ziehen sich, sobald das Bild kommt.</li>
+            <li><b>Zurücknehmen.</b> Apple: mehrere Schritte zurück, eigene Knöpfe nur wenn nötig (Undo and redo › Best practices)<span data-studie="hig-zurueck"></span>.</li>
+            <li><b>Tippen, schneiden, Ton.</b> Die Tastatur für das Wort, das Kürzen eines Videos, die Reihenfolge der Bilder.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Entscheidung: wie viele Vorlagen ============ -->
+<section class="page" data-k="Video bearbeiten">
+  <h1>Drei Vorlagen: Wort, Linie, Kreis. Jede hat eine einzige Form</h1>
+  <div class="wz wz--draw p5b-vor">
+    <div class="weg weg--empf">
+      <p class="weg__b">Weg A · dein Wunsch · Empfehlung</p><h2>Drei, jede in einer Form</h2>
+      <div class="draw" data-draw="PZ_vorA"></div>
+      <p>Wort, Linie, Kreis. Jede sieht bei allen gleich aus: weiss, von Hand gezogen, das Wort in gesetzter Schrift. Man bestimmt nur, wo sie liegt und wie gross sie ist.</p>
+      <p class="loest"><b>Löst aus:</b> In zwei Tipps gesetzt. Jedes Reel sieht nach derselben App aus. Wer einen Pfeil will, vermisst ihn.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg B</p><h2>Neun, je drei Arten</h2>
+      <div class="draw" data-draw="PZ_vorB"></div>
+      <p>Zu jeder Vorlage drei Arten: Ort, Zahl, Satz. Strich, Pfeil, Weg. Ring, Punkt, Fleck.</p>
+      <p class="loest"><b>Löst aus:</b> Mehr Ausdruck. Aber vor jedem Teil steht eine Wahl aus neun, und mit jeder weiteren Möglichkeit dauert die Wahl länger<span data-studie="hick1952"></span>.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg C</p><h2>Frei mit dem Finger</h2>
+      <div class="draw" data-draw="PZ_vorC"></div>
+      <p>Kein Vorrat. Man zeichnet und schreibt direkt aufs Bild.</p>
+      <p class="loest"><b>Löst aus:</b> Ganz eigen. Aber Schrift mit dem Finger ist am Telefon kaum lesbar, und kein Reel gleicht dem anderen. <span class="eigen">Eigene Überlegung</span></p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Unten drei Zeichen, unter jedem ein Wort.</div>
+    <div><b>Fühlt</b>«Das kann ich auch.»</div>
+    <div><b>Denkt</b>«Ein Kreis um die Hütte, mehr braucht es nicht.»</div>
+    <div><b>Tut</b>Tippt «Kreis», zieht ihn zurecht, tippt «Fertig».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Hervorhebungen lenken den Blick und helfen beim Behalten: In 103 Studien mit Lernmaterial lag der Gewinn bei g = 0,53, und Hervorgehobenes wurde länger angesehen<span data-studie="schneider2018"></span>. Das war Lernmaterial, kein Reel: Dass es sich überträgt, ist eine Annahme. Nur wenige Zeichen versteht fast jeder<span data-studie="harley2014"></span>, darum steht unter jedem das Wort<span data-studie="wiedenbeck1999"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="p-vorlagen" data-kurz="Vorlagen fürs Video" data-ziel="Dass jemand in zwei Tipps zeigen kann, worauf es im Bild ankommt, und jedes Reel trotzdem nach derselben App aussieht." data-studien="schneider2018,hick1952,harley2014,wiedenbeck1999,hig-video" data-haengt="p-hand,p-notiz-schrift" data-frage="Wie viele Vorlagen gibt es beim Bearbeiten?" data-wege="A Drei, jede in einer Form · B Neun, je drei Arten · C Frei mit dem Finger" data-empf="A. Wort, Linie, Kreis, jede in einer einzigen Form.">Du hast drei genannt: Texte, Linie, Kreise. Dabei bleibt es. Dagegen spricht: Der Pfeil fehlt. Eine Linie mit Spitze zeigt eine Richtung, eine ohne nicht. Kommt der Wunsch in der Probe mit Leuten, bekommt die Linie eine Spitze zum Einschalten. Eine vierte Vorlage braucht es dafür nicht. <span class="eigen">Eigene Überlegung</span></div>
+</section>
+
+<!-- ============ Dieselben Bewegungen ============ -->
+<section class="page" data-k="Video bearbeiten" id="schnitt-bewegung">
+  <h1>Dieselben Bewegungen: Gezogenes zieht sich, Gesetztes steht da</h1>
+  <div class="p5b-bew">
+    <figure class="phone"><div data-screen="PZ_bew1"></div><figcaption><b>Der Kreis schliesst sich</b>Er beginnt oben links und läuft im Uhrzeigersinn, so wie die Hand ihn zöge.</figcaption></figure>
+    <figure class="phone"><div data-screen="PZ_bew2"></div><figcaption><b>Die Linie zieht sich</b>Vom Anfang zum Ende. Der Kreis steht schon.</figcaption></figure>
+    <figure class="phone"><div data-screen="PZ_bew3"></div><figcaption><b>Das Wort steht da</b>Es zieht sich nicht und fliegt nicht herein. Es blendet kurz ein.</figcaption></figure>
+    <div>
+      <dl class="pr">
+        <dt>Regel</dt><dd class="regel">Was auf dem Video gezogen ist, zieht sich. Was gesetzt ist, steht da. Es sind die zwei Bewegungen, die die App schon kennt. Eine dritte gibt es nicht.</dd>
+        <dt>Mass</dt><dd>Linie und Kreis ziehen sich in <b>0,3 Sekunden</b>. Ein Wort steht in <b>0,1</b> da. Mehrere Teile kommen nacheinander: Kreis, Linie, Wort, zusammen 0,7 Sekunden. Weg geht alles gleich: Es blendet in 0,1 aus. Nichts blinkt, nichts hüpft, nichts läuft in einer Schleife.</dd>
+        <dt>Woher</dt><dd><b>Gezogen</b> sind in der App die Strecke am Schluss eines Reels, der Strich unter einem Reiter und der Ring im Stempel. <b>Gesetzt</b> sind die Wörter und die Zeichen: Ein Herz füllt sich in 0,1. Dieselben Zeiten stehen bei Regel 12.</dd>
+        <dt>Probe</dt><dd>Halte das Video dort an, wo der Kreis kommt. Siehst du, wo er beginnt und wo er endet? Schau dasselbe Reel dreimal: Stört die Bewegung beim dritten Mal?</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="pr2" style="margin-top:5mm">
+    <dl class="pr">
+      <dt>Grund</dt><dd>Du: «mit denselben Animationen». Das Handbuch hat bei «Bewegung» entschieden: «Die Linie zeichnet sich einmal. […] Alles andere ist sofort da.» Apple: Bewegung braucht einen Zweck und ist kurz und genau (Motion › Best practices)<span data-studie="hig-bewegung"></span>. Vorübergehende Hervorhebungen, wie in einem Video, halfen beim Behalten ähnlich wie dauernde (g = 0,46 gegen 0,58). Blinken schnitt in drei Studien schlechter ab; der Wert ist nicht signifikant<span data-studie="schneider2018"></span>.</dd>
+    </dl>
+    <dl class="pr">
+      <dt>Ruhig</dt><dd>Ist «Bewegung reduzieren» an, blenden alle Teile zusammen in 0,2 Sekunden ein, und nichts zieht sich (Accessibility › Cognitive)<span data-studie="hig-access"></span>.</dd>
+      <dt>Offen</dt><dd>Die Zeiten sind meine Setzung. <span class="eigen">Eigene Überlegung</span> Bei 30 Bildern in der Sekunde sind 0,3 Sekunden neun Bilder: Ob sich eine Linie darin ruhig zieht, zeigt erst ein Telefon. Ob die Studien zu Lernmaterial für Reels gelten, ist eine <span class="eigen">Annahme</span>.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ Entscheidung: wann erscheint ein Teil ============ -->
+<section class="page" data-k="Video bearbeiten">
+  <h1>Ein Teil erscheint dort, wo das Video gerade steht, und bleibt bis zum Schluss</h1>
+  <div class="wz wz--draw p5b-vor">
+    <div class="weg">
+      <p class="weg__b">Weg A</p><h2>Von Anfang an</h2>
+      <div class="draw" data-draw="PZ_vzeitA"></div>
+      <p>Jedes Teil ist vom ersten bis zum letzten Augenblick da.</p>
+      <p class="loest"><b>Löst aus:</b> Nichts einzustellen. Aber die Bewegung ist vorbei, bevor jemand hinschaut, und der Kreis liegt auch dort, wo die Hütte noch gar nicht im Bild ist.</p>
+    </div>
+    <div class="weg weg--empf">
+      <p class="weg__b">Weg B · Empfehlung</p><h2>Ab hier, bis zum Schluss</h2>
+      <div class="draw" data-draw="PZ_vzeitB"></div>
+      <p>Man hält das Video an und legt das Teil hin. Es erscheint an dieser Stelle und bleibt, bis das Bild zu Ende ist.</p>
+      <p class="loest"><b>Löst aus:</b> Die Stelle wählt man mit dem Video selbst, ohne Regler. Das Teil zieht sich genau dann, wenn es etwas zu zeigen gibt.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg C</p><h2>Zeitleiste mit Spuren</h2>
+      <div class="draw" data-draw="PZ_vzeitC"></div>
+      <p>Jedes Teil hat einen Anfang und ein Ende. Beide verschiebt man einzeln.</p>
+      <p class="loest"><b>Löst aus:</b> Alles ist möglich. Aber bei drei Teilen sind es sechs Griffe auf wenigen Punkt Höhe. Das ist ein Schnittprogramm.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Einen Punkt auf dem Zeitstrahl und einen kleinen Ring, wo das Teil beginnt.</div>
+    <div><b>Fühlt</b>«Ich muss nichts einstellen.»</div>
+    <div><b>Denkt</b>«Hier soll der Kreis kommen.»</div>
+    <div><b>Tut</b>Hält das Video an und tippt «Kreis».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Ein Verhalten geschieht nur, wenn es im Moment leicht genug ist; das ist ein Denkmodell und als Ganzes nicht geprüft<span data-studie="fogg2009"></span>. Mit jeder weiteren Möglichkeit dauert eine Wahl länger<span data-studie="hick1952"></span>. Hervorhebungen, die im Video nur eine Weile zu sehen sind, halfen in Studien mit Lernmaterial ähnlich wie dauernde<span data-studie="schneider2018"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="p-vorlage-zeit" data-kurz="Wann ein Teil erscheint" data-ziel="Dass ein Teil genau dann kommt, wenn es etwas zeigt, ohne dass jemand eine Zeitleiste bedienen muss." data-studien="fogg2009,hick1952,schneider2018,hig-bewegung" data-haengt="p-vorlagen" data-frage="Wann erscheint ein Teil, und wie lange bleibt es?" data-wege="A Von Anfang an · B Ab hier, bis zum Schluss · C Zeitleiste mit Spuren" data-empf="B. Ab der Stelle, an der das Video steht, bis zum Schluss des Bildes.">Dagegen spricht: Ein Teil lässt sich nicht früher wieder ausblenden. Meist reicht das, weil ein Reel aus mehreren Bildern besteht und ein Teil immer nur für eines gilt. Reicht es in der Probe nicht, bekommt das gewählte Teil einen zweiten Ring für sein Ende. Das wäre Weg C, aber nur für ein Teil auf einmal. <span class="eigen">Eigene Überlegung</span></div>
+</section>
+
+<!-- ============ Entscheidung: Farbe und Schrift ============ -->
+<section class="page" data-k="Video bearbeiten">
+  <h1>Die Vorlagen sind weiss und gesetzt: Rot bleibt, was es ist</h1>
+  <div class="wz">
+    <div class="weg weg--empf">
+      <figure class="phone"><div data-screen="PZ_vfarbeA"></div></figure>
+      <p class="weg__b">Weg A · Empfehlung</p><h2>Weiss, gesetzte Schrift</h2>
+      <p>Linie und Kreis sind weiss mit dunklem Rand. Das Wort steht in der Schrift der App, auf einem weichen Schleier.</p>
+      <p class="loest"><b>Löst aus:</b> Steht auf jedem Bild, auch im Schnee. Sieht aus wie der Rest der App. Niemand kann sein Reel bunt machen.</p>
+    </div>
+    <div class="weg">
+      <figure class="phone"><div data-screen="PZ_vfarbeB"></div></figure>
+      <p class="weg__b">Weg B</p><h2>Weiss und ein Rot</h2>
+      <p>Ein Teil darf rot sein: das, worauf es ankommt.</p>
+      <p class="loest"><b>Löst aus:</b> Mehr Nachdruck. Aber Rot heisst in der App «du» (Regel 8). Ein roter Kreis auf einem fremden Reel sähe aus wie etwas, das der Zuschauer selbst getan hat.</p>
+    </div>
+    <div class="weg">
+      <figure class="phone"><div data-screen="PZ_vfarbeC"></div></figure>
+      <p class="weg__b">Weg C</p><h2>Farben und Handschrift frei</h2>
+      <p>Jedes Teil in einer eigenen Farbe, das Wort in Handschrift.</p>
+      <p class="loest"><b>Löst aus:</b> Am meisten Ausdruck. Aber dünne, bunte Schrift ist auf Gras und Schnee kaum zu lesen, und jedes Reel sieht nach einer anderen App aus.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Weisse Linien und ein weisses Wort. Die Farbe kommt vom Bild.</div>
+    <div><b>Fühlt</b>«Das sieht aufgeräumt aus.»</div>
+    <div><b>Denkt</b>«Das Bild ist die Hauptsache.»</div>
+    <div><b>Tut</b>Schreibt ein kurzes Wort statt drei.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Apple: Dieselbe Farbe soll nicht Verschiedenes bedeuten (Color › Best practices)<span data-studie="hig-farbe"></span>, und grosse oder fette Schrift braucht mindestens 3 zu 1 (Accessibility › Vision)<span data-studie="hig-access"></span>. Das Wort auf dem Schleier erreicht <span data-zahl="wort-video"></span> zu 1. Schrift zieht den Blick an, auch wenn man sie meiden will<span data-studie="cerf2009"></span>: Darum ein kurzes Wort und höchstens drei Teile.</div>
+  </div>
+  <div class="entscheid" data-id="p-vorlage-farbe" data-kurz="Farbe und Schrift der Vorlagen" data-ziel="Dass man jedes Teil auf jedem Bild lesen kann und Rot in der App weiterhin nur «du» heisst." data-studien="hig-farbe,hig-access,cerf2009,hig-marke" data-haengt="p-vorlagen,p-notiz-schrift" data-frage="Welche Farbe und welche Schrift haben die Vorlagen?" data-wege="A Weiss, gesetzte Schrift · B Weiss und ein Rot · C Farben und Handschrift frei" data-empf="A. Weiss mit dunklem Rand, das Wort in der Schrift der App.">Dagegen spricht: Das ist streng. Auf einem sehr unruhigen Bild trägt auch Weiss mit Rand nicht weit, dann hilft nur der Schleier unter dem Wort. Im Notizbuch darf die Hand schreiben (<span data-nr="p-notiz-schrift"></span>), auf dem Video nicht: Dort bewegt sich der Grund, und man hat nur Sekunden zum Lesen. <span class="eigen">Eigene Überlegung</span></div>
+</section>

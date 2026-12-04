@@ -17,7 +17,7 @@
     schleier: de(kontrast('#ffffff', grund(M.schleier))), decke: de(kontrast('#ffffff', grund(M.schleier + 0.02))), 'ohne-schleier': de(kontrast('#ffffff', grund(0.26))),
     'leise-foto': de(kontrast('#C9CED3', grund(schleierBei(M.leiste.y)))),
     mm: de(mm, 3), 'tipp-mm': de(M.tipp * mm), 'apple-mm': de(44 * mm), 'min-mm': de(28 * mm), p92: de(9.2 / mm), p96: de(9.6 / mm), 'sechzig-mm': de(60 * mm),
-    frei: String(Math.round((1 - (172 * 390 + 3 * 28 * 28) / (390 * 844)) * 100)), luecke: de(M.leiste.luecke), 'leiste-ueber': String(M.sicherUnten - (M.leiste.y + 12)),
+    frei: String(Math.round((1 - (172 * 390 + 3 * 28 * 28 + 24 * 24) / (390 * 844)) * 100)), 'wort-video': de(kontrast('#ffffff', grund(M.vorlage.schleier))), luecke: de(M.leiste.luecke), 'leiste-ueber': String(M.sicherUnten - (M.leiste.y + 12)),
     tipp: String(M.tipp), 'leiste-y': String(M.leiste.y), 'leiste-oben': String(M.leiste.oben), sicher: String(M.sicherUnten), laut: de(M.strich.laut), leise: de(M.strich.leise),
   };
   window.ZAHLEN = Z;
@@ -41,12 +41,12 @@
   // ====================== Regel 1 · Das Bild trägt ======================
   SCREENS.PZ_frei = () => SCREENS.AB_reel({ ueber: lin(0, 596, 390, 596) + chip(R, 588, 'Schleier beginnt')
     + kasten(8, 672, 374, 164, { strich: true, fill: 'rgba(22,87,217,.10)' }) + chip(RE, 664, `Schrift erst hier: ${Z.schleier} zu 1`, { anchor: 'end' })
-    + kasten(330, 396, 44, 180, { strich: true, fill: 'none' }) + chip(195, 250, `${Z.frei} von 100 Teilen sind frei`, { anchor: 'middle' }) });
+    + kasten(330, 396, 44, 180, { strich: true, fill: 'none' }) + kasten(RE - 32, M.rubrikY - 20, 40, 40, { strich: true, fill: 'none' }) + chip(195, 250, `${Z.frei} von 100 Teilen sind frei`, { anchor: 'middle' }) });
   SCREENS.PZ_schnee = () => SCREENS.AB_reel({ foto: 'r02', herz: false, satz: 'Erste Spur, noch vor der Sonne.' });
 
   // ====================== Regel 2 · Eine Frage, ein Teil, ein Ort ======================
   SCREENS.PZ_fragen = () => drueber(SCREENS.AB_ski(), nr(216, 68, 1) + nr(330, 330, 2) + nr(306, 618, 3) + nr(306, 664, 4) + nr(214, 728, 5) + nr(318, 728, 6) + nr(143, 790, 7));
-  SCREENS.PZ_reelNr = () => SCREENS.AB_reel({ ueber: nr(195, 330, 1) + nr(312, 422, 2) + nr(310, 680, 3) + nr(180, 714, 4) + nr(292, 752, 5) + nr(352, 698, 6) + nr(143, 790, 7) });
+  SCREENS.PZ_reelNr = () => SCREENS.AB_reel({ ueber: nr(195, 330, 1) + nr(312, 422, 2) + nr(310, 680, 3) + nr(180, 714, 4) + nr(292, 752, 5) + nr(352, 698, 6) + nr(143, 790, 7) + nr(316, 72, 8) });
 
   // ====================== Regel 3 · Drei Linien, wenige Abstände ======================
   SCREENS.PZ_raster = () => drueber(SCREENS.AB_woche(), lin(24, 50, 24, 836) + lin(195, 350, 195, 836) + lin(366, 50, 366, 836)
@@ -61,10 +61,10 @@
     + lin(0, M.sicherUnten, 390, M.sicherUnten) + chip(RE, 836, 'gehört dem System', { anchor: 'end' }));
 
   // ====================== Regel 5 · Bekanntes Zeichen, bekannte Form ======================
-  const NAMEN = { spiel: 'Entdecken', berg: 'Treffen', kreis: 'Ich', herz: 'Herz', blase: 'Schreiben', merken: 'Merken', lupe: 'Suchen', plus: 'Neu', weiter: 'Weiter', hoch: 'Senden', haken: 'Stimmt', hinaus: 'Hinaus', mikro: 'Sprechen', foto: 'Bild', wort: 'Wort', stift: 'Stift', zu: 'Zu' };
+  const NAMEN = { spiel: 'Entdecken', berg: 'Treffen', kreis: 'Ich', herz: 'Herz', blase: 'Schreiben', merken: 'Merken', lupe: 'Suchen', plus: 'Neu', weiter: 'Weiter', hoch: 'Senden', haken: 'Stimmt', hinaus: 'Hinaus', mikro: 'Sprechen', foto: 'Bild', wort: 'Wort', stift: 'Stift', zu: 'Zu', linie: 'Linie', ring: 'Kreis' };
   SCREENS.PZ_zeichen = () => {
-    const namen = Object.keys(NAMEN), sp = 1000 / 9;
-    const alle = namen.map((nm, i) => { const x = sp * (i % 9 + 0.5), y = 46 + Math.floor(i / 9) * 96; return ikon(nm, x, y, 40) + b(x, y + 40, NAMEN[nm], { anchor: 'middle' }); }).join('');
+    const namen = Object.keys(NAMEN), sp = 1000 / 10;
+    const alle = namen.map((nm, i) => { const x = sp * (i % 10 + 0.5), y = 46 + Math.floor(i / 10) * 96; return ikon(nm, x, y, 40) + b(x, y + 40, NAMEN[nm], { anchor: 'middle' }); }).join('');
     const paar = (x, y, a, c, la, lc) => a + c + b(x - 32, y + 40, la, { anchor: 'middle' }) + b(x + 32, y + 40, lc, { anchor: 'middle' });
     const y2 = 262;
     return blatt(330, alle + strecke(0, 208, 1000, 208, { w: 1, c: HAIR })
@@ -325,12 +325,84 @@
 
   // ---------- Regel 12: der Takt. Was man oft tut, ist kurz. Nur das Buch nimmt sich Zeit. ----------
   SCREENS.PZ_takt = () => {
-    const T = M.bewegung, x0 = 250, sek = 900, X = (s2) => x0 + s2 * sek, R0 = [['ZEICHEN ANTWORTET', T.zeichen, 'Herz füllt sich, der Ort wird dicker', 'bei jedem Tipp'], ['BLATT KOMMT', T.blatt, 'Kommentare, Anmeldung', 'oft'], ['BUCH GEHT AUF', T.buch, 'nur beim Aufschlagen', 'selten']];
+    const T = M.bewegung, x0 = 250, sek = 900, X = (s2) => x0 + s2 * sek, R0 = [['ZEICHEN ANTWORTET', T.zeichen, 'Herz füllt sich, der Ort wird dicker, ein Wort steht da', 'bei jedem Tipp'], ['BLATT KOMMT, LINIE ZIEHT SICH', T.blatt, 'Kommentare, Anmeldung, Suche; Linie und Kreis auf dem Video', 'oft'], ['BUCH GEHT AUF', T.buch, 'nur beim Aufschlagen', 'selten']];
     let s = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6].map((q) => strecke(X(q), 30, X(q), 196, { w: 0.9, c: HAIR, wackel: 0.2 }) + b(X(q), 20, de(q, 1) + ' s', { anchor: 'middle', size: 10, fill: INK3 })).join('');
     R0.forEach(([nm, d, was, oft], i) => { const y = 54 + i * 40;
       s += bk(0, y + 4, nm) + b(x0 - 16, y + 4, oft, { anchor: 'end', size: 10, fill: INK3 }) + flaeche(X(0), y - 7, d * sek, 14, i === 2 ? LEDER : INK, { r: 3, amp: 0.5, ecke: 0.6, seed: 'tk' + i }) + b(X(d) + 12, y + 4, de(d, 1) + ' s · ' + was); });
     const y = 54 + 3 * 40 + 6;
     s += bk(0, y + 4, 'BEWEGUNG REDUZIEREN', { fill: BLAU }) + rahmen(X(0), y - 7, T.ruhig * sek, 14, { r: 3, amp: 0.4, ecke: 0.5, w: 1.6, c: INK }) + b(X(T.ruhig) + 12, y + 4, de(T.ruhig, 1) + ' s · alles blendet über, nichts dreht, nichts wächst');
     return blatt(206, s);
+  };
+  // ====================== Fassung 3 · Startseite: Leute suchen ======================
+  const { leiste4, V, BSP, vStrich, vLinie, vKreis, vWort, schnittBild } = AB;
+  const TL = { x: M.B - M.tipp, y: M.oben };                  // Tippfläche der Lupe: unter dem Bereich des Systems, bis an den Rand
+  const L4 = (i) => { const lk = (M.B - 4 * M.leiste.feld) / 5; return lk + M.leiste.feld / 2 + i * (M.leiste.feld + lk); };
+  SCREENS.PZ_sucheA = () => SCREENS.AB_reel({ ueber: kasten(TL.x, TL.y, M.tipp, M.tipp, { r: 10 }) });
+  SCREENS.PZ_sucheB = () => SCREENS.AB_reel({ lupe: false, leiste: leiste4(), ueber: kasten(L4(2) - 28, M.leiste.oben, 56, 56, { r: 10 }) });
+  SCREENS.PZ_sucheC = () => SCREENS.AB_reel({ lupe: false, ueber: flaeche(R, 66, BR, 48, '#fff', { r: 24, amp: 0.5, seed: 'sz' }) + ikon('lupe', R + 26, 90, 18, { c: INK2 }) + t(R + 46, 95, 'Name …', 'text', { fill: INK3 })
+    + pfeil('M195 150L195 262', { kopf: 16, w: 3.4 }) + finger(195, 140, 22) });
+  SCREENS.PZ_sucheNr = () => drueber(SCREENS.AB_suche(), nr(250, 377, 1) + nr(196, 416, 2) + nr(334, 460, 3) + nr(310, 712, 4) + nr(334, 772, 5));
+  /** Wen findet man: dieselben Leute dreimal. Voll heisst auffindbar, leer heisst nicht. Das kleine Hochformat heisst: zeigt ein öffentliches Reel. Linie: war mit dir in einer Runde. */
+  function wer(art) {
+    const r = rng(41), P = [], RUNDE = [14, 15, 19, 22], REEL = [1, 4, 6, 9, 11, 15, 20];
+    for (let i = 0; i < 24; i++) { const c = i % 6, z = Math.floor(i / 6), dx = (r() - 0.5) * 14, dy = (r() - 0.5) * 10; if (z === 3 && (c === 2 || c === 3)) continue; P.push([30 + c * 48 + dx, 16 + z * 31 + dy, i]); }
+    const da = (i) => art === 'A' || RUNDE.includes(i) || (art === 'B' && REEL.includes(i));
+    return `<svg viewBox="0 0 300 156" xmlns="${NS}" font-family="Inter, sans-serif" style="color:${INK}">`
+      + P.filter(([, , i]) => RUNDE.includes(i)).map(([x, y]) => strecke(150, 140, x, y, { w: 1.2, c: INK3, wackel: 0.3 })).join('')
+      + P.map(([x, y, i]) => (REEL.includes(i) ? flaeche(x + 7, y - 15, 8, 11, da(i) ? INK2 : '#C4CED7', { r: 2, amp: 0.3, seed: 'wr' + i }) : '')
+        + (da(i) ? dot(x, y, 7.5, INK, 'wd' + i) : ring(x, y, 6.8, { w: 1.4, c: '#B4C0CB', fill: '#fff', seed: 'wd' + i }))).join('')
+      + dot(150, 140, 9, RED, 'wdu') + `</svg>`;
+  }
+  SCREENS.PZ_werA = () => wer('A'); SCREENS.PZ_werB = () => wer('B'); SCREENS.PZ_werC = () => wer('C');
+
+  // ====================== Fassung 3 · Video bearbeiten: Wort, Linie, Kreis ======================
+  SCREENS.PZ_schnittNr = () => drueber(SCREENS.AB_schnitt(), nr(70, 220, 1) + nr(190, 68, 2) + nr(296, 68, 3) + nr(356, 616, 4) + nr(214, 704, 5) + nr(102, 745, 6) + nr(205, 770, 7));
+  /** Wie viele Vorlagen: drei, neun oder keine (frei mit dem Finger). Dunkle Kacheln stehen für ein Bild. */
+  function vorl(art) {
+    const X = [0, 133, 266], W = 124, y0 = 24, H = 148, k = (x, y, w, h, seed) => flaeche(x, y, w, h, NIGHT, { r: 9, amp: 0.7, ecke: 0.8, seed });
+    const kopf = (art === 'C' ? ['FREI, MIT DEM FINGER'] : ['WORT', 'LINIE', 'KREIS']).map((s2, i) => bk(X[i] + 2, 13, s2)).join('');
+    let s = '';
+    if (art === 'A') s = X.map((x, i) => k(x, y0, W, H, 'va' + i)).join('')
+      + t(X[0] + 15, y0 + 82, 'Um zehn.', 'kopf', { fill: WHITE }) + vLinie([X[1] + 28, y0 + 114], [X[1] + 54, y0 + 66], [X[1] + 98, y0 + 36], { seed: 'vaL' }) + vKreis(X[2] + 62, y0 + 74, 34, { breit: 1.25, seed: 'vaK' });
+    if (art === 'B') { const h = 44, yc = (j) => y0 + j * 52 + h / 2, ws = { w: 3, seed: 'vb' };
+      s = X.map((x, i) => [0, 1, 2].map((j) => k(x, y0 + j * 52, W, h, 'vb' + i + j)).join('')).join('')
+        + dot(X[0] + 17, yc(0), 3.6, WHITE, 'vbo') + t(X[0] + 28, yc(0) + 4.5, 'Piz Beverin', 'klein', { fill: WHITE, stark: true }) + t(X[0] + 14, yc(1) + 8, '2998 m', 'kopf', { fill: WHITE }) + t(X[0] + 14, yc(2) + 4.5, 'Kaffee um zehn.', 'klein', { fill: WHITE })
+        + vLinie([X[1] + 20, yc(0) + 7], [X[1] + 62, yc(0) - 1], [X[1] + 104, yc(0) - 7], { ...ws, seed: 'vb1' })
+        + vLinie([X[1] + 20, yc(1) + 7], [X[1] + 62, yc(1) - 1], [X[1] + 100, yc(1) - 7], { ...ws, seed: 'vb2' }) + zieh(`M${X[1] + 90} ${yc(1) - 13}L${X[1] + 104} ${yc(1) - 8}L${X[1] + 96} ${yc(1) + 4}`, { w: 3, c: WHITE, wackel: 0.2 })
+        + zieh(`M${X[1] + 22} ${yc(2) + 8}C${X[1] + 44} ${yc(2) - 14} ${X[1] + 70} ${yc(2) + 16} ${X[1] + 100} ${yc(2) - 8}`, { w: 2.4, c: WHITE, wackel: 0.3 }) + ring(X[1] + 22, yc(2) + 8, 4, { w: 2, c: WHITE, fill: NIGHT, seed: 'vbr' }) + dot(X[1] + 100, yc(2) - 8, 4.6, WHITE, 'vbd')
+        + vKreis(X[2] + 62, yc(0), 14, { breit: 1.6, w: 3, seed: 'vb3' }) + dot(X[2] + 62, yc(1), 9, WHITE, 'vbp') + `<path d="${blob(X[2] + 62, yc(2), 15, 'vbf')}" fill="#fff" opacity=".42"/>`; }
+    if (art === 'C') s = k(0, y0, 390, H, 'vc')
+      + zieh('M52 96C40 52 96 36 128 58C160 82 138 132 92 128C62 124 50 108 56 84', { w: 3.4, c: WHITE, wackel: 1.6 }) + zieh('M168 126C196 96 214 84 244 70M226 64L246 69L238 88', { w: 3.4, c: WHITE, wackel: 1.4 })
+      + hand(250, 86, 'da oben!', { size: 30, fill: WHITE, rot: -5 }) + zieh('M252 102C278 98 300 106 334 95', { w: 3, c: WHITE, wackel: 1.2 }) + finger(338, 98, 15);
+    return `<svg viewBox="0 0 390 ${y0 + H + 4}" xmlns="${NS}" font-family="Inter, sans-serif" style="color:${INK}">${kopf}${s}</svg>`;
+  }
+  SCREENS.PZ_vorA = () => vorl('A'); SCREENS.PZ_vorB = () => vorl('B'); SCREENS.PZ_vorC = () => vorl('C');
+  /** Wann ein Teil erscheint und wie lange es bleibt: das Video oben, darunter je Teil ein Balken. */
+  function vzeit(art) {
+    const X = (sek) => 62 + sek / 11 * 314, yv = 30, T = { A: [[0, 11], [0, 11], [0, 11]], B: [[4, 11], [1.5, 11], [1.5, 11]], C: [[4, 7.5], [1.5, 6], [8, 10.5]] }[art];
+    let s = bk(0, yv + 3, 'VIDEO') + strecke(X(0), yv, X(11), yv, { w: 2, c: INK3, wackel: 0.3, spitz: [false, false] }) + strecke(X(0), yv, X(4), yv, { w: 3.6, c: INK, wackel: 0.3, spitz: [false, false] })
+      + strecke(X(4), yv + 10, X(4), 112, { w: 1, c: INK3, wackel: 0.2 }) + dot(X(4), yv, 6, INK, 'vzp') + b(X(0), 14, '0:00', { size: 10, fill: INK3 }) + b(X(4), 14, '0:04', { size: 10, anchor: 'middle', fill: INK, weight: 650 }) + b(X(11), 14, '0:11', { size: 10, anchor: 'end', fill: INK3 });
+    ['Kreis', 'Linie', 'Wort'].forEach((nm, i) => { const y = 62 + i * 22, [a, e] = T[i];
+      s += b(0, y + 4, nm, { fill: INK }) + flaeche(X(a), y - 5, X(e) - X(a), 10, INK, { r: 3, amp: 0.4, ecke: 0.5, seed: 'vz' + art + i })
+        + (art === 'A' ? '' : ring(X(a), y, 5.5, { w: 2, fill: '#fff', seed: 'vza' + art + i })) + (art === 'C' ? ring(X(e), y, 5.5, { w: 2, fill: '#fff', seed: 'vze' + i }) : ''); });
+    return `<svg viewBox="0 0 390 120" xmlns="${NS}" font-family="Inter, sans-serif" style="color:${INK}">${s}</svg>`;
+  }
+  SCREENS.PZ_vzeitA = () => vzeit('A'); SCREENS.PZ_vzeitB = () => vzeit('B'); SCREENS.PZ_vzeitC = () => vzeit('C');
+  // Farbe und Schrift: dasselbe Bild dreimal, so wie es der Zuschauer sieht.
+  SCREENS.PZ_vfarbeA = () => tel(schnittBild(), { bg: NIGHT });
+  SCREENS.PZ_vfarbeB = () => tel(schnittBild([1, 1, 1], { kreis: { c: RED } }), { bg: NIGHT });
+  SCREENS.PZ_vfarbeC = () => tel(schnittBild([1, 1, 0], { kreis: { c: '#FFD23F' }, linie: { c: '#5CC8FF' } }) + hand(R - 2, 652, 'Kaffee um zehn!', { size: 37, fill: '#FFD23F', rot: -4 }), { bg: NIGHT });
+  // Dieselben Bewegungen: drei Augenblicke desselben Bildes.
+  const augenblick = (teile, zeit) => tel(schnittBild(teile) + chip(R, 84, zeit, { size: 22 }), { bg: NIGHT });
+  SCREENS.PZ_bew1 = () => augenblick([0.55, 0, 0], '0,15 s'); SCREENS.PZ_bew2 = () => augenblick([1, 0.55, 0], '0,45 s'); SCREENS.PZ_bew3 = () => augenblick([1, 1, 1], '0,7 s');
+  /** Der Takt der Vorlagen: eine nach der anderen, Gezogenes 0,3, Gesetztes 0,1. */
+  SCREENS.PZ_vtakt = () => {
+    const T = M.bewegung, x0 = 250, sek = 760, X = (s2) => x0 + s2 * sek, R0 = [['KREIS', 0, T.blatt, 'schliesst sich', 'gezogen'], ['LINIE', T.blatt, T.blatt, 'zieht sich vom Anfang zum Ende', 'gezogen'], ['WORT', 2 * T.blatt, T.zeichen, 'steht da', 'gesetzt']];
+    let s = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7].map((q) => strecke(X(q), 30, X(q), 164, { w: 0.9, c: HAIR, wackel: 0.2 }) + b(X(q), 20, de(q, 1) + ' s', { anchor: 'middle', size: 10, fill: INK3 })).join('');
+    R0.forEach(([nm, a, d, was, art], i) => { const y = 52 + i * 36;
+      s += bk(0, y + 4, nm) + b(x0 - 16, y + 4, art, { anchor: 'end', size: 10, fill: INK3 }) + flaeche(X(a), y - 7, d * sek, 14, INK, { r: 3, amp: 0.5, ecke: 0.6, seed: 'vt' + i }) + b(X(a + d) + 12, y + 4, de(d, 1) + ' s · ' + was); });
+    const y = 52 + 3 * 36 + 2;
+    s += bk(0, y + 4, 'BEWEGUNG REDUZIEREN', { fill: BLAU }) + rahmen(X(0), y - 7, T.ruhig * sek, 14, { r: 3, amp: 0.4, ecke: 0.5, w: 1.6, c: INK }) + b(X(T.ruhig) + 12, y + 4, de(T.ruhig, 1) + ' s · alle drei blenden zusammen ein, nichts zieht sich');
+    return blatt(176, s);
   };
 })();

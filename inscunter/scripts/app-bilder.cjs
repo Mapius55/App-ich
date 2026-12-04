@@ -10,9 +10,10 @@ const brandSrc = fs.readFileSync(path.join(root, 'src/ui/brand.ts'), 'utf8').rep
 const brand = {}; new Function('out', brandSrc)(brand);
 const js = ['a-mass.js', 'b-bilder.js', 'c-skizzen.js'];
 const BILDER = [
-  ['AB_reel', 'Entdecken', 'Wischen: Foto um Foto', 'Rechts, was du tun kannst. Links, wer es war. Die Punkte zeigen, wie weit du bist.'],
+  ['AB_reel', 'Entdecken', 'Wischen: Foto um Foto', 'Rechts, was du tun kannst. Links, wer es war. Oben rechts die Lupe: Leute suchen.'],
   ['AB_strecke', 'Entdecken', 'Am Schluss wird die Linie gross', 'Der letzte Punkt ist die Strecke. Die Fotos sitzen dort, wo sie entstanden.'],
   ['AB_kommentare', 'Entdecken', 'Kommentare, auch mit GIF', 'Aus einem Kommentar wird ein Treffen.'],
+  ['AB_suche', 'Entdecken', 'Leute suchen', 'Ein Tipp auf die Lupe. Zuerst stehen da die Leute aus deinen Runden.'],
   ['AB_ski', 'Treffen', 'Wer kommt, steht auf der Linie', 'Das Foto bleibt ganz. Die Linie ist das echte Gelände.'],
   ['AB_ton', 'Treffen', 'Für jedes Hobby', 'Drinnen wird die Linie ein Dach.'],
   ['AB_woche', 'Treffen', 'Deine Woche', 'Oben dein Nächstes, darunter, was offen ist.'],
@@ -23,6 +24,7 @@ const BILDER = [
   ['AB_ich', 'Ich', 'Dein Tal und was du dir gemerkt hast', 'Das Tal siehst nur du. Daneben liegt dein Notizbuch.'],
   ['AB_buch', 'Notizbuch', 'Ein Buch aus Leder', 'Es liegt bei dir, unter «Ich». Ein Tipp schlägt es auf.'],
   ['AB_notiz', 'Notizbuch', 'Einkleben und schreiben', 'Ein Blatt je Treffen. Fotos, ein Zettel, deine Worte. Rot heisst: du warst dabei.'],
+  ['AB_schnitt', 'Bearbeiten', 'Wort, Linie, Kreis', 'Drei Vorlagen fürs Video. Linie und Kreis ziehen sich, das Wort steht da.'],
   ['AB_gast', 'Anmelden', 'Erst schauen, dann anmelden', 'Nach einer halben Minute, beim Wechsel zum nächsten Reel. Zuerst der Grund, dann die Wahl.'],
 ];
 const file = path.join(quelle, '_zehn.html');

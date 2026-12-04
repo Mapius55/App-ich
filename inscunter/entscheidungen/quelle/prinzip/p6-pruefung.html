@@ -13,8 +13,8 @@
 .p6-linse .ab { color: #1657D9; font-weight: 650; }
 .p6-anders table.pt td { font-size: 8pt; }
 .p6-anders table.pt td:first-child { font-weight: 650; }
-.p6-alle { display: grid; grid-template-columns: repeat(5, 46mm); gap: 0 7.2mm; }
-.p6-alle .phone { flex: none; width: 46mm; }
+.p6-alle { display: grid; grid-template-columns: repeat(4, 56mm); gap: 0 11.6mm; }
+.p6-alle .phone { flex: none; width: 56mm; }
 .p6-alle .phone figcaption { font-size: 7.6pt; }
 </style>
 
@@ -23,7 +23,7 @@
   <h1>Die eigene Prüfung: fünf Fehler gefunden, fünf behoben</h1>
   <div class="p6-ein">
     <div>
-      <p class="lead" style="max-width:none;font-size:11pt">Du hast gesagt: «Reviewe deine Designs selbst auch mehr.» Ich habe die vierzehn Bilder der App durch fünf Linsen geprüft, in der Reihenfolge, die zu Apples Richtlinien gehört: Zugänglichkeit, Gewohnheiten des iPhones, Handwerk, Verhalten, Wörter.</p>
+      <p class="lead" style="max-width:none;font-size:11pt">Du hast gesagt: «Reviewe deine Designs selbst auch mehr.» Ich habe die sechzehn Bilder der App durch fünf Linsen geprüft, in der Reihenfolge, die zu Apples Richtlinien gehört: Zugänglichkeit, Gewohnheiten des iPhones, Handwerk, Verhalten, Wörter.</p>
       <p style="font-size:9pt">Kontraste sind aus den Farbwerten gerechnet, Abstände aus der Datei mit den Massen gelesen. Geschätzt ist nichts. Jeder Punkt hat einen von drei Ständen:</p>
       <ul class="plain" style="font-size:9pt">
         <li><b>erfüllt</b> heisst: geprüft und in Ordnung.</li>
@@ -65,7 +65,7 @@
           <tr><td>Nicht nur Farbe</td><td>Herz: rot und gefüllt. Aktiver Ort: dunkler und dicker. Punkte: voll und leer.</td><td class="ok">erfüllt</td></tr>
           <tr><td>Schrift des Telefons</td><td>Kein Bild zeigt die grösste Einstellung. Apple verlangt mindestens das Doppelte.</td><td class="offen">offen</td></tr>
           <tr><td>Vorlesen</td><td>Jedes Zeichen braucht einen Namen: «Gefällt mir», «Kommentare», «Merken», «Entdecken», «Treffen», «Ich», bei den Punkten «Bild 2 von 4».</td><td class="offen">offen</td></tr>
-          <tr><td>Bewegung</td><td>Eine grosse: das Aufschlagen des Buchs, 0,6 Sekunden, mit einem Tipp zu überspringen. Mit «Bewegung reduzieren» blendet es über (Regel 12, Motion<span data-studie="hig-bewegung"></span>).</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Bewegung</td><td>Eine grosse: das Aufschlagen des Buchs, 0,6 Sekunden, mit einem Tipp zu überspringen. Mit «Bewegung reduzieren» blendet es über (Regel 12, Motion<span data-studie="hig-bewegung"></span>). Die Vorlagen auf dem Video: 0,3 und 0,1.</td><td class="ok">erfüllt</td></tr>
           <tr><td>Video</td><td>Apple: Video läuft nicht von selbst, ohne dass man es anhalten kann. Ein Tipp aufs Bild hält an: festgelegt, nicht gezeichnet.</td><td class="offen">offen</td></tr>
         </tbody>
       </table>
@@ -77,8 +77,9 @@
         <thead><tr><th style="width:27mm">Punkt</th><th>Befund</th><th style="width:19mm">Stand</th></tr></thead>
         <tbody>
           <tr><td>Leiste</td><td>Nur Orte, immer sichtbar, drei Stück: wie Apple. Ohne Wort und ohne gefüllte Zeichen: anders (<span data-nr="p-leiste"></span>, <span data-nr="p-aktiv"></span>).</td><td class="ab">weicht ab</td></tr>
-          <tr><td>Rand des Systems</td><td>Nichts Tippbares unter <span data-zahl="sicher"></span>. Die Rubrik steht auf 72, unter dem oberen Rand von 59.</td><td class="ok">erfüllt</td></tr>
-          <tr><td>Bedienung unten</td><td>Jeder Hauptschritt liegt in der unteren Hälfte.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Rand des Systems</td><td>Nichts Tippbares unter <span data-zahl="sicher"></span>. Die Rubrik steht auf 72, unter dem oberen Rand von 59. Auch die Tippfläche der Lupe beginnt erst dort.</td><td class="ok">erfüllt</td></tr>
+          <tr><td>Bedienung unten</td><td>Jeder Hauptschritt liegt in der unteren Hälfte. Die Lupe liegt oben: selten gebraucht (<span data-nr="p-suche-ort"></span>).</td><td class="ab">weicht ab</td></tr>
+          <tr><td>Suche</td><td>Apple: möglichst ein einziger Ort für die Suche<span data-studie="hig-suche"></span>. Hier sind es zwei: Leute auf dem Reel, Treffen unter «Treffen».</td><td class="ab">weicht ab</td></tr>
           <tr><td>Blatt</td><td>Griff, nach unten wegwischen, eines auf einmal. Das Blatt zur Anmeldung lässt sich nicht wegwischen; das war dein Wunsch (<span data-nr="p-gast"></span>).</td><td class="ab">weicht ab</td></tr>
           <tr><td>Punkte für Bilder</td><td>Rechts statt in der Mitte, voll bis hierher statt nur einer voll; dein Wunsch (<span data-nr="p-punkte"></span>).</td><td class="ab">weicht ab</td></tr>
           <tr><td>Hell und dunkel</td><td>Das Reel ist immer dunkel. Das erlaubt Apple für Bilder und Filme. Die weissen Bildschirme haben noch keine dunkle Fassung.</td><td class="offen">offen</td></tr>
@@ -106,6 +107,7 @@
           <tr><td>Gemeinsame Linien</td><td>Rubrik 72, Hauptschritt 728 oder 772, Leiste 790. Im Profil liegt «Ich komm mit» auf 658, weil darunter die Reels folgen. Regel 10 braucht dafür einen Satz mehr.</td><td class="offen">offen</td></tr>
           <tr><td>Abstände</td><td>Aus der Reihe 4 bis 48. Zwischen den Tippflächen der Spalte liegen 8, zwischen Gruppen mindestens 24.</td><td class="ok">erfüllt</td></tr>
           <tr><td>Von der Stange?</td><td>Die weissen Bildschirme nicht. Das Notizbuch liegt nah an einem Bild, das man zurzeit oft sieht: warmes Papier, rotbrauner Akzent. Eigen machen es Klebstreifen, Stempel, die Linie des Tages und der Einband aus Leder. Ob man es so liest, zeigt die Probe mit Leuten.</td><td class="offen">offen</td></tr>
+          <tr><td>Zwei ähnliche Zeichen</td><td>«Kreis» beim Bearbeiten gleicht «Ich» in der Leiste. Sie stehen nie auf demselben Bildschirm, und unter «Kreis» steht das Wort.</td><td class="offen">offen</td></tr>
           <tr><td>Was kann weg?</td><td>Der kleine Pfeil hinter «Nächstes», falls die Zeile auch ohne ihn als tippbar gelesen wird. Sonst nichts: Jedes Teil hat eine Frage.</td><td class="offen">offen</td></tr>
         </tbody>
       </table>
@@ -131,7 +133,7 @@
           <tr><td>Knöpfe mit Verb</td><td>«Ich komm mit», «Der Runde zeigen», «Treffen ansehen», «Selbst einladen». Ohne Verb: «Gern wieder». Das ist ein Satz an die Runde und bleibt.</td><td class="ok">erfüllt</td></tr>
           <tr><td>Schritt für Schritt</td><td>«Weiter» beim Einladen, darunter, was kommt. Apple erlaubt das, wenn es in jedem Schritt gleich heisst.</td><td class="ok">erfüllt</td></tr>
           <tr><td>Ein Wort je Sache</td><td>Reel, Treffen, Runde, Blatt, Merken. Der eine Ausreisser ist behoben.</td><td class="ok">erfüllt</td></tr>
-          <tr><td>«Dein»</td><td>Apple rät, Besitzwörter sparsam zu brauchen. Fünfmal auf vierzehn Bildern, etwa «Dein Nächstes» und «Dein Einstieg». Jedes Mal prüfen, ob es ohne geht.</td><td class="offen">offen</td></tr>
+          <tr><td>«Dein»</td><td>Apple rät, Besitzwörter sparsam zu brauchen. Sechsmal auf sechzehn Bildern, etwa «Dein Nächstes» und «Dein Einstieg». Jedes Mal prüfen, ob es ohne geht.</td><td class="offen">offen</td></tr>
           <tr><td>Ton</td><td>Du-Form, kurze Sätze, kein Ausrufezeichen.</td><td class="ok">erfüllt</td></tr>
         </tbody>
       </table>
@@ -142,7 +144,7 @@
 <!-- ============ Was sich gegenüber dem Handbuch ändert ============ -->
 <section class="page p6-anders" data-k="Die eigene Prüfung" id="anders">
   <h1>Was sich gegenüber dem Handbuch ändert</h1>
-  <p class="lead" style="max-width:200mm;font-size:11pt">Das Handbuch bleibt gültig. An sieben Stellen hast du seither anders entschieden, oder ich schlage etwas anderes vor. Damit nichts still auseinanderläuft, stehen sie hier nebeneinander.</p>
+  <p class="lead" style="max-width:200mm;font-size:11pt">Das Handbuch bleibt gültig. An acht Stellen hast du seither anders entschieden, oder ich schlage etwas anderes vor. Damit nichts still auseinanderläuft, stehen sie hier nebeneinander.</p>
   <table class="pt">
     <thead><tr><th style="width:36mm">Im Handbuch</th><th style="width:62mm">Dort entschieden</th><th style="width:66mm">In diesem Heft</th><th>Weshalb</th><th style="width:26mm">Wo</th></tr></thead>
     <tbody>
@@ -153,40 +155,49 @@
       <tr><td>«Drei Orte»</td><td>Entdecken, Treffen, Ich: jeder Ort mit Wort.</td><td>Gezeichnet ohne Wort. Empfohlen: mit Wort, bis man die Orte kennt.</td><td>Dein Wunsch: «sicher keinen Text». Die Studien sprechen am Anfang für das Wort.</td><td><span data-nr="p-leiste"></span></td></tr>
       <tr><td>«Grössen»</td><td>Schrift und Knöpfe grösser als üblich, für alle.</td><td>Lauftext 15 statt 17. Die Tippflächen bleiben gross: <span data-zahl="tipp"></span> Punkt.</td><td>Dein Wunsch: «filigraner». Bedingung: Die App folgt der Schriftgrösse des Telefons.</td><td><span data-nr="p-schrift"></span></td></tr>
       <tr><td>«Erster Start»</td><td>Gleich ein Reel. Das Konto entsteht beim ersten «Ich komm mit».</td><td>Gleich ein Reel. Anmeldung beim Tun, sonst nach 20 bis 60 Sekunden.</td><td>Dein Wunsch: nach kurzer Zeit «einloggen müssen».</td><td><span data-nr="p-gast"></span></td></tr>
+      <tr><td>«Drei Orte», «Profil anlegen»</td><td>Keine Suche als eigener Ort. Menschen sind «schwer zu finden für alle anderen».</td><td>Eine Lupe auf dem Reel sucht Leute. Gefunden wird, wer ein Reel zeigt oder mit dir draussen war.</td><td>Dein Wunsch: auf der Startseite «Leute suchen können».</td><td><span data-nr="p-suche-ort"></span>, 20</td></tr>
     </tbody>
   </table>
-  <p class="small" style="margin-top:4mm;max-width:210mm">Neu und im Handbuch nicht enthalten: das Notizbuch mit seinem Einband (<span data-nr="p-buch-einband"></span>, <span data-nr="p-buch-auf"></span>, <span data-nr="p-notiz-sicht"></span>, <span data-nr="p-notiz-schrift"></span>) und die bewegten Bilder in Kommentaren (<span data-nr="p-gif"></span>). Unverändert bleibt «Hand und Satz»: Hand für Linie und Zeichen, gesetzte Schrift für alles, was man lesen und glauben muss. Das Handbuch selbst habe ich nicht angefasst. Sag mir, ob ich die sieben Stellen dort nachtragen soll.</p>
+  <p class="small" style="margin-top:4mm;max-width:210mm">Neu und im Handbuch nicht enthalten: das Notizbuch mit seinem Einband (<span data-nr="p-buch-einband"></span>, <span data-nr="p-buch-auf"></span>, <span data-nr="p-notiz-sicht"></span>, <span data-nr="p-notiz-schrift"></span>), die bewegten Bilder in Kommentaren (<span data-nr="p-gif"></span>) und das Bearbeiten von Videos mit Vorlagen (<span data-nr="p-vorlagen"></span> bis 18). Unverändert bleibt «Hand und Satz»: Hand für Linie und Zeichen, gesetzte Schrift für alles, was man lesen und glauben muss. Das Handbuch selbst habe ich nicht angefasst. Sag mir, ob ich die acht Stellen dort nachtragen soll.</p>
 </section>
 
-<!-- ============ Alle vierzehn Bilder ============ -->
+<!-- ============ Alle sechzehn Bilder ============ -->
 <section class="page" data-k="Die eigene Prüfung">
-  <h1>Die vierzehn Bilder nach den Regeln: Reel und Treffen</h1>
+  <h1>Die sechzehn Bilder nach den Regeln: Reel, Kommentare, Suche</h1>
   <div class="p6-alle">
-    <figure class="phone"><div data-screen="AB_reel"></div><figcaption><b>1 · Reel</b>Ein Bild, sieben Teile. Hauptschritt: die Zeile «Nächstes» auf 728.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_reel"></div><figcaption><b>1 · Reel</b>Ein Bild, acht Teile. Hauptschritt: die Zeile «Nächstes» auf 728. Neu: die Lupe.</figcaption></figure>
     <figure class="phone"><div data-screen="AB_strecke"></div><figcaption><b>2 · Reel, am Schluss</b>Die Strecke als Linie, drei Zahlen, die Fotos an ihrem Ort.</figcaption></figure>
     <figure class="phone"><div data-screen="AB_kommentare"></div><figcaption><b>3 · Kommentare</b>Ein Blatt mit Griff. Das Feld zum Schreiben liegt auf 772.</figcaption></figure>
-    <figure class="phone"><div data-screen="AB_ski"></div><figcaption><b>4 · Treffen, draussen</b>Die Zeit ist das Grösste. «Ich komm mit» auf 728.</figcaption></figure>
-    <figure class="phone"><div data-screen="AB_ton"></div><figcaption><b>5 · Treffen, drinnen</b>Dieselbe Ordnung, eine andere Linie: Nicht jedes Treffen ist ein Berg.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_suche"></div><figcaption><b>4 · Leute suchen</b>Neu. Ein Blatt über dem Reel: deine Runden, darunter das Feld auf 772.</figcaption></figure>
   </div>
 </section>
 
 <section class="page" data-k="Die eigene Prüfung">
-  <h1>Die vierzehn Bilder nach den Regeln: verabreden, hinkommen, danach</h1>
+  <h1>Die sechzehn Bilder nach den Regeln: Treffen, Woche, Einladen</h1>
   <div class="p6-alle">
-    <figure class="phone"><div data-screen="AB_woche"></div><figcaption><b>6 · Deine Woche</b>Oben dein Nächstes, darunter, was in der Gegend offen ist.</figcaption></figure>
-    <figure class="phone"><div data-screen="AB_einladen"></div><figcaption><b>7 · Einladen</b>Ein Satz in eigenen Worten, daraus das Treffen. Neu: «Abbrechen».</figcaption></figure>
-    <figure class="phone"><div data-screen="AB_hinkommen"></div><figcaption><b>8 · Hinkommen</b>Von deiner Tür bis zum Treffpunkt, mit der Linie von Hand.</figcaption></figure>
-    <figure class="phone"><div data-screen="AB_danach"></div><figcaption><b>9 · Danach</b>Ein Bild, ein Satz, «Gern wieder». Der Ausgang heisst «Nichts sagen».</figcaption></figure>
-    <figure class="phone"><div data-screen="AB_profil"></div><figcaption><b>10 · Profil</b>Das Bild zuerst, dann das nächste offene Treffen, dann die Reels.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_ski"></div><figcaption><b>5 · Treffen, draussen</b>Die Zeit ist das Grösste. «Ich komm mit» auf 728.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_ton"></div><figcaption><b>6 · Treffen, drinnen</b>Dieselbe Ordnung, eine andere Linie: Nicht jedes Treffen ist ein Berg.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_woche"></div><figcaption><b>7 · Deine Woche</b>Oben dein Nächstes, darunter, was in der Gegend offen ist.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_einladen"></div><figcaption><b>8 · Einladen</b>Ein Satz in eigenen Worten, daraus das Treffen. Ausgang: «Abbrechen».</figcaption></figure>
   </div>
 </section>
 
 <section class="page" data-k="Die eigene Prüfung">
-  <h1>Die vierzehn Bilder nach den Regeln: Ich, Notizbuch, Anmeldung</h1>
+  <h1>Die sechzehn Bilder nach den Regeln: hinkommen, danach, Profil, Ich</h1>
   <div class="p6-alle">
-    <figure class="phone"><div data-screen="AB_ich"></div><figcaption><b>11 · Ich, Gemerkt</b>Zwei Reiter: Notizbuch und Gemerkt. Das Tal sieht nur man selbst.</figcaption></figure>
-    <figure class="phone"><div data-screen="AB_buch"></div><figcaption><b>12 · Ich, Notizbuch</b>Das Buch aus Leder liegt rechts. «Aufschlagen» auf 728.</figcaption></figure>
-    <figure class="phone"><div data-screen="AB_notiz"></div><figcaption><b>13 · Notizbuch, ein Blatt</b>Ein Blatt je Treffen, auf Papier, mit Handschrift.</figcaption></figure>
-    <figure class="phone"><div data-screen="AB_gast"></div><figcaption><b>14 · Anmeldung</b>Ein Blatt über dem Reel: erst der Grund, dann drei Wege.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_hinkommen"></div><figcaption><b>9 · Hinkommen</b>Von deiner Tür bis zum Treffpunkt, mit der Linie von Hand.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_danach"></div><figcaption><b>10 · Danach</b>Ein Bild, ein Satz, «Gern wieder». Der Ausgang heisst «Nichts sagen».</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_profil"></div><figcaption><b>11 · Profil</b>Das Bild zuerst, dann das nächste offene Treffen, dann die Reels.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_ich"></div><figcaption><b>12 · Ich, Gemerkt</b>Zwei Reiter: Notizbuch und Gemerkt. Das Tal sieht nur man selbst.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page" data-k="Die eigene Prüfung">
+  <h1>Die sechzehn Bilder nach den Regeln: Notizbuch, Bearbeiten, Anmeldung</h1>
+  <div class="p6-alle">
+    <figure class="phone"><div data-screen="AB_buch"></div><figcaption><b>13 · Ich, Notizbuch</b>Das Buch aus Leder liegt rechts. «Aufschlagen» auf 728.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_notiz"></div><figcaption><b>14 · Notizbuch, ein Blatt</b>Ein Blatt je Treffen, auf Papier, mit Handschrift.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_schnitt"></div><figcaption><b>15 · Video bearbeiten</b>Neu. Wort, Linie, Kreis auf 772. Ausgang: «Fertig».</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_gast"></div><figcaption><b>16 · Anmeldung</b>Ein Blatt über dem Reel: erst der Grund, dann drei Wege.</figcaption></figure>
   </div>
 </section>

@@ -8,12 +8,16 @@
   // Drei Kacheln nebeneinander: Rand, Lücke 8, Rand.
   const K3 = (BR - 2 * 8) / 3, k3x = (i) => R + i * (K3 + 8);
   let u = 0;
+  const hz = (x) => hash(String(x));
+  /** Die Lupe auf der Startseite: oben rechts, auf der Höhe der Rubrik, rechte Kante auf dem Rand. */
+  const lupe = (o = {}) => ikon('lupe', RE - M.zeichen.mittel / 2, M.rubrikY, M.zeichen.mittel, { c: WHITE, rand: true, ...o });
   const LEDER = '#8F5B34', LEDER_TIEF = '#3A2110', MESSING = '#C8A866', MESSING_TIEF = '#7E622C', SCHNITT = '#EFE6D4';
 
   // ====================== 1 · Reel: ein Foto ======================
   SCREENS.AB_reel = (o = {}) => tel(img(o.foto ?? 'r13-2', 0, 0, 390, 844) + hauch(0, 110, 0.36, 0) + schleier(596, 672)
+    + (o.lupe === false ? '' : lupe())
     + spalte(o) + t(R, M.satzY, o.satz ?? 'Um sieben los, um zehn Kaffee oben.', 'text', { fill: WHITE }) + autor(o.autor) + (o.weg ?? weg(o.punkte ?? 4, o.akt ?? 1))
-    + leiste(0, true) + (o.ueber ?? ''), { bg: NIGHT });
+    + (o.leiste ?? leiste(0, true)) + (o.ueber ?? ''), { bg: NIGHT });
 
   // ====================== 2 · Reel: am Schluss die Strecke ======================
   SCREENS.AB_strecke = () => {
@@ -24,7 +28,7 @@
     const [sx, sy] = s.P[0];
     const zahl = (x, a, b) => t(x, 116, a, 'kopf', { fill: WHITE }) + t(x, 136, b, 'klein', { fill: WHITE });
     return tel(`<defs><filter id="abBlur"><feGaussianBlur stdDeviation="18"/></filter></defs><g filter="url(#abBlur)" opacity=".55">${img('r13-3', -40, -40, 470, 924)}</g>` + decke(0, 0, 390, 844)
-      + rubrik('DIE STRECKE', { fill: WHITE })
+      + rubrik('DIE STRECKE', { fill: WHITE }) + lupe({ rand: false })
       + zahl(R, '11,4 km', 'Strecke') + zahl(R + BR / 3, '860 m', 'hinauf') + zahl(R + 2 * BR / 3, '4 h 10', 'unterwegs')
       + zieh(s.d, { w: M.strich.linie, c: WHITE, wackel: 0.4 }) + ring(sx, sy, 6, { w: 2.4, c: WHITE, fill: NIGHT, seed: 'start' }) + pins
       + t(R, M.satzY - 18, 'Aus deiner Uhr.', 'klein', { fill: WHITE }) + t(R, M.satzY, 'Anfang und Ende schneidest du selbst.', 'klein', { fill: WHITE })
@@ -310,5 +314,78 @@
       + buchZu(RE - bw, 552, bw, { dicke: 3, weich: 14, wolke: 0.26 })
       + leiste(2) + (o.ueber ?? ''));
   };
-  Object.assign(AB, { LEDER, LEDER_TIEF, MESSING, SCHNITT, BUCH, leder, praeg, messing, buch, buchZu, papier, ruecken, kette, kleb, stempel, band });
+
+  // ====================== 14 · Startseite: Leute suchen ======================
+  /** Vier Zeichen in der Leiste, fünf gleiche Lücken: nur für den Weg, der nicht empfohlen ist. */
+  function leiste4() {
+    const lk = (M.B - 4 * M.leiste.feld) / 5;
+    return ['spiel', 'berg', 'lupe', 'kreis'].map((nm, i) => ikon(nm, lk + M.leiste.feld / 2 + i * (M.leiste.feld + lk), M.leiste.y, M.leiste.feld, { c: i === 0 ? WHITE : '#C9CED3', w: i === 0 ? M.strich.laut : M.strich.leise })).join('') + heim(WHITE);
+  }
+  /** Das Blatt zur Suche: dieselbe Zeile wie unter dem Reel (Kreis, Name, was als Nächstes kommt), das Feld auf der Linie des Hauptschritts. */
+  SCREENS.AB_suche = (o = {}) => {
+    const zeile = (y, ini, name, sub) => mensch(R + 20, y, ini, { r: 20, fill: INK, ink: WHITE }) + t(R + 52, y - 4, name, 'titel') + t(R + 52, y + 15, sub, 'klein', { fill: INK3 });
+    const leute = [['NC', 'Nina C.', 'Nächstes: Sa 5. Dez, Skitour'], ['LB', 'Luca B.', 'Zuletzt mit dir: Zur Hütte, 18. Juli'], ['AC', 'Andri C.', 'Nächstes: Sa 5. Dez, Skitour'], ['MT', 'Mirjam T.', 'Zuletzt mit dir: Spielabend, 3. Dez']];
+    return tel(img('r13-2', 0, 0, 390, 844) + `<rect width="390" height="844" fill="rgba(8,16,26,.38)"/>`
+      + flaeche(-4, 328, 398, 560, '#fff', { r: M.radius.blatt, amp: 1, ecke: 0.6 }) + strecke(177, 342, 213, 342, { w: 4, c: HAIR, wackel: 0.2 })
+      + t(195, 382, 'Leute', 'titel', { anchor: 'middle' })
+      + t(R, 420, 'AUS DEINEN RUNDEN', 'rubrik', { fill: INK3 })
+      + leute.map(([ini, name, sub], i) => zeile(460 + i * 64, ini, name, sub) + (i < 3 ? haar(R + 52, 492 + i * 64, RE) : '')).join('')
+      + t(R, 704, 'Gefunden wird, wer ein Reel zeigt', 'klein', { fill: INK3 }) + t(R, 722, 'oder mit dir draussen war.', 'klein', { fill: INK3 })
+      + flaeche(R, M.hauptOhneY - 24, BR, 48, SOFT, { r: 24, amp: 0.5 }) + ikon('lupe', R + 26, M.hauptOhneY, 18, { c: INK2 }) + t(R + 46, M.hauptOhneY + 5, 'Name …', 'text', { fill: INK3 })
+      + heim() + (o.ueber ?? ''), { bg: NIGHT });
+  };
+
+  // ====================== 15 · Video bearbeiten: Wort, Linie, Kreis ======================
+  const V = M.vorlage;
+  /** Mittellinie von Hand: Punkte entlang d, bis amp Punkt versetzt. Einmal gerechnet, damit jedes Bild einer Bewegung dieselbe Linie zeigt. */
+  function handPunkte(d, seed, amp = 0.9) {
+    const P = sample(d, 3), nz = smoothNoise(rng(hz(seed)), amp), k = P.length;
+    return P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(k - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, off = nz(i / k); return [p[0] - dy / l * off, p[1] + dx / l * off]; });
+  }
+  const pfad = (P, teil = 1) => 'M' + P.slice(0, Math.max(2, Math.round(P.length * teil))).map((p) => f1(p[0]) + ' ' + f1(p[1])).join('L');
+  /** Weisser Strich auf dem Video, mit dunklem Rand, damit er auch im Schnee steht. o.teil 0 bis 1: so weit ist er schon gezogen. */
+  function vStrich(P, o = {}) {
+    const teil = o.teil ?? 1; if (teil <= 0) return '';
+    const d = pfad(P, teil), op = { wackel: 0, schritt: 2, glatt: 1, spitz: [false, teil >= 1], spitzLen: 9, seed: 7 }, w = o.w ?? V.strich;
+    return (o.rand === false ? '' : zieh(d, { ...op, w: w + 2 * V.rand, c: DUNKEL, opacity: 0.42 })) + zieh(d, { ...op, w, c: o.c ?? WHITE });
+  }
+  /** Linie durch drei Punkte: Anfang, Biegung, Ende. */
+  function vLinie(a, m, b, o = {}) {
+    const c = [2 * m[0] - (a[0] + b[0]) / 2, 2 * m[1] - (a[1] + b[1]) / 2];
+    return vStrich(handPunkte(`M${a[0]} ${a[1]}Q${f1(c[0])} ${f1(c[1])} ${b[0]} ${b[1]}`, o.seed ?? 'vl' + a + b, o.amp ?? 1), o);
+  }
+  /** Kreis von Hand: beginnt oben links, läuft im Uhrzeigersinn, das Ende greift über den Anfang. */
+  function vKreis(cx, cy, r, o = {}) {
+    const P = [], n = 30, a0 = -2.45, ganz = 6.283 + 0.55;
+    for (let i = 0; i <= n; i++) { const q = i / n, a = a0 + ganz * q, rr = r * (0.965 + 0.085 * q + 0.03 * Math.sin(a * 2 + 0.6)); P.push([cx + Math.cos(a) * rr * (o.breit ?? 1), cy + Math.sin(a) * rr]); }
+    return vStrich(handPunkte(AB.kurve(P, false), o.seed ?? 'vk' + cx + cy, o.amp ?? 0.7), o);
+  }
+  /** Wort auf dem Video: gesetzt, weiss, darunter ein weicher Schleier. o.teil 0 bis 1: so weit ist es schon eingeblendet. */
+  function vWort(x, y, s, o = {}) {
+    const a = o.teil ?? 1; if (a <= 0) return '';
+    const id = 'vw' + ++u, w = s.length * M.schrift[V.wort] * 0.54;
+    return `<g opacity="${a}"><defs><filter id="${id}" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="9"/></filter></defs>`
+      + `<rect x="${x - 16}" y="${y - 34}" width="${f1(w + 32)}" height="52" rx="16" fill="${DUNKEL}" opacity="${V.schleier + 0.05}" filter="url(#${id})"/>` + t(x, y, s, V.wort, { fill: o.c ?? WHITE }) + `</g>`;
+  }
+  // Das Beispiel: die Hütte im Kreis, der Weg als Linie, ein Wort. Drei Teile sind das Mass für ein Bild.
+  const BSP = { foto: 'r13-3', kreis: [240, 524, 80], breit: 1.6, linie: [[120, 340], [103, 418], [112, 490]], wort: [R, 644, 'Kaffee um zehn.'] };
+  /** Nur Bild und Vorlagen, ohne Bedienteile. teile: wie weit Kreis, Linie und Wort schon da sind. */
+  const schnittBild = (teile = [1, 1, 1], o = {}) => img(o.foto ?? BSP.foto, 0, 0, 390, 844)
+    + vKreis(...BSP.kreis, { breit: BSP.breit, teil: teile[0], ...o.kreis }) + vLinie(...BSP.linie, { teil: teile[1], ...o.linie }) + vWort(...BSP.wort, { teil: teile[2], ...o.wortO });
+  SCREENS.AB_schnitt = (o = {}) => {
+    const zy = 720, jetzt = R + BR * 0.36, [kx, ky, kr] = BSP.kreis, gx = Math.cos(0.72) * kr * BSP.breit * 1.03, gy = Math.sin(0.72) * kr * 1.03;
+    const werkzeug = (x, name, wort, an) => ikon(name, x, M.hauptOhneY, 24, { c: WHITE, rand: true, w: an ? M.strich.laut : M.strich.zeichen }) + t(x, M.hauptOhneY + 29, wort, 'klein', { anchor: 'middle', fill: WHITE, stark: an });
+    return tel(schnittBild(o.teile, o) + dach() + schleier(620, 696)
+      + rubrik('REEL · BILD 3 VON 4', { fill: WHITE }) + t(RE, M.rubrikY + 2, 'Fertig', 'text', { stark: true, anchor: 'end', fill: WHITE })
+      + (o.griffe === false ? '' : dot(kx + gx, ky + gy, 9.5, DUNKEL, 'vg0') + dot(kx + gx, ky + gy, 7.5, WHITE, 'vg1')
+        + `<g opacity=".78">` + dot(kx - gx, ky - gy, 12, DUNKEL, 'vg2') + `</g>` + ikon('zu', kx - gx, ky - gy, 12, { c: WHITE, w: 1.9 }))
+      + strecke(R, zy, RE, zy, { w: 2, c: WHITE, opacity: 0.55, wackel: 0.3, spitz: [false, false] }) + strecke(R, zy, jetzt, zy, { w: V.strich, c: WHITE, wackel: 0.3, spitz: [false, false] })
+      + ring(R + BR * 0.14, zy, 4, { w: 1.6, c: WHITE, fill: DUNKEL, seed: 'vz1' }) + dot(jetzt, zy, 7, WHITE, 'vz2')
+      + t(R, zy - 12, '0:04', 'klein', { fill: WHITE, stark: true }) + t(RE, zy - 12, '0:11', 'klein', { fill: WHITE, anchor: 'end' })
+      + werkzeug(R + 14, 'wort', 'Wort') + werkzeug(R + 78, 'linie', 'Linie') + werkzeug(R + 142, 'ring', 'Kreis', true)
+      + t(RE, M.hauptOhneY - 3, 'Kreis ab 0:04', 'klein', { stark: true, anchor: 'end', fill: WHITE }) + t(RE, M.hauptOhneY + 15, 'bleibt bis zum Schluss', 'klein', { anchor: 'end', fill: WHITE })
+      + heim(WHITE) + (o.ueber ?? ''), { bg: NIGHT });
+  };
+  Object.assign(AB, { LEDER, LEDER_TIEF, MESSING, SCHNITT, BUCH, leder, praeg, messing, buch, buchZu, papier, ruecken, kette, kleb, stempel, band,
+    lupe, leiste4, V, BSP, handPunkte, pfad, vStrich, vLinie, vKreis, vWort, schnittBild });
 })();

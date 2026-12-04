@@ -43,14 +43,52 @@ table.pt--eng td { font-size: 7.8pt; padding-top: 1.35mm; padding-bottom: 1.35mm
 .p0-vorher .q { padding: 2.1mm 0 1.8mm; }
 .p0-vorher .q__t { font-size: 9.4pt; margin-bottom: 0.4mm; }
 .p0-vorher .q__o { font-size: 8.2pt; line-height: 1.4; }
+.p0-kurz { display: grid; grid-template-columns: repeat(3, 34mm) 1fr; gap: 0 5mm; align-items: start; }
+.p0-kurz .phone { flex: none; width: 34mm; }
+.p0-kurz .phone figcaption { font-size: 7.2pt; }
+.p0-kurz > div { padding-left: 5mm; min-width: 0; }
+.p0-kurz h2 { margin-bottom: 1.6mm; }
+.p0-wunsch td { font-size: 7.5pt !important; padding-top: 0.95mm !important; padding-bottom: 0.95mm !important; line-height: 1.36 !important; }
 .p0-ende-mark { display: flex; flex-direction: column; align-items: center; gap: 6mm; }
 </style>
 
 <section class="page page--ground cover page--nonum">
-  <p class="eyebrow">Gestaltungsprinzipien · Fassung 2 · 4. Dezember 2026</p>
+  <p class="eyebrow">Gestaltungsprinzipien · Fassung 3 · 4. Dezember 2026</p>
   <div class="cover__mark"><span data-mark="150"></span><span data-wordmark="46"></span></div>
   <h1>Wo jedes Teil steht, und weshalb</h1>
   <p>Zwölf Regeln mit Mass, Grund und Probe. Zuerst am Reel angewandt, dann an jedem Bildschirm. Alles, was ab jetzt gezeichnet wird, folgt diesem Heft.</p>
+</section>
+
+<section class="page" data-k="Kurz gesagt" id="kurz">
+  <h1>Das Wichtigste auf einer Seite</h1>
+  <div class="p0-kurz">
+    <figure class="phone"><div data-screen="AB_reel"></div><figcaption><b>Startseite</b>Neu: die Lupe oben rechts.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_suche"></div><figcaption><b>Leute suchen</b>Zuerst die Leute aus deinen Runden.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_schnitt"></div><figcaption><b>Video bearbeiten</b>Wort, Linie, Kreis.</figcaption></figure>
+    <div>
+      <p class="lead" style="max-width:none;font-size:10.4pt;margin-bottom:3.4mm">Du hast gesagt, die PDF seien dir zum Lesen zu lang, aber gut, weil sie mich zu klaren Entscheidungen zwingen. Darum reicht ab jetzt diese Seite. Der Rest ist zum Nachschlagen.</p>
+      <h2>Neu in Fassung 3: fünf Entscheidungen</h2>
+      <table class="pt pt--eng">
+        <thead><tr><th style="width:26mm">Nummer</th><th style="width:33mm">Frage</th><th>Empfehlung</th><th style="width:37mm">Was es kostet</th></tr></thead>
+        <tbody>
+          <tr><td><span data-nr="p-vorlagen"></span></td><td>Wie viele Vorlagen?</td><td><b>A</b> · Drei: Wort, Linie, Kreis</td><td>Kein Pfeil.</td></tr>
+          <tr><td><span data-nr="p-vorlage-zeit"></span></td><td>Wann erscheint ein Teil?</td><td><b>B</b> · Wo das Video steht, bis zum Schluss</td><td>Kein früheres Ausblenden.</td></tr>
+          <tr><td><span data-nr="p-vorlage-farbe"></span></td><td>Farbe und Schrift?</td><td><b>A</b> · Weiss, gesetzte Schrift</td><td>Kein buntes Reel.</td></tr>
+          <tr><td><span data-nr="p-suche-ort"></span></td><td>Wo liegt die Suche?</td><td><b>A</b> · Lupe oben rechts auf dem Reel</td><td>Acht Teile statt sieben, weit für den Daumen.</td></tr>
+          <tr><td><span data-nr="p-suche-wer"></span></td><td>Wen findet man?</td><td><b>B</b> · Wer ein Reel zeigt, und deine Runden</td><td>Wer ein Reel zeigt, wird auffindbar.</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:8.6pt;margin-top:2.6mm"><b>Die Bewegung in einem Satz:</b> Linie und Kreis ziehen sich in 0,3 Sekunden, ein Wort steht in 0,1 da. Es sind die zwei Bewegungen, die die App schon kennt (Seite <span data-seite-von="schnitt-bewegung"></span>).</p>
+      <h2 class="mt">Wo das Heft von einem Wunsch abweicht</h2>
+      <ul class="plain" style="font-size:8.6pt">
+        <li><b>Leiste.</b> Gezeichnet ohne Wort, wie du es wolltest. Empfohlen: mit Wort, bis man die Orte kennt (<span data-nr="p-leiste"></span>).</li>
+        <li><b>Anmeldung.</b> Dein Fenster von 20 bis 60 Sekunden bleibt. Die Frage kommt aber nie mitten in einem Bild (<span data-nr="p-gast"></span>).</li>
+        <li><b>Suche.</b> Das Handbuch wollte Menschen «schwer zu finden» halten. Jetzt wird auffindbar, wer ein Reel zeigt (<span data-nr="p-suche-wer"></span>).</li>
+      </ul>
+      <h2 class="mt">Was du tun musst</h2>
+      <p style="font-size:8.6pt">Nur widersprechen. Schreib Nummer und Buchstabe, wo du es anders willst, zum Beispiel «19&nbsp;B». Die Nummern 1 bis 15 sind unverändert. Du hast gesagt: bauen, sobald dieses Heft fertig ist, so wie es dasteht. Gebaut wird darum, was gezeichnet ist, und bei drei Wegen der empfohlene. Die Leiste bleibt ohne Wort, weil sie so gezeichnet ist.</p>
+    </div>
+  </div>
 </section>
 
 <section class="page">
@@ -81,14 +119,14 @@ table.pt--eng td { font-size: 7.8pt; padding-top: 1.35mm; padding-bottom: 1.35mm
 </section>
 
 <section class="page" data-k="Worum es geht">
-  <h1>Deine Wünsche und wo sie stehen</h1>
-  <table class="pt pt--eng">
-    <thead><tr><th style="width:96mm">Du hast gesagt</th><th>Was daraus wurde</th><th style="width:38mm">Wo es steht</th></tr></thead>
+  <h1 style="margin-bottom:5mm">Deine Wünsche und wo sie stehen</h1>
+  <table class="pt pt--eng p0-wunsch">
+    <thead><tr><th style="width:108mm">Du hast gesagt</th><th>Was daraus wurde</th><th style="width:36mm">Wo es steht</th></tr></thead>
     <tbody>
       <tr><td>«Ich finde den Text zu gross zum Bild. Alles soll filigraner wirken.»</td><td>Sechs Grössen, Lauftext 15. Schrift steht nur im unteren Fünftel.</td><td>Regel 1 und 7</td></tr>
       <tr><td>«Achte auf Abstände, jetzt ist vieles zu nahe.»</td><td>Jeder Abstand kommt aus einer Reihe von sieben Zahlen.</td><td>Regel 3</td></tr>
       <tr><td>«Likes, Kommentare und Gespeichert an der rechten Seite, gut betätigbar von der Grösse.»</td><td>Spalte rechts ab halber Höhe, jede Tippfläche 56 Punkt.</td><td>Regel 4, <span data-nr="p-aktionen"></span></td></tr>
-      <tr><td>«Ein Icon eines echten Herzens.» Und: «Stein passt nicht, es soll gut erkennbar und verständlich sein.»</td><td>Bekannte Formen. Eigen ist nur der Strich.</td><td>Regel 5</td></tr>
+      <tr><td>«Ein Icon eines echten Herzens.» Und: «Stein passt nicht, es soll gut erkennbar sein.»</td><td>Bekannte Formen. Eigen ist nur der Strich.</td><td>Regel 5</td></tr>
       <tr><td>«Icons, Linien und Co. dürfen mehr hervorstechen und dicker sein.»</td><td>Strich 2,4. In der Leiste 3,2 für den Ort, an dem man ist.</td><td>Regel 5</td></tr>
       <tr><td>«Im Allgemeinen nicht gerade Linien, es soll handgemacht wirken.»</td><td>Jede Linie, jede Fotokante und jedes Zeichen ist von Hand gezogen.</td><td>Regel 6, <span data-nr="p-hand"></span></td></tr>
       <tr><td>«Die Leiste unten soll kleiner sein und sicher keinen Text haben, sondern nur Icons.»</td><td>Drei Zeichen ohne Wort. Was das kostet, steht bei der Entscheidung.</td><td><span data-nr="p-leiste"></span></td></tr>
@@ -97,10 +135,13 @@ table.pt--eng td { font-size: 7.8pt; padding-top: 1.35mm; padding-bottom: 1.35mm
       <tr><td>«Einfach 4 Punkte und keine Karte, und alle Punkte links von dem, wo man ist, auch ausgefüllt.»</td><td>So gezeichnet. Gefüllt heisst gesehen, leer heisst kommt noch.</td><td><span data-nr="p-punkte"></span></td></tr>
       <tr><td>«Am Ende eine Linie, die aus Strava oder Co. kommt und zeigt, wo man durchging.»</td><td>Die Linie am Schluss, ohne Karte. Woher sie kommen darf, steht bei der Entscheidung.</td><td><span data-nr="p-strecke"></span></td></tr>
       <tr><td>«Kommentare mit GIFs auch.»</td><td>Gezeichnet. Der Anbieter ist offen, einer ist weggefallen.</td><td><span data-nr="p-gif"></span></td></tr>
-      <tr><td>«Das Notizbuch, wo man Texte und Bilder einkleben und schreiben kann, fehlt.»</td><td>Eigener Bildschirm: ein Blatt je Treffen.</td><td>Kapitel «Das Notizbuch»</td></tr>
+      <tr><td>«Das Notizbuch, wo man Texte und Bilder einkleben und schreiben kann, fehlt.»</td><td>Eigener Bildschirm: ein Blatt je Treffen.</td><td><span data-nr="p-notiz-sicht"></span>, 14</td></tr>
       <tr><td>«Zuerst ein normaler Feed, aber man kann nicht liken, kommentieren und hat kein Profil. Zwischen 20 und 60 Sekunden, dann einloggen.»</td><td>Gast sein, dann ein Blatt zur Anmeldung. Drei Wege für den Moment.</td><td><span data-nr="p-gast"></span></td></tr>
-      <tr><td>«Brauche den Skill mehr.» Und: «Reviewe deine Designs selbst auch mehr.»</td><td>Apples Richtlinien als fester Massstab. Eine Prüfung mit Zahlen und offenen Befunden.</td><td>Kapitel «Die eigene Prüfung»</td></tr>
-      <tr><td>«Das Notizbuch soll ein Lederbuch sein, welches man per Animation öffnet, mit Papierhintergrund.»</td><td>Ein Einband aus Leder mit Band und Messing. Aufschlagen in 0,6 Sekunden, innen Papier.</td><td>Regel 12, <span data-nr="p-buch-einband"></span>, <span data-nr="p-buch-auf"></span></td></tr>
+      <tr><td>«Brauche den Skill mehr.» Und: «Reviewe deine Designs selbst auch mehr.»</td><td>Apples Richtlinien als fester Massstab. Eine Prüfung mit Zahlen und offenen Befunden.</td><td>Seite <span data-seite-von="pruefung"></span></td></tr>
+      <tr><td>«Das Notizbuch soll ein Lederbuch sein, welches man per Animation öffnet, mit Papierhintergrund.»</td><td>Ein Einband aus Leder mit Band und Messing. Aufschlagen in 0,6 Sekunden, innen Papier.</td><td>Regel 12, <span data-nr="p-buch-einband"></span>, 12</td></tr>
+      <tr><td>«Für das Editing von Videos Texte, Linie und Kreise als Vorlage, mit denselben Animationen.»</td><td>Drei Vorlagen. Linie und Kreis ziehen sich, das Wort steht da.</td><td><span data-nr="p-vorlagen"></span> bis 18</td></tr>
+      <tr><td>«Bei der Startseite soll man auch Leute suchen können.»</td><td>Eine Lupe oben rechts auf dem Reel, dahinter ein Blatt mit Feld.</td><td><span data-nr="p-suche-ort"></span> und 20</td></tr>
+      <tr><td>«Die PDF sind für mich als Leser zu lange, aber sehr gut, damit du klare Entscheidungen treffen musst.»</td><td>Vorne eine Seite, die reicht. Der Rest bleibt zum Nachschlagen.</td><td>Seite <span data-seite-von="kurz"></span></td></tr>
     </tbody>
   </table>
 </section>
@@ -117,7 +158,7 @@ table.pt--eng td { font-size: 7.8pt; padding-top: 1.35mm; padding-bottom: 1.35mm
         <dt>Probe</dt><dd>Eine Frage, die man am fertigen Bild stellen kann. Besteht das Bild sie nicht, ist es nicht fertig.</dd>
       </dl>
       <h2 class="mt">Danach kommen Entscheidungen</h2>
-      <p style="font-size:9pt">Wo es mehr als einen guten Weg gibt, stehen drei Wege nebeneinander, mit dem, was jeder auslöst, einer Empfehlung und Platz für deine Wahl. Schreib mir Nummer und Buchstabe, zum Beispiel «3 B». Alle Entscheidungen stehen ab Seite <span data-seite-von="uebersicht"></span> in einer Tabelle. Gebaut ist nichts.</p>
+      <p style="font-size:9pt">Wo es mehr als einen guten Weg gibt, stehen drei Wege nebeneinander, mit dem, was jeder auslöst, einer Empfehlung und Platz für deine Wahl. Schreib mir Nummer und Buchstabe, zum Beispiel «3 B». Alle Entscheidungen stehen ab Seite <span data-seite-von="uebersicht"></span> in einer Tabelle. Gebaut ist noch nichts.</p>
       <p class="small mt">Dieses Heft ersetzt das UX-Handbuch nicht. Das Handbuch sagt, was die App tun soll. Dieses Heft sagt, wie es auf dem Bildschirm steht. Wo es vom Handbuch abweicht, steht das auf Seite <span data-seite-von="anders"></span>.</p>
     </div>
     <div class="col">
@@ -129,7 +170,7 @@ table.pt--eng td { font-size: 7.8pt; padding-top: 1.35mm; padding-bottom: 1.35mm
         <li><span class="eigen">Annahme</span> heisst: Ich weiss es nicht sicher. <span class="eigen">Rechtlich prüfen</span> heisst: Das muss jemand vom Fach ansehen, bevor gebaut wird.</li>
       </ul>
       <h2 class="mt">Apple als Massstab</h2>
-      <p style="font-size:9pt">Du wolltest Apples Richtlinien stärker drin haben. Ich habe 21 Seiten der «Human Interface Guidelines» geöffnet und gelesen, am 4. Dezember 2026. Zitiert wird nur, was ich dort gelesen habe, mit Seite und Abschnitt.</p>
+      <p style="font-size:9pt">Du wolltest Apples Richtlinien stärker drin haben. Ich habe 25 Seiten der «Human Interface Guidelines» geöffnet und gelesen, am 4. Dezember 2026. Zitiert wird nur, was ich dort gelesen habe, mit Seite und Abschnitt.</p>
       <p style="font-size:9pt">inscunter ist heute eine Web-App. Apples Grundsätze zu Schrift, Farbe, Abstand und Zugänglichkeit gelten dafür genauso. Die Regeln für Bauteile des iPhones (Leiste, Blatt, Punkte) gelten streng erst, wenn daraus eine iPhone-App wird. Ich lege sie trotzdem jetzt an, damit später nichts umgebaut werden muss.</p>
       <p class="small">Die Prüfregeln des App Store habe ich nicht nachgelesen. Wo ich sie aus dem Gedächtnis nenne, steht das dabei.</p>
     </div>
