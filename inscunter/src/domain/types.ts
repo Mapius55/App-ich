@@ -1,29 +1,7 @@
-// Fachmodell von inscunter. Keine Abhängigkeit zu React, Browser oder Speicher.
+// Fachmodell von inscunter, wie es die Hefte beschreiben.
+// Keine Abhängigkeit zu React, Browser oder Speicher.
 
 export type Id = string;
-
-export type InterestId =
-  | "berg"
-  | "schnee"
-  | "wasser"
-  | "velo"
-  | "klettern"
-  | "laufen"
-  | "ball"
-  | "motor"
-  | "musik"
-  | "kochen"
-  | "spiele"
-  | "foto"
-  | "werken"
-  | "garten"
-  | "tanz"
-  | "tiere";
-
-/** 1 = zum ersten Mal dabei, 2 = mache ich regelmässig, 3 = kann ich anderen zeigen */
-export type Level = 1 | 2 | 3;
-
-export type AgeGroup = "15-17" | "18-30" | "30+";
 
 /** Ein Bild oder Video. `url` für mitgelieferte Dateien, `blob` für selbst Hochgeladenes. */
 export interface Media {
@@ -31,178 +9,125 @@ export interface Media {
   url?: string;
   blob?: string;
   poster?: string;
+  /** Standbild eines selbst hochgeladenen Videos */
   posterBlob?: string;
   /** Länge in Sekunden, nur bei Videos */
   duration?: number;
-  /** Quellen-Schlüssel für die Bildnachweise */
+  /** Schlüssel für die Bildnachweise */
   credit?: string;
 }
 
 export interface User {
   id: Id;
+  /** Vor- und Nachname. Gezeigt wird «Vorname N.» */
   name: string;
-  handle: string;
-  bio: string;
   region: string;
-  ageGroup: AgeGroup;
-  interests: InterestId[];
-  levels: Partial<Record<InterestId, Level>>;
-  /** 0 = Montag … 6 = Sonntag */
-  freeDays: number[];
-  avatar?: Media;
-  /** Farbton für die Initialen, 0–359 */
-  hue: number;
-  /** Leitung mit geprüftem Ausweis */
-  verifiedHost?: boolean;
+  /** Was die Person in ihrer Runde tut, zum Beispiel «leitet die Frühschicht» */
+  about?: string;
   followers: number;
-  following: number;
-  met: number;
+  /** Das Bild oben im Profil */
+  photo?: Media;
 }
 
-export interface Place {
-  id: Id;
-  name: string;
-  region: string;
-  about: string;
-  lat: number;
-  lon: number;
-  cover?: Media;
-}
-
-export interface Group {
-  id: Id;
-  name: string;
-  interest: InterestId;
-  region: string;
-  /** crew = feste Gruppe mit Aufnahme, offen = jede:r kann dazu */
-  kind: "crew" | "offen";
-  about: string;
-  memberIds: Id[];
-  cover?: Media;
-  createdBy?: Id;
-}
+/** Die Form der Linie über dem Bild: Berg, Welle, Dach, Hügel oder echtes Gelände. */
+export type LineForm = "g" | "w" | "d" | "h" | "ski";
 
 export interface Meetup {
   id: Id;
   title: string;
-  interest: InterestId;
+  /** Kurzwort für Listen und die Zeile unter einem Namen: «Skitour» */
+  short: string;
+  /** Art und Runde, wie sie in der Rubrik stehen: «Schnee · Frühschicht» */
+  group: string;
   hostId: Id;
-  groupId?: Id;
   /** ISO-Zeit */
   start: string;
   durationMin: number;
-  placeId?: Id;
-  placeName: string;
-  meetPoint: string;
-  lat: number;
-  lon: number;
-  level: Level;
-  material: string[];
+  /** Der genaue Treffpunkt. Ein Gast sieht ihn nicht. */
+  place: string;
+  region: string;
+  /** Dauer, Anspruch, Anreise, Kosten: was beim Entscheiden hilft */
+  facts: string;
   capacity: number;
   attendeeIds: Id[];
-  waitlistIds: Id[];
-  /** Anreise: ÖV oder Fahrgemeinschaft */
-  travel?: string;
-  note?: string;
-  weather?: string;
-  cover?: Media;
+  /** Wer zugesagt hat und nicht kam. Das sieht nur die Person selbst, als Tal. */
+  missedIds?: Id[];
+  cover: Media;
+  form: LineForm;
+  /** Rubrik nach dem Treffen: «Zurück von der Hütte» */
+  after?: string;
+  /** Der Weg mit dem öffentlichen Verkehr, als Beispiel: Linie, Einstieg, Ausstieg, Minuten Zeit vor dem Beginn */
+  way?: { line: string; from: string; to: string; wait: number };
 }
+
+/** Die Strecke am Schluss eines Reels: eine Linie ohne Karte, mit drei Zahlen. */
+export interface Track {
+  km: number;
+  up: number;
+  minutes: number;
+  /** Die Linie in einem Feld von 0 bis 1. Anfang und Ende hat die Person selbst abgeschnitten. */
+  points: [number, number][];
+  /** Stelle auf der Linie je Bild */
+  pins: number[];
+}
+
+/** Eine Vorlage auf einem Bild: Wort, Linie oder Kreis. Orte in Punkt des Bezugstelefons. */
+export type Part =
+  | { kind: "wort"; at: number; x: number; y: number; text: string; align: "links" | "mitte" | "rechts" }
+  | { kind: "linie"; at: number; a: [number, number]; m: [number, number]; b: [number, number] }
+  | { kind: "kreis"; at: number; x: number; y: number; r: number; wide: number };
 
 export interface Reel {
   id: Id;
   authorId: Id;
   slides: Media[];
+  /** Vorlagen je Bild */
+  parts?: Part[][];
+  /** Der Satz zum Bild: eine Zeile */
   caption: string;
-  interest: InterestId;
-  placeId?: Id;
-  placeName: string;
   /** Aufnahmezeit, ISO */
   takenAt: string;
+  /** Das Treffen, von dem das Reel stammt */
   meetupId?: Id;
-  groupId?: Id;
-  likes: number;
+  track?: Track;
 }
 
-export interface Story {
+export interface Comment {
   id: Id;
-  authorId: Id;
-  media: Media;
-  text?: string;
-  placeName: string;
-  at: string;
-  meetupId?: Id;
-}
-
-export interface Chat {
-  id: Id;
-  kind: "dm" | "group" | "meetup";
-  /** userId, groupId oder meetupId */
-  refId: Id;
-}
-
-export interface Message {
-  id: Id;
-  chatId: Id;
+  reelId: Id;
   fromId: Id;
   text: string;
   at: string;
-}
-
-export interface Notice {
-  id: Id;
-  text: string;
-  at: string;
+  /** Eine eigene kurze Schleife, ohne Ton */
+  loop?: Media;
+  /** Aus einem Kommentar wird ein Treffen */
   meetupId?: Id;
 }
 
-export interface Settings {
-  /** Tagesziel für die Zeit in der App, Minuten */
-  dailyGoalMin: number;
-  /** Ruhe von 22 bis 7 Uhr */
-  quietHours: boolean;
-  /** Modus Draussen: Feed zu, nur Kamera, Karte, Notfall */
-  outsideMode: boolean;
-  /** Foto erst für Leute sichtbar, die ich getroffen habe */
-  photoAfterMeet: boolean;
-  /** «Gelesen» anzeigen */
-  readReceipts: boolean;
-  emergencyContact: string;
-  /** Farbwelt aus dem Logo-Handbuch */
-  palette: PaletteId;
-  /** Aufbau der App: womit sie startet und wie die Tabs stehen */
-  layout: LayoutId;
+/** Was auf einem Blatt im Notizbuch klebt oder steht. Orte in Punkt des Bezugstelefons. */
+export type PageItem =
+  | { kind: "foto"; id: Id; media: Media; x: number; y: number; w: number; h: number; rot: number }
+  | { kind: "text"; id: Id; text: string; x: number; y: number; size: number; rot: number }
+  | { kind: "zettel"; id: Id; lines: string[]; x: number; y: number; rot: number }
+  | { kind: "strich"; id: Id; points: [number, number][] };
+
+/** Ein Blatt je Treffen. Es gehört dir, bis du es der Runde zeigst. */
+export interface Page {
+  id: Id;
+  meetupId: Id;
+  title: string;
+  items: PageItem[];
+  /** der Runde gezeigt */
+  shown: boolean;
 }
-
-export type PaletteId =
-  | "bergweg"
-  | "schneestange"
-  | "haltestelle"
-  | "arvenstube"
-  | "schiefer"
-  | "gletschermilch"
-  | "laerchen"
-  | "foehnfenster"
-  | "hochnebel"
-  | "sternennacht"
-  | "alpenrose"
-  | "granit"
-  | "sgraffito"
-  | "rheinschlucht"
-  | "maiensaess";
-
-/** treffen: Treffen zuerst. reels: Reels als Einladung. draussen: Karte und Wochenende zuerst. */
-export type LayoutId = "treffen" | "reels" | "draussen";
 
 /** Die Welt, wie sie die App zeigt: Beispiel-Inhalte plus alles Eigene. */
 export interface World {
   users: Record<Id, User>;
-  places: Record<Id, Place>;
-  groups: Record<Id, Group>;
   meetups: Record<Id, Meetup>;
   reels: Reel[];
-  stories: Story[];
-  chats: Record<Id, Chat>;
-  messages: Message[];
+  comments: Comment[];
+  pages: Page[];
 }
 
 export const ME: Id = "me";

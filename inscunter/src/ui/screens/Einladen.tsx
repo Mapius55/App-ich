@@ -1,0 +1,137 @@
+// Einladen in eigenen Worten (AB_einladen): ein Satz, daraus werden Was, Wann und Wo.
+// Jede Zeile lässt sich berichtigen. Nur die Zahl der Plätze fragt die App nach.
+
+import { useMemo, useRef, useState } from "react";
+import type { Media } from "../../domain/types";
+import { guessInvite, parseWhen, shortName, whenLine } from "../../domain/rules";
+import { MONTHS, MONTHS_SHORT, atTime, addDays } from "../../domain/time";
+import { createMeetup } from "../../app/actions";
+import { Feld, Heim, Szene, Tipp, useApp, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
+import { AB, BR, INK, INK3, K3, M, R, RE, breite, k3x, kuerzen, stillOf } from "../z";
+
+const BEISPIEL = "Zum Beispiel: Samstag früh Skitour auf den Dreibündenstein. Wir treffen uns 6:42 bei der Talstation Brambrüesch, zurück gegen Mittag.";
+
+export function Einladen() {
+  const app = useApp();
+  const w = useWorld();
+  const nav = useNav();
+  const now = useNow();
+  const { H, dy } = useBuehne();
+  const blobs = useBlobs();
+  const [satz, setSatz] = useState("");
+  // Was die Person in einer Zeile selbst berichtigt hat, gilt vor dem, was die App gelesen hat.
+  const [was, setWas] = useState<string | null>(null);
+  const [wann, setWann] = useState<string | null>(null);
+  const [wo, setWo] = useState<string | null>(null);
+  const [plaetze, setPlaetze] = useState("");
+  const [foto, setFoto] = useState(0);
+  const text = useRef<HTMLTextAreaElement>(null);
+  const zahlFeld = useRef<HTMLInputElement | null>(null);
+
+  const gelesen = useMemo(() => guessInvite(satz, now), [satz, now]);
+  const zeit = useMemo(() => (wann === null ? gelesen : parseWhen(wann, now)), [wann, gelesen, now]);
+  const wasWert = was ?? gelesen.title;
+  const wannWert = wann ?? whenLine(gelesen, now);
+  const woWert = wo ?? gelesen.place;
+  const zahl = Number(plaetze);
+  const gut = { was: wasWert.trim().length >= 2, wann: zeit.dayOffset !== null && zeit.minutes !== null, wo: woWert.trim().length >= 2, zahl: Number.isInteger(zahl) && zahl >= 1 && zahl <= 11 };
+  const fertig = gut.was && gut.wann && gut.wo && gut.zahl;
+
+  // Fotos vom Ort: aus Reels, die es schon gibt. Mit Monat und Namen.
+  const fotos = useMemo(() => {
+    const worte = `${woWert} ${wasWert}`.toLowerCase().split(/[\s,.]+/).filter((x) => x.length > 3);
+    const alle: { m: Media; wer: string; von: string; passt: boolean }[] = [];
+    for (const r of w.reels) {
+      const autor = w.users[r.authorId], m = r.slides.find((x) => x.kind === "photo");
+      if (!autor || !m) continue;
+      const t = r.meetupId ? w.meetups[r.meetupId] : undefined;
+      const kennt = `${r.caption} ${t?.title ?? ""} ${t?.place ?? ""} ${t?.short ?? ""}`.toLowerCase();
+      // «Januar · Nina C.» Passt der Monat nicht unter das Bild, steht er kurz da.
+      const monat = new Date(r.takenAt).getMonth(), name = shortName(autor.name);
+      const lang = `${MONTHS[monat]} · ${name}`;
+      alle.push({ m, wer: breite(lang, "klein") <= K3 ? lang : kuerzen(`${MONTHS_SHORT[monat]} · ${name}`, "klein", K3), von: autor.id, passt: worte.some((x) => kennt.includes(x)) });
+    }
+    // Zuerst, was zum Ort oder zur Sache passt; und lieber drei Menschen als dreimal derselbe.
+    const reihe = [...alle.filter((x) => x.passt), ...alle.filter((x) => !x.passt)];
+    const wahl: typeof alle = [];
+    for (const x of reihe) if (wahl.length < 3 && !wahl.some((y) => y.von === x.von)) wahl.push(x);
+    for (const x of reihe) if (wahl.length < 3 && !wahl.includes(x)) wahl.push(x);
+    return wahl;
+  }, [w, woWert, wasWert]);
+
+  const html = useSzene(() => {
+    const z = (y: number, a: string, da: boolean) => AB.t(R, y + 5, a, "klein", { fill: INK3 }) + (da ? AB.ikon("haken", RE - 9, y, 18) : AB.ring(RE - 10, y, 7, { w: M.strich.klein, c: AB.GRAU })) + AB.haar(R, y + 28, RE);
+    return (
+      AB.rubrik("EINLADEN", { fill: INK3 }) +
+      AB.t(RE, M.rubrikY + 2, "Abbrechen", "text", { stark: true, anchor: "end" }) +
+      AB.flaeche(R, 88, BR, 112, AB.SOFT) +
+      AB.ikon("mikro", RE - 22, 181, 18) +
+      AB.t(R, 232, "DARAUS GEMACHT · STIMMT ES?", "rubrik", { fill: INK3 }) +
+      z(264, "Was", gut.was) +
+      z(320, "Wann", gut.wann) +
+      z(376, "Wo", gut.wo) +
+      AB.t(R, 438, "Wie viele können mit?", "titel") +
+      AB.t(R, 457, gut.zahl ? "Alles da." : "Das fehlt noch, sonst nichts.", "klein", { fill: INK3 }) +
+      (gut.zahl ? AB.ikon("haken", RE - 9, 442, 18) : AB.ring(RE - 10, 442, 9)) +
+      AB.t(R, 500, "FOTOS VOM ORT", "rubrik", { fill: INK3 }) +
+      fotos.map((f, i) => AB.bild(stillOf(f.m), k3x(i), 512, K3, 128) + AB.t(k3x(i), 660, f.wer, "klein", { fill: INK3 })).join("") +
+      (fotos[foto] ? AB.rahmen(k3x(foto) + 1.2, 513.2, K3 - 2.4, 125.6, { r: 11, w: M.strich.zeichen, seed: `s${k3x(foto)},512,${K3},128` }) : "") +
+      AB.t(R, 694, "Foto vom Ort, nicht von diesem Treffen.", "klein", { stark: true }) +
+      AB.t(R, 712, "Mit Namen, und nur, wenn es erlaubt wurde.", "klein", { fill: INK3 }) +
+      AB.knopf(M.hauptOhneY + dy, "Einladen", fertig ? "Dann steht dein Treffen unter «Treffen»." : "Zuerst fehlt noch etwas oben.", { fill: fertig ? INK : AB.GRAU })
+    );
+  }, [gut.was, gut.wann, gut.wo, gut.zahl, fertig, fotos, foto, dy, blobs]);
+
+  const los = () => {
+    if (!fertig) {
+      if (!gut.zahl && gut.was && gut.wann && gut.wo) zahlFeld.current?.focus();
+      else text.current?.focus();
+      return;
+    }
+    const tag = addDays(now, zeit.dayOffset ?? 0), min = zeit.minutes ?? 0;
+    const start = atTime(tag, Math.floor(min / 60), min % 60);
+    const ort = woWert.trim();
+    const m = createMeetup(app, {
+      title: wasWert.trim(),
+      start,
+      durationMin: zeit.endMinutes !== null ? zeit.endMinutes - min : 120,
+      place: ort,
+      region: ort.includes(",") ? ort.split(",").pop()!.trim() : "Chur",
+      capacity: zahl + 1,
+      cover: fotos[foto]?.m ?? { kind: "photo", url: "r02.jpg", credit: "r02" },
+    });
+    if (m) nav.replace({ k: "treffen", id: m.id });
+  };
+
+  return (
+    <div className="ansicht">
+      <h1 className="vorlesen">Einladen. Schreib einen Satz: was, wann und wo.</h1>
+      <Szene html={html} h={H} />
+      <Tipp x={RE - 100} y={M.rubrikY - 30} w={108} label="Abbrechen" onTap={() => nav.pop()} />
+      <textarea ref={text} className="feld" style={{ left: R + 16, top: 107, width: BR - 32, height: 80, lineHeight: "20px" }} value={satz} onChange={(e) => setSatz(e.target.value)} placeholder={BEISPIEL} aria-label="Dein Satz: was, wann und wo" maxLength={240} />
+      <Tipp cx={RE - 22} cy={181} w={44} h={44} label="Diktieren: Das Mikrofon deiner Tastatur schreibt in dieses Feld." onTap={() => text.current?.focus()} />
+      <Feld x={88} y={264 - 18} w={RE - 88 - 28} h={36} wert={wasWert} onWert={setWas} label="Was" leer="fehlt noch" art="feld--stark" max={60} />
+      <Feld x={88} y={320 - 18} w={RE - 88 - 28} h={36} wert={wannWert} onWert={setWann} label="Wann" leer="Tag und Zeit fehlen noch" art="feld--stark" max={40} />
+      <Feld x={88} y={376 - 18} w={RE - 88 - 28} h={36} wert={woWert} onWert={setWo} label="Wo" leer="fehlt noch" art="feld--stark" max={80} />
+      <Feld
+        x={RE - 84}
+        y={442 - 20}
+        w={56}
+        h={40}
+        wert={plaetze}
+        onWert={(v) => setPlaetze(v.replace(/\D/g, "").slice(0, 2))}
+        label="Wie viele können mit? Eine Zahl von 1 bis 11"
+        leer="Zahl"
+        art="feld--titel"
+        zahl
+        feldRef={(el) => (zahlFeld.current = el)}
+        stil={{ textAlign: "right" }}
+      />
+      {fotos.map((f, i) => (
+        <Tipp key={i} x={k3x(i)} y={512} w={K3} h={128} an={i === foto} label={`Foto vom Ort: ${f.wer}`} onTap={() => setFoto(i)} />
+      ))}
+      <Tipp x={R - 8} y={M.hauptOhneY + dy - 28} w={BR + 16} label="Einladen" onTap={los} />
+      <Heim />
+    </div>
+  );
+}

@@ -1,24 +1,14 @@
 // Alles, was eine Person in der App tun kann. Jede Aktion verändert den
 // eigenen Zustand über den Store; die Regeln dazu kommen aus `domain/rules`.
+// Was ein Konto braucht, tut ohne Konto nichts: Die Oberfläche öffnet dann die Anmeldung.
 
-import type { Group, Id, InterestId, Level, Media, Meetup, Message, Reel, Settings, User, World } from "../domain/types";
+import type { Comment, Id, Media, Meetup, Page, PageItem, Part, Reel, Track, World } from "../domain/types";
 import { ME } from "../domain/types";
-import {
-  CAPTION_MAX,
-  GROUP_MAX_MEMBERS,
-  REEL_MAX_SLIDES,
-  canJoinGroup,
-  joinBlockReason,
-  joinMeetup,
-  leaveMeetup,
-  meetupRole,
-  type MeetupRole,
-} from "../domain/rules";
-import { dayKey, fmtWhen } from "../domain/time";
+import { PARTS_PER_SLIDE, SLIDES_MAX, clampCaption, clampWord, placesLeft } from "../domain/rules";
 import type { Persistence } from "./ports";
 import type { Store } from "./store";
-import type { UserState } from "./state";
-import { buildWorld, meetupChatId } from "./world";
+import type { SignInWay, UserState } from "./state";
+import { buildWorld } from "./world";
 
 export interface AppContext {
   store: Store;
@@ -43,14 +33,23 @@ function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 }
 
-// ---------- Profil ----------
-
-export function completeOnboarding(app: AppContext, profile: User): void {
-  app.store.update((s) => ({ ...s, onboarded: true, me: { ...profile, id: ME } }));
+/** Ändert den Zustand nur, wenn es ein Konto gibt. Gibt zurück, ob es eines gibt. */
+function withAccount(app: AppContext, change: (s: UserState) => UserState): boolean {
+  if (!app.store.getState().account) return false;
+  app.store.update(change);
+  return true;
 }
 
-export function saveProfile(app: AppContext, patch: Partial<User>): void {
-  app.store.update((s) => ({ ...s, me: { ...s.me, ...patch, id: ME } }));
+// ---------- Konto ----------
+
+/** Die Anmeldung ist im Prototyp gespielt: Es gibt keinen Server und keinen fremden Dienst. */
+export function signIn(app: AppContext, via: SignInWay, name: string): void {
+  app.store.update((s) => ({ ...s, account: { via }, me: { ...s.me, name: name.trim().replace(/\s+/g, " ").slice(0, 40) } }));
+}
+
+export function setName(app: AppContext, name: string): void {
+  const clean = name.trim().replace(/\s+/g, " ").slice(0, 40);
+  if (clean) withAccount(app, (s) => ({ ...s, me: { ...s.me, name: clean } }));
 }
 
 export async function storeBlob(app: AppContext, blob: Blob): Promise<Id> {
@@ -58,342 +57,164 @@ export async function storeBlob(app: AppContext, blob: Blob): Promise<Id> {
   try {
     await app.persistence.putBlob(id, blob);
   } catch {
-    // Der Zwischenspeicher im Arbeitsspeicher hält die Datei für diese Sitzung.
+    // Speicher voll oder gesperrt: Die Datei bleibt für diese Sitzung im Arbeitsspeicher (siehe withBlobCache).
   }
   return id;
 }
 
-export async function setAvatar(app: AppContext, blob: Blob | null): Promise<void> {
-  const old = app.store.getState().me.avatar?.blob;
-  const avatar: Media | undefined = blob ? { kind: "photo", blob: await storeBlob(app, blob) } : undefined;
-  app.store.update((s) => ({ ...s, me: { ...s.me, avatar } }));
-  if (old) app.persistence.deleteBlob(old).catch(() => undefined);
+export async function setPhoto(app: AppContext, blob: Blob | null): Promise<void> {
+  const photo: Media | undefined = blob ? { kind: "photo", blob: await storeBlob(app, blob) } : undefined;
+  withAccount(app, (s) => ({ ...s, me: { ...s.me, photo } }));
 }
 
-// ---------- Reels ----------
+/** Abmelden löscht alles Eigene auf diesem Gerät. */
+export async function signOut(app: AppContext): Promise<void> {
+  await app.store.reset();
+}
+
+// ---------- Reel ----------
 
 export function toggleLike(app: AppContext, reelId: Id): boolean {
-  app.store.update((s) => ({ ...s, liked: toggle(s.liked, reelId) }));
-  return app.store.getState().liked.includes(reelId);
+  return withAccount(app, (s) => ({ ...s, liked: toggle(s.liked, reelId) }));
 }
 
-export function like(app: AppContext, reelId: Id): void {
-  app.store.update((s) => (s.liked.includes(reelId) ? s : { ...s, liked: [...s.liked, reelId] }));
+export function toggleSave(app: AppContext, reelId: Id): boolean {
+  return withAccount(app, (s) => ({ ...s, saved: toggle(s.saved, reelId) }));
 }
 
-/** «Ich komm mit» auf einem Reel ohne Treffen: Die Anfrage geht an die Person, die es gepostet hat. */
-export function comeWith(app: AppContext, reelId: Id): void {
-  app.store.update((s) => (s.comeWith.includes(reelId) ? s : { ...s, comeWith: [...s.comeWith, reelId] }));
+export function toggleSaveMeetup(app: AppContext, meetupId: Id): boolean {
+  return withAccount(app, (s) => ({ ...s, savedMeetups: toggle(s.savedMeetups, meetupId) }));
 }
 
-export interface DraftSlide {
-  kind: "photo" | "video";
-  blob: Blob;
-  poster?: Blob;
-  duration?: number;
+export function toggleFollow(app: AppContext, userId: Id): boolean {
+  if (userId === ME) return false;
+  return withAccount(app, (s) => ({ ...s, following: toggle(s.following, userId) }));
+}
+
+export function addComment(app: AppContext, reelId: Id, text: string, loop?: Media): Comment | null {
+  const clean = text.trim().slice(0, 280);
+  if (!clean && !loop) return null;
+  const c: Comment = { id: newId("c"), reelId, fromId: ME, text: clean, at: app.clock().toISOString(), loop };
+  return withAccount(app, (s) => ({ ...s, comments: [...s.comments, c] })) ? c : null;
 }
 
 export interface ReelDraft {
-  slides: DraftSlide[];
+  slides: Media[];
+  parts: Part[][];
   caption: string;
-  interest: InterestId;
-  placeId?: Id;
-  placeName: string;
   meetupId?: Id;
-  groupId?: Id;
+  track?: Track;
 }
 
-export async function postReel(app: AppContext, draft: ReelDraft): Promise<Reel> {
-  if (draft.slides.length === 0) throw new Error("Wähle zuerst ein Foto oder Video.");
-  const slides: Media[] = [];
-  for (const d of draft.slides.slice(0, REEL_MAX_SLIDES)) {
-    const blob = await storeBlob(app, d.blob);
-    const posterBlob = d.poster ? await storeBlob(app, d.poster) : undefined;
-    slides.push({ kind: d.kind, blob, posterBlob, duration: d.duration });
-  }
+/** Ein Reel zeigen. Wer zeigt, wird in der Suche gefunden (Entscheidung 20). */
+export function postReel(app: AppContext, d: ReelDraft): Reel | null {
+  const slides = d.slides.slice(0, SLIDES_MAX);
+  if (slides.length === 0) return null;
   const reel: Reel = {
     id: newId("r"),
     authorId: ME,
     slides,
-    caption: draft.caption.trim().slice(0, CAPTION_MAX),
-    interest: draft.interest,
-    placeId: draft.placeId,
-    placeName: draft.placeName.trim(),
+    parts: slides.map((_, i) =>
+      // Ein leeres Wort zählt nicht zu den dreien.
+      (d.parts[i] ?? []).map((p) => (p.kind === "wort" ? { ...p, text: clampWord(p.text).trim() } : p)).filter((p) => p.kind !== "wort" || p.text).slice(0, PARTS_PER_SLIDE),
+    ),
+    caption: clampCaption(d.caption.trim()),
     takenAt: app.clock().toISOString(),
-    meetupId: draft.meetupId,
-    groupId: draft.groupId,
-    likes: 0,
+    meetupId: d.meetupId,
+    track: d.track,
   };
-  app.store.update((s) => ({ ...s, reels: [reel, ...s.reels] }));
-  return reel;
+  return withAccount(app, (s) => ({ ...s, reels: [reel, ...s.reels] })) ? reel : null;
 }
 
 export function deleteReel(app: AppContext, reelId: Id): void {
-  const reel = app.store.getState().reels.find((r) => r.id === reelId);
-  if (!reel) return;
-  app.store.update((s) => ({ ...s, reels: s.reels.filter((r) => r.id !== reelId) }));
-  for (const m of reel.slides) {
-    if (m.blob) app.persistence.deleteBlob(m.blob).catch(() => undefined);
-    if (m.posterBlob) app.persistence.deleteBlob(m.posterBlob).catch(() => undefined);
-  }
-}
-
-// ---------- Menschen ----------
-
-export function toggleFollow(app: AppContext, userId: Id): boolean {
-  if (userId === ME) return false;
-  app.store.update((s) => ({ ...s, following: toggle(s.following, userId) }));
-  return app.store.getState().following.includes(userId);
-}
-
-export function requestContact(app: AppContext, userId: Id): void {
-  app.store.update((s) => (s.requested.includes(userId) ? s : { ...s, requested: [...s.requested, userId] }));
-}
-
-export function blockUser(app: AppContext, userId: Id): void {
-  app.store.update((s) => ({
-    ...s,
-    blocked: s.blocked.includes(userId) ? s.blocked : [...s.blocked, userId],
-    following: s.following.filter((id) => id !== userId),
-  }));
-}
-
-export function unblockUser(app: AppContext, userId: Id): void {
-  app.store.update((s) => ({ ...s, blocked: s.blocked.filter((id) => id !== userId) }));
+  withAccount(app, (s) => ({ ...s, reels: s.reels.filter((r) => r.id !== reelId), comments: s.comments.filter((c) => c.reelId !== reelId) }));
 }
 
 // ---------- Treffen ----------
 
-function writeMeetup(s: UserState, m: Meetup): UserState {
-  if (s.meetups.some((x) => x.id === m.id)) {
-    return { ...s, meetups: s.meetups.map((x) => (x.id === m.id ? m : x)) };
-  }
-  return {
-    ...s,
-    attendance: { ...s.attendance, [m.id]: { attendeeIds: m.attendeeIds, waitlistIds: m.waitlistIds } },
-  };
-}
+export type JoinResult = "dabei" | "voll" | "gast";
 
-function addNotice(s: UserState, text: string, at: Date, meetupId?: Id): UserState {
-  return { ...s, notices: [{ id: newId("n"), text, at: at.toISOString(), meetupId }, ...s.notices].slice(0, 30) };
-}
-
-export type JoinResult = { ok: true; role: MeetupRole } | { ok: false; reason: string };
-
-/** Zusagen. Gibt zurück, ob ich dabei bin oder auf der Warteliste stehe. */
 export function join(app: AppContext, meetupId: Id): JoinResult {
-  const w = currentWorld(app);
-  const m = w.meetups[meetupId];
-  if (!m) return { ok: false, reason: "Dieses Treffen gibt es nicht mehr." };
-  const blockReason = joinBlockReason(m, w.users[ME], w.users[m.hostId]);
-  if (blockReason) return { ok: false, reason: blockReason };
-  const next = joinMeetup(m, ME);
-  const role = meetupRole(next, ME);
-  const now = app.clock();
-  app.store.update((s) => {
-    let out = writeMeetup(s, next);
-    if (role === "dabei") {
-      out = addNotice(out, `Du bist dabei: ${m.title}, ${fmtWhen(new Date(m.start), now)}. Am Vorabend erinnern wir dich.`, now, m.id);
-    }
-    return out;
-  });
-  return { ok: true, role };
+  const s = app.store.getState();
+  if (!s.account) return "gast";
+  const m = currentWorld(app).meetups[meetupId];
+  if (!m) return "voll";
+  if (m.attendeeIds.includes(ME)) return "dabei";
+  if (placesLeft(m) === 0) return "voll";
+  app.store.update((st) =>
+    st.meetups.some((x) => x.id === meetupId)
+      ? { ...st, meetups: st.meetups.map((x) => (x.id === meetupId ? { ...x, attendeeIds: [...x.attendeeIds, ME] } : x)) }
+      : { ...st, joined: [...st.joined, meetupId] },
+  );
+  return "dabei";
 }
 
 export function leave(app: AppContext, meetupId: Id): void {
-  const m = currentWorld(app).meetups[meetupId];
-  if (!m) return;
-  const { meetup } = leaveMeetup(m, ME);
-  app.store.update((s) => writeMeetup(s, meetup));
-}
-
-/**
- * Check-in vor Ort. Im Prototyp wird er per Knopf ausgelöst statt durch
- * aneinandergehaltene Handys. Danach gelten alle Anwesenden als getroffen.
- */
-export function checkIn(app: AppContext, meetupId: Id): Id[] {
-  const m = currentWorld(app).meetups[meetupId];
-  if (!m) return [];
-  const people = [m.hostId, ...m.attendeeIds].filter((id, i, all) => id !== ME && all.indexOf(id) === i);
-  const before = app.store.getState().met;
-  const fresh = people.filter((id) => !before.includes(id));
-  app.store.update((s) => ({
+  withAccount(app, (s) => ({
     ...s,
-    checkedIn: s.checkedIn.includes(meetupId) ? s.checkedIn : [...s.checkedIn, meetupId],
-    met: [...s.met, ...fresh],
-  }));
-  return fresh;
-}
-
-/** Hält fest, welche Einladung heute gezeigt wird. */
-export function rememberInvitation(app: AppContext, meetupId: Id | null): void {
-  const today = dayKey(app.clock());
-  app.store.update((s) => (s.invitation.day === today ? s : { ...s, invitation: { day: today, meetupId } }));
-}
-
-export function postponeInvitation(app: AppContext, meetupId: Id): void {
-  const today = dayKey(app.clock());
-  app.store.update((s) => {
-    const ids = s.postponed.day === today ? s.postponed.meetupIds : [];
-    return { ...s, postponed: { day: today, meetupIds: [...ids, meetupId] } };
-  });
-}
-
-export function undoPostpone(app: AppContext, meetupId: Id): void {
-  app.store.update((s) => ({
-    ...s,
-    postponed: { ...s.postponed, meetupIds: s.postponed.meetupIds.filter((id) => id !== meetupId) },
+    joined: s.joined.filter((id) => id !== meetupId),
+    meetups: s.meetups.map((m) => (m.id === meetupId && m.hostId !== ME ? { ...m, attendeeIds: m.attendeeIds.filter((id) => id !== ME) } : m)),
   }));
 }
 
 export interface MeetupDraft {
   title: string;
-  interest: InterestId;
   start: Date;
   durationMin: number;
-  placeId?: Id;
-  placeName: string;
-  meetPoint: string;
-  lat: number;
-  lon: number;
-  level: Level;
-  material: string[];
+  place: string;
+  region: string;
   capacity: number;
-  travel?: string;
-  note?: string;
-  groupId?: Id;
+  cover: Media;
 }
 
-export function createMeetup(app: AppContext, d: MeetupDraft): Meetup {
+export function createMeetup(app: AppContext, d: MeetupDraft): Meetup | null {
+  const title = d.title.trim().slice(0, 60);
+  if (!title || !app.store.getState().account) return null;
   const m: Meetup = {
     id: newId("m"),
-    title: d.title.trim(),
-    interest: d.interest,
+    title,
+    short: title.split(" ")[0],
+    group: "Deine Einladung",
     hostId: ME,
-    groupId: d.groupId,
     start: d.start.toISOString(),
-    durationMin: d.durationMin,
-    placeId: d.placeId,
-    placeName: d.placeName.trim(),
-    meetPoint: d.meetPoint.trim(),
-    lat: d.lat,
-    lon: d.lon,
-    level: d.level,
-    material: d.material.map((x) => x.trim()).filter(Boolean),
-    capacity: Math.max(2, Math.min(GROUP_MAX_MEMBERS, d.capacity)),
+    durationMin: Math.max(30, d.durationMin),
+    place: d.place.trim().slice(0, 80),
+    region: d.region,
+    facts: "",
+    capacity: Math.min(12, Math.max(2, Math.round(d.capacity))),
     attendeeIds: [ME],
-    waitlistIds: [],
-    travel: d.travel?.trim() || undefined,
-    note: d.note?.trim() || undefined,
+    cover: d.cover,
+    form: "g",
   };
   app.store.update((s) => ({ ...s, meetups: [...s.meetups, m] }));
   return m;
 }
 
-export function deleteMeetup(app: AppContext, meetupId: Id): void {
-  const chatId = `meetup:${meetupId}`;
-  app.store.update((s) => {
-    const { [meetupId]: _gone, ...attendance } = s.attendance;
-    const { [chatId]: _read, ...readAt } = s.readAt;
-    return {
-      ...s,
-      meetups: s.meetups.filter((m) => m.id !== meetupId),
-      attendance,
-      readAt,
-      checkedIn: s.checkedIn.filter((id) => id !== meetupId),
-      messages: s.messages.filter((m) => m.chatId !== chatId),
-      notices: s.notices.filter((n) => n.meetupId !== meetupId),
-    };
-  });
+/** «Wie war’s?» Die Antwort gehört zu einem vergangenen Treffen. */
+export function answerAfter(app: AppContext, meetupId: Id, answer: "gern" | "nichts"): void {
+  withAccount(app, (s) => ({ ...s, answers: { ...s.answers, [meetupId]: answer } }));
 }
 
-// ---------- Gruppen ----------
-
-function writeGroupMembers(s: UserState, g: Group, memberIds: Id[]): UserState {
-  if (s.groups.some((x) => x.id === g.id)) {
-    return { ...s, groups: s.groups.map((x) => (x.id === g.id ? { ...x, memberIds } : x)) };
-  }
-  return { ...s, memberships: { ...s.memberships, [g.id]: memberIds } };
+export function setStop(app: AppContext, stop: string): void {
+  const clean = stop.trim().slice(0, 60);
+  if (clean) app.store.update((s) => ({ ...s, stop: clean }));
 }
 
-export function joinGroup(app: AppContext, groupId: Id): boolean {
-  const g = currentWorld(app).groups[groupId];
-  if (!g || !canJoinGroup(g, ME)) return false;
-  app.store.update((s) => writeGroupMembers(s, g, [...g.memberIds, ME]));
-  return true;
+// ---------- Notizbuch ----------
+
+export function savePage(app: AppContext, page: Page): void {
+  withAccount(app, (s) => ({ ...s, pages: { ...s.pages, [page.id]: page } }));
 }
 
-export function leaveGroup(app: AppContext, groupId: Id): void {
-  const g = currentWorld(app).groups[groupId];
-  if (!g) return;
-  app.store.update((s) => writeGroupMembers(s, g, g.memberIds.filter((id) => id !== ME)));
+export function addPageItem(app: AppContext, page: Page, item: PageItem): Page {
+  const next = { ...page, items: [...page.items, item] };
+  savePage(app, next);
+  return next;
 }
 
-export interface GroupDraft {
-  name: string;
-  interest: InterestId;
-  region: string;
-  kind: Group["kind"];
-  about: string;
-}
-
-export function createGroup(app: AppContext, d: GroupDraft): Group {
-  const g: Group = {
-    id: newId("g"),
-    name: d.name.trim(),
-    interest: d.interest,
-    region: d.region.trim(),
-    kind: d.kind,
-    about: d.about.trim(),
-    memberIds: [ME],
-    createdBy: ME,
-  };
-  app.store.update((s) => ({ ...s, groups: [...s.groups, g] }));
-  return g;
-}
-
-// ---------- Nachrichten ----------
-
-export function sendMessage(app: AppContext, chatId: Id, text: string, fromId: Id = ME): Message | null {
-  const clean = text.trim();
-  if (!clean) return null;
-  const msg: Message = { id: newId("msg"), chatId, fromId, text: clean.slice(0, 500), at: app.clock().toISOString() };
-  app.store.update((s) => ({
-    ...s,
-    messages: [...s.messages, msg],
-    readAt: fromId === ME ? { ...s.readAt, [chatId]: msg.at } : s.readAt,
-  }));
-  return msg;
-}
-
-export function markRead(app: AppContext, chatId: Id): void {
-  const at = app.clock().toISOString();
-  app.store.update((s) => ({ ...s, readAt: { ...s.readAt, [chatId]: at } }));
-}
-
-export function openMeetupChatId(meetupId: Id): Id {
-  return meetupChatId(meetupId);
-}
-
-// ---------- Einstellungen ----------
-
-export function setSettings(app: AppContext, patch: Partial<Settings>): void {
-  app.store.update((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
-}
-
-/** Zählt die Zeit, in der die App offen und sichtbar ist. */
-export function addScreenTime(app: AppContext, seconds: number): void {
-  const today = dayKey(app.clock());
-  app.store.update((s) => ({
-    ...s,
-    screen: { day: today, seconds: (s.screen.day === today ? s.screen.seconds : 0) + seconds },
-  }));
-}
-
-export function screenSecondsToday(s: UserState, now: Date): number {
-  return s.screen.day === dayKey(now) ? s.screen.seconds : 0;
-}
-
-export async function resetDemo(app: AppContext): Promise<void> {
-  await app.store.reset();
+/** Ein Blatt gehört dir, bis du es der Runde zeigst (Entscheidung 13). */
+export function togglePageShown(app: AppContext, page: Page): Page {
+  const next = { ...page, shown: !page.shown };
+  savePage(app, next);
+  return next;
 }

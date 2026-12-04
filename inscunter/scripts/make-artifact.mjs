@@ -25,8 +25,7 @@ const css = readdirSync(dist)
 
 // Nur Medien mitnehmen, die die App wirklich zeigt.
 const credits = JSON.parse(readFileSync(join(root, "src/data/media-credits.json"), "utf8"));
-const map = JSON.parse(readFileSync(join(root, "src/data/map.json"), "utf8"));
-const wanted = new Set([map.file]);
+const wanted = new Set();
 for (const c of credits) {
   wanted.add(c.file);
   if (c.poster) wanted.add(c.poster);
@@ -49,7 +48,7 @@ bytes += statSync(join(dist, "app.js")).size;
 
 const page = `<title>inscunter</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Nothing+You+Could+Do&display=swap">
 <style>
 ${css}
 </style>

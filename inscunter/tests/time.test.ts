@@ -1,46 +1,56 @@
+// Zeit in Worten, so wie sie in den Zeichnungen steht.
+
 import { describe, expect, it } from "vitest";
-import { countdown, dayDiff, fmtCountdown, fmtDay, fmtMinutes, nextWeekday, weekdayIndex, weekendDays } from "../src/domain/time";
+import { addDays, atTime, dayDiff, fmtAgo, fmtClock, fmtDate, fmtDay, fmtDuration, fmtKm, fmtRelDay, fmtStamp, fmtTime, fmtTrackTime, fmtWhen, weekdayIndex } from "../src/domain/time";
 
-const wed = new Date(2026, 11, 2, 17, 0); // Mittwoch
+const NOW = new Date(2026, 11, 3, 10, 0); // Donnerstag
+const SKI = new Date(2026, 11, 5, 6, 42);
 
-describe("Zeit", () => {
-  it("zählt die Woche ab Montag", () => {
-    expect(weekdayIndex(wed)).toBe(2);
+describe("Tag und Uhrzeit", () => {
+  it("beginnt die Woche am Montag", () => {
+    expect(weekdayIndex(NOW)).toBe(3);
     expect(weekdayIndex(new Date(2026, 11, 6))).toBe(6);
   });
-
-  it("findet den nächsten Wochentag", () => {
-    expect(nextWeekday(wed, 5, 6, 42)).toEqual(new Date(2026, 11, 5, 6, 42));
-    // Heute, aber die Uhrzeit ist vorbei: nächste Woche
-    expect(nextWeekday(wed, 2, 9, 0)).toEqual(new Date(2026, 11, 9, 9, 0));
-    // Heute, Uhrzeit kommt noch
-    expect(nextWeekday(wed, 2, 19, 0)).toEqual(new Date(2026, 11, 2, 19, 0));
+  it("schreibt Tag und Zeit wie im Heft", () => {
+    expect(fmtTime(SKI)).toBe("06:42");
+    expect(fmtDay(SKI)).toBe("Sa 5. Dez");
+    expect(fmtDate(new Date(2026, 6, 18))).toBe("18. Juli");
+    expect(fmtWhen(SKI)).toBe("Sa 5. Dez · 06:42");
+    expect(fmtStamp(SKI)).toBe("Sa 06:42");
   });
-
-  it("nennt das kommende Wochenende, ab Freitag das laufende", () => {
-    expect(weekendDays(wed).map((d) => d.getDate())).toEqual([4, 5, 6]);
-    expect(weekendDays(new Date(2026, 11, 6, 20, 0)).map((d) => d.getDate())).toEqual([4, 5, 6]);
-    expect(weekendDays(new Date(2026, 11, 7, 8, 0)).map((d) => d.getDate())).toEqual([11, 12, 13]);
+  it("rechnet in ganzen Kalendertagen, auch über Mitternacht und den Monat hinaus", () => {
+    expect(dayDiff(new Date(2026, 11, 4, 0, 5), new Date(2026, 11, 3, 23, 55))).toBe(1);
+    expect(fmtDay(addDays(new Date(2026, 11, 30), 3))).toBe("Sa 2. Jan");
+    expect(fmtTime(atTime(NOW, 18, 30))).toBe("18:30");
   });
-
-  it("zählt herunter", () => {
-    const c = countdown(new Date(2026, 11, 5, 6, 42), wed);
-    expect(c).toMatchObject({ days: 2, hours: 13, minutes: 42, past: false });
-    expect(fmtCountdown(c)).toBe("2 Tage 13 Std.");
-    expect(fmtCountdown(countdown(new Date(2026, 11, 2, 17, 25), wed))).toBe("25 Min.");
-    expect(countdown(new Date(2026, 11, 2, 16, 0), wed).past).toBe(true);
+  it("sagt den Abstand zu heute in Worten", () => {
+    expect(fmtRelDay(atTime(NOW, 23), NOW)).toBe("heute");
+    expect(fmtRelDay(addDays(NOW, 1), NOW)).toBe("morgen");
+    expect(fmtRelDay(SKI, NOW)).toBe("übermorgen");
+    expect(fmtRelDay(addDays(NOW, 5), NOW)).toBe("in 5 Tagen");
+    expect(fmtRelDay(addDays(NOW, -1), NOW)).toBe("gestern");
+    expect(fmtRelDay(addDays(NOW, -3), NOW)).toBe("vor 3 Tagen");
   });
+});
 
-  it("benennt Tage", () => {
-    expect(fmtDay(wed, wed)).toBe("Heute");
-    expect(fmtDay(new Date(2026, 11, 3, 1, 0), wed)).toBe("Morgen");
-    expect(fmtDay(new Date(2026, 11, 5, 6, 42), wed)).toBe("Sa 5.12.");
-    expect(dayDiff(new Date(2026, 11, 1, 23, 59), wed)).toBe(-1);
+describe("Dauer und Strecke", () => {
+  it("nennt, wie alt ein Kommentar ist", () => {
+    expect(fmtAgo(new Date(NOW.getTime() - 20_000), NOW)).toBe("jetzt");
+    expect(fmtAgo(new Date(NOW.getTime() - 12 * 60_000), NOW)).toBe("12 Min");
+    expect(fmtAgo(new Date(NOW.getTime() - 2 * 3_600_000), NOW)).toBe("2 Std");
+    expect(fmtAgo(addDays(NOW, -3), NOW)).toBe("3 Tg");
+    expect(fmtAgo(addDays(NOW, 1), NOW)).toBe("jetzt");
   });
-
-  it("schreibt Bildschirmzeit aus", () => {
-    expect(fmtMinutes(40)).toBe("unter 1 Min.");
-    expect(fmtMinutes(6 * 60 + 10)).toBe("6 Min.");
-    expect(fmtMinutes(75 * 60)).toBe("1 Std. 15 Min.");
+  it("schreibt eine Dauer in Worten", () => {
+    expect(fmtDuration(50)).toBe("50 Minuten");
+    expect(fmtDuration(60)).toBe("1 Stunde");
+    expect(fmtDuration(90)).toBe("90 Minuten");
+    expect(fmtDuration(240)).toBe("4 Stunden");
+  });
+  it("schreibt die drei Zahlen der Strecke", () => {
+    expect(fmtTrackTime(250)).toBe("4 h 10");
+    expect(fmtKm(11.42)).toBe("11,4 km");
+    expect(fmtClock(4.9)).toBe("0:04");
+    expect(fmtClock(75)).toBe("1:15");
   });
 });

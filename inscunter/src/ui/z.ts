@@ -1,0 +1,120 @@
+// Das Zeichenwerkzeug der App. Masse, Zeichen und Bausteine kommen aus denselben
+// Dateien wie das Heft «Gestaltungsprinzipien» (siehe vite.config.ts): eine Quelle für beides.
+
+import { AB, GELAENDE, MASS, setBildUrl, type Art, type FormArt, type Punkt } from "virtual:zeichnung";
+import type { LineForm, Media } from "../domain/types";
+
+export { AB, MASS };
+export { INK, INK2, INK3, RED, HAIR, WHITE, NIGHT, blob, dot, esc, f1, yAt, sample, rng, hash } from "virtual:zeichnung";
+export type { Art, Punkt, ZeichenName, O } from "virtual:zeichnung";
+
+export const M = MASS;
+/** Die drei Linien: linker Rand, rechter Rand, dazwischen die Breite. */
+export const R = M.rand;
+export const RE = M.B - M.rand;
+export const BR = RE - R;
+/** Drei Kacheln nebeneinander: Rand, Lücke 8, Rand. */
+export const K3 = (BR - 2 * 8) / 3;
+export const k3x = (i: number) => R + i * (K3 + 8);
+/** Zahl als Wort, wie man sie spricht: «Die vier sehen es». */
+export const ZAHLWORT = ["null", "eine", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"];
+
+// Die App gibt fertige Adressen an: mitgelieferte Dateien oder selbst Hochgeladenes.
+setBildUrl((name) => name);
+
+/** Echtes Gelände vom Dreibündenstein, wie im Heft: ab der Talstation. */
+const SKI: Punkt[] = [[1618, 1380], ...GELAENDE.dreibuendenstein.filter(([x]) => x > 1618)];
+export const formOf = (f: LineForm): FormArt => (f === "ski" ? SKI : f);
+
+// ---------- Dateien ----------
+
+const blobUrls = new Map<string, string>();
+const waiting = new Set<string>();
+const listeners = new Set<() => void>();
+let version = 0;
+let loader: ((id: string) => Promise<Blob | undefined>) | null = null;
+
+/** Verbindet das Zeichenwerkzeug mit dem Speicher für Hochgeladenes. */
+export function setBlobLoader(f: (id: string) => Promise<Blob | undefined>): void {
+  loader = f;
+}
+export function rememberBlob(id: string, blob: Blob): void {
+  if (!blobUrls.has(id)) blobUrls.set(id, URL.createObjectURL(blob));
+}
+export const blobStore = {
+  subscribe(l: () => void) {
+    listeners.add(l);
+    return () => listeners.delete(l);
+  },
+  version: () => version,
+};
+
+function blobUrl(id: string): string {
+  const hit = blobUrls.get(id);
+  if (hit) return hit;
+  if (loader && !waiting.has(id)) {
+    waiting.add(id);
+    void loader(id).then((b) => {
+      if (b) blobUrls.set(id, URL.createObjectURL(b));
+      version++;
+      listeners.forEach((l) => l());
+    });
+  }
+  return "";
+}
+
+/** Adresse eines Fotos oder Videos. Leer, solange Hochgeladenes noch geladen wird. */
+export function srcOf(m: Media | undefined): string {
+  if (!m) return "";
+  if (m.blob) return blobUrl(m.blob);
+  return m.url ? `media/${m.url}` : "";
+}
+
+/** Adresse eines stehenden Bildes: bei einem Video das Standbild. */
+export function stillOf(m: Media | undefined): string {
+  if (!m) return "";
+  if (m.kind === "video") return m.posterBlob ? blobUrl(m.posterBlob) : m.poster ? `media/${m.poster}` : "";
+  return srcOf(m);
+}
+
+// ---------- Schrift messen ----------
+
+const GEWICHT: Record<Art, number> = { rubrik: 650, klein: 400, text: 400, titel: 650, kopf: 650, zahl: 650 };
+const SPERRUNG: Record<Art, number> = { rubrik: 1.3, klein: 0, text: 0, titel: -0.2, kopf: -0.4, zahl: -0.8 };
+let mess: CanvasRenderingContext2D | null = null;
+
+/** Breite einer Zeile in Punkt, in der Schrift der App. */
+export function breite(s: string, art: Art = "text", stark = false): number {
+  mess ??= document.createElement("canvas").getContext("2d");
+  if (!mess) return s.length * M.schrift[art] * 0.54;
+  mess.font = `${stark ? M.gewicht.stark : GEWICHT[art]} ${M.schrift[art]}px Inter, sans-serif`;
+  return mess.measureText(s).width + SPERRUNG[art] * s.length;
+}
+
+/** Bricht einen Text in Zeilen, die höchstens `max` Punkt breit sind. */
+export function umbruch(s: string, art: Art, max: number, stark = false): string[] {
+  const lines: string[] = [];
+  for (const absatz of s.split("\n")) {
+    let line = "";
+    for (const wort of absatz.split(/\s+/).filter(Boolean)) {
+      const versuch = line ? `${line} ${wort}` : wort;
+      if (line && breite(versuch, art, stark) > max) {
+        lines.push(line);
+        line = wort;
+      } else line = versuch;
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+/** Kürzt eine Zeile mit drei Punkten, wenn sie nicht passt. */
+export function kuerzen(s: string, art: Art, max: number, stark = false): string {
+  if (breite(s, art, stark) <= max) return s;
+  let t = s;
+  while (t.length > 1 && breite(`${t}…`, art, stark) > max) t = t.slice(0, -1);
+  return `${t.trimEnd()}…`;
+}
+
+/** Punkte je Tag in der Wochenzeile, Lichter unter der Bergkette und Ähnliches: ganze Zahl in Grenzen. */
+export const grenze = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));

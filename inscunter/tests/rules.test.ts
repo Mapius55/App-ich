@@ -1,278 +1,187 @@
+// Die Regeln aus den Heften, als Beispiele geprüft. «Heute» ist Donnerstag, 3. Dezember 2026: der Tag der Zeichnungen.
+
 import { describe, expect, it } from "vitest";
-import type { Group, Meetup, Reel, User } from "../src/domain/types";
+import type { Meetup, Part, Reel, User } from "../src/domain/types";
 import {
-  canCheckIn,
-  contactState,
-  dailyInvitation,
-  handleProblem,
+  CAPTION_MAX,
+  WORD_MAX,
+  canAddPart,
+  clampCaption,
+  clampWord,
+  followersLine,
+  guessInvite,
+  guestMustSignIn,
   initials,
-  isQuietHour,
-  joinBlockReason,
+  isFindable,
   joinMeetup,
+  lastShared,
   leaveMeetup,
-  levelFits,
-  meetupRole,
-  noticesForToday,
-  placesLeft,
-  playableSeconds,
-  showsPhoto,
-  suggestHandle,
-  todaysFeed,
+  nextLine,
+  nextMeetupOf,
+  parseWhen,
+  partProgress,
+  placesLine,
+  roundMates,
+  searchPeople,
+  shortName,
+  whenLine,
 } from "../src/domain/rules";
 
-const now = new Date(2026, 11, 2, 17, 0); // Mittwoch, 2. Dezember 2026, 17 Uhr
+const NOW = new Date(2026, 11, 3, 10, 0);
+const iso = (tage: number, h = 18) => new Date(2026, 11, 3 + tage, h, 0).toISOString();
+const treffen = (id: string, tage: number, mit: string[], cap = 4, host = mit[0]): Meetup => ({
+  id, title: `Treffen ${id}`, short: id, group: "", hostId: host, start: iso(tage), durationMin: 120, place: "Arcas, Chur", region: "Chur", facts: "", capacity: cap, attendeeIds: mit, cover: { kind: "photo", url: "x.jpg" }, form: "g",
+});
+const mensch = (id: string, name: string): User => ({ id, name, region: "Chur", followers: 0 });
+const reel = (id: string, authorId: string): Reel => ({ id, authorId, slides: [{ kind: "photo", url: "x.jpg" }], caption: "", takenAt: iso(-1) });
 
-function user(id: string, extra: Partial<User> = {}): User {
-  return {
-    id,
-    name: id,
-    handle: id,
-    bio: "",
-    region: "Chur",
-    ageGroup: "18-30",
-    interests: [],
-    levels: {},
-    freeDays: [],
-    hue: 0,
-    followers: 0,
-    following: 0,
-    met: 0,
-    ...extra,
-  };
-}
-
-function meetup(id: string, extra: Partial<Meetup> = {}): Meetup {
-  return {
-    id,
-    title: id,
-    interest: "schnee",
-    hostId: "host",
-    start: new Date(2026, 11, 5, 6, 42).toISOString(),
-    durationMin: 120,
-    placeName: "Brambrüesch",
-    meetPoint: "Talstation",
-    lat: 46.84,
-    lon: 9.52,
-    level: 1,
-    material: [],
-    capacity: 3,
-    attendeeIds: ["host"],
-    waitlistIds: [],
-    ...extra,
-  };
-}
-
-function reel(id: string, authorId: string, hoursAgo: number, extra: Partial<Reel> = {}): Reel {
-  return {
-    id,
-    authorId,
-    slides: [{ kind: "photo", url: "x.jpg" }],
-    caption: "",
-    interest: "berg",
-    placeName: "Chur",
-    takenAt: new Date(now.getTime() - hoursAgo * 3_600_000).toISOString(),
-    likes: 0,
-    ...extra,
-  };
-}
-
-describe("Ruhe", () => {
-  it("gilt von 22 bis 7 Uhr", () => {
-    expect(isQuietHour(new Date(2026, 0, 1, 22, 0))).toBe(true);
-    expect(isQuietHour(new Date(2026, 0, 1, 6, 59))).toBe(true);
-    expect(isQuietHour(new Date(2026, 0, 1, 7, 0))).toBe(false);
-    expect(isQuietHour(new Date(2026, 0, 1, 21, 59))).toBe(false);
+describe("Namen", () => {
+  it("zeigt Vorname und ersten Buchstaben des Nachnamens", () => {
+    expect(shortName("Andri Camenisch")).toBe("Andri C.");
+    expect(shortName("  Anna  Maria   Tuor ")).toBe("Anna T.");
+    expect(shortName("Nina")).toBe("Nina");
+    expect(shortName("")).toBe("");
+  });
+  it("macht aus dem Namen zwei Buchstaben", () => {
+    expect(initials("Andri Camenisch")).toBe("AC");
+    expect(initials("nina")).toBe("NI");
+    expect(initials(" ")).toBe("?");
+  });
+  it("nennt Folgende nur gerundet und erst ab zehn (Regel 9)", () => {
+    expect(followersLine(9)).toBe("");
+    expect(followersLine(47)).toBe("rund 50 folgen");
+    expect(followersLine(240)).toBe("rund 200 folgen");
+    expect(followersLine(1620)).toBe("rund 2000 folgen");
   });
 });
 
-describe("Treffen", () => {
-  it("zählt freie Plätze", () => {
-    expect(placesLeft(meetup("m", { attendeeIds: ["host", "a"] }))).toBe(1);
-    expect(placesLeft(meetup("m", { attendeeIds: ["host", "a", "b", "c"] }))).toBe(0);
+describe("Gast (Entscheidung 15, Weg C)", () => {
+  it("verlangt die Anmeldung beim Tun sofort", () => {
+    expect(guestMustSignIn(0, "tun")).toBe(true);
   });
-
-  it("nimmt eine Zusage an, solange Platz ist", () => {
-    const m = joinMeetup(meetup("m"), "me");
-    expect(m.attendeeIds).toContain("me");
-    expect(meetupRole(m, "me")).toBe("dabei");
+  it("lässt 20 Sekunden schauen und fragt dann beim nächsten Wechsel", () => {
+    expect(guestMustSignIn(19, "wechsel")).toBe(false);
+    expect(guestMustSignIn(20, "wechsel")).toBe(true);
   });
-
-  it("setzt bei vollem Treffen auf die Warteliste", () => {
-    const full = meetup("m", { attendeeIds: ["host", "a", "b"] });
-    expect(meetupRole(full, "me")).toBe("voll");
-    const m = joinMeetup(full, "me");
-    expect(m.attendeeIds).not.toContain("me");
-    expect(m.waitlistIds).toEqual(["me"]);
-    expect(meetupRole(m, "me")).toBe("warteliste");
-  });
-
-  it("zählt eine doppelte Zusage nicht doppelt", () => {
-    const once = joinMeetup(meetup("m"), "me");
-    expect(joinMeetup(once, "me")).toBe(once);
-  });
-
-  it("lässt bei einer Absage die erste Person der Warteliste nachrücken", () => {
-    const full = meetup("m", { attendeeIds: ["host", "a", "me"], waitlistIds: ["w1", "w2"] });
-    const { meetup: after, promoted } = leaveMeetup(full, "me");
-    expect(promoted).toBe("w1");
-    expect(after.attendeeIds).toEqual(["host", "a", "w1"]);
-    expect(after.waitlistIds).toEqual(["w2"]);
-  });
-
-  it("nimmt jemanden von der Warteliste, ohne die Zusagen zu ändern", () => {
-    const full = meetup("m", { attendeeIds: ["host", "a", "b"], waitlistIds: ["me"] });
-    const { meetup: after, promoted } = leaveMeetup(full, "me");
-    expect(promoted).toBeUndefined();
-    expect(after.waitlistIds).toEqual([]);
-    expect(after.attendeeIds).toEqual(full.attendeeIds);
-  });
-
-  it("lässt die Leitung nicht absagen", () => {
-    const m = meetup("m");
-    expect(leaveMeetup(m, "host").meetup).toBe(m);
-  });
-
-  it("öffnet den Check-in 30 Minuten vor Beginn bis zum Ende", () => {
-    const m = meetup("m");
-    const start = new Date(m.start).getTime();
-    expect(canCheckIn(m, new Date(start - 31 * 60_000))).toBe(false);
-    expect(canCheckIn(m, new Date(start - 30 * 60_000))).toBe(true);
-    expect(canCheckIn(m, new Date(start + 120 * 60_000))).toBe(true);
-    expect(canCheckIn(m, new Date(start + 121 * 60_000))).toBe(false);
-  });
-
-  it("lässt 15- bis 17-Jährige nur bei geprüfter Leitung zusagen", () => {
-    const young = user("me", { ageGroup: "15-17" });
-    expect(joinBlockReason(meetup("m"), young, user("host"))).toMatch(/geprüfter Leitung/);
-    expect(joinBlockReason(meetup("m"), young, user("host", { verifiedHost: true }))).toBeNull();
-    expect(joinBlockReason(meetup("m"), user("me"), user("host"))).toBeNull();
-  });
-
-  it("zeigt Treffen bis eine Stufe über dem eigenen Niveau", () => {
-    expect(levelFits(1, 2)).toBe(true);
-    expect(levelFits(1, 3)).toBe(false);
-    expect(levelFits(undefined, 2)).toBe(true);
-    expect(levelFits(undefined, 3)).toBe(false);
+  it("fragt spätestens nach 60 Sekunden", () => {
+    expect(guestMustSignIn(59, "zeit")).toBe(false);
+    expect(guestMustSignIn(60, "zeit")).toBe(true);
   });
 });
 
-describe("Einladung des Tages", () => {
-  const me = user("me", { interests: ["kochen"], levels: { kochen: 1 }, freeDays: [5] });
-
-  it("wählt das Treffen, das am besten passt", () => {
-    const a = meetup("a", { interest: "schnee", level: 3 });
-    const b = meetup("b", { interest: "kochen", level: 1 });
-    expect(dailyInvitation([a, b], me, now)?.meetup.id).toBe("b");
+describe("Plätze und Zusagen", () => {
+  const m = treffen("a", 1, ["u1", "u2"], 4);
+  it("zählt die freien Plätze in Worten", () => {
+    expect(placesLine(m)).toBe("Noch 2 Plätze");
+    expect(placesLine(joinMeetup(m, "u3"))).toBe("Noch 1 Platz");
+    expect(placesLine(joinMeetup(joinMeetup(m, "u3"), "u4"))).toBe("Voll");
   });
-
-  it("nennt die Gründe", () => {
-    const inv = dailyInvitation([meetup("b", { interest: "kochen" })], me, now);
-    expect(inv?.reasons).toEqual(["Dein Interesse", "Dein Niveau", "Du hast frei", "Noch 2 Plätze"]);
+  it("nimmt niemanden doppelt und niemanden in eine volle Runde", () => {
+    expect(joinMeetup(m, "u1")).toBe(m);
+    const voll = joinMeetup(joinMeetup(m, "u3"), "u4");
+    expect(joinMeetup(voll, "u5")).toBe(voll);
   });
-
-  it("lädt nicht zu Treffen ein, bei denen ich schon dabei bin, und nicht zu vergangenen", () => {
-    const joined = meetup("a", { attendeeIds: ["host", "me"] });
-    const past = meetup("b", { start: new Date(2026, 10, 1, 9, 0).toISOString() });
-    expect(dailyInvitation([joined, past], me, now)).toBeNull();
+  it("gibt den Platz beim Absagen wieder frei", () => {
+    expect(leaveMeetup(m, "u2").attendeeIds).toEqual(["u1"]);
+    expect(leaveMeetup(m, "u9")).toBe(m);
   });
-
-  it("bleibt am selben Tag gleich", () => {
-    const list = [meetup("a"), meetup("b"), meetup("c")];
-    const first = dailyInvitation(list, me, now)?.meetup.id;
-    const later = dailyInvitation([...list].reverse(), me, new Date(2026, 11, 2, 21, 0))?.meetup.id;
-    expect(later).toBe(first);
+  it("findet das nächste Treffen einer Person und schreibt die Zeile unter den Namen", () => {
+    const alle = [treffen("spaet", 5, ["u1"]), treffen("bald", 2, ["u2", "u1"]), treffen("war", -3, ["u1"])];
+    expect(nextMeetupOf("u1", alle, NOW)?.id).toBe("bald");
+    expect(nextMeetupOf("u7", alle, NOW)).toBeUndefined();
+    expect(nextLine({ ...alle[1], short: "Skitour" })).toBe("Nächstes: Sa 5. Dez, Skitour");
   });
 });
 
-describe("Feed", () => {
-  const ctx = { now, meId: "me", myGroupIds: ["g1"], followingIds: ["f"], myInterests: ["kochen" as const] };
-
-  it("zeigt nur die letzten 24 Stunden und hört dann auf", () => {
-    const feed = todaysFeed([reel("neu", "x", 2), reel("alt", "x", 25), reel("morgen", "x", -3)], ctx);
-    expect(feed.map((f) => f.reel.id)).toEqual(["neu"]);
+describe("Leute suchen (Entscheidung 20, Weg B)", () => {
+  const leute = [mensch("me", "Marta Beispiel"), mensch("u1", "Mara Riedi"), mensch("u2", "Marco Still"), mensch("u3", "Nina Caduff")];
+  const runden = [treffen("alt", -40, ["u3", "me"]), treffen("neu", -2, ["u1", "me"]), treffen("fremd", -1, ["u2", "u3"])];
+  const reels = [reel("r1", "u3")];
+  it("kennt die Leute aus den eigenen Runden, die neueste Runde zuerst", () => {
+    expect(roundMates("me", runden)).toEqual(["u1", "u3"]);
+    expect(lastShared("me", "u3", runden, NOW)?.id).toBe("alt");
   });
-
-  it("ordnet: eigene, Gruppe, Gefolgte, Interesse, Region; darin das Neueste zuerst", () => {
-    const feed = todaysFeed(
-      [
-        reel("region", "x", 1),
-        reel("interesse", "x", 1, { interest: "kochen" }),
-        reel("gefolgt-alt", "f", 9),
-        reel("gefolgt-neu", "f", 2),
-        reel("gruppe", "x", 20, { groupId: "g1" }),
-        reel("eigen", "me", 23),
-      ],
-      ctx,
-    );
-    expect(feed.map((f) => f.reel.id)).toEqual(["eigen", "gruppe", "gefolgt-neu", "gefolgt-alt", "interesse", "region"]);
-    expect(feed.map((f) => f.source)).toEqual(["eigen", "gruppe", "gefolgt", "gefolgt", "interesse", "region"]);
+  it("findet, wer ein Reel zeigt oder mit dir in einer Runde war, und sonst niemanden", () => {
+    expect(isFindable("u3", null, reels, runden)).toBe(true);
+    expect(isFindable("u1", null, reels, runden)).toBe(false);
+    expect(isFindable("u1", "me", reels, runden)).toBe(true);
+    expect(isFindable("u2", "me", reels, runden)).toBe(false);
+    expect(isFindable("me", "me", reels, runden)).toBe(false);
   });
-
-  it("lässt Blockierte weg", () => {
-    const feed = todaysFeed([reel("a", "x", 1), reel("b", "bad", 1)], { ...ctx, blockedIds: ["bad"] });
-    expect(feed.map((f) => f.reel.id)).toEqual(["a"]);
+  it("zeigt ohne Eingabe die eigenen Runden, einem Gast nichts", () => {
+    expect(searchPeople("", "me", leute, reels, runden).map((u) => u.id)).toEqual(["u1", "u3"]);
+    expect(searchPeople(" ", null, leute, reels, runden)).toEqual([]);
   });
-
-  it("zeigt von einem Video höchstens 30 Sekunden", () => {
-    expect(playableSeconds(12)).toBe(12);
-    expect(playableSeconds(95)).toBe(30);
-    expect(playableSeconds(undefined)).toBe(30);
+  it("sucht nach dem Anfang von Vor- oder Nachname", () => {
+    expect(searchPeople("ma", "me", leute, reels, runden).map((u) => u.id)).toEqual(["u1"]);
+    expect(searchPeople("Cad", null, leute, reels, runden).map((u) => u.id)).toEqual(["u3"]);
+    expect(searchPeople("ina", null, leute, reels, runden)).toEqual([]);
   });
 });
 
-describe("Menschen", () => {
-  const groups: Group[] = [
-    { id: "g", name: "G", interest: "berg", region: "", kind: "offen", about: "", memberIds: ["me", "a"] },
-  ];
-
-  it("erlaubt Direktnachrichten erst nach einer Begegnung", () => {
-    expect(contactState("me", "a", ["a"], groups)).toBe("offen");
-    expect(contactState("me", "a", [], groups)).toBe("anfrage");
-    expect(contactState("me", "b", [], groups)).toBe("zu");
+describe("Vorlagen im Reel (Entscheidungen 16 bis 18)", () => {
+  const wort: Part = { kind: "wort", at: 0, x: 24, y: 644, text: "oben", align: "links" };
+  const kreis: Part = { kind: "kreis", at: 0, x: 195, y: 400, r: 64, wide: 1.4 };
+  const linie: Part = { kind: "linie", at: 0, a: [120, 300], m: [103, 378], b: [112, 450] };
+  it("erlaubt höchstens drei Teile je Bild", () => {
+    expect(canAddPart([wort, kreis])).toBe(true);
+    expect(canAddPart([wort, kreis, linie])).toBe(false);
   });
-
-  it("zeigt Fotos anderer erst nach dem Treffen", () => {
-    const other = user("a", { avatar: { kind: "photo", url: "a.jpg" } });
-    expect(showsPhoto("me", other, [])).toBe(false);
-    expect(showsPhoto("me", other, ["a"])).toBe(true);
-    expect(showsPhoto("a", other, [])).toBe(true);
-    expect(showsPhoto("me", user("b"), ["b"])).toBe(false);
+  it("hält ein Wort auf einer Zeile mit 24 Zeichen und den Satz bei 44", () => {
+    expect(clampWord("Kaffee\num  zehn")).toBe("Kaffee um zehn");
+    expect(clampWord("x".repeat(40))).toHaveLength(WORD_MAX);
+    expect(clampCaption("y".repeat(80))).toHaveLength(CAPTION_MAX);
   });
-});
-
-describe("Mitteilungen", () => {
-  it("zeigt höchstens drei pro Tag, die neuesten zuerst", () => {
-    const at = (h: number, day = 2) => new Date(2026, 11, day, h, 0).toISOString();
-    const list = [
-      { id: "1", text: "", at: at(8) },
-      { id: "2", text: "", at: at(9) },
-      { id: "3", text: "", at: at(10) },
-      { id: "4", text: "", at: at(11) },
-      { id: "gestern", text: "", at: at(12, 1) },
-    ];
-    expect(noticesForToday(list, now).map((n) => n.id)).toEqual(["4", "3", "2"]);
+  it("lässt Kreis, Linie und Wort nacheinander kommen: 0,3 s gezogen, 0,1 s gesetzt", () => {
+    const zur = (t: number) => partProgress([wort, kreis, linie], () => t).map((x) => Math.round(x * 100) / 100);
+    expect(zur(0)).toEqual([0, 0, 0]);
+    expect(zur(0.15)).toEqual([0, 0.5, 0]);
+    expect(zur(0.45)).toEqual([0, 1, 0.5]);
+    expect(zur(0.65)).toEqual([0.5, 1, 1]);
+    expect(zur(0.7)).toEqual([1, 1, 1]);
+  });
+  it("beginnt ein Teil im Video erst an seiner Stelle", () => {
+    const spaet: Part = { ...wort, at: 4 };
+    const seit = (t: number) => (p: Part) => t - p.at;
+    expect(partProgress([spaet], seit(3.9))).toEqual([0]);
+    expect(partProgress([spaet], seit(4.1))[0]).toBeCloseTo(1);
   });
 });
 
-describe("Profil", () => {
-  it("bildet Initialen", () => {
-    expect(initials("Ladina Derungs")).toBe("LD");
-    expect(initials("Gian")).toBe("GI");
-    expect(initials("  ")).toBe("?");
+describe("Einladen in eigenen Worten", () => {
+  it("liest Tag, Beginn und Ende aus einem Satz", () => {
+    expect(parseWhen("Samstag früh 6:42, zurück gegen Mittag", NOW)).toEqual({ dayOffset: 2, minutes: 402, endMinutes: 720 });
+    expect(parseWhen("Sa 5. Dez, 06:42 bis etwa 12", NOW)).toEqual({ dayOffset: 2, minutes: 402, endMinutes: 720 });
+    expect(parseWhen("morgen um 18 Uhr", NOW)).toEqual({ dayOffset: 1, minutes: 1080, endMinutes: null });
+    expect(parseWhen("5.12. 19.30", NOW)).toEqual({ dayOffset: 2, minutes: 1170, endMinutes: null });
+    expect(parseWhen("übermorgen ab 9", NOW)).toEqual({ dayOffset: 2, minutes: 540, endMinutes: null });
+    expect(parseWhen("heute Abend", NOW)).toEqual({ dayOffset: 0, minutes: null, endMinutes: null });
   });
-
-  it("schlägt einen Benutzernamen vor", () => {
-    expect(suggestHandle("Jürg Müller-Caflisch")).toBe("juerg.mueller.caflis");
-    expect(suggestHandle("Anna Maria Bernasconi X")).toBe("anna.maria.bernascon");
-    expect(suggestHandle("Seraina Cavegn-Deplaz A")).toBe("seraina.cavegn.depla");
-    expect(suggestHandle("Aaaaaaaaa Bbbbbbbbb C")).toBe("aaaaaaaaa.bbbbbbbbb");
-    expect(suggestHandle("  Élodie  ")).toBe("elodie");
+  it("nimmt für einen Wochentag den nächsten, nie heute, und für ein vergangenes Datum das nächste Jahr", () => {
+    expect(parseWhen("Donnerstag 19 Uhr bis 21 Uhr", NOW)).toEqual({ dayOffset: 7, minutes: 1140, endMinutes: 1260 });
+    expect(parseWhen("1. Dez um 8", NOW).dayOffset).toBe(363);
   });
-
-  it("prüft Benutzernamen", () => {
-    expect(handleProblem("ab", [])).toMatch(/Mindestens 3/);
-    expect(handleProblem("Gross", [])).toMatch(/Kleinbuchstaben/);
-    expect(handleProblem("gian.caduff", ["gian.caduff"])).toMatch(/vergeben/);
-    expect(handleProblem("neu_hier.1", [])).toBeNull();
+  it("rät nichts, wo nichts steht", () => {
+    expect(parseWhen("irgendwann", NOW)).toEqual({ dayOffset: null, minutes: null, endMinutes: null });
+    expect(parseWhen("bis 12 um 14 Uhr", NOW).endMinutes).toBeNull();
+  });
+  it("schreibt die Zeile «Wann» wie im Heft", () => {
+    expect(whenLine({ dayOffset: 2, minutes: 402, endMinutes: 720 }, NOW)).toBe("Sa 5. Dez, 06:42 bis etwa 12");
+    expect(whenLine({ dayOffset: 1, minutes: 1080, endMinutes: 1290 }, NOW)).toBe("Fr 4. Dez, 18:00 bis etwa 21:30");
+    expect(whenLine({ dayOffset: 0, minutes: null, endMinutes: null }, NOW)).toBe("Do 3. Dez");
+    expect(whenLine({ dayOffset: null, minutes: 600, endMinutes: null }, NOW)).toBe("");
+  });
+  it("schlägt Was, Wann und Wo aus einem Satz vor", () => {
+    expect(guessInvite("Skitour auf den Dreibündenstein. Samstag früh 6:42 bei der Talstation Brambrüesch, zurück gegen Mittag.", NOW)).toEqual({
+      title: "Skitour Dreibündenstein", place: "Talstation Brambrüesch", dayOffset: 2, minutes: 402, endMinutes: 720,
+    });
+    expect(guessInvite("Jass im Arcas, morgen um 20 Uhr.", NOW)).toMatchObject({ title: "Jass", place: "Arcas", dayOffset: 1, minutes: 1200 });
+  });
+  it("hält einen Wochentag nicht für einen Ort", () => {
+    expect(guessInvite("Wir töpfern am Mittwoch um 19 Uhr in der Werkstatt Thusis.", NOW)).toMatchObject({ title: "", place: "Werkstatt Thusis", dayOffset: 6, minutes: 1140 });
+    expect(guessInvite("Lauf am Samstag", NOW)).toMatchObject({ title: "Lauf", place: "", dayOffset: 2 });
+  });
+  it("lässt leer, was der Satz nicht sagt", () => {
+    expect(guessInvite("", NOW)).toEqual({ title: "", place: "", dayOffset: null, minutes: null, endMinutes: null });
   });
 });

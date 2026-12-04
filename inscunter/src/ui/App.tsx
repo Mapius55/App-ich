@@ -1,145 +1,236 @@
-// Das Gerüst: fünf Tabs unten, darüber gestapelte Bildschirme.
+// Das Gerüst: drei Orte, jeder mit seinem eigenen Stapel. Was darüber kommt, schiebt sich von rechts herein.
+// Ein Gast schaut 20 bis 60 Sekunden, dann kommt die Anmeldung (Entscheidung 15, Weg C).
 
-import { useEffect, useRef, type ReactNode } from "react";
-import { addScreenTime } from "../app/actions";
-import { NavProvider, ToastProvider, useApp, useAppState, useNav, type Route, type Tab } from "./context";
-import { Icon, type IconName } from "./kit";
-import { Onboarding } from "./screens/Onboarding";
-import { HeuteScreen } from "./screens/Heute";
-import { EntdeckenScreen } from "./screens/Entdecken";
-import { PlaceScreen } from "./screens/Place";
-import { ReelsScreen, ReelListScreen } from "./screens/Reels";
-import { ComposeScreen } from "./screens/Compose";
-import { GruppenScreen, GroupScreen, NewGroupScreen } from "./screens/Gruppen";
-import { MeetupScreen, NewMeetupScreen } from "./screens/Meetup";
-import { IchScreen, EditProfileScreen, UserScreen } from "./screens/Ich";
-import { MessagesScreen, ChatScreen } from "./screens/Messages";
-import { SettingsScreen, RulesScreen, CreditsScreen } from "./screens/Settings";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Id, Media } from "../domain/types";
+import { guestMustSignIn } from "../domain/rules";
+import { pendingAfter } from "../app/world";
+import { BuehneRahmen, Leiste, NavCtx, useApp, useAppState, useNow, useWorld, type Nav, type Sheet, type View } from "./basis";
+import { Anmelden, IchBlatt, Kommentare, Nachweise, Suche, Treffensuche } from "./screens/Blaetter";
+import { Einladen } from "./screens/Einladen";
+import { Ich } from "./screens/Ich";
+import { Notiz } from "./screens/Notiz";
+import { Profil } from "./screens/Profil";
+import { Entdecken } from "./screens/Reel";
+import { Schnitt } from "./screens/Schnitt";
+import { Danach, Hinkommen, Treffen, Woche } from "./screens/Treffen";
 
-const TABS: { id: Tab; label: string; icon: IconName }[] = [
-  { id: "heute", label: "Heute", icon: "heute" },
-  { id: "entdecken", label: "Entdecken", icon: "entdecken" },
-  { id: "reels", label: "Reels", icon: "reels" },
-  { id: "gruppen", label: "Gruppen", icon: "gruppen" },
-  { id: "ich", label: "Ich", icon: "ich" },
-];
+interface Eintrag {
+  key: number;
+  view: View;
+  /** So kommt der Bildschirm herein. */
+  rein: "" | "rein" | "rein-links";
+  /** Er geht gerade: nach rechts hinaus, oder er bleibt still liegen, bis der neue über ihm steht. */
+  raus?: "raus" | "still";
+}
+interface Lage {
+  tab: number;
+  stacks: Eintrag[][];
+}
 
-/** Bildschirme mit einer einzigen Aufgabe zeigen die Tab-Leiste nicht. */
-const FOCUSED: Route["name"][] = ["chat", "compose", "reelList", "newMeetup", "newGroup", "editProfile"];
+let zaehler = 10;
+const eintrag = (view: View, rein: Eintrag["rein"] = ""): Eintrag => ({ key: ++zaehler, view, rein });
+const ANFANG: Lage = { tab: 0, stacks: [[{ key: 0, view: { k: "reel" }, rein: "" }], [{ key: 1, view: { k: "woche" }, rein: "" }], [{ key: 2, view: { k: "ich" }, rein: "" }]] };
+const lebend = (st: Eintrag[]) => st.filter((e) => !e.raus);
+const mitStapel = (l: Lage, tab: number, f: (st: Eintrag[]) => Eintrag[]): Lage => ({ ...l, stacks: l.stacks.map((st, i) => (i === tab ? f(st) : st)) });
+/** Die Leiste steht, wo sie gezeichnet ist: an den drei Orten und was direkt zu ihnen gehört. */
+const MIT_LEISTE = new Set<View["k"]>(["reel", "woche", "treffen", "hinkommen", "profil", "ich"]);
+/** Diese Bildschirme schliessen sich selbst (das Buch klappt zu, der Entwurf fragt nach). */
+const EIGENER_ABGANG = new Set<View["k"]>(["notiz", "schnitt"]);
 
-function routeScreen(route: Route, active: boolean): ReactNode {
-  switch (route.name) {
-    case "meetup":
-      return <MeetupScreen id={route.id} />;
-    case "newMeetup":
-      return <NewMeetupScreen groupId={route.groupId} placeId={route.placeId} />;
-    case "place":
-      return <PlaceScreen id={route.id} />;
-    case "group":
-      return <GroupScreen id={route.id} />;
-    case "newGroup":
-      return <NewGroupScreen />;
-    case "user":
-      return <UserScreen id={route.id} />;
-    case "messages":
-      return <MessagesScreen />;
-    case "chat":
-      return <ChatScreen id={route.id} />;
-    case "compose":
-      return <ComposeScreen meetupId={route.meetupId} groupId={route.groupId} placeId={route.placeId} />;
-    case "editProfile":
-      return <EditProfileScreen />;
-    case "settings":
-      return <SettingsScreen />;
-    case "rules":
-      return <RulesScreen />;
-    case "credits":
-      return <CreditsScreen />;
-    case "reelList":
-      return <ReelListScreen ids={route.ids} index={route.index} title={route.title} active={active} />;
+function Bildschirm({ view, aktiv, ziel, onWechsel }: { view: View; aktiv: boolean; ziel: { reelId: Id; n: number } | null; onWechsel: () => void }) {
+  switch (view.k) {
+    case "reel":
+      return <Entdecken aktiv={aktiv} ziel={ziel} onWechsel={onWechsel} />;
+    case "profil":
+      return <Profil userId={view.userId} />;
+    case "woche":
+      return <Woche />;
+    case "treffen":
+      return <Treffen id={view.id} />;
+    case "einladen":
+      return <Einladen />;
+    case "hinkommen":
+      return <Hinkommen id={view.id} />;
+    case "danach":
+      return <Danach id={view.id} />;
+    case "ich":
+      return <Ich />;
+    case "notiz":
+      return <Notiz pageId={view.pageId} von={view.von} />;
+    case "schnitt":
+      return <Schnitt />;
   }
 }
 
-function Shell() {
+function Innen() {
   const app = useApp();
-  const nav = useNav();
-  const visited = useRef<Set<Tab>>(new Set([nav.tab]));
-  visited.current.add(nav.tab);
+  const s = useAppState();
+  const w = useWorld();
+  const now = useNow();
+  const [lage, setLage] = useState<Lage>(ANFANG);
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [entwurf, setEntwurf] = useState<Media[] | null>(null);
+  const [ziel, setZiel] = useState<{ reelId: Id; n: number } | null>(null);
+  const offen = useRef<(() => void) | null>(null);
+  const gefragt = useRef(new Set<Id>());
+  const sek = useRef(0);
+  const stand = useRef({ w, now, sheet });
+  stand.current = { w, now, sheet };
 
-  const top = nav.stack[nav.stack.length - 1];
-  const covered = nav.stack.length > 0;
-  const night = top ? top.name === "reelList" : nav.tab === "reels";
-  const showTabs = !top || !FOCUSED.includes(top.name);
-
-  useEffect(() => {
-    document.documentElement.dataset.screen = night ? "night" : "day";
-  }, [night]);
-
-  // Zeit in der App zählen, solange sie sichtbar ist.
-  useEffect(() => {
-    const t = setInterval(() => {
-      if (document.visibilityState === "visible") addScreenTime(app, 10);
-    }, 10_000);
-    return () => clearInterval(t);
+  const nav = useMemo<Nav>(() => {
+    const konto = () => !!app.store.getState().account;
+    const tun = (action: () => void) => {
+      if (konto()) return action();
+      offen.current = action;
+      setSheet({ k: "anmelden" });
+    };
+    const go = (tab: number) => {
+      if (tab === 2 && !konto()) return tun(() => go(2));
+      setSheet(null);
+      // Unter «Treffen» wartet nach einem Treffen einmal die Frage «Wie war’s?».
+      const { w: welt, now: jetzt } = stand.current;
+      const war = tab === 1 ? pendingAfter(welt, app.store.getState(), jetzt) : undefined;
+      setLage((l) => {
+        if (l.tab === tab) {
+          // Der Ort, an dem man schon ist, führt an seinen Anfang zurück.
+          const st = lebend(l.stacks[tab]);
+          return st.length <= 1 ? l : mitStapel(l, tab, () => [st[0], { ...st[st.length - 1], raus: "raus" }]);
+        }
+        const next = { ...l, tab };
+        if (war && !gefragt.current.has(war.id) && lebend(l.stacks[1]).length === 1) {
+          gefragt.current.add(war.id);
+          return mitStapel(next, 1, (st) => [...lebend(st), eintrag({ k: "danach", id: war.id })]);
+        }
+        return next;
+      });
+    };
+    return {
+      tab: 0,
+      sheet: null,
+      entwurf: null,
+      go,
+      tun,
+      push: (view) => setLage((l) => mitStapel(l, l.tab, (st) => [...st, eintrag(view, "rein")])),
+      pop: (sofort) =>
+        setLage((l) =>
+          mitStapel(l, l.tab, (st) => {
+            const da = lebend(st);
+            if (da.length <= 1) return st;
+            const top = da[da.length - 1];
+            return sofort ? st.filter((e) => e !== top) : st.map((e) => (e === top ? { ...e, raus: "raus" as const } : e));
+          }),
+        ),
+      replace: (view) =>
+        setLage((l) =>
+          mitStapel(l, l.tab, (st) => {
+            const da = lebend(st), top = da[da.length - 1];
+            const neu = eintrag(view, view.k === "notiz" && view.von === "links" ? "rein-links" : "rein");
+            return da.length <= 1 ? [...st, neu] : [...st.map((e) => (e === top ? { ...e, raus: "still" as const } : e)), neu];
+          }),
+        ),
+      open: setSheet,
+      close: () => setSheet(null),
+      zeigeReel: (reelId) => {
+        setSheet(null);
+        setLage((l) => mitStapel({ ...l, tab: 0 }, 0, (st) => [st[0]]));
+        setZiel((z) => ({ reelId, n: (z?.n ?? 0) + 1 }));
+      },
+      zeigeTreffen: (id, hin) => {
+        setSheet(null);
+        setLage((l) => {
+          const da = l.tab === 1;
+          const oben: Eintrag[] = hin ? [eintrag({ k: "treffen", id }), eintrag({ k: "hinkommen", id }, da ? "rein" : "")] : [eintrag({ k: "treffen", id }, da ? "rein" : "")];
+          return mitStapel({ ...l, tab: 1 }, 1, (st) => [st[0], ...oben]);
+        });
+      },
+      zeigeNotiz: (pageId, von) => {
+        setSheet(null);
+        setLage((l) => mitStapel({ ...l, tab: 2 }, 2, (st) => [...lebend(st), eintrag({ k: "notiz", pageId, von }, von === "buch" || l.tab !== 2 ? "" : "rein")]));
+      },
+      bearbeite: (slides) => {
+        setEntwurf(slides);
+        setSheet(null);
+        setLage((l) => mitStapel(l, l.tab, (st) => [...st, eintrag({ k: "schnitt" }, "rein")]));
+      },
+    };
   }, [app]);
+  const wert = useMemo<Nav>(() => ({ ...nav, tab: lage.tab, sheet, entwurf }), [nav, lage.tab, sheet, entwurf]);
 
-  const tabScreen = (tab: Tab): ReactNode => {
-    const active = nav.tab === tab && !covered;
-    switch (tab) {
-      case "heute":
-        return <HeuteScreen />;
-      case "entdecken":
-        return <EntdeckenScreen />;
-      case "reels":
-        return <ReelsScreen active={active} />;
-      case "gruppen":
-        return <GruppenScreen />;
-      case "ich":
-        return <IchScreen />;
+  // Wer hinausging, wird nach seiner Bewegung weggeräumt.
+  useEffect(() => {
+    if (!lage.stacks.some((st) => st.some((e) => e.raus))) return;
+    const t = setTimeout(() => setLage((l) => ({ ...l, stacks: l.stacks.map(lebend) })), 320);
+    return () => clearTimeout(t);
+  }, [lage]);
+
+  // Die Uhr des Gastes läuft nur, solange die App zu sehen ist und kein Blatt zur Anmeldung offen steht.
+  const gast = !s.account;
+  useEffect(() => {
+    if (!gast) {
+      sek.current = 0;
+      return;
     }
+    const t = setInterval(() => {
+      if (document.visibilityState !== "visible" || stand.current.sheet?.k === "anmelden") return;
+      sek.current += 1;
+      if (guestMustSignIn(sek.current, "zeit")) setSheet({ k: "anmelden" });
+    }, 1000);
+    return () => clearInterval(t);
+  }, [gast]);
+  const wechsel = useRef(() => {
+    if (!app.store.getState().account && guestMustSignIn(sek.current, "wechsel")) setSheet({ k: "anmelden" });
+  }).current;
+
+  const stapel = lebend(lage.stacks[lage.tab]);
+  const top = stapel[stapel.length - 1];
+
+  // Zurück mit der Taste Escape.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || stand.current.sheet || e.defaultPrevented) return;
+      const el = document.activeElement;
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return el.blur();
+      if (!EIGENER_ABGANG.has(top.view.k)) nav.pop();
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [nav, top.view.k]);
+
+  const nachAnmeldung = () => {
+    const a = offen.current;
+    offen.current = null;
+    a?.();
   };
 
   return (
-    <>
-      <main className="app__main">
-        {TABS.filter((t) => visited.current.has(t.id)).map((t) => (
-          <section key={t.id} className="layer" data-covered={nav.tab !== t.id || covered} aria-label={t.label}>
-            {tabScreen(t.id)}
-          </section>
-        ))}
-        {nav.stack.map((route, i) => (
-          <section key={`${i}:${route.name}`} className="layer layer--pushed" data-covered={i < nav.stack.length - 1}>
-            {routeScreen(route, i === nav.stack.length - 1)}
-          </section>
-        ))}
-      </main>
-      {showTabs && (
-        <nav className="tabbar" data-night={night} aria-label="Bereiche">
-          {TABS.map((t) => (
-            <button key={t.id} type="button" className="tab" aria-current={nav.tab === t.id ? "page" : undefined} onClick={() => nav.go(t.id)}>
-              <Icon name={t.icon} />
-              <span>{t.label}</span>
-            </button>
-          ))}
-        </nav>
+    <NavCtx.Provider value={wert}>
+      {lage.stacks.map((st, tab) =>
+        st.map((e) => {
+          const oben = tab === lage.tab && e === top;
+          const klasse = ["lage", e.raus === "raus" ? "raus" : e.rein, tab === lage.tab ? "" : "lage--weg"].filter(Boolean).join(" ");
+          return (
+            <div key={e.key} className={klasse} inert={!oben || !!sheet}>
+              <Bildschirm view={e.view} aktiv={oben && (!sheet || sheet.k === "kommentare")} ziel={ziel} onWechsel={wechsel} />
+            </div>
+          );
+        }),
       )}
-    </>
+      {MIT_LEISTE.has(top.view.k) && <Leiste dunkel={top.view.k === "reel"} />}
+      {sheet?.k === "kommentare" && <Kommentare reelId={sheet.reelId} />}
+      {sheet?.k === "suche" && <Suche />}
+      {sheet?.k === "treffensuche" && <Treffensuche />}
+      {sheet?.k === "ich" && <IchBlatt />}
+      {sheet?.k === "nachweise" && <Nachweise />}
+      {sheet?.k === "anmelden" && <Anmelden onFertig={nachAnmeldung} />}
+    </NavCtx.Provider>
   );
 }
 
 export function App() {
-  const state = useAppState();
   return (
-    <div className="app">
-      <ToastProvider>
-        {state.onboarded ? (
-          <NavProvider>
-            <Shell />
-          </NavProvider>
-        ) : (
-          <Onboarding />
-        )}
-      </ToastProvider>
-    </div>
+    <BuehneRahmen>
+      <Innen />
+    </BuehneRahmen>
   );
 }

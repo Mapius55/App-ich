@@ -288,15 +288,17 @@
     if (o.initialen) s += txt(W - 40, H - 44, o.initialen, { size: 46, weight: 650, fill: LEDER_TIEF, anchor: 'end', ls: 3, opacity: 0.62 });
     else if (o.praeg !== false) s += praeg(W - 42 - 62, H - 44 - 62 * 110 / 176, 62);
     if (o.spuren) s += o.spuren;
-    // Das Band: quer über die Mitte, greift um beide Kanten. Offen rutscht es nach rechts von der Kante.
-    const p = o.band ?? 0;
-    if (p < 1) {
-      const by = H / 2, x0 = -4 + p * W * 0.9, x1 = W + 4 + p * 46, bd = schnitt(x0, by - 5.5, x1 - x0, 11, { r: 3, amp: 0.5, ecke: 0.6, seed: 'band' });
-      s += `<path d="${bd}" transform="translate(0 4)" fill="#1c1208" opacity=".34" filter="url(#${id}b)"/><defs><filter id="${id}b" x="-5%" y="-200%" width="110%" height="500%"><feGaussianBlur stdDeviation="2.6"/></filter></defs>`
-        + `<path d="${bd}" fill="${INK}"/>` + strecke(x0 + 5, by - 3.4, x1 - 5, by - 3.4, { w: 1, c: '#6F87A0', opacity: 0.5, wackel: 0.2 })
-        + messing(x0 + (x1 - x0) * 0.74, by + 24, 11);
-    }
+    if ((o.band ?? 0) < 1) s += buchBand(o.band ?? 0);
     return s;
+  }
+  /** Das Band: quer über die Mitte, greift um beide Kanten. Offen rutscht es nach rechts von der Kante. p 0 bis 1: so weit ist es gerutscht.
+   *  Eigener Baustein, damit die App es beim Aufschlagen für sich bewegen kann. */
+  function buchBand(p = 0) {
+    const W = BUCH.b, H = BUCH.h, id = 'bb' + ++u;
+    const by = H / 2, x0 = -4 + p * W * 0.9, x1 = W + 4 + p * 46, bd = schnitt(x0, by - 5.5, x1 - x0, 11, { r: 3, amp: 0.5, ecke: 0.6, seed: 'band' });
+    return `<path d="${bd}" transform="translate(0 4)" fill="#1c1208" opacity=".34" filter="url(#${id})"/><defs><filter id="${id}" x="-5%" y="-200%" width="110%" height="500%"><feGaussianBlur stdDeviation="2.6"/></filter></defs>`
+      + `<path d="${bd}" fill="${INK}"/>` + strecke(x0 + 5, by - 3.4, x1 - 5, by - 3.4, { w: 1, c: '#6F87A0', opacity: 0.5, wackel: 0.2 })
+      + messing(x0 + (x1 - x0) * 0.74, by + 24, 11);
   }
   /** Das Buch an seinem Ort: x, y oben links, w breit. */
   const buchZu = (x, y, w, o = {}) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${(w / BUCH.b).toFixed(4)})${o.dreh ? ` rotate(${o.dreh})` : ''}">${buch(o)}</g>`;
@@ -386,6 +388,6 @@
       + t(RE, M.hauptOhneY - 3, 'Kreis ab 0:04', 'klein', { stark: true, anchor: 'end', fill: WHITE }) + t(RE, M.hauptOhneY + 15, 'bleibt bis zum Schluss', 'klein', { anchor: 'end', fill: WHITE })
       + heim(WHITE) + (o.ueber ?? ''), { bg: NIGHT });
   };
-  Object.assign(AB, { LEDER, LEDER_TIEF, MESSING, SCHNITT, BUCH, leder, praeg, messing, buch, buchZu, papier, ruecken, kette, kleb, stempel, band,
+  Object.assign(AB, { LEDER, LEDER_TIEF, MESSING, SCHNITT, BUCH, leder, praeg, messing, buch, buchBand, buchZu, papier, ruecken, kette, kleb, stempel, band,
     lupe, leiste4, V, BSP, handPunkte, pfad, vStrich, vLinie, vKreis, vWort, schnittBild });
 })();

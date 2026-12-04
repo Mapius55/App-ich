@@ -1,253 +1,18 @@
-// Die Regeln von inscunter: «menschlich statt süchtig».
-// Reine Funktionen, damit jede Regel einzeln geprüft werden kann.
+// Die Regeln der App als reine Funktionen. Jede steht so im Heft «Gestaltungsprinzipien»
+// oder im UX-Handbuch; die Nummer der Entscheidung steht dabei.
 
-import type { Group, Id, InterestId, Level, Meetup, Notice, Reel, User } from "./types";
-import { DAY, dayKey, weekdayIndex } from "./time";
+import type { Id, Meetup, Part, Reel, User } from "./types";
+import { fmtDate, fmtDay } from "./time";
 
-export const REEL_MAX_SECONDS = 30;
-export const REEL_MAX_SLIDES = 8;
-export const GROUP_MAX_MEMBERS = 12;
-export const NOTICES_PER_DAY = 3;
-export const CAPTION_MAX = 160;
-export const QUIET_FROM = 22;
-export const QUIET_UNTIL = 7;
+// ---------- Namen ----------
 
-/** Ruhe von 22 bis 7 Uhr: kein Feed, keine Mitteilungen. */
-export function isQuietHour(d: Date): boolean {
-  const h = d.getHours();
-  return h >= QUIET_FROM || h < QUIET_UNTIL;
+/** «Andri Camenisch» wird «Andri C.»: erkennbar für die, die dabei sind. */
+export function shortName(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "";
+  if (parts.length === 1) return parts[0];
+  return `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.`;
 }
-
-// ---------- Treffen ----------
-
-export function placesLeft(m: Meetup): number {
-  return Math.max(0, m.capacity - m.attendeeIds.length);
-}
-
-export type MeetupRole = "leitung" | "dabei" | "warteliste" | "frei" | "voll";
-
-export function meetupRole(m: Meetup, userId: Id): MeetupRole {
-  if (m.hostId === userId) return "leitung";
-  if (m.attendeeIds.includes(userId)) return "dabei";
-  if (m.waitlistIds.includes(userId)) return "warteliste";
-  return placesLeft(m) > 0 ? "frei" : "voll";
-}
-
-/** Zusagen. Ist das Treffen voll, kommt man auf die Warteliste. */
-export function joinMeetup(m: Meetup, userId: Id): Meetup {
-  if (m.attendeeIds.includes(userId) || m.waitlistIds.includes(userId)) return m;
-  if (placesLeft(m) > 0) return { ...m, attendeeIds: [...m.attendeeIds, userId] };
-  return { ...m, waitlistIds: [...m.waitlistIds, userId] };
-}
-
-/** Absagen. Wird ein Platz frei, rückt die erste Person der Warteliste nach. */
-export function leaveMeetup(m: Meetup, userId: Id): { meetup: Meetup; promoted?: Id } {
-  if (m.waitlistIds.includes(userId)) {
-    return { meetup: { ...m, waitlistIds: m.waitlistIds.filter((id) => id !== userId) } };
-  }
-  if (!m.attendeeIds.includes(userId) || m.hostId === userId) return { meetup: m };
-  const attendeeIds = m.attendeeIds.filter((id) => id !== userId);
-  const [promoted, ...rest] = m.waitlistIds;
-  if (promoted) {
-    return { meetup: { ...m, attendeeIds: [...attendeeIds, promoted], waitlistIds: rest }, promoted };
-  }
-  return { meetup: { ...m, attendeeIds } };
-}
-
-export function isUpcoming(m: Meetup, now: Date): boolean {
-  return new Date(m.start).getTime() + m.durationMin * 60_000 > now.getTime();
-}
-
-/** Check-in geht von 30 Minuten vor Beginn bis zum Ende des Treffens. */
-export function canCheckIn(m: Meetup, now: Date): boolean {
-  const start = new Date(m.start).getTime();
-  const t = now.getTime();
-  return t >= start - 30 * 60_000 && t <= start + m.durationMin * 60_000;
-}
-
-/** Mit 15 bis 17 geht eine Zusage nur bei geprüfter Leitung. Gibt den Grund zurück oder `null`. */
-export function joinBlockReason(m: Meetup, me: User, host: User | undefined): string | null {
-  if (m.hostId === me.id) return null;
-  if (me.ageGroup === "15-17" && !host?.verifiedHost) {
-    return "Mit 15 bis 17 kannst du nur bei Treffen mit geprüfter Leitung zusagen.";
-  }
-  return null;
-}
-
-/** Passt das Niveau? Man sieht Treffen auf der eigenen Stufe und eine darüber. */
-export function levelFits(own: Level | undefined, required: Level): boolean {
-  return required <= (own ?? 1) + 1;
-}
-
-// ---------- Die eine Einladung pro Tag ----------
-
-export interface Invitation {
-  meetup: Meetup;
-  reasons: string[];
-}
-
-function hash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-/** Warum ein Treffen zu einer Person passt, und wie gut. */
-export function invitationFit(m: Meetup, me: User): { score: number; reasons: string[] } {
-  const reasons: string[] = [];
-  let score = 0;
-  if (me.interests.includes(m.interest)) {
-    score += 4;
-    reasons.push("Dein Interesse");
-  }
-  if (levelFits(me.levels[m.interest], m.level)) {
-    score += 2;
-    reasons.push("Dein Niveau");
-  } else {
-    score -= 3;
-  }
-  if (me.freeDays.includes(weekdayIndex(new Date(m.start)))) {
-    score += 2;
-    reasons.push("Du hast frei");
-  }
-  const left = placesLeft(m);
-  if (left > 0) {
-    score += 2;
-    reasons.push(left === 1 ? "Noch 1 Platz" : `Noch ${left} Plätze`);
-  } else {
-    score -= 2;
-    reasons.push("Warteliste");
-  }
-  return { score, reasons };
-}
-
-/**
- * Wählt genau ein Treffen für heute aus. Es zählt, was zur Person passt
- * (Interesse, Niveau, freie Tage) und ob noch Platz ist. Am selben Tag
- * kommt immer dieselbe Einladung, auch nach einem Neustart.
- */
-export function dailyInvitation(meetups: Meetup[], me: User, now: Date): Invitation | null {
-  const today = dayKey(now);
-  let best: { score: number; tie: number; inv: Invitation } | null = null;
-  for (const m of meetups) {
-    if (!isUpcoming(m, now)) continue;
-    if (m.hostId === me.id || m.attendeeIds.includes(me.id) || m.waitlistIds.includes(me.id)) continue;
-    if (new Date(m.start).getTime() <= now.getTime()) continue;
-    const inDays = (new Date(m.start).getTime() - now.getTime()) / DAY;
-    if (inDays > 8) continue;
-    const { score, reasons } = invitationFit(m, me);
-    const tie = hash(`${today}:${m.id}`);
-    if (!best || score > best.score || (score === best.score && tie > best.tie)) {
-      best = { score, tie, inv: { meetup: m, reasons } };
-    }
-  }
-  return best?.inv ?? null;
-}
-
-// ---------- Feed ----------
-
-export type FeedSource = "eigen" | "gruppe" | "gefolgt" | "interesse" | "region";
-
-export interface FeedItem {
-  reel: Reel;
-  source: FeedSource;
-}
-
-export interface FeedContext {
-  now: Date;
-  meId: Id;
-  myGroupIds: Id[];
-  followingIds: Id[];
-  myInterests: InterestId[];
-  blockedIds?: Id[];
-}
-
-const SOURCE_ORDER: FeedSource[] = ["eigen", "gruppe", "gefolgt", "interesse", "region"];
-
-/**
- * Der Feed zeigt nur, was in den letzten 24 Stunden aufgenommen wurde, und
- * hört dann auf. Reihenfolge: eigene Reels, Gruppen, Gefolgte, Interessen,
- * Region. Innerhalb davon das Neueste zuerst. Es gibt keine Sortierung nach
- * Verweildauer.
- */
-export function todaysFeed(reels: Reel[], ctx: FeedContext): FeedItem[] {
-  const cutoff = ctx.now.getTime() - DAY;
-  const blocked = new Set(ctx.blockedIds ?? []);
-  const items: FeedItem[] = [];
-  for (const reel of reels) {
-    const t = new Date(reel.takenAt).getTime();
-    if (t < cutoff || t > ctx.now.getTime() + 60_000) continue;
-    if (blocked.has(reel.authorId)) continue;
-    let source: FeedSource = "region";
-    if (reel.authorId === ctx.meId) source = "eigen";
-    else if (reel.groupId && ctx.myGroupIds.includes(reel.groupId)) source = "gruppe";
-    else if (ctx.followingIds.includes(reel.authorId)) source = "gefolgt";
-    else if (ctx.myInterests.includes(reel.interest)) source = "interesse";
-    items.push({ reel, source });
-  }
-  return items.sort((a, b) => {
-    const s = SOURCE_ORDER.indexOf(a.source) - SOURCE_ORDER.indexOf(b.source);
-    if (s !== 0) return s;
-    return new Date(b.reel.takenAt).getTime() - new Date(a.reel.takenAt).getTime();
-  });
-}
-
-export const FEED_SOURCE_LABEL: Record<FeedSource, string> = {
-  eigen: "Dein Reel",
-  gruppe: "Aus deiner Gruppe",
-  gefolgt: "Du folgst",
-  interesse: "Dein Interesse",
-  region: "Aus der Region",
-};
-
-/** Ein Video darf höchstens 30 Sekunden zeigen. */
-export function playableSeconds(duration: number | undefined): number {
-  if (!duration || !Number.isFinite(duration)) return REEL_MAX_SECONDS;
-  return Math.min(duration, REEL_MAX_SECONDS);
-}
-
-// ---------- Menschen ----------
-
-export function sharedGroups(a: Id, b: Id, groups: Group[]): Group[] {
-  return groups.filter((g) => g.memberIds.includes(a) && g.memberIds.includes(b));
-}
-
-export type Contact = "offen" | "anfrage" | "zu";
-
-/**
- * Direktnachrichten gehen erst nach einer Begegnung. Vorher bleibt nur die
- * Anfrage über eine gemeinsame Gruppe.
- */
-export function contactState(meId: Id, otherId: Id, metIds: Id[], groups: Group[]): Contact {
-  if (metIds.includes(otherId)) return "offen";
-  return sharedGroups(meId, otherId, groups).length > 0 ? "anfrage" : "zu";
-}
-
-/** Fotos von anderen sieht man erst, wenn man sich getroffen hat. */
-export function showsPhoto(viewerId: Id, user: User, metIds: Id[]): boolean {
-  if (!user.avatar) return false;
-  return user.id === viewerId || metIds.includes(user.id);
-}
-
-export function canJoinGroup(g: Group, userId: Id): boolean {
-  return !g.memberIds.includes(userId) && g.memberIds.length < GROUP_MAX_MEMBERS;
-}
-
-// ---------- Mitteilungen ----------
-
-/** Höchstens drei Mitteilungen pro Tag, und nur zu Treffen. */
-export function noticesForToday(notices: Notice[], now: Date): Notice[] {
-  const today = dayKey(now);
-  return notices
-    .filter((n) => dayKey(new Date(n.at)) === today)
-    .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
-    .slice(0, NOTICES_PER_DAY);
-}
-
-// ---------- Profil ----------
 
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -256,26 +21,286 @@ export function initials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-export function suggestHandle(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/ä/g, "ae")
-    .replace(/ö/g, "oe")
-    .replace(/ü/g, "ue")
-    .replace(/ß/g, "ss")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, ".")
-    .replace(/^\.+|\.+$/g, "")
-    .slice(0, 20)
-    .replace(/\.+$/, "");
+/** Einzige Zahl über Menschen: eine gerundete Zeile in Worten (Regel 9). Unter zehn steht nichts. */
+export function followersLine(n: number): string {
+  if (n < 10) return "";
+  const step = n < 100 ? 10 : n < 1000 ? 100 : 1000;
+  return `rund ${Math.round(n / step) * step} folgen`;
 }
 
-/** Gibt eine Fehlermeldung zurück oder `null`, wenn der Name geht. */
-export function handleProblem(handle: string, taken: string[]): string | null {
-  if (handle.length < 3) return "Mindestens 3 Zeichen.";
-  if (handle.length > 20) return "Höchstens 20 Zeichen.";
-  if (!/^[a-z0-9._]+$/.test(handle)) return "Nur Kleinbuchstaben, Zahlen, Punkt und Unterstrich.";
-  if (taken.includes(handle)) return "Dieser Name ist schon vergeben.";
-  return null;
+// ---------- Gast und Anmeldung (Entscheidung 15, Weg C) ----------
+
+export const GUEST_MIN_SECONDS = 20;
+export const GUEST_MAX_SECONDS = 60;
+
+export type GuestEvent = "tun" | "wechsel" | "zeit";
+
+/**
+ * Muss sich ein Gast jetzt anmelden?
+ * Beim Tun sofort. Sonst beim ersten Wechsel zum nächsten Reel nach Sekunde 20, spätestens bei Sekunde 60.
+ */
+export function guestMustSignIn(seconds: number, event: GuestEvent): boolean {
+  if (event === "tun") return true;
+  if (event === "wechsel") return seconds >= GUEST_MIN_SECONDS;
+  return seconds >= GUEST_MAX_SECONDS;
+}
+
+// ---------- Treffen ----------
+
+export function placesLeft(m: Meetup): number {
+  return Math.max(0, m.capacity - m.attendeeIds.length);
+}
+
+/** «Noch 2 Plätze», «Noch 1 Platz», «Voll» */
+export function placesLine(m: Meetup): string {
+  const n = placesLeft(m);
+  if (n === 0) return "Voll";
+  return n === 1 ? "Noch 1 Platz" : `Noch ${n} Plätze`;
+}
+
+export function isUpcoming(m: Meetup, now: Date): boolean {
+  return new Date(m.start).getTime() + m.durationMin * 60_000 > now.getTime();
+}
+
+export function isAttending(m: Meetup, userId: Id): boolean {
+  return m.attendeeIds.includes(userId);
+}
+
+export function joinMeetup(m: Meetup, userId: Id): Meetup {
+  if (isAttending(m, userId) || placesLeft(m) === 0) return m;
+  return { ...m, attendeeIds: [...m.attendeeIds, userId] };
+}
+
+export function leaveMeetup(m: Meetup, userId: Id): Meetup {
+  if (!isAttending(m, userId)) return m;
+  return { ...m, attendeeIds: m.attendeeIds.filter((id) => id !== userId) };
+}
+
+/** Das nächste Treffen einer Person, bei dem noch jemand mitkann oder bei dem sie dabei ist. */
+export function nextMeetupOf(userId: Id, meetups: Meetup[], now: Date): Meetup | undefined {
+  return meetups
+    .filter((m) => isUpcoming(m, now) && (m.hostId === userId || m.attendeeIds.includes(userId)))
+    .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())[0];
+}
+
+/** Unter dem Namen steht, was als Nächstes kommt (Entscheidung 4): «Nächstes: Sa 5. Dez, Skitour» */
+export function nextLine(m: Meetup): string {
+  return `Nächstes: ${fmtDay(new Date(m.start))}, ${m.short}`;
+}
+
+// ---------- Suche (Entscheidung 20, Weg B) ----------
+
+/** Wer mit mir in einer Runde war oder ist, neueste gemeinsame Runde zuerst. */
+export function roundMates(meId: Id, meetups: Meetup[]): Id[] {
+  const last = new Map<Id, number>();
+  for (const m of meetups) {
+    if (!m.attendeeIds.includes(meId)) continue;
+    const at = new Date(m.start).getTime();
+    for (const id of [m.hostId, ...m.attendeeIds]) {
+      if (id !== meId && (last.get(id) ?? -Infinity) < at) last.set(id, at);
+    }
+  }
+  return [...last.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+}
+
+/** Das letzte vergangene Treffen, das zwei Menschen teilten. */
+export function lastShared(a: Id, b: Id, meetups: Meetup[], now: Date): Meetup | undefined {
+  return meetups
+    .filter((m) => !isUpcoming(m, now) && m.attendeeIds.includes(a) && m.attendeeIds.includes(b))
+    .sort((x, y) => new Date(y.start).getTime() - new Date(x.start).getTime())[0];
+}
+
+/** «Zuletzt mit dir: Zur Hütte, 18. Juli» */
+export function lastSharedLine(m: Meetup): string {
+  return `Zuletzt mit dir: ${m.title}, ${fmtDate(new Date(m.start))}`;
+}
+
+/** Gefunden wird, wer ein öffentliches Reel zeigt, und wer mit dir in einer Runde war. */
+export function isFindable(userId: Id, viewerId: Id | null, reels: Reel[], meetups: Meetup[]): boolean {
+  if (userId === viewerId) return false;
+  if (reels.some((r) => r.authorId === userId)) return true;
+  return viewerId !== null && roundMates(viewerId, meetups).includes(userId);
+}
+
+/** Suche nach Namen. Ohne Eingabe: die Leute aus den eigenen Runden. */
+export function searchPeople(query: string, viewerId: Id | null, users: User[], reels: Reel[], meetups: Meetup[]): User[] {
+  const q = query.trim().toLowerCase();
+  const mates = viewerId ? roundMates(viewerId, meetups) : [];
+  if (!q) return mates.map((id) => users.find((u) => u.id === id)).filter((u): u is User => !!u);
+  return users
+    .filter((u) => isFindable(u.id, viewerId, reels, meetups) && u.name.toLowerCase().split(/\s+/).some((w) => w.startsWith(q)))
+    .sort((a, b) => Number(mates.includes(b.id)) - Number(mates.includes(a.id)) || a.name.localeCompare(b.name, "de"));
+}
+
+// ---------- Reel und Vorlagen (Entscheidungen 16 bis 18) ----------
+
+export const SLIDES_MAX = 8;
+export const PARTS_PER_SLIDE = 3;
+export const WORD_MAX = 24;
+export const CAPTION_MAX = 44;
+
+export function canAddPart(parts: Part[]): boolean {
+  return parts.length < PARTS_PER_SLIDE;
+}
+
+/** Ein Wort: eine Zeile, höchstens 24 Zeichen. */
+export function clampWord(text: string): string {
+  return text.replace(/\s+/g, " ").slice(0, WORD_MAX);
+}
+
+/** Der Satz zum Bild: eine Zeile. */
+export function clampCaption(text: string): string {
+  return text.replace(/\s+/g, " ").slice(0, CAPTION_MAX);
+}
+
+/** Reihenfolge, in der die Teile kommen: Kreis, Linie, Wort. */
+export const PART_ORDER: Part["kind"][] = ["kreis", "linie", "wort"];
+
+/**
+ * Wie weit ist ein Teil da, `elapsed` Sekunden nachdem das Bild kam (Foto) oder das Video seine Stelle erreichte?
+ * Gezogenes zieht sich in 0,3 Sekunden, Gesetztes steht in 0,1 da. Mehrere kommen nacheinander.
+ * Gibt je Teil 0 bis 1 zurück.
+ */
+export function partProgress(parts: Part[], elapsed: (p: Part) => number, drawn = 0.3, set = 0.1): number[] {
+  const order = [...parts].sort((a, b) => PART_ORDER.indexOf(a.kind) - PART_ORDER.indexOf(b.kind) || a.at - b.at);
+  const startOf = new Map<Part, number>();
+  let free = -Infinity;
+  for (const p of order) {
+    // Ein Teil beginnt an seiner Stelle, aber nie, bevor das vorherige fertig ist.
+    const begin = Math.max(p.at, free);
+    startOf.set(p, begin - p.at);
+    free = begin + (p.kind === "wort" ? set : drawn);
+  }
+  return parts.map((p) => {
+    const len = p.kind === "wort" ? set : drawn;
+    return Math.max(0, Math.min(1, (elapsed(p) - (startOf.get(p) ?? 0)) / len));
+  });
+}
+
+// ---------- Einladen in eigenen Worten ----------
+
+export interface WhenGuess {
+  /** Tage ab heute, oder null, wenn kein Tag im Satz steht */
+  dayOffset: number | null;
+  /** Minuten ab Mitternacht, oder null */
+  minutes: number | null;
+  /** Ende, Minuten ab Mitternacht, oder null */
+  endMinutes: number | null;
+}
+
+export interface InviteGuess extends WhenGuess {
+  title: string;
+  place: string;
+}
+
+const DAYS_LONG = ["montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag"];
+const DAYS_SHORT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+const MONTH_STEMS = ["jan", "feb", "mär", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "dez"];
+const LETTER = "a-zäöüß";
+/** Steht das Wort für sich im (klein geschriebenen) Text? Umlaute zählen als Buchstaben. */
+const hasWord = (low: string, word: string) => new RegExp(`(^|[^${LETTER}])${word}([^${LETTER}]|$)`).test(low);
+const FILL = /^(früh|frueh|morgen|morgens|abend|abends|nachmittag|mittag|vormittag|um|ab|gegen|am|an|auf|den|die|der|das|dem|eine|einen|ein|zur|zum|in|im|nach|bei|wir|ich|mit|und|uhr|heute|übermorgen|bis|etwa|zurück)$/i;
+const isDayWord = (w: string) => DAYS_LONG.some((d) => w.toLowerCase().replace(/s$/, "") === d);
+
+const clock = (h: string | undefined, m: string | undefined): number | null => {
+  const hh = Number(h), mm = Number(m ?? 0);
+  return h !== undefined && hh <= 23 && mm <= 59 ? hh * 60 + mm : null;
+};
+
+/**
+ * Liest Tag und Zeit aus einem Stück Text: «Samstag früh 6:42, zurück gegen Mittag» oder «Sa 5. Dez, 06:42 bis etwa 12».
+ */
+export function parseWhen(text: string, now: Date): WhenGuess {
+  let s = text.replace(/\s+/g, " ").trim();
+  const low = s.toLowerCase();
+  let dayOffset: number | null = null;
+
+  // Ein Datum gewinnt: «5. Dez», «5. Dezember», «5.12.»
+  const named = low.match(new RegExp(`(\\d{1,2})\\.\\s*(${MONTH_STEMS.join("|")}|maerz)[${LETTER}]*`));
+  const numeric = s.match(/(\d{1,2})\.(\d{1,2})\.(?!\d)/);
+  let month = -1, date = 0;
+  if (named) {
+    date = Number(named[1]);
+    month = named[2] === "maerz" ? 2 : MONTH_STEMS.indexOf(named[2]);
+  } else if (numeric) {
+    date = Number(numeric[1]);
+    month = Number(numeric[2]) - 1;
+    s = s.replace(numeric[0], " ");
+  }
+  if (month >= 0 && month <= 11 && date >= 1 && date <= 31) {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let target = new Date(now.getFullYear(), month, date);
+    if (target.getTime() < today.getTime()) target = new Date(now.getFullYear() + 1, month, date);
+    dayOffset = Math.round((target.getTime() - today.getTime()) / 86_400_000);
+  } else {
+    let wd = DAYS_LONG.findIndex((d) => hasWord(low, `${d}s?`));
+    if (wd < 0) wd = DAYS_SHORT.findIndex((d) => new RegExp(`(^|\\s)${d}\\.?(\\s|,|$)`).test(s));
+    const today = (now.getDay() + 6) % 7;
+    if (wd >= 0) dayOffset = (wd - today + 7) % 7 || 7;
+    else if (hasWord(low, "übermorgen")) dayOffset = 2;
+    else if (hasWord(low, "heute")) dayOffset = 0;
+    else if (hasWord(low, "morgen")) dayOffset = 1;
+  }
+
+  // Das Ende zuerst, damit «bis etwa 12» nicht als Beginn gilt.
+  let endMinutes: number | null = null;
+  const end = s.match(/\b(?:bis|zurück)\s+(?:etwa\s+|gegen\s+|um\s+|ca\.?\s+)*(\d{1,2})(?:[:.](\d{2}))?(?:\s*uhr)?/i);
+  if (end) {
+    endMinutes = clock(end[1], end[2]);
+    s = s.replace(end[0], " ");
+  } else if (/(gegen|bis|am)\s+mittag/i.test(s)) endMinutes = 12 * 60;
+
+  let minutes: number | null = null;
+  const exact = s.match(/(?:^|[^\d.])(\d{1,2})[:.](\d{2})(?!\d|\.)/);
+  const round = s.match(/\b(?:um|ab|gegen)\s+(\d{1,2})\b(?!\.)|(?:^|[^\d.:])(\d{1,2})\s*uhr\b/i);
+  if (exact) minutes = clock(exact[1], exact[2]);
+  else if (round) minutes = clock(round[1] ?? round[2], undefined);
+  if (minutes !== null && endMinutes !== null && endMinutes <= minutes) endMinutes = null;
+  return { dayOffset, minutes, endMinutes };
+}
+
+/** «Sa 5. Dez, 06:42 bis etwa 12». Leer, solange der Tag fehlt. */
+export function whenLine(g: WhenGuess, now: Date): string {
+  if (g.dayOffset === null) return "";
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + g.dayOffset);
+  if (g.minutes === null) return fmtDay(d);
+  const hm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+  const end = g.endMinutes === null ? "" : ` bis etwa ${g.endMinutes % 60 === 0 ? g.endMinutes / 60 : hm(g.endMinutes)}`;
+  return `${fmtDay(d)}, ${hm(g.minutes)}${end}`;
+}
+
+/**
+ * Liest aus einem Satz, was, wann und wo. Das ist ein Vorschlag: Die Person prüft jede Zeile.
+ */
+export function guessInvite(sentence: string, now: Date): InviteGuess {
+  const s = sentence.replace(/-\s*\n\s*/g, "").replace(/\s+/g, " ").trim();
+  const when = parseWhen(s, now);
+
+  // Wo: was nach «bei der», «vor dem», «im» … mit grossem Anfang steht. Ein Wochentag ist kein Ort.
+  let place = "";
+  const where = /(?:^|\s)(?:bei der|bei dem|beim|bei|vor dem|vor der|am|an der|im|in der)\s+([A-ZÄÖÜ][^,.;!?]*)/g;
+  for (let m = where.exec(s); m; m = where.exec(s)) {
+    const found = m[1].replace(/\s+(?:um|ab|gegen|bis)\s+\d.*$/i, "").trim();
+    const head = found.split(" ")[0];
+    if (isDayWord(head)) {
+      // «am Mittwoch um 19 Uhr in der Werkstatt»: nach dem Tag weitersuchen.
+      where.lastIndex = m.index + m[0].indexOf(m[1]) + head.length;
+      continue;
+    }
+    if (found) {
+      place = found;
+      break;
+    }
+  }
+
+  // Was: die ersten Hauptwörter des ersten Satzes, ohne Tag, Zeit, Ort und Füllwörter.
+  const first = s.split(/[.!?](?:\s|$)/)[0] ?? "";
+  const placeWords = new Set(place.split(" "));
+  const title = first
+    .split(" ")
+    .map((w) => w.replace(/[,;:]+$/, ""))
+    .filter((w) => w && !FILL.test(w) && !isDayWord(w) && !placeWords.has(w) && !/^\d/.test(w) && /^[A-ZÄÖÜ]/.test(w))
+    .slice(0, 3)
+    .join(" ");
+  return { title, place, ...when };
 }

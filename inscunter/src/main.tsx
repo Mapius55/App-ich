@@ -1,6 +1,4 @@
-// Zuerst die Grundlage, danach die Bildschirme: So gewinnen deren eigene Regeln.
-import "./ui/styles/base.css";
-import "./ui/styles/palettes.css";
+import "./ui/styles/app.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import type { AppContext } from "./app/actions";
@@ -8,13 +6,22 @@ import { loadStore } from "./app/store";
 import { buildSeed } from "./data/seed";
 import { openPersistence, withBlobCache } from "./infra/persistence";
 import { App } from "./ui/App";
-import { AppProvider } from "./ui/context";
+import { AppProvider } from "./ui/basis";
+import { setBlobLoader } from "./ui/z";
+
+/** Die Zeichnungen messen ihre Schrift: Darum wartet der erste Bildschirm kurz auf die beiden Schriften. */
+async function schriften(): Promise<void> {
+  if (!("fonts" in document)) return;
+  const laden = Promise.all([document.fonts.load("400 15px Inter"), document.fonts.load("650 15px Inter"), document.fonts.load("23px 'Nothing You Could Do'")]);
+  await Promise.race([laden, new Promise((r) => setTimeout(r, 1500))]).catch(() => undefined);
+}
 
 async function boot() {
   const root = document.getElementById("root");
   if (!root) return;
-  const persistence = withBlobCache(await openPersistence());
+  const [persistence] = await Promise.all([openPersistence().then(withBlobCache), schriften()]);
   const store = await loadStore(persistence);
+  setBlobLoader((id) => persistence.getBlob(id));
   const app: AppContext = {
     store,
     persistence,
