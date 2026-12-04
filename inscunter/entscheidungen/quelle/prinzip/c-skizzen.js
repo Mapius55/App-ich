@@ -253,4 +253,84 @@
       + ring(338, leg - 4, 8, { w: 2.2, c: RED, seed: 'lg' }) + b(354, leg, 'fragt, weil du ein Herz geben, schreiben oder zusagen willst')
       + flaeche(718, leg - 18, 6, 28, RED, { r: 2, amp: 0.3, seed: 'lgw' }) + b(732, leg, 'fragt, weil die Zeit um ist'), { w: 1000 });
   };
+  // ====================== Das Lederbuch: Aufschlagen, Wege, Takt ======================
+  const { LEDER, LEDER_TIEF, SCHNITT, BUCH, leder, buch, buchZu, papier } = AB;
+  const BY = (M.H - BUCH.h) / 2, BW = BUCH.b, BH = BUCH.h;   // Das grosse Buch steht mittig zwischen den Rändern
+  let v = 0;
+  /** Blauer Pfeil: gehört zum Heft und zeigt eine Bewegung. */
+  const pfeil = (d, o = {}) => { const P = sample(d, 4), a = P[P.length - 2], e = P[P.length - 1], w = Math.atan2(e[1] - a[1], e[0] - a[0]), L = o.kopf ?? 13, sw = o.w ?? 2.6;
+    const k = (dw) => `${f1(e[0] - L * Math.cos(w + dw))} ${f1(e[1] - L * Math.sin(w + dw))}`;
+    return `<path d="${d}" fill="none" stroke="#fff" stroke-width="${sw + 3.4}" opacity=".85" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${BLAU}" stroke-width="${sw}" stroke-linecap="round"/>`
+      + `<path d="M${k(0.5)}L${f1(e[0])} ${f1(e[1])}L${k(-0.5)}" fill="none" stroke="${BLAU}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`; };
+  const finger = (x, y, r = 20) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${BLAU}" fill-opacity=".2" stroke="#fff" stroke-width="${r / 4}"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${BLAU}" stroke-width="${r / 8}"/>`;
+  const umriss = () => schnitt(0, 0, BW, BH, { r: 22, amp: 1.5, ecke: 1.8, schritt: 9, seed: 'buch' });
+  const schatten = (d, o = {}) => { const id = 'sc' + ++v; return `<defs><filter id="${id}" x="-20%" y="-10%" width="140%" height="125%"><feGaussianBlur stdDeviation="${o.weich ?? 9}"/></filter></defs><path d="${d}" transform="translate(5 16)" fill="#1c1208" opacity=".3" filter="url(#${id})"/>`; };
+  /** Das Blatt im Buch, in voller Buchgrösse: Papier, darauf der Anfang des Blatts. */
+  function seite(o = {}) {
+    const id = 'se' + ++v, k = BW / M.B, d = schnitt(5, 7, BW - 11, BH - 14, { r: 10, amp: 0.7, seed: 'seite' });
+    return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><path d="${d}" fill="${PAPIER}"/><g clip-path="url(#${id})">`
+      + `<g transform="scale(${k.toFixed(4)})">${papier(M.B, BH / k)}${o.leer ? '' : SCREENS.AB_notiz({ nurInhalt: true })}</g>` + (o.ueber ?? '') + `</g>`;
+  }
+  /** Das aufgeschlagene Buch: hinten das Leder, darauf das Blatt. */
+  const buchOffen = (o = {}) => schatten(umriss(), o) + leder(umriss()) + seite(o);
+  /** Der Deckel dreht um den Rücken, `grad` weit. Man sieht noch seine Aussenseite: schmaler, und am freien Rand höher, weil er dem Auge näher kommt. */
+  function halb(grad, o = {}) {
+    const w = grad * Math.PI / 180, xf = BW * Math.cos(w), k = 34 * Math.sin(w), id = 'of' + ++v, e = 16;
+    const deckel = `M0 5Q0 0 6 ${f1(-k * 6 / xf)}L${f1(xf - e)} ${f1(-k + 2)}Q${f1(xf)} ${f1(-k)} ${f1(xf)} ${f1(-k + e)}L${f1(xf)} ${f1(BH + k - e)}Q${f1(xf)} ${f1(BH + k)} ${f1(xf - e)} ${f1(BH + k - 2)}L6 ${f1(BH + k * 6 / xf)}Q0 ${BH} 0 ${BH - 5}Z`;
+    return buchOffen(o)
+      + `<defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#1c1208" stop-opacity=".46"/><stop offset="1" stop-color="#1c1208" stop-opacity="0"/></linearGradient>`
+      + `<linearGradient id="${id}l" x1="0" x2="1"><stop offset="0" stop-color="#1c1208" stop-opacity=".4"/><stop offset=".72" stop-color="#1c1208" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".14"/></linearGradient></defs>`
+      + `<rect x="${f1(xf)}" y="8" width="${f1(Math.min(84, BW - xf - 6))}" height="${BH - 16}" fill="url(#${id})"/>`
+      + leder(deckel) + `<path d="${deckel}" fill="url(#${id}l)"/>`
+      + `<path d="M${f1(xf - 1)} ${f1(-k + e)}L${f1(xf - 1)} ${f1(BH + k - e)}" stroke="#DDB486" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>`;
+  }
+  const gross = (inner) => `<g transform="translate(${R} ${f1(BY)})">${inner}</g>`;
+  SCREENS.PZ_buchNr = () => drueber(SCREENS.AB_buch(), nr(178, 519, 1) + nr(120, 594, 2) + nr(208, 722, 3) + nr(292, 598, 4) + nr(248, 648, 5) + nr(366, 672, 6) + nr(322, 706, 7));
+  // 0,25 s: Das Buch ist hochgekommen, das Band rutscht von der Kante.
+  SCREENS.PZ_auf1 = () => tel(gross(buch({ band: 0.4 })) + pfeil(`M${R + BW * 0.5} ${f1(BY + BH / 2 - 34)}L${RE + 2} ${f1(BY + BH / 2 - 34)}`));
+  // 0,45 s: Der Deckel dreht nach links. Das Blatt liegt schon darunter.
+  SCREENS.PZ_auf2 = () => tel(gross(halb(56)) + pfeil(`M${R + BW * 0.8} ${f1(BY + 250)}C${R + BW * 0.74} ${f1(BY + 200)} ${R + BW * 0.52} ${f1(BY + 188)} ${R + BW * 0.36} ${f1(BY + 214)}`));
+  // Mit «Bewegung reduzieren»: Das Buch blendet ins Blatt über, nichts dreht und nichts wächst.
+  SCREENS.PZ_aufRuhig = () => SCREENS.AB_buch({ ueber: `<g opacity=".62"><rect width="390" height="844" fill="${PAPIER}"/>${papier(390, 844)}${SCREENS.AB_notiz({ nurInhalt: true })}</g>` });
+
+  // ---------- Wege: wie das Buch aufgeht ----------
+  const mini = (x, y, w, inner) => `<g transform="translate(${x} ${y}) scale(${(w / BW).toFixed(4)})">${inner}</g>`;
+  function wegAuf(art) {
+    const w = 78, h = w * BH / BW, xs = [26, 156, 286], y = 16, my = y + h / 2, zw = (i) => ikon('weiter', (xs[i] + w + xs[i + 1]) / 2, my, 14, { c: INK3, w: 1.9 });
+    const u3 = (i, s2) => b(xs[i] + w / 2, y + h + 26, s2, { anchor: 'middle', size: 12 });
+    const zu = mini(xs[0], y, w, buch({ weich: 18, wolke: 0.26 })), auf = mini(xs[2], y, w, buchOffen({ weich: 18 }));
+    let m = '', L = [];
+    if (art === 'A') { m = mini(xs[1], y, w, halb(56, { weich: 18 })); L = ['Tipp', '0,45 s', '0,6 s']; }
+    if (art === 'B') { m = mini(xs[1], y, w, buch({ weich: 18, band: 1 }) + `<g opacity=".58">${seite()}</g>`); L = ['Tipp', '0,15 s', '0,3 s']; }
+    if (art === 'C') { m = mini(xs[1], y, w, halb(34, { weich: 18 })) + finger(xs[1] + w * Math.cos(34 * Math.PI / 180), my + 18, 13) + pfeil(`M${xs[1] + w + 14} ${my + 18}L${xs[1] + w * 0.92} ${my + 18}`, { kopf: 7, w: 2 }); L = ['Finger am Rand', 'Deckel folgt', 'losgelassen']; }
+    return `<svg viewBox="0 0 390 ${f1(y + h + 40)}" xmlns="${NS}" font-family="Inter, sans-serif" style="color:${INK}">` + zu + (art === 'C' ? finger(xs[0] + w - 4, my + 18, 13) : '') + zw(0) + m + zw(1) + auf + L.map((s2, i) => u3(i, s2)).join('') + `</svg>`;
+  }
+  SCREENS.PZ_aufA = () => wegAuf('A'); SCREENS.PZ_aufB = () => wegAuf('B'); SCREENS.PZ_aufC = () => wegAuf('C');
+
+  // ---------- Wege: was der Einband trägt ----------
+  function wegEinband(art) {
+    const w = 96, h = w * BH / BW, y = 14, u2 = (x, s2) => b(x, y + h + 30, s2, { anchor: 'middle', size: 12 });
+    let s = '';
+    if (art === 'A') s = mini(147, y, w, buch({ weich: 16 })) + u2(195, 'für alle gleich');
+    if (art === 'B') { const farben = [LEDER, '#5B3B27', '#2B2724'];
+      s = mini(96, y, w, buch({ weich: 16, initialen: 'LD' })) + farben.map((c, i) => { const cx = 262, cy = y + 44 + i * 46; return leder(blob(cx, cy, 15, 'fl' + i), { farbe: c, korn: 0.7, wolke: 0.3 }) + (i === 0 ? ring(cx, cy, 20, { w: 1.9, seed: 'flr' }) : ''); }).join('')
+        + u2(144, 'mit Initialen') + u2(262, 'drei Leder'); }
+    if (art === 'C') { const rr = rng(hash('kratzer')), kr = Array.from({ length: 9 }, () => { const x = 30 + rr() * (BW - 80), y0 = 40 + rr() * (BH - 120), l = 24 + rr() * 60, a = -0.9 + rr() * 0.5;
+        return strecke(x, y0, x + Math.cos(a) * l, y0 + Math.sin(a) * l, { w: 1.3, c: '#E4BE92', opacity: 0.34, wackel: 0.6 }); }).join('');
+      s = mini(72, y, w, buch({ weich: 16, dicke: 1 })) + ikon('weiter', 195, y + h / 2, 14, { c: INK3, w: 1.9 })
+        + mini(222, y, w, buch({ weich: 16, dicke: 6, farbe: '#7A4A28', wolke: 0.6, seed: 23, spuren: kr })) + u2(120, 'neu') + u2(270, 'nach einem Jahr'); }
+    return `<svg viewBox="0 0 390 ${f1(y + h + 44)}" xmlns="${NS}" font-family="Inter, sans-serif" style="color:${INK}">${s}</svg>`;
+  }
+  SCREENS.PZ_einbandA = () => wegEinband('A'); SCREENS.PZ_einbandB = () => wegEinband('B'); SCREENS.PZ_einbandC = () => wegEinband('C');
+
+  // ---------- Regel 12: der Takt. Was man oft tut, ist kurz. Nur das Buch nimmt sich Zeit. ----------
+  SCREENS.PZ_takt = () => {
+    const T = M.bewegung, x0 = 250, sek = 900, X = (s2) => x0 + s2 * sek, R0 = [['ZEICHEN ANTWORTET', T.zeichen, 'Herz füllt sich, der Ort wird dicker', 'bei jedem Tipp'], ['BLATT KOMMT', T.blatt, 'Kommentare, Anmeldung', 'oft'], ['BUCH GEHT AUF', T.buch, 'nur beim Aufschlagen', 'selten']];
+    let s = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6].map((q) => strecke(X(q), 30, X(q), 196, { w: 0.9, c: HAIR, wackel: 0.2 }) + b(X(q), 20, de(q, 1) + ' s', { anchor: 'middle', size: 10, fill: INK3 })).join('');
+    R0.forEach(([nm, d, was, oft], i) => { const y = 54 + i * 40;
+      s += bk(0, y + 4, nm) + b(x0 - 16, y + 4, oft, { anchor: 'end', size: 10, fill: INK3 }) + flaeche(X(0), y - 7, d * sek, 14, i === 2 ? LEDER : INK, { r: 3, amp: 0.5, ecke: 0.6, seed: 'tk' + i }) + b(X(d) + 12, y + 4, de(d, 1) + ' s · ' + was); });
+    const y = 54 + 3 * 40 + 6;
+    s += bk(0, y + 4, 'BEWEGUNG REDUZIEREN', { fill: BLAU }) + rahmen(X(0), y - 7, T.ruhig * sek, 14, { r: 3, amp: 0.4, ecke: 0.5, w: 1.6, c: INK }) + b(X(T.ruhig) + 12, y + 4, de(T.ruhig, 1) + ' s · alles blendet über, nichts dreht, nichts wächst');
+    return blatt(206, s);
+  };
 })();

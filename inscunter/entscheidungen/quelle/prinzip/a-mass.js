@@ -22,6 +22,8 @@ const MASS = {
   satzY: 692,                           // Grundlinie des Satzes zum Bild
   schleier: 0.6,                        // so dunkel ist das Foto unter weisser Schrift mindestens
   hand: { haar: 0.9, strich: 0.5, zeichen: 0.18, schnitt: 0.8, ecke: 1.1 }, // Ausschlag der Hand in Punkt
+  bewegung: { zeichen: 0.1, blatt: 0.3, buch: 0.6, ruhig: 0.2 },           // Sekunden. Was man oft tut, ist kurz. Nur das Buch nimmt sich Zeit.
+  buch: { b: 110, h: 210 },                                                // Verhältnis eines Reise-Notizbuchs in Millimetern: fast das des Telefons
 };
 MASS.sicherUnten = MASS.H - MASS.unten;                                         // 810
 MASS.leiste.luecke = (MASS.B - 3 * MASS.leiste.feld) / 4;                       // 79,5

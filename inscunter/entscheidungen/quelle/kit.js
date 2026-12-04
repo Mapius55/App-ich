@@ -541,7 +541,7 @@ async function mount() {
 
   // Übersicht aller Entscheidungen: so viele Seiten, wie es braucht.
   const ueb = document.querySelector('[data-uebersicht]');
-  const rowsPerPage = 14; const uebPages = [];
+  const rowsPerPage = +(ueb && ueb.dataset.zeilen) || 14; const uebPages = [];   // ein Heft kann mit data-zeilen mehr Zeilen je Seite verlangen
   if (ueb) {
     const n = Math.max(1, Math.ceil(entscheide.length / rowsPerPage));
     for (let i = 0; i < n; i++) {

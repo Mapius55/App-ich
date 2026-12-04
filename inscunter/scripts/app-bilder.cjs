@@ -8,7 +8,7 @@ const quelle = path.join(root, 'entscheidungen/quelle');
 const out = process.argv[2] || path.join(root, 'entscheidungen/app-bilder');
 const brandSrc = fs.readFileSync(path.join(root, 'src/ui/brand.ts'), 'utf8').replace(/export const /g, 'out.').replace(/\} as const;/g, '};');
 const brand = {}; new Function('out', brandSrc)(brand);
-const js = ['a-mass.js', 'b-bilder.js'];
+const js = ['a-mass.js', 'b-bilder.js', 'c-skizzen.js'];
 const BILDER = [
   ['AB_reel', 'Entdecken', 'Wischen: Foto um Foto', 'Rechts, was du tun kannst. Links, wer es war. Die Punkte zeigen, wie weit du bist.'],
   ['AB_strecke', 'Entdecken', 'Am Schluss wird die Linie gross', 'Der letzte Punkt ist die Strecke. Die Fotos sitzen dort, wo sie entstanden.'],
@@ -21,7 +21,9 @@ const BILDER = [
   ['AB_danach', 'Danach', 'Wie war’s?', 'Ein Bild, ein Satz. Beides landet in deinem Notizbuch.'],
   ['AB_profil', 'Profil', 'Erst das Bild, dann die Berge', 'Jedes Treffen ein Gipfel, die Lichter sind die Menschen.'],
   ['AB_ich', 'Ich', 'Dein Tal und was du dir gemerkt hast', 'Das Tal siehst nur du. Daneben liegt dein Notizbuch.'],
+  ['AB_buch', 'Notizbuch', 'Ein Buch aus Leder', 'Es liegt bei dir, unter «Ich». Ein Tipp schlägt es auf.'],
   ['AB_notiz', 'Notizbuch', 'Einkleben und schreiben', 'Ein Blatt je Treffen. Fotos, ein Zettel, deine Worte. Rot heisst: du warst dabei.'],
+  ['AB_gast', 'Anmelden', 'Erst schauen, dann anmelden', 'Nach einer halben Minute, beim Wechsel zum nächsten Reel. Zuerst der Grund, dann die Wahl.'],
 ];
 const file = path.join(quelle, '_zehn.html');
 const css = `body{margin:0;background:#E3E9EE;font-family:Inter,sans-serif}

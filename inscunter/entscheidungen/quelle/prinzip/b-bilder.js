@@ -8,6 +8,7 @@
   // Drei Kacheln nebeneinander: Rand, Lücke 8, Rand.
   const K3 = (BR - 2 * 8) / 3, k3x = (i) => R + i * (K3 + 8);
   let u = 0;
+  const LEDER = '#8F5B34', LEDER_TIEF = '#3A2110', MESSING = '#C8A866', MESSING_TIEF = '#7E622C', SCHNITT = '#EFE6D4';
 
   // ====================== 1 · Reel: ein Foto ======================
   SCREENS.AB_reel = (o = {}) => tel(img(o.foto ?? 'r13-2', 0, 0, 390, 844) + hauch(0, 110, 0.36, 0) + schleier(596, 672)
@@ -202,15 +203,27 @@
     return `<g transform="rotate(${rot} ${cx} ${cy})" opacity=".9">` + ring(cx, cy, r, { w: 2.2, c: RED, seed: 'st1' }) + ring(cx, cy, r - 8.5, { w: 1.1, c: RED, seed: 'st2' }) + striche
       + t(cx, cy + 1, wort, 'klein', { fill: RED, anchor: 'middle', weight: 650, ls: 1.6 }) + t(cx, cy + 15, datum, 'rubrik', { fill: RED, anchor: 'middle', ls: 0.8 }) + luecken + `</g>`;
   }
+  /** Papiergrund über w mal h: Korn wie Büttenpapier, nach unten eine Spur dunkler. */
+  function papier(w, h, o = {}) {
+    const id = 'nk' + ++u;
+    return `<defs><filter id="${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="${o.seed ?? 7}"/><feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.16  0 0 0 0.13 0"/></filter>
+<filter id="${id}f" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.06 0.22" numOctaves="2" seed="${(o.seed ?? 7) + 2}"/><feColorMatrix values="0 0 0 0 0.42  0 0 0 0 0.32  0 0 0 0 0.2  0 0 0 0.5 -0.2"/></filter>
+<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c2c14" stop-opacity="0"/><stop offset="1" stop-color="#3c2c14" stop-opacity=".05"/></linearGradient></defs>`
+      + `<rect width="${w}" height="${h}" filter="url(#${id})"/><rect width="${w}" height="${h}" filter="url(#${id}f)" opacity=".14"/><rect width="${w}" height="${h}" fill="url(#${id}g)"/>`;
+  }
+  /** Links der Rücken: ein schmaler Streifen Leder, daneben der Falz. Dorthin ist der Deckel geklappt, von dort kommt er zurück. */
+  function ruecken(h) {
+    const id = 'rk' + ++u;
+    return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3c2c14" stop-opacity=".3"/><stop offset=".35" stop-color="#3c2c14" stop-opacity=".1"/><stop offset="1" stop-color="#3c2c14" stop-opacity="0"/></linearGradient></defs>`
+      + `<rect x="5" width="20" height="${h}" fill="url(#${id})"/>` + leder(`M-6 -6H5.5V${h + 6}H-6Z`, { korn: 0.5 })
+      + [3, 1].map((x, i) => `<rect x="${390 - x - 0.6}" y="0" width="0.9" height="${h}" fill="#BFB199" opacity="${0.7 - i * 0.25}"/>`).join('');
+  }
   SCREENS.AB_notiz = (o = {}) => {
-    const d = linie('g', 52, 300, 596, 92), xs = [150, 166, 182, 198], id = 'nk' + ++u;
+    const d = linie('g', 52, 300, 596, 92), xs = [150, 166, 182, 198];
     const zettel = `<g transform="rotate(5 302 652)">` + flaeche(256.5, 618.5, 94, 70, DUNKEL, { r: 1, opacity: 0.14, seed: 'zs' }) + flaeche(255, 616, 94, 70, '#FBF8F1', { r: 1, amp: 0.7, ecke: 1.2, seed: 'zt' })
       + t(266, 636, '2 KAFFEE', 'rubrik', { fill: INK2, ls: 0.6 }) + t(266, 652, '1 NUSSGIPFEL', 'rubrik', { fill: INK2, ls: 0.6 }) + strecke(266, 660, 338, 660, { w: 0.9, c: INK3, wackel: 0.3 }) + t(266, 676, 'CHF 13.50', 'rubrik', { fill: INK, ls: 0.6 }) + `</g>` + band(300, 616, 44, 15, -4, 'z');
     const werkzeug = (x, name, wort) => ikon(name, x, M.hauptOhneY, 24) + t(x, M.hauptOhneY + 29, wort, 'klein', { anchor: 'middle' });
-    return tel(`<defs><filter id="${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.16  0 0 0 0.11 0"/></filter></defs>`
-      + `<rect width="390" height="844" filter="url(#${id})"/>` + shade(0, 844, 'rgba(60,44,20,0)', 'rgba(60,44,20,.05)')
-      + `<defs><linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3c2c14" stop-opacity=".16"/><stop offset="1" stop-color="#3c2c14" stop-opacity="0"/></linearGradient></defs><rect width="16" height="844" fill="url(#${id}f)"/>`
-      + rubrik('NOTIZBUCH · NUR DU', { fill: INK2 }) + t(RE, M.rubrikY + 2, 'Fertig', 'text', { stark: true, anchor: 'end' })
+    const inhalt = '' + rubrik('NOTIZBUCH · NUR DU', { fill: INK2 }) + t(RE, M.rubrikY + 2, 'Fertig', 'text', { stark: true, anchor: 'end' })
       + hand(R + 2, 128, 'Zur Hütte', { size: 40, rot: -2 }) + hand(R + 4, 156, 'Sa 18. Juli, mit Nina, Luca, Andri', { size: 19, rot: -1, fill: INK2 })
       + kleb('r13-1', 30, 184, 232, 166, -2.2) + band(58, 180, 46, 15, -24, 'a') + band(246, 176, 46, 15, 19, 'b')
       + stempel(322, 250, 40, 11, 'DABEI', '18. JULI')
@@ -222,7 +235,80 @@
       + zettel
       + haar(R, 734, RE, '#C9BFAB')
       + werkzeug(R + 14, 'foto', 'Bild') + werkzeug(R + 78, 'wort', 'Wort') + werkzeug(R + 142, 'stift', 'Stift')
-      + ring(RE - 10, M.hauptOhneY, 9) + t(RE - 30, M.hauptOhneY - 3, 'Der Runde zeigen', 'klein', { stark: true, anchor: 'end' }) + t(RE - 30, M.hauptOhneY + 15, 'Jetzt: nur du', 'klein', { fill: INK2, anchor: 'end' })
-      + heim(), { bg: PAPIER });
+      + ring(RE - 10, M.hauptOhneY, 9) + t(RE - 30, M.hauptOhneY - 3, 'Der Runde zeigen', 'klein', { stark: true, anchor: 'end' }) + t(RE - 30, M.hauptOhneY + 15, 'Jetzt: nur du', 'klein', { fill: INK2, anchor: 'end' });
+    if (o.nurInhalt) return inhalt;
+    return tel(papier(390, 844) + ruecken(844) + inhalt + heim(), { bg: PAPIER });
   };
+  // ====================== 13 · Das Lederbuch: aussen Leder, ein Band, etwas Messing. Innen Papier. ======================
+  // Das Buch in voller Grösse: so breit wie die Fläche zwischen den Rändern, im Verhältnis eines Reise-Notizbuchs (110 auf 210 mm).
+  const BUCH = { b: BR, h: Math.round(BR * M.buch.h / M.buch.b / 2) * 2 };
+  /** Leder über dem Umriss d: Narbung aus Rauschen und Licht, wolkig, an den Kanten dunkler, oben links eine helle Kante. */
+  function leder(d, o = {}) {
+    const id = 'ld' + ++u, sd = o.seed ?? 11;
+    return `<defs><filter id="${id}" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="${o.korn ?? 0.42}" numOctaves="3" seed="${sd}" result="n"/>
+<feDiffuseLighting in="n" lighting-color="#fff" surfaceScale="${o.tiefe ?? 1.5}" diffuseConstant="1.08" result="l"><feDistantLight azimuth="235" elevation="60"/></feDiffuseLighting>
+<feComposite in="l" in2="SourceAlpha" operator="in" result="lc"/><feBlend in="SourceGraphic" in2="lc" mode="multiply" result="b"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.011 0.017" numOctaves="2" seed="${sd + 3}" result="m"/>
+<feColorMatrix in="m" values="0 0 0 0 0.14  0 0 0 0 0.07  0 0 0 0 0.02  0 0 0 ${o.wolke ?? 0.42} -0.19" result="mc"/><feComposite in="mc" in2="SourceAlpha" operator="in" result="mm"/>
+<feMerge><feMergeNode in="b"/><feMergeNode in="mm"/></feMerge></filter>
+<radialGradient id="${id}v" cx=".4" cy=".36" r=".9"><stop offset=".5" stop-color="${LEDER_TIEF}" stop-opacity="0"/><stop offset="1" stop-color="${LEDER_TIEF}" stop-opacity=".4"/></radialGradient>
+<clipPath id="${id}c"><path d="${d}"/></clipPath><filter id="${id}w" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>
+<g filter="url(#${id})"><path d="${d}" fill="${o.farbe ?? LEDER}"/></g><path d="${d}" fill="url(#${id}v)"/>
+<g clip-path="url(#${id}c)"><path d="${d}" fill="none" stroke="${LEDER_TIEF}" stroke-opacity=".55" stroke-width="7" filter="url(#${id}w)"/><path d="${d}" fill="none" stroke="#F0CFA4" stroke-opacity=".26" stroke-width="1.5" transform="translate(1 1)"/></g>`;
+  }
+  /** Blindprägung: das Zeichen ohne Farbe, nur eingedrückt. */
+  function praeg(x, y, w, o = {}) {
+    const B = window.BRAND.LOGO, s = w / B.width, p = [B.grat, B.begleiter, B.punkt].map((q) => `<path d="${q}"/>`).join('');
+    return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s.toFixed(4)})"><g fill="#FFE2BC" opacity=".3" transform="translate(${f1(1.2 / s)} ${f1(1.3 / s)})">${p}</g><g fill="${LEDER_TIEF}" opacity="${o.a ?? 0.6}">${p}</g></g>`;
+  }
+  /** Ein Stück Messing: Scheibe mit Loch, hängt an einem Ring. */
+  function messing(cx, cy, r) {
+    const id = 'ms' + ++u;
+    return `<defs><radialGradient id="${id}" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#F1DCA6"/><stop offset=".55" stop-color="${MESSING}"/><stop offset="1" stop-color="${MESSING_TIEF}"/></radialGradient></defs>`
+      + `<path d="${blob(cx + 1.2, cy + 2, r, 'mss' + cx)}" fill="#1c1208" opacity=".3"/>` + ring(cx, cy - r - 2.5, 3.6, { w: 1.4, c: MESSING_TIEF, seed: 'msr' + cx })
+      + `<path d="${blob(cx, cy, r, 'ms' + cx)}" fill="url(#${id})"/>` + dot(cx, cy - r * 0.52, r * 0.2, LEDER_TIEF, 'msl' + cx);
+  }
+  /** Das geschlossene Buch in voller Grösse, Ursprung oben links.
+   *  o.band 0 bis 1: so weit ist das Band schon von der Kante gerutscht · o.dicke 1 bis 6: so viele Hefte schauen heraus · o.initialen: geprägt statt des Zeichens */
+  function buch(o = {}) {
+    const W = BUCH.b, H = BUCH.h, dk = o.dicke ?? 3, id = 'bu' + ++u, d = schnitt(0, 0, W, H, { r: 22, amp: 1.5, ecke: 1.8, schritt: 9, seed: 'buch' + (o.seed ?? '') });
+    let s = `<defs><filter id="${id}" x="-20%" y="-10%" width="140%" height="125%"><feGaussianBlur stdDeviation="${o.weich ?? 9}"/></filter></defs>`
+      + `<path d="${d}" transform="translate(5 ${12 + dk * 2})" fill="#1c1208" opacity=".3" filter="url(#${id})"/>`;
+    // Der Buchblock: Jedes Heft schaut rechts und unten ein wenig heraus. Mehr Blätter, dickeres Buch.
+    for (let i = dk; i >= 1; i--) s += `<path d="${schnitt(8, 10, W - 11 + i * 2.7, H - 17 + i * 2.3, { r: 12, amp: 0.7, seed: 'bl' + i })}" fill="${i % 2 ? SCHNITT : '#D6C9B0'}"/>`;
+    // Lesezeichen: eine Schnur mit Messingperle, hängt unten heraus.
+    const lx = W * 0.3;
+    s += zieh(`M${lx} ${H - 6}C${lx + 5} ${H + 14} ${lx - 6} ${H + 26} ${lx + 2} ${H + 42}`, { w: 2.6, c: INK, wackel: 0.3 }) + `<path d="${blob(lx + 2.5, H + 46, 5, 'perle')}" fill="${MESSING}"/>`;
+    s += leder(d, o);
+    if (o.initialen) s += txt(W - 40, H - 44, o.initialen, { size: 46, weight: 650, fill: LEDER_TIEF, anchor: 'end', ls: 3, opacity: 0.62 });
+    else if (o.praeg !== false) s += praeg(W - 42 - 62, H - 44 - 62 * 110 / 176, 62);
+    if (o.spuren) s += o.spuren;
+    // Das Band: quer über die Mitte, greift um beide Kanten. Offen rutscht es nach rechts von der Kante.
+    const p = o.band ?? 0;
+    if (p < 1) {
+      const by = H / 2, x0 = -4 + p * W * 0.9, x1 = W + 4 + p * 46, bd = schnitt(x0, by - 5.5, x1 - x0, 11, { r: 3, amp: 0.5, ecke: 0.6, seed: 'band' });
+      s += `<path d="${bd}" transform="translate(0 4)" fill="#1c1208" opacity=".34" filter="url(#${id}b)"/><defs><filter id="${id}b" x="-5%" y="-200%" width="110%" height="500%"><feGaussianBlur stdDeviation="2.6"/></filter></defs>`
+        + `<path d="${bd}" fill="${INK}"/>` + strecke(x0 + 5, by - 3.4, x1 - 5, by - 3.4, { w: 1, c: '#6F87A0', opacity: 0.5, wackel: 0.2 })
+        + messing(x0 + (x1 - x0) * 0.74, by + 24, 11);
+    }
+    return s;
+  }
+  /** Das Buch an seinem Ort: x, y oben links, w breit. */
+  const buchZu = (x, y, w, o = {}) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${(w / BUCH.b).toFixed(4)})${o.dreh ? ` rotate(${o.dreh})` : ''}">${buch(o)}</g>`;
+
+  // «Ich», Reiter «Notizbuch»: Das Buch liegt rechts, der Hauptschritt bleibt links auf seiner Linie.
+  SCREENS.AB_buch = (o = {}) => {
+    const mitte = (R + RE) / 2, bw = 100, bh = bw * BUCH.h / BUCH.b;
+    return tel(kopfbild('r02', 420, hauch(0, 120, 0.4, 0) + hauch(290, 424, 0, 0.55) + kette(386, { seed: 7, taeler: [5], lichter: 30 }))
+      + t(R, 462, 'Ladina D.', 'kopf') + t(R, 482, 'Das Tal siehst nur du.', 'klein', { fill: INK3 })
+      + t(RE, 462, 'Bearbeiten', 'text', { stark: true, anchor: 'end' })
+      + t((R + mitte) / 2, 524, 'Notizbuch', 'text', { stark: true, anchor: 'middle' }) + t((mitte + RE) / 2, 524, 'Gemerkt', 'text', { fill: INK3, anchor: 'middle' })
+      + haar(R, 538, RE) + strecke(R, 538, mitte, 538, { w: 2.4, wackel: 0.4 })
+      + t(R, 574, 'ZULETZT', 'rubrik', { fill: INK3 }) + t(R, 600, 'Zur Hütte', 'titel') + t(R, 620, 'Sa 18. Juli · mit Nina, Luca, Andri', 'klein', { fill: INK3 })
+      + knopf(M.hauptY, 'Aufschlagen', 'Nur du siehst hinein.')
+      + buchZu(RE - bw, 552, bw, { dicke: 3, weich: 14, wolke: 0.26 })
+      + leiste(2) + (o.ueber ?? ''));
+  };
+  Object.assign(AB, { LEDER, LEDER_TIEF, MESSING, SCHNITT, BUCH, leder, praeg, messing, buch, buchZu, papier, ruecken, kette, kleb, stempel, band });
 })();

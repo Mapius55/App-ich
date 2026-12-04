@@ -3,15 +3,134 @@
 .p4-blatt .phone { flex: none; width: 62mm; }
 .p4-sicht .weg .draw { width: 54mm; margin: 1mm 0 2mm; }
 .p4-schreib { width: 222mm; margin: 0 0 3mm; }
+.p4-auf { display: grid; grid-template-columns: repeat(4, 41mm) 1fr 41mm; gap: 0 6mm; align-items: start; }
+.p4-auf .phone { flex: none; width: 41mm; margin: 0; }
+.p4-auf .phone figcaption { font-size: 7.4pt; line-height: 1.36; }
+.p4-auf .p4-ruhig { grid-column: 6; }
+.p4-auf .p4-ruhig figcaption b { color: #1657D9; }
+.p4-wege .weg .draw { width: 72mm; margin: 0.6mm 0 1.6mm; }
+.p4-einband .weg .draw { width: 66mm; margin: 0.6mm 0 1.2mm; }
 </style>
 
-<!-- ============ Das Notizbuch: ein Blatt ============ -->
-<section class="page" data-k="Das Notizbuch">
-  <h1>Das Notizbuch: ein Blatt je Treffen</h1>
+<!-- ============ Das Notizbuch: ein Buch aus Leder ============ -->
+<section class="page" data-k="Das Notizbuch" id="lederbuch">
+  <h1>Das Notizbuch: aussen Leder, innen Papier</h1>
   <div class="p4-blatt">
-    <figure class="phone"><div data-screen="PZ_notizNr"></div><figcaption><b>Ein Blatt, wie es jetzt steht</b>Papier ist der einzige Ort mit eigenem Grund und mit Handschrift. Die blauen Nummern gehören zum Heft.</figcaption></figure>
+    <figure class="phone"><div data-screen="PZ_buchNr"></div><figcaption><b>«Ich», Reiter «Notizbuch»</b>Das Buch liegt rechts, der Hauptschritt bleibt links auf seiner Linie. Die blauen Nummern gehören zum Heft.</figcaption></figure>
     <div>
-      <p class="lead" style="max-width:none;font-size:11pt">Du hast gesagt: «Das Notizbuch, wo man Texte und Bilder einkleben und schreiben kann, fehlt.» Hier ist es. Nach jedem Treffen liegt ein leeres Blatt bereit, mit Datum, Runde und der Linie des Tages. Den Rest klebst und schreibst du.</p>
+      <p class="lead" style="max-width:none;font-size:11pt">Du hast gesagt: «Das Notizbuch soll ein Lederbuch sein, welches man per Animation öffnet, und soll Papierhintergrund haben.» Auf deinen Fotos lagen Reise-Notizbücher: ein Stück Leder, ein Band, etwas Messing, innen eingeklebte Billette. So ist es gezeichnet.</p>
+      <table class="pt pt--eng">
+        <thead><tr><th style="width:8mm">Nr.</th><th style="width:34mm">Teil</th><th>Was es tut</th><th style="width:30mm">Woher es kommt</th></tr></thead>
+        <tbody>
+          <tr><td><b class="blau">1</b></td><td><b>Reiter «Notizbuch»</b></td><td>Das Buch liegt bei dir, unter «Ich». Es braucht keinen vierten Ort in der Leiste.</td><td>Regel 10</td></tr>
+          <tr><td><b class="blau">2</b></td><td><b>«Zuletzt»</b></td><td>Sagt, was zuoberst liegt: Titel, Tag, Runde.</td><td>aus dem letzten Blatt</td></tr>
+          <tr><td><b class="blau">3</b></td><td><b>«Aufschlagen»</b></td><td>Der Hauptschritt, links auf 728 wie überall. Auch das Buch selbst lässt sich antippen.</td><td>Regel 4, Regel 10</td></tr>
+          <tr><td><b class="blau">4</b></td><td><b>Das Buch</b></td><td>Ein Stück Leder, 110 auf 210 wie ein Reise-Notizbuch. Das ist fast das Verhältnis des Telefons: Aufgeschlagen wird das Blatt zum Bildschirm.</td><td>deine Fotos</td></tr>
+          <tr><td><b class="blau">5</b></td><td><b>Band und Messing</b></td><td>Das Band hält das Buch zu. Es hat die Farbe der Tinte und ist nicht rot: Rot heisst «du warst dabei».</td><td>Regel 8</td></tr>
+          <tr><td><b class="blau">6</b></td><td><b>Der Buchblock</b></td><td>Mit jedem Blatt schaut rechts und unten etwas mehr Papier heraus. Die Dicke ersetzt eine Zahl.</td><td>Regel 9</td></tr>
+          <tr><td><b class="blau">7</b></td><td><b>Die Prägung</b></td><td>Das Zeichen, ohne Farbe ins Leder gedrückt. Keine Schrift auf dem Einband.</td><td>Regel 11</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:3mm;max-width:none">Das Leder ist gezeichnet, nicht fotografiert: Narbung aus Rauschen und Licht, die Kanten von Hand geschnitten, damit es zu den Linien passt (Regel 6). Braun ist neu in der App und kommt nur am Buch vor. Den genauen Ton wählst du: Sag mir, welches deiner Fotos es sein soll. Innen ist Papier, mit Korn, links der Rücken aus Leder (Seite <span data-seite-von="blatt"></span>).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Entscheidung: der Einband ============ -->
+<section class="page p4-einband" data-k="Das Notizbuch">
+  <h1>Der Einband: schlicht, und mit jedem Blatt etwas dicker</h1>
+  <div class="wz wz--draw">
+    <div class="weg weg--empf">
+      <p class="weg__b">Weg A · Empfehlung</p><h2>Schlicht</h2>
+      <div class="draw" data-draw="PZ_einbandA"></div>
+      <p>Ein Leder für alle, das Zeichen blind geprägt.</p>
+      <p class="loest"><b>Löst aus:</b> Ruhig und sofort da. Das Persönliche steht innen. Von aussen sieht aber jedes Buch gleich aus.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg B</p><h2>Mit Initialen und eigenem Leder</h2>
+      <div class="draw" data-draw="PZ_einbandB"></div>
+      <p>Vor dem ersten Blatt wählst du eines von drei Ledern, deine Initialen werden geprägt.</p>
+      <p class="loest"><b>Löst aus:</b> Es fühlt sich sofort nach «meins» an. Kostet aber einen Schritt, bevor man schreiben kann.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg C</p><h2>Es altert</h2>
+      <div class="draw" data-draw="PZ_einbandC"></div>
+      <p>Am Anfang für alle gleich. Mit jedem Blatt wird es dicker, mit der Zeit dunkler, und es bekommt Spuren.</p>
+      <p class="loest"><b>Löst aus:</b> Das Buch zeigt ohne Zahl, wie viel drin ist. Kratzer, die niemand gemacht hat, sind aber gespielt.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Ein braunes Buch mit dunklem Band auf weissem Grund.</div>
+    <div><b>Fühlt</b>«Das ist meins, und es ist mehr geworden.»</div>
+    <div><b>Denkt</b>«Zuletzt war die Hütte.»</div>
+    <div><b>Tut</b>Tippt auf das Buch oder auf «Aufschlagen».</div>
+    <div class="wirkung__m"><b>Dahinter</b>Selbst Gemachtes war den Leuten so viel wert wie das Werk von Könnern, aber nur, wenn die Arbeit gelang<span data-studie="norton2012"></span>. Gemacht wird hier innen, auf dem Blatt. Was als handgemacht gilt, gefällt besser; untersucht an Gegenständen, nicht an Bildschirmen<span data-studie="fuchs2015"></span>.</div>
+  </div>
+  <div class="entscheid" data-id="p-buch-einband" data-kurz="Einband" data-ziel="Dass das Buch wertvoll und nach «meins» aussieht, ohne dass man vor dem ersten Satz etwas einstellen muss." data-studien="norton2012,fuchs2015,hig-marke" data-haengt="p-buch-auf,p-zahlen" data-frage="Was trägt der Einband des Notizbuchs?" data-wege="A Schlicht · B Initialen und eigenes Leder · C Es altert" data-empf="A, und von C nur die Dicke.">Dein Wunsch: ein Buch aus Leder. Ich nehme vom echten Reise-Notizbuch, was man auf einen Blick erkennt: Leder, Band, Messing, ein Lesezeichen. Weggelassen ist alles andere (Regel 11), und Apple rät, die Marke hinter den Inhalt zu stellen (Branding › Best practices)<span data-studie="hig-marke"></span>: darum eine Prägung ohne Farbe statt eines Namens. Die Dicke bleibt, weil sie etwas Wahres über die Sache sagt (Regel 9). Dunkeln und Kratzer lasse ich weg: Sie täuschen Gebrauch vor. <span class="eigen">Eigene Überlegung</span> Für Weg B spricht, dass man an Selbstgewähltem mehr hängt; das lässt sich später ergänzen.</div>
+</section>
+
+<!-- ============ Aufschlagen in vier Bildern ============ -->
+<section class="page" data-k="Das Notizbuch" id="aufschlagen">
+  <h1>Aufschlagen: 0,6 Sekunden in vier Bildern</h1>
+  <div class="p4-auf">
+    <figure class="phone"><div data-screen="AB_buch"></div><figcaption><b>0 s · Tipp</b>Auf das Buch oder auf «Aufschlagen».</figcaption></figure>
+    <figure class="phone"><div data-screen="PZ_auf1"></div><figcaption><b>bis 0,3 s · hoch, Band weg</b>Das Buch kommt in die Mitte und wird so breit wie die Fläche. Der Rest blendet aus. Das Band rutscht von der Kante.</figcaption></figure>
+    <figure class="phone"><div data-screen="PZ_auf2"></div><figcaption><b>bis 0,55 s · der Deckel dreht</b>Um den Rücken, nach links. Das Blatt liegt schon darunter.</figcaption></figure>
+    <figure class="phone"><div data-screen="AB_notiz"></div><figcaption><b>0,6 s · das Blatt</b>Das Papier füllt die Fläche. Links bleibt ein Streifen Leder: Dort ist der Deckel.</figcaption></figure>
+    <figure class="phone p4-ruhig"><div data-screen="PZ_aufRuhig"></div><figcaption><b>Mit «Bewegung reduzieren»</b>Nichts wächst, nichts dreht. Buch und Blatt blenden in 0,2 Sekunden über.</figcaption></figure>
+  </div>
+  <div class="pr2 mt-auto">
+    <dl class="pr">
+      <dt>Regel</dt><dd>Das Buch geht einmal auf: wenn du es aufschlägst. <b>Drinnen wird geblättert, nicht geklappt.</b> «Fertig» klappt den Deckel von links zurück, in 0,3 Sekunden.</dd>
+      <dt>Mass</dt><dd>0,6 Sekunden vom Tipp bis zum Blatt. Ein zweiter Tipp springt ans Ende. Blättern seitwärts wie im Reel, 0,3 Sekunden. Ein kurzer Schlag in der Hand, wenn der Deckel aufliegt. Kein Ton.</dd>
+    </dl>
+    <dl class="pr">
+      <dt>Grund</dt><dd>Apple: Bewegung soll so ablaufen, wie man es erwartet; was von einer Seite kommt, geht dorthin zurück (Motion › Providing feedback)<span data-studie="hig-bewegung"></span>. Vibration ist kurz, gehört zu einem einzelnen Ereignis und lässt sich abstellen (Playing haptics › Best practices)<span data-studie="hig-haptik"></span>.</dd>
+      <dt>Offen</dt><dd>Von «Wie war’s?» kommt man ohne Aufschlagen direkt aufs neue Blatt: Man hat das Buch nicht angetippt. <span class="eigen">Eigene Überlegung</span> Ob die Web-App auf dem iPhone vibrieren kann, habe ich nicht nachgeprüft.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ Entscheidung: wie das Buch aufgeht ============ -->
+<section class="page p4-wege" data-k="Das Notizbuch">
+  <h1>Wie das Buch aufgeht: Der Deckel dreht, ein Tipp überspringt</h1>
+  <div class="wz wz--draw">
+    <div class="weg weg--empf">
+      <p class="weg__b">Weg A · Empfehlung</p><h2>Aufklappen</h2>
+      <div class="draw" data-draw="PZ_aufA"></div>
+      <p>Ein Tipp. Das Buch kommt hoch, das Band rutscht weg, der Deckel dreht. 0,6 Sekunden.</p>
+      <p class="loest"><b>Löst aus:</b> Man sieht, dass man ein Buch öffnet und woher das Papier kommt. Es muss beim zwanzigsten Mal noch kurz genug sein.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg B</p><h2>Überblenden</h2>
+      <div class="draw" data-draw="PZ_aufB"></div>
+      <p>Ein Tipp. Leder wird zu Papier, nichts dreht. 0,3 Sekunden.</p>
+      <p class="loest"><b>Löst aus:</b> Schnell und ruhig. Das Leder ist dann aber nur ein Bild vor dem Blatt, kein Buch.</p>
+    </div>
+    <div class="weg">
+      <p class="weg__b">Weg C</p><h2>Mit dem Finger</h2>
+      <div class="draw" data-draw="PZ_aufC"></div>
+      <p>Du ziehst den Deckel am Rand nach links, er folgt dem Finger. Loslassen klappt ihn um oder zurück.</p>
+      <p class="loest"><b>Löst aus:</b> Am nächsten am echten Buch, nichts läuft ohne dich. Wer nur tippt, findet es aber nicht, und es ist am aufwendigsten zu bauen.</p>
+    </div>
+  </div>
+  <div class="wirkung wirkung--breit mt-auto">
+    <div><b>Sieht</b>Leder, ein Band, dann das eigene Blatt.</div>
+    <div><b>Fühlt</b>«Ich schlage mein Buch auf.»</div>
+    <div><b>Denkt</b>«Da ist die Hütte wieder.»</div>
+    <div><b>Tut</b>Liest, klebt ein Bild ein, schreibt einen Satz.</div>
+    <div class="wirkung__m"><b>Dahinter</b>Für die Dauer einer solchen Bewegung kenne ich keine Studie, die ich geprüft habe. Die Stütze ist Apples Richtlinie: Bewegung mit Zweck, kurz, nicht bei dem, was man oft tut<span data-studie="hig-bewegung"></span>. Das Buch öffnet man selten, den Rest der App oft.</div>
+  </div>
+  <div class="entscheid" data-id="p-buch-auf" data-kurz="Aufschlagen" data-ziel="Dass sich das Öffnen nach einem eigenen Buch anfühlt und beim zwanzigsten Mal nicht aufhält." data-studien="hig-bewegung,hig-access,hig-haptik" data-haengt="p-buch-einband,p-notiz-schrift" data-frage="Wie öffnet sich das Notizbuch?" data-wege="A Aufklappen · B Überblenden · C Mit dem Finger" data-empf="A. Aufklappen in 0,6 Sekunden, mit einem Tipp zu überspringen.">Dein Wunsch: «per Animation öffnen». Das Buch ist der eine Ort der App, der sich Zeit nimmt (Regel 12). Mit «Bewegung reduzieren» am Telefon gilt von selbst Weg B. Weg C kann später dazukommen: Apple zählt Bewegung, die dem Finger folgt, zu dem, was auch dann noch geht (Accessibility › Cognitive)<span data-studie="hig-access"></span>. <span class="eigen">Eigene Überlegung</span> Die 0,6 Sekunden sind gesetzt, nicht gemessen. Sie gehören auf einem Telefon und mit Leuten geprüft: Wirkt es beim zehnten Mal noch gut?</div>
+</section>
+
+<!-- ============ Das Notizbuch: ein Blatt ============ -->
+<section class="page" data-k="Das Notizbuch" id="blatt">
+  <h1>Innen: ein Blatt je Treffen</h1>
+  <div class="p4-blatt">
+    <figure class="phone"><div data-screen="PZ_notizNr"></div><figcaption><b>Ein Blatt, wie es jetzt steht</b>Papier mit Korn, links der Rücken aus Leder. Der einzige Ort mit Handschrift. Die blauen Nummern gehören zum Heft.</figcaption></figure>
+    <div>
+      <p class="lead" style="max-width:none;font-size:11pt">Du hast gesagt: «Das Notizbuch, wo man Texte und Bilder einkleben und schreiben kann, fehlt.» Nach jedem Treffen liegt ein leeres Blatt bereit, mit Datum, Runde und der Linie des Tages. Den Rest klebst und schreibst du.</p>
       <table class="pt pt--eng">
         <thead><tr><th style="width:8mm">Nr.</th><th style="width:38mm">Teil</th><th>Was es tut</th><th style="width:38mm">Woher es kommt</th></tr></thead>
         <tbody>
@@ -26,7 +145,7 @@
           <tr><td><b class="blau">9</b></td><td><b>«Der Runde zeigen»</b></td><td>Ein leerer Ring. Darunter steht, wer es jetzt sieht.</td><td><span data-nr="p-notiz-sicht"></span></td></tr>
         </tbody>
       </table>
-      <p class="small" style="margin-top:3mm;max-width:none">Du wolltest das Notizbuch als Lederbuch, das sich mit einer Bewegung öffnet. Der Papiergrund ist gezeichnet. Einband und Öffnen folgen als nächster Schritt, mit einer eigenen Entscheidung (Seite <span data-seite-von="offen"></span>).</p>
+      <p class="small" style="margin-top:3mm;max-width:none">Der Grund ist Papier, weil du es so wolltest und weil Papier hier «nur du» heisst (Regel 8). Auf Papier steht Schrift in der zweiten Tinte, <span data-zahl="ink2-papier"></span> zu 1; die dritte wäre zu hell.</p>
     </div>
   </div>
 </section>
