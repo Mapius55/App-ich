@@ -1,0 +1,177 @@
+// Der gemeinsame Server: Supabase (Anmeldung, Datenbank, Speicher für Fotos und Videos).
+// Die Adresse und der öffentliche Schlüssel stehen im Build. Der Schlüssel darf jeder sehen:
+// Was er erlaubt, regelt die Datenbank selbst (siehe supabase/migrations).
+
+import { createClient, type Session } from "@supabase/supabase-js";
+import { RemoteError, type Provider, type Remote, type RemoteCode, type RemoteUser, type Snapshot, type Table } from "../app/ports";
+
+const BUCKET = "medien";
+/** Die Art einer Datei nach ihrer Endung: Browser nennen dieselbe Datei verschieden («audio/mp3», «audio/x-m4a»), der Speicher nimmt nur diese. */
+const ART: Record<string, string> = {
+  jpg: "image/jpeg", png: "image/png", webp: "image/webp", mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm",
+  mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", wav: "audio/wav", ogg: "audio/ogg", weba: "audio/webm",
+};
+/** Wem eine Zeile gehört: Entfernt wird nur mit dieser Angabe, auch wenn der Server mehr erlauben würde. */
+const OWNER: Record<Table, string> = { profiles: "id", reels: "author", stories: "author", comments: "author", meetups: "host", attendance: "user_id", likes: "user_id", saves: "user_id", follows: "follower" };
+/** Hier ist «gibt es schon» kein Fehler: Das Herz ist dann einfach schon da. */
+const DOPPELT_OK = new Set<Table>(["likes", "saves", "follows", "attendance"]);
+/** Was die Datenbank in ihren eigenen Worten meldet (siehe die Auslöser in der Migration). */
+const MELDUNG: Record<string, RemoteCode> = { voll: "voll", vorbei: "vorbei", weg: "vorbei", zu_viel: "zu_viel", zeit: "vorbei" };
+
+interface Fehler {
+  message?: string;
+  code?: string;
+  status?: number;
+  statusCode?: string | number;
+  name?: string;
+}
+
+const istNetz = (e: Fehler): boolean => e.name === "AuthRetryableFetchError" || e.status === 0 || /failed to fetch|networkerror|load failed|fetch failed|network request failed/i.test(e.message ?? "");
+
+function vonAuth(e: Fehler): RemoteError {
+  if (istNetz(e)) return new RemoteError("netz");
+  const code = e.code ?? "", text = (e.message ?? "").toLowerCase();
+  if (code === "invalid_credentials" || text.includes("invalid login")) return new RemoteError("falsch");
+  if (code === "user_already_exists" || code === "email_exists" || text.includes("already registered")) return new RemoteError("schon");
+  if (code === "weak_password" || text.includes("password should")) return new RemoteError("schwach");
+  if (code === "email_not_confirmed" || text.includes("not confirmed")) return new RemoteError("bestaetigen");
+  if (e.status === 429 || code.startsWith("over_")) return new RemoteError("zu_viel");
+  return new RemoteError("unbekannt", e.message);
+}
+
+function vonDaten(e: Fehler, table?: Table): RemoteError {
+  if (istNetz(e)) return new RemoteError("netz");
+  if (e.code === "23505") return new RemoteError(table === "profiles" ? "vergeben" : "unbekannt", e.message);
+  const eigen = MELDUNG[e.message ?? ""];
+  if (eigen) return new RemoteError(eigen);
+  return new RemoteError("unbekannt", e.message);
+}
+
+function vonSpeicher(e: Fehler): RemoteError {
+  if (istNetz(e)) return new RemoteError("netz");
+  const text = (e.message ?? "").toLowerCase(), status = Number(e.statusCode ?? e.status ?? 0);
+  if (status === 413 || text.includes("maximum allowed size") || text.includes("too large")) return new RemoteError("gross");
+  if (status === 415 || text.includes("mime type")) return new RemoteError("format");
+  return new RemoteError("unbekannt", e.message);
+}
+
+const person = (s: Session | null): RemoteUser | null => {
+  const u = s?.user;
+  if (!u) return null;
+  const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
+  const name = typeof meta.full_name === "string" ? meta.full_name : typeof meta.name === "string" ? meta.name : undefined;
+  return { id: u.id, email: u.email ?? "", name };
+};
+
+const zufall = (): string => {
+  const a = new Uint8Array(12);
+  crypto.getRandomValues(a);
+  return [...a].map((b) => b.toString(16).padStart(2, "0")).join("");
+};
+
+/**
+ * @param url Adresse des Supabase-Projekts
+ * @param key der öffentliche Schlüssel
+ * @param home wohin Google oder Apple nach der Anmeldung zurückführen: die Adresse der App
+ */
+export function createRemote(url: string, key: string, home: string): Remote {
+  const base = url.replace(/\/+$/, "");
+  const sb = createClient(base, key, { auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  let uid: string | null = null;
+  const listeners = new Set<(u: RemoteUser | null) => void>();
+  sb.auth.onAuthStateChange((event, session) => {
+    uid = session?.user.id ?? null;
+    if (event !== "SIGNED_OUT" && event !== "SIGNED_IN") return;
+    // Nicht im Rückruf selbst weiterarbeiten: Die Anmeldung hält dabei eine Sperre.
+    const u = person(session);
+    setTimeout(() => listeners.forEach((l) => l(u)), 0);
+  });
+  const ich = (): string => {
+    if (!uid) throw new RemoteError("unbekannt", "nicht angemeldet");
+    return uid;
+  };
+
+  return {
+    async providers() {
+      const r = await fetch(`${base}/auth/v1/settings`, { headers: { apikey: key } });
+      if (!r.ok) throw new RemoteError("unbekannt");
+      const ext = ((await r.json()) as { external?: Record<string, unknown> }).external ?? {};
+      return { google: ext.google === true, apple: ext.apple === true };
+    },
+    async user() {
+      const { data, error } = await sb.auth.getSession();
+      if (error) throw vonAuth(error);
+      uid = data.session?.user.id ?? null;
+      return person(data.session);
+    },
+    onUser(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    async signUp(email, password) {
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) throw vonAuth(error);
+      uid = data.session?.user.id ?? null;
+      return person(data.session);
+    },
+    async signIn(email, password) {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw vonAuth(error);
+      const u = person(data.session);
+      if (!u) throw new RemoteError("unbekannt");
+      uid = u.id;
+      return u;
+    },
+    async oauth(provider: Provider) {
+      const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: home } });
+      if (error) throw vonAuth(error);
+    },
+    async signOut() {
+      uid = null;
+      await sb.auth.signOut({ scope: "local" });
+    },
+    async deleteAccount() {
+      const { error } = await sb.rpc("konto_loeschen");
+      if (error) throw vonDaten(error);
+      uid = null;
+      await sb.auth.signOut({ scope: "local" }).catch(() => undefined);
+    },
+    async usernameFree(name) {
+      const { data, error } = await sb.rpc("benutzername_frei", { name });
+      if (error) throw vonDaten(error);
+      return data === true;
+    },
+    async world() {
+      const { data, error } = await sb.rpc("welt");
+      if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
+      return data as Snapshot;
+    },
+    async upload(blob, ext) {
+      const path = `${ich()}/${zufall()}.${ext}`;
+      const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: ART[ext] ?? (blob.type || undefined), cacheControl: "31536000", upsert: false });
+      if (error) throw vonSpeicher(error);
+      return path;
+    },
+    async dropFiles(paths) {
+      if (paths.length === 0) return;
+      const { error } = await sb.storage.from(BUCKET).remove(paths);
+      if (error) throw vonSpeicher(error);
+    },
+    mediaUrl: (path) => `${base}/storage/v1/object/public/${BUCKET}/${path}`,
+    async insert(table, row) {
+      const { error } = await sb.from(table).insert(row);
+      if (!error || (error.code === "23505" && DOPPELT_OK.has(table))) return;
+      throw vonDaten(error, table);
+    },
+    async updateProfile(row) {
+      const { error } = await sb.from("profiles").update(row).eq("id", ich());
+      if (error) throw vonDaten(error, "profiles");
+    },
+    async remove(table, match, fremd) {
+      let q = sb.from(table).delete().match(match);
+      if (!fremd) q = q.eq(OWNER[table], ich());
+      const { error } = await q;
+      if (error) throw vonDaten(error, table);
+    },
+  };
+}

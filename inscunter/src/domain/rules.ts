@@ -217,8 +217,73 @@ export const PARTS_PER_SLIDE = 3;
 export const WORD_MAX = 24;
 export const CAPTION_MAX = 44;
 
+/** Mit dem Stift gehen einige Striche dazu; sie zählen nicht zu den drei Teilen. */
+export const STROKES_PER_SLIDE = 6;
+export const STROKE_POINTS = 48;
+/** So viele Farben hat die Reihe für Wort, Linie, Kreis und Stift. Die erste ist Weiss. */
+export const INK_COUNT = 6;
+
+const gesetzt = (parts: Part[]) => parts.filter((p) => p.kind !== "strich").length;
+const gezogen = (parts: Part[]) => parts.length - gesetzt(parts);
+
 export function canAddPart(parts: Part[]): boolean {
-  return parts.length < PARTS_PER_SLIDE;
+  return gesetzt(parts) < PARTS_PER_SLIDE;
+}
+
+export function canDraw(parts: Part[]): boolean {
+  return gezogen(parts) < STROKES_PER_SLIDE;
+}
+
+/** Ein Strich mit höchstens `max` Punkten: Was die Form nicht trägt, fällt weg (Ramer, Douglas, Peucker). Ganze Punkt genügen. */
+export function thinStroke(points: [number, number][], max = STROKE_POINTS): [number, number][] {
+  const pts = points.map((p): [number, number] => [Math.round(p[0]), Math.round(p[1])]).filter((p, i, a) => i === 0 || p[0] !== a[i - 1][0] || p[1] !== a[i - 1][1]);
+  if (pts.length <= 2) return pts;
+  const duenn = (eps: number): [number, number][] => {
+    const bleibt = new Array<boolean>(pts.length).fill(false);
+    bleibt[0] = bleibt[pts.length - 1] = true;
+    const stapel: [number, number][] = [[0, pts.length - 1]];
+    while (stapel.length) {
+      const [a, b] = stapel.pop()!;
+      const [ax, ay] = pts[a], [bx, by] = pts[b], dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1;
+      let weit = 0, wo = -1;
+      for (let i = a + 1; i < b; i++) {
+        const d = dx === 0 && dy === 0 ? Math.hypot(pts[i][0] - ax, pts[i][1] - ay) : Math.abs(dy * (pts[i][0] - ax) - dx * (pts[i][1] - ay)) / l;
+        if (d > weit) [weit, wo] = [d, i];
+      }
+      if (wo >= 0 && weit > eps) {
+        bleibt[wo] = true;
+        stapel.push([a, wo], [wo, b]);
+      }
+    }
+    return pts.filter((_, i) => bleibt[i]);
+  };
+  let eps = 1, out = duenn(eps);
+  while (out.length > max && eps < 64) out = duenn((eps *= 1.6));
+  return out.slice(0, max);
+}
+
+/** Was von einem Bild mit Vorlagen gezeigt wird: drei gesetzte Teile, einige Striche, Wörter ohne Leerraum. */
+export function cleanParts(parts: Part[] | undefined): Part[] {
+  let teile = 0, striche = 0;
+  const out: Part[] = [];
+  for (const p of parts ?? []) {
+    const c = typeof p.c === "number" && p.c > 0 && p.c < INK_COUNT ? Math.floor(p.c) : undefined;
+    if (p.kind === "strich") {
+      const points = thinStroke(p.points);
+      if (points.length < 2 || striche >= STROKES_PER_SLIDE) continue;
+      striche++;
+      out.push(c ? { ...p, points, c } : { kind: "strich", at: p.at, points });
+      continue;
+    }
+    // Ein leeres Wort zählt nicht zu den dreien.
+    const q = p.kind === "wort" ? { ...p, text: clampWord(p.text).trim() } : { ...p };
+    if ((q.kind === "wort" && !q.text) || teile >= PARTS_PER_SLIDE) continue;
+    teile++;
+    if (c) q.c = c;
+    else delete q.c;
+    out.push(q);
+  }
+  return out;
 }
 
 /** Ein Wort: eine Zeile, höchstens 24 Zeichen. */
@@ -231,8 +296,8 @@ export function clampCaption(text: string): string {
   return text.replace(/\s+/g, " ").slice(0, CAPTION_MAX);
 }
 
-/** Reihenfolge, in der die Teile kommen: Kreis, Linie, Wort. */
-export const PART_ORDER: Part["kind"][] = ["kreis", "linie", "wort"];
+/** Reihenfolge, in der die Teile kommen: Kreis, Linie, Striche, Wort. */
+export const PART_ORDER: Part["kind"][] = ["kreis", "linie", "strich", "wort"];
 
 /**
  * Wie weit ist ein Teil da, `elapsed` Sekunden nachdem das Bild kam (Foto) oder das Video seine Stelle erreichte?

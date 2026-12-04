@@ -29,8 +29,7 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 
 /**
  * Verkleinert ein Foto auf höchstens `maxSide` Pixel an der langen Seite und
- * speichert es als JPEG. Farben und Gesichter bleiben, wie sie sind: es gibt
- * keine Filter.
+ * speichert es als JPEG. Farben und Gesichter bleiben dabei, wie sie sind.
  */
 export async function prepareImage(file: Blob, maxSide = 1440, quality = 0.85): Promise<PreparedImage> {
   const url = URL.createObjectURL(file);
@@ -46,6 +45,26 @@ export async function prepareImage(file: Blob, maxSide = 1440, quality = 0.85): 
     if (!ctx) throw new Error("Dieses Bild lässt sich nicht verarbeiten.");
     ctx.drawImage(img, 0, 0, width, height);
     return { blob: await canvasToBlob(canvas, quality), width, height };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Rechnet eine Farbstimmung in ein Foto. `faerben` bekommt die Bildpunkte (je vier Werte) und ändert sie. */
+export async function recolorImage(file: Blob, faerben: (px: Uint8ClampedArray) => void, quality = 0.88): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImage(url);
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) throw new Error("Dieses Bild lässt sich nicht verarbeiten.");
+    ctx.drawImage(img, 0, 0);
+    const daten = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    faerben(daten.data);
+    ctx.putImageData(daten, 0, 0);
+    return await canvasToBlob(canvas, quality);
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -106,6 +125,11 @@ export function probeVideo(file: Blob, timeoutMs = 4000): Promise<VideoInfo> {
 export function isVideo(file: { type: string; name?: string }): boolean {
   if (file.type.startsWith("video/")) return true;
   return /\.(mp4|mov|m4v|webm)$/i.test(file.name ?? "");
+}
+
+export function isAudio(file: { type: string; name?: string }): boolean {
+  if (file.type.startsWith("audio/")) return true;
+  return /\.(mp3|m4a|aac|wav|ogg|oga|weba)$/i.test(file.name ?? "");
 }
 
 export function isImage(file: { type: string; name?: string }): boolean {

@@ -22,6 +22,7 @@ import {
   signOut,
   storeBlob,
   toggleLike,
+  createContext,
   type AppContext,
 } from "../src/app/actions";
 import { initialState } from "../src/app/state";
@@ -40,7 +41,12 @@ const hex = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, "0")
 
 function neu(): AppContext {
   const persistence = createMemoryPersistence();
-  return { store: createStore(persistence, undefined, 0), persistence, hasher, accounts: [], seed: buildSeed(NOW), clock: () => NOW };
+  return createContext({ store: createStore(persistence, undefined, 0), persistence, hasher, seed: buildSeed(NOW), clock: () => NOW });
+}
+/** Was beim Zeigen herauskam: das Gezeigte, oder null, wenn es nicht ging. */
+async function gezeigt<T>(p: Promise<{ ok: true; item: T } | { ok: false; error: string }>): Promise<T | null> {
+  const r = await p;
+  return r.ok ? r.item : null;
 }
 const stand = (app: AppContext) => app.store.getState();
 
@@ -217,7 +223,7 @@ describe("Konto löschen", () => {
     const id = stand(app).account?.id ?? "";
     const blob = await storeBlob(app, new Blob(["bild"]));
     setAvatar(app, { kind: "photo", blob });
-    postStory(app, { media: { kind: "video", blob: await storeBlob(app, new Blob(["film"])), posterBlob: await storeBlob(app, new Blob(["standbild"])) } });
+    await postStory(app, { media: { kind: "video", blob: await storeBlob(app, new Blob(["film"])), posterBlob: await storeBlob(app, new Blob(["standbild"])) } });
     await app.store.flush();
     expect(await app.persistence.getBlob(blob)).toBeDefined();
     const dateien = [blob, stand(app).stories[0].media.blob ?? "", stand(app).stories[0].media.posterBlob ?? ""];
@@ -276,13 +282,13 @@ describe("Stories", () => {
     expect(storyRows(w.stories, null, [], NOW).some((r) => r.stories.length > 1)).toBe(true);
   });
   it("zeigt nur, wer ein Konto hat; ansehen kann auch ein Gast", async () => {
-    expect(postStory(app, { media: FOTO })).toBeNull();
+    expect(await gezeigt(postStory(app, { media: FOTO }))).toBeNull();
     seeStory(app, "s_kajak");
     seeStory(app, "s_kajak");
     expect(stand(app).seenStories).toEqual(["s_kajak"]);
 
     await register(app, MARTA);
-    const s = postStory(app, { media: FOTO, parts: [{ kind: "wort", at: 0, x: 24, y: 644, text: "   ", align: "links" }, { kind: "kreis", at: 0, x: 1, y: 1, r: 9, wide: 1 }] });
+    const s = await gezeigt(postStory(app, { media: FOTO, parts: [{ kind: "wort", at: 0, x: 24, y: 644, text: "   ", align: "links" }, { kind: "kreis", at: 0, x: 1, y: 1, r: 9, wide: 1 }] }));
     expect(s).toMatchObject({ authorId: ME, at: NOW.toISOString(), parts: [{ kind: "kreis" }] });
     const reihen = storyRows(currentWorld(app).stories, ME, stand(app).seenStories, NOW);
     expect(reihen[0]).toMatchObject({ authorId: ME, seen: false });
@@ -291,9 +297,9 @@ describe("Stories", () => {
   });
   it("macht niemanden in der Suche findbar: Das tut erst ein Beitrag", async () => {
     await register(app, MARTA);
-    postStory(app, { media: FOTO });
+    await postStory(app, { media: FOTO });
     expect(currentWorld(app).reels.some((r) => r.authorId === ME)).toBe(false);
-    postReel(app, { slides: [FOTO], parts: [], caption: "Erste Spur." });
+    await postReel(app, { slides: [FOTO], parts: [], caption: "Erste Spur." });
     expect(currentWorld(app).reels[0]).toMatchObject({ authorId: ME, caption: "Erste Spur." });
   });
 });

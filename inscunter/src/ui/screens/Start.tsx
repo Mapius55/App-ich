@@ -55,6 +55,8 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
       AB.t(R + 48, 19, name, "titel") +
       AB.t(R + 48, 37, kuerzen([seit(reel.takenAt, now), author?.region].filter(Boolean).join(" · "), "klein", BR - 48), "klein", { fill: INK3 }) +
       (reel.slides[akt]?.kind === "video" ? AB.ikon("spiel", R + 24, BY + 24, 18, { c: WHITE, rand: true, voll: true }) : "") +
+      // Ein Lied liegt darüber: Zu hören ist es, wenn der Beitrag gross geöffnet ist.
+      (reel.song ? AB.ikon("note", R + (reel.slides[akt]?.kind === "video" ? 50 : 24), BY + 24, 18, { c: WHITE, rand: true }) : "") +
       (n > 1 ? AB.weg(n, akt, { y: BY + IH - 18, mitte: M.B / 2 }) : "") +
       AB.t(R, BY + IH + 28, kuerzen(reel.caption, "text", BR), "text") +
       (weiter ? AB.t(R, BY + IH + 50, weiter, "klein", { fill: INK3 }) + AB.ikon("weiter", R + breite(weiter, "klein") + 9, BY + IH + 45.5, 12, { w: 1.8, c: INK3 }) : ""),

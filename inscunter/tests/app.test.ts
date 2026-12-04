@@ -23,6 +23,7 @@ import {
   toggleLike,
   togglePageShown,
   toggleSave,
+  createContext,
   type AppContext,
 } from "../src/app/actions";
 import { STATE_VERSION, initialState, reviveState } from "../src/app/state";
@@ -41,7 +42,12 @@ const MARTA = { email: "marta@beispiel.ch", username: "marta.b", password: "kaff
 
 function neu(): AppContext {
   const persistence = createMemoryPersistence();
-  return { store: createStore(persistence, undefined, 0), persistence, hasher, accounts: [], seed: buildSeed(NOW), clock: () => NOW };
+  return createContext({ store: createStore(persistence, undefined, 0), persistence, hasher, seed: buildSeed(NOW), clock: () => NOW });
+}
+/** Was beim Zeigen herauskam: das Gezeigte, oder null, wenn es nicht ging. */
+async function gezeigt<T>(p: Promise<{ ok: true; item: T } | { ok: false; error: string }>): Promise<T | null> {
+  const r = await p;
+  return r.ok ? r.item : null;
 }
 async function mitKonto(a: AppContext, name = "Marta Beispiel"): Promise<void> {
   expect(await register(a, MARTA)).toEqual({ ok: true });
@@ -88,12 +94,12 @@ describe("Die Beispiel-Welt", () => {
 });
 
 describe("Gast", () => {
-  it("schaut, aber tut nichts: kein Herz, keine Zusage, kein Reel, kein Kommentar", () => {
+  it("schaut, aber tut nichts: kein Herz, keine Zusage, kein Reel, kein Kommentar", async () => {
     expect(toggleLike(app, "r_huette")).toBe(false);
     expect(toggleSave(app, "r_huette")).toBe(false);
     expect(toggleFollow(app, "u_andri")).toBe(false);
     expect(join(app, "m_boulder")).toBe("gast");
-    expect(postReel(app, { slides: [FOTO], parts: [], caption: "x" })).toBeNull();
+    expect(await gezeigt(postReel(app, { slides: [FOTO], parts: [], caption: "x" }))).toBeNull();
     expect(addComment(app, "r_huette", "schön")).toBeNull();
     expect(createMeetup(app, { title: "Jass", start: NOW, durationMin: 60, place: "", region: "Chur", capacity: 4, cover: FOTO })).toBeNull();
     expect(stand(app)).toEqual(initialState());
@@ -122,7 +128,7 @@ describe("Mit Konto", () => {
     toggleSave(app, "r_ski");
     toggleFollow(app, "u_andri");
     expect(stand(app)).toMatchObject({ liked: ["r_huette"], saved: ["r_ski"], following: ["u_andri"] });
-    expect(currentWorld(app).users.u_andri.followers).toBe(app.seed.users.u_andri.followers + 1);
+    expect(currentWorld(app).users.u_andri.followers).toBe(app.shared.get().users.u_andri.followers + 1);
     toggleLike(app, "r_huette");
     expect(stand(app).liked).toEqual([]);
     expect(toggleFollow(app, ME)).toBe(false);
@@ -174,11 +180,11 @@ describe("Mit Konto", () => {
     expect(togglePageShown(app, nach).shown).toBe(true);
     expect(myPages(currentWorld(app), stand(app), NOW)[0].shown).toBe(true);
   });
-  it("zeigt ein Reel: höchstens acht Bilder, drei Teile je Bild, kein leeres Wort, ein Satz", () => {
+  it("zeigt ein Reel: höchstens acht Bilder, drei Teile je Bild, kein leeres Wort, ein Satz", async () => {
     const wort = (text: string): Part => ({ kind: "wort", at: 0, x: 24, y: 644, text, align: "links" });
     const kreis: Part = { kind: "kreis", at: 0, x: 195, y: 400, r: 64, wide: 1.4 };
-    expect(postReel(app, { slides: [], parts: [], caption: "leer" })).toBeNull();
-    const reel = postReel(app, { slides: Array.from({ length: 10 }, () => FOTO), parts: [[wort("  "), kreis, wort("oben"), kreis, kreis]], caption: `  ${"Kaffee um zehn, oben. ".repeat(4)}` });
+    expect(await gezeigt(postReel(app, { slides: [], parts: [], caption: "leer" }))).toBeNull();
+    const reel = await gezeigt(postReel(app, { slides: Array.from({ length: 10 }, () => FOTO), parts: [[wort("  "), kreis, wort("oben"), kreis, kreis]], caption: `  ${"Kaffee um zehn, oben. ".repeat(4)}` }));
     expect(reel?.slides).toHaveLength(8);
     expect(reel?.parts?.[0]).toEqual([kreis, wort("oben"), kreis]);
     expect(reel?.parts).toHaveLength(8);

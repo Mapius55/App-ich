@@ -25,3 +25,86 @@ export interface PasswordHasher {
   make(password: string): Promise<PasswordRecord>;
   check(password: string, record: PasswordRecord): Promise<boolean>;
 }
+
+// ---------- Der gemeinsame Server ----------
+// Ohne ihn (kein Server eingerichtet) lebt alles auf dem Gerät, wie im Prototyp.
+
+export type RemoteCode =
+  | "netz" // keine Verbindung
+  | "falsch" // E-Mail-Adresse und Passwort passen nicht
+  | "schon" // diese E-Mail-Adresse hat schon ein Konto
+  | "vergeben" // der Benutzername ist vergeben
+  | "schwach" // das Passwort ist dem Server zu schwach
+  | "bestaetigen" // die E-Mail-Adresse ist noch nicht bestätigt
+  | "voll" // kein Platz mehr frei
+  | "vorbei" // das Treffen ist vorbei oder weg
+  | "zu_viel" // zu viel in kurzer Zeit
+  | "gross" // die Datei ist zu gross
+  | "format" // diese Art Datei nimmt der Speicher nicht
+  | "unbekannt";
+
+export class RemoteError extends Error {
+  constructor(
+    public code: RemoteCode,
+    message?: string,
+  ) {
+    super(message ?? code);
+  }
+}
+
+export interface RemoteUser {
+  id: string;
+  email: string;
+  /** Der Name aus einem fremden Konto (Google, Apple), wenn es einen gibt */
+  name?: string;
+}
+
+/** Was welt() liefert: alles, was alle sehen, und unter `mine` das Eigene. Felder wie in der Datenbank. */
+export interface Snapshot {
+  now: string;
+  me: string | null;
+  users: Record<string, unknown>[];
+  reels: Record<string, unknown>[];
+  stories: Record<string, unknown>[];
+  meetups: Record<string, unknown>[];
+  comments: Record<string, unknown>[];
+  mine: {
+    profile: Record<string, unknown> | null;
+    likes: string[];
+    saves: string[];
+    saved_meetups: string[];
+    follows: string[];
+    admin: boolean;
+  } | null;
+}
+
+export type Table = "profiles" | "reels" | "stories" | "comments" | "meetups" | "attendance" | "likes" | "saves" | "follows";
+export type Provider = "google" | "apple";
+
+export interface Remote {
+  /** Welche fremden Konten der Server annimmt. Was hier nicht steht, zeigt die App nicht. */
+  providers(): Promise<Record<Provider, boolean>>;
+  /** Wer angemeldet ist; null, wenn niemand. Wirft `netz`, wenn es sich gerade nicht klären lässt. */
+  user(): Promise<RemoteUser | null>;
+  onUser(listener: (user: RemoteUser | null) => void): () => void;
+  /** Gibt null zurück, wenn zuerst die E-Mail-Adresse bestätigt werden muss. */
+  signUp(email: string, password: string): Promise<RemoteUser | null>;
+  signIn(email: string, password: string): Promise<RemoteUser>;
+  /** Führt zum fremden Konto und danach zurück in die App. */
+  oauth(provider: Provider): Promise<void>;
+  signOut(): Promise<void>;
+  /** Löscht das Konto mit allem Eigenen, auch die hochgeladenen Dateien. */
+  deleteAccount(): Promise<void>;
+  usernameFree(name: string): Promise<boolean>;
+  world(): Promise<Snapshot>;
+  /** Lädt eine Datei in den eigenen Ordner und gibt ihren Ort zurück. */
+  upload(blob: Blob, ext: string): Promise<string>;
+  dropFiles(paths: string[]): Promise<void>;
+  /** Die Adresse einer Datei im gemeinsamen Speicher */
+  mediaUrl(path: string): string;
+  insert(table: Table, row: Record<string, unknown>): Promise<void>;
+  /** Ändert das eigene Profil. */
+  updateProfile(row: Record<string, unknown>): Promise<void>;
+  /** Entfernt eigene Zeilen, auf die alle Angaben passen. Mit `fremd` auch die von anderen: Das erlaubt der Server nur, wer aufräumen darf. */
+  remove(table: Table, match: Record<string, string>, fremd?: boolean): Promise<void>;
+}

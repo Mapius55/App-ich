@@ -1,4 +1,4 @@
-// Das Notizbuch (AB_notiz): ein Blatt je Treffen, auf Papier. Bilder einkleben, schreiben, zeichnen.
+// Das Notizbuch (AB_notiz): ein Blatt je Treffen, dazu freie Blätter, auf Papier. Bilder einkleben, schreiben, zeichnen.
 // Das Buch geht in 0,6 Sekunden auf (Entscheidung 14): steigen, Band ab, Deckel um den Rücken, Papier füllt die Fläche.
 // Papier und Leder gibt es nur hier (Regel 11).
 
@@ -6,11 +6,11 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent
 import type { Id, Page, PageItem } from "../../domain/types";
 import { ME } from "../../domain/types";
 import { MONTHS_SHORT, fmtDay } from "../../domain/time";
-import { newId, savePage } from "../../app/actions";
+import { addPage, newId, removePage, savePage } from "../../app/actions";
 import { myPages } from "../../app/world";
 import { Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
 import { aufnehmen, beschreibung } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, dot, formOf, grenze, stillOf, yAt } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, breite, dot, formOf, grenze, stillOf, yAt } from "../z";
 import { BUCH_KLEIN, buchArt } from "./Ich";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
@@ -62,7 +62,23 @@ const strichHtml = (pts: [number, number][]) => (pts.length < 2 ? "" : AB.zieh("
 
 // ====================== Ein Blatt ======================
 
-function Seite({ page, zu, nachbar }: { page: Page; zu: () => void; nachbar: (richtung: 1 | -1) => void }) {
+/** Die Werkzeuge unten stehen im gleichen Schritt. */
+const WX = (i: number) => R + 14 + i * 56;
+
+interface SeiteProps {
+  page: Page;
+  /** das wievielte Blatt, von wie vielen: das neueste ist das erste */
+  stelle: number;
+  anzahl: number;
+  zu: () => void;
+  nachbar: (richtung: 1 | -1) => void;
+  /** ein freies Blatt dazu */
+  neu: () => void;
+  /** dieses freie Blatt aus dem Buch nehmen */
+  weg: () => void;
+}
+
+function Seite({ page, stelle, anzahl, zu, nachbar, neu, weg }: SeiteProps) {
   const app = useApp();
   const w = useWorld();
   const { H, dy, k } = useBuehne();
@@ -74,6 +90,11 @@ function Seite({ page, zu, nachbar }: { page: Page; zu: () => void; nachbar: (ri
   const [strich, setStrich] = useState<[number, number][] | null>(null);
   const [titel, setTitel] = useState(page.title);
   const [hinweis, setHinweis] = useState("");
+  const [sicher, setSicher] = useState(false);
+  /** Ein freies Blatt gehört zu keinem Treffen: Es bleibt bei dir und lässt sich entfernen. */
+  const frei = !page.meetupId;
+  const rubrik = `NOTIZBUCH · ${stelle + 1} VON ${anzahl}`;
+  const pfeilX = R + breite(rubrik, "rubrik") + 26;
   const datei = useRef<HTMLInputElement>(null);
   const ebene = useRef<HTMLDivElement>(null);
   const greif = useRef<{ id: Id; x: number; y: number; weit: boolean } | null>(null);
@@ -90,28 +111,36 @@ function Seite({ page, zu, nachbar }: { page: Page; zu: () => void; nachbar: (ri
 
   const grund = useSzene(() => AB.papier(M.B, H) + AB.ruecken(H), [H]);
   const fest = useSzene(() => {
-    const datum = m ? new Date(m.start) : null;
+    const datum = m ? new Date(m.start) : null, angelegt = frei && page.at ? new Date(page.at) : null;
     const runde = m ? m.attendeeIds : [];
     const namen = runde.filter((x) => x !== ME).map((x) => vorname(w.users[x]?.name ?? "")).filter(Boolean);
     const d = AB.linie(formOf(m?.form ?? "g"), 52, 300, 596, 92);
-    const werkzeug = (x: number, name: "foto" | "wort" | "stift", wort: string, an = false) => AB.ikon(name, x, Y, 24, { w: an ? M.strich.laut : M.strich.zeichen }) + AB.t(x, Y + 29, wort, "klein", { anchor: "middle", stark: an });
+    const werkzeug = (x: number, name: "foto" | "wort" | "stift" | "plus", wort: string, an = false) => AB.ikon(name, x, Y, 24, { w: an ? M.strich.laut : M.strich.zeichen }) + AB.t(x, Y + 29, wort, "klein", { anchor: "middle", stark: an });
     return (
-      AB.rubrik(page.shown ? "NOTIZBUCH · DIE RUNDE SIEHT ES" : "NOTIZBUCH · NUR DU", { fill: INK2 }) +
+      AB.rubrik(rubrik, { fill: INK2 }) +
+      // Zwei kleine Pfeile blättern: nach links zum neueren Blatt, nach rechts zum älteren. Wischen geht auch.
+      (stelle > 0 ? `<g transform="translate(${2 * pfeilX} 0) scale(-1 1)">${AB.ikon("weiter", pfeilX, M.rubrikY - 4, 14, { c: INK2, w: 1.9 })}</g>` : "") +
+      (stelle < anzahl - 1 ? AB.ikon("weiter", pfeilX + 36, M.rubrikY - 4, 14, { c: INK2, w: 1.9 }) : "") +
       AB.t(RE, M.rubrikY + 2, "Fertig", "text", { stark: true, anchor: "end" }) +
+      (angelegt ? AB.hand(R + 4, 156, fmtDay(angelegt), { size: 19, rot: -1, fill: INK2 }) : "") +
       (datum ? AB.hand(R + 4, 156, `${fmtDay(datum)}${namen.length ? `, mit ${namen.join(", ")}` : ""}`, { size: 19, rot: -1, fill: INK2 }) : "") +
       (datum ? AB.stempel(322, 250, 40, 11, "DABEI", `${datum.getDate()}. ${MONTHS_SHORT[datum.getMonth()].toUpperCase()}`) : "") +
-      AB.zieh(d, { w: 2.4, c: INK, wackel: 0.5 }) +
-      runde.slice(0, 8).map((_, i) => dot(150 + i * 16, yAt(d, 150 + i * 16) - 6, 3.4, INK, "nb" + i)).join("") +
+      // Die Linie des Tages mit der Runde darauf gehört zu einem Treffen. Ein freies Blatt ist leeres Papier.
+      (frei ? "" : AB.zieh(d, { w: 2.4, c: INK, wackel: 0.5 }) + runde.slice(0, 8).map((_, i) => dot(150 + i * 16, yAt(d, 150 + i * 16) - 6, 3.4, INK, "nb" + i)).join("")) +
       (page.items.length === 0 ? AB.t(R, 300, "Noch leer. Unten: Bild, Wort, Stift.", "text", { fill: INK3 }) : "") +
       AB.haar(R, UNTEN, RE, "#C9BFAB") +
-      werkzeug(R + 14, "foto", "Bild") +
-      werkzeug(R + 78, "wort", "Wort") +
-      werkzeug(R + 142, "stift", "Stift", stift) +
-      (page.shown ? dot(RE - 10, Y, 9, INK, "gezeigt") : AB.ring(RE - 10, Y, 9)) +
-      AB.t(RE - 30, Y - 3, "Der Runde zeigen", "klein", { stark: true, anchor: "end" }) +
-      AB.t(RE - 30, Y + 15, page.shown ? "Jetzt: die Runde" : "Jetzt: nur du", "klein", { fill: INK2, anchor: "end" })
+      werkzeug(WX(0), "foto", "Bild") +
+      werkzeug(WX(1), "wort", "Wort") +
+      werkzeug(WX(2), "stift", "Stift", stift) +
+      werkzeug(WX(3), "plus", "Blatt") +
+      (frei
+        ? AB.t(RE, Y - 3, sicher ? "Wirklich entfernen?" : "Blatt entfernen", "klein", { stark: true, anchor: "end", fill: sicher ? RED : INK }) +
+          AB.t(RE, Y + 15, sicher ? "Es ist dann weg." : "Nur du siehst es.", "klein", { fill: INK2, anchor: "end" })
+        : (page.shown ? dot(RE - 10, Y, 9, INK, "gezeigt") : AB.ring(RE - 10, Y, 9)) +
+          AB.t(RE - 30, Y - 3, "Der Runde zeigen", "klein", { stark: true, anchor: "end" }) +
+          AB.t(RE - 30, Y + 15, page.shown ? "Jetzt: die Runde" : "Jetzt: nur du", "klein", { fill: INK2, anchor: "end" }))
     );
-  }, [page.shown, page.items.length === 0, m, stift, Y, UNTEN, w.users]);
+  }, [page.shown, page.items.length === 0, page.at, m, stift, Y, UNTEN, w.users, rubrik, pfeilX, stelle, anzahl, frei, sicher]);
 
   // ---------- Verschieben: Was klebt, lässt sich umsetzen. Ein Tipp auf Geschriebenes öffnet es. ----------
   const ab = (id: Id) => (e: RPointerEvent<HTMLElement>) => {
@@ -254,10 +283,17 @@ function Seite({ page, zu, nachbar }: { page: Page; zu: () => void; nachbar: (ri
       {hinweis && <p className="zeile" style={{ left: R, top: UNTEN - 28, width: BR }}>{hinweis}</p>}
       <Tipp x={RE - 76} y={M.rubrikY - 30} w={84} label={schreibt ? "Fertig mit Schreiben" : "Fertig: Notizbuch schliessen"} onTap={() => performance.now() - geschriebenUm.current > 400 && zu()} />
       <input ref={datei} className="datei" type="file" accept="image/*" onChange={(e) => void bild(e)} tabIndex={-1} aria-hidden="true" />
-      <Tipp cx={R + 14} cy={Y + 8} h={64} label="Bild einkleben" onTap={() => datei.current?.click()} />
-      <Tipp cx={R + 78} cy={Y + 8} h={64} label="Wort schreiben" onTap={wort} />
-      <Tipp cx={R + 142} cy={Y + 8} h={64} label="Stift: zeichnen" an={stift} onTap={() => setStift((x) => !x)} />
-      <Tipp x={RE - 176} y={Y - 28} w={184} label={page.shown ? "Die Runde sieht dieses Blatt. Wieder nur für dich" : "Der Runde zeigen. Jetzt siehst nur du es"} an={page.shown} onTap={() => sichern({ ...page, shown: !page.shown })} />
+      {stelle > 0 && <Tipp cx={pfeilX} cy={M.rubrikY - 4} w={36} label="Zum neueren Blatt" onTap={() => nachbar(-1)} />}
+      {stelle < anzahl - 1 && <Tipp cx={pfeilX + 36} cy={M.rubrikY - 4} w={36} label="Zum älteren Blatt" onTap={() => nachbar(1)} />}
+      <Tipp cx={WX(0)} cy={Y + 8} w={52} h={64} label="Bild einkleben" onTap={() => datei.current?.click()} />
+      <Tipp cx={WX(1)} cy={Y + 8} w={52} h={64} label="Wort schreiben" onTap={wort} />
+      <Tipp cx={WX(2)} cy={Y + 8} w={52} h={64} label="Stift: zeichnen" an={stift} onTap={() => setStift((x) => !x)} />
+      <Tipp cx={WX(3)} cy={Y + 8} w={52} h={64} label="Neues Blatt anlegen" onTap={neu} />
+      {frei ? (
+        <Tipp x={RE - 126} y={Y - 28} w={134} label={sicher ? "Wirklich entfernen: Das Blatt ist dann weg" : "Dieses Blatt entfernen"} onTap={() => (sicher ? weg() : setSicher(true))} />
+      ) : (
+        <Tipp x={RE - 126} y={Y - 28} w={134} label={page.shown ? "Die Runde sieht dieses Blatt. Wieder nur für dich" : "Der Runde zeigen. Jetzt siehst nur du es"} an={page.shown} onTap={() => sichern({ ...page, shown: !page.shown })} />
+      )}
       <Heim />
     </div>
   );
@@ -266,6 +302,7 @@ function Seite({ page, zu, nachbar }: { page: Page; zu: () => void; nachbar: (ri
 // ====================== Das Buch geht auf und zu ======================
 
 export function Notiz({ pageId, von }: { pageId: Id; von?: "buch" | "links" }) {
+  const app = useApp();
   const s = useAppState();
   const w = useWorld();
   const nav = useNav();
@@ -279,6 +316,7 @@ export function Notiz({ pageId, von }: { pageId: Id; von?: "buch" | "links" }) {
   const [phase, setPhase] = useState<"auf" | "offen" | "zu">(mitBuch ? "auf" : "offen");
   const weiss = useRef<HTMLDivElement>(null), aussen = useRef<HTMLDivElement>(null), deckel = useRef<HTMLDivElement>(null), band = useRef<HTMLDivElement>(null), papier = useRef<HTMLDivElement>(null);
   const lauf = useRef<Animation[]>([]);
+  const aufraeumen = useRef<() => void>(() => undefined);
 
   const B = AB.BUCH, by = Math.round((H - B.h) / 2);
   const klein = `translate(${RE - BUCH_KLEIN - R}px, ${552 + dy - by}px) scale(${BUCH_KLEIN / B.b})`;
@@ -321,7 +359,10 @@ export function Notiz({ pageId, von }: { pageId: Id; von?: "buch" | "links" }) {
       .then(() => {
         if (!lebt) return;
         if (phase === "auf") setPhase("offen");
-        else nav.pop(true);
+        else {
+          nav.pop(true);
+          aufraeumen.current();
+        }
       })
       .catch(() => undefined);
     return () => {
@@ -350,19 +391,42 @@ export function Notiz({ pageId, von }: { pageId: Id; von?: "buch" | "links" }) {
     );
   }
 
-  const schliessen = () => (mitBuch ? setPhase("zu") : nav.pop());
+  // Ein freies Blatt, auf dem nichts steht, bleibt nicht im Buch liegen.
+  const leer = !page.meetupId && page.items.length === 0;
+  aufraeumen.current = () => leer && removePage(app, page.id);
+  const schliessen = () => {
+    if (mitBuch) return setPhase("zu");
+    nav.pop();
+    aufraeumen.current();
+  };
   zuRef.current = schliessen;
+  const zuBlatt = (id: Id, richtung: 1 | -1) => {
+    nav.replace({ k: "notiz", pageId: id, von: richtung < 0 ? "links" : undefined });
+    aufraeumen.current();
+  };
   const nachbar = (richtung: 1 | -1) => {
     const next = pages[stelle + richtung];
-    if (next) nav.replace({ k: "notiz", pageId: next.id, von: richtung < 0 ? "links" : undefined });
+    if (next) zuBlatt(next.id, richtung);
+  };
+  const neu = () => {
+    // Auf einem leeren freien Blatt ist das neue schon da.
+    if (leer) return;
+    const p = addPage(app);
+    if (p) nav.replace({ k: "notiz", pageId: p.id, von: "links" });
+  };
+  const weg = () => {
+    const next = pages[stelle + 1] ?? pages[stelle - 1];
+    if (next) nav.replace({ k: "notiz", pageId: next.id, von: pages[stelle + 1] ? undefined : "links" });
+    else nav.pop();
+    removePage(app, page.id);
   };
 
   return (
     <div className={phase === "offen" ? "ansicht ansicht--papier" : "ansicht ansicht--klar"}>
-      <h1 className="vorlesen">{`Notizbuch: ${page.title}. ${page.shown ? "Die Runde sieht dieses Blatt." : "Nur du siehst dieses Blatt."}`}</h1>
+      <h1 className="vorlesen">{`Notizbuch: ${page.title}. Blatt ${stelle + 1} von ${pages.length}. ${page.shown ? "Die Runde sieht dieses Blatt." : "Nur du siehst dieses Blatt."}`}</h1>
       {phase !== "offen" && <div ref={weiss} className="buch-weiss" />}
       <div ref={papier} className="blattwerk">
-        <Seite key={page.id} page={page} zu={schliessen} nachbar={nachbar} />
+        <Seite key={page.id} page={page} stelle={stelle} anzahl={pages.length} zu={schliessen} nachbar={nachbar} neu={neu} weg={weg} />
       </div>
       {phase !== "offen" && (
         // Ein zweiter Tipp springt ans Ende.

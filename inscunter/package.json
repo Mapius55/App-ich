@@ -8,9 +8,11 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "artifact": "npm run build && node scripts/make-artifact.mjs"
+    "artifact": "npm run build && node scripts/make-artifact.mjs",
+    "build:server": "tsc --noEmit && vite build --mode server"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

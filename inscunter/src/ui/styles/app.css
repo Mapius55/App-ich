@@ -145,3 +145,6 @@ body {
 
 /* Rundgang: liegt über allem ausser einem Blatt */
 .rundgang { position: absolute; inset: 0; z-index: 25; animation: blende .2s linear both; }
+
+/* Eine Zeile oben, wenn etwas nicht geklappt hat: über allem, ohne etwas zu sperren */
+.meldung { position: absolute; left: 0; top: 56px; width: 390px; z-index: 50; pointer-events: none; animation: blende .2s linear both; }

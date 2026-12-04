@@ -11,12 +11,15 @@ import { deleteStory, seeStory } from "../../app/actions";
 import { Heim, ORT, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
 import { Bild, beschreibung } from "../bild";
 import { Vorlagen } from "../teile";
-import { AB, BR, M, R, RE, WHITE, breite, gesicht, kuerzen } from "../z";
+import { ton, useLied, useTon } from "../ton";
+import { AB, BR, M, R, RE, WHITE, breite, gesicht, kuerzen, tonOf } from "../z";
 
 /** So lange steht ein Foto. Ein Video läuft so lange, wie es ist, höchstens aber so lange. */
 const FOTO_SEK = 5, VIDEO_SEK = 15;
 const STRICH_Y = 70, KOPF_Y = 104, LUECKE = 5;
 const FORT = "story-fort";
+/** Der Schalter für den Ton steht links neben dem Kreuz. */
+const TON_X = RE - 58;
 
 export function StoryAnsicht({ authorId, aktiv }: { authorId: Id; aktiv: boolean }) {
   const app = useApp();
@@ -52,6 +55,11 @@ export function StoryAnsicht({ authorId, aktiv }: { authorId: Id; aktiv: boolean
   const offen = treffen && isUpcoming(treffen, now) ? treffen : undefined;
   const sw = n > 0 ? (BR - (n - 1) * LUECKE) / n : BR;
   const steht = halt || sicher || !aktiv;
+  const laut = useTon();
+  const hatTon = !!story && (!!story.song || story.media.kind === "video");
+  const lied = story?.song ? kuerzen(story.song.title, "klein", 190) : "";
+  // Tragen mehrere Stories dasselbe Lied, läuft es von einer zur nächsten weiter.
+  useLied(tonOf(story?.song), !steht);
 
   const lage = useRef({ reihen, ort, steht, video, dauer: FOTO_SEK });
   lage.current = {
@@ -158,12 +166,15 @@ export function StoryAnsicht({ authorId, aktiv }: { authorId: Id; aktiv: boolean
     return (
       AB.dach({ voll: 124, aus: 232 }) +
       gesicht(autor, R + 18, KOPF_Y, { r: 18 }) +
-      AB.t(nx, KOPF_Y + 6, name, "titel", { fill: WHITE }) +
-      AB.t(nx + breite(name, "titel") + 10, KOPF_Y + 6, halt ? `${wann} · angehalten` : wann, "klein", { fill: WHITE }) +
+      // Mit einem Lied steht es unter dem Namen.
+      AB.t(nx, KOPF_Y + (lied ? -3 : 6), name, "titel", { fill: WHITE }) +
+      AB.t(nx + breite(name, "titel") + 10, KOPF_Y + (lied ? -3 : 6), halt ? `${wann} · angehalten` : wann, "klein", { fill: WHITE }) +
+      (lied ? AB.t(nx, KOPF_Y + 15, `Lied: ${lied}`, "klein", { fill: WHITE }) : "") +
+      (hatTon ? AB.ikon(laut ? "ton" : "stumm", TON_X, KOPF_Y, M.zeichen.mittel, { c: WHITE, rand: true }) : "") +
       AB.ikon("zu", RE - 12, KOPF_Y, M.zeichen.mittel, { c: WHITE, rand: true }) +
       unten
     );
-  }, [story, autor, name, wann, halt, offen, eigen, sicher, bleibt, H, dy, blobs]);
+  }, [story, autor, name, wann, halt, offen, eigen, sicher, bleibt, H, dy, blobs, hatTon, laut, lied]);
 
   if (!story || !reihe) return <div className="ansicht ansicht--nacht" />;
   const zumMenschen = () => (eigen ? nav.go(ORT.ich) : nav.replace({ k: "profil", userId: reihe.authorId }));
@@ -171,7 +182,7 @@ export function StoryAnsicht({ authorId, aktiv }: { authorId: Id; aktiv: boolean
   return (
     <div className="ansicht ansicht--nacht">
       <h1 className="vorlesen">{`Story von ${name}, ${wann}. ${i + 1} von ${n}. ${beschreibung(story.media)}`}</h1>
-      <Bild key={story.id + neu} m={story.media} spielt={!steht} onVideo={setVideo} />
+      <Bild key={story.id + neu} m={story.media} spielt={!steht} ton={!story.song} onVideo={setVideo} />
       <Vorlagen key={`v${story.id}${neu}`} parts={story.parts ?? LEER} aktiv={aktiv} video={story.media.kind === "video" ? video : undefined} />
       <Szene html={fest} h={H} />
       <div ref={striche}>
@@ -182,7 +193,8 @@ export function StoryAnsicht({ authorId, aktiv }: { authorId: Id; aktiv: boolean
       <Tipp x={110} y={mitteY} w={170} h={mitteH} label={halt ? "Weiterlaufen lassen" : "Anhalten"} an={halt} onTap={() => setHalt((x) => !x)} className="tipp--durch" />
       <Tipp x={280} y={mitteY} w={110} h={mitteH} label="Nächste Story" onTap={() => geh(1)} className="tipp--durch" />
       <Tipp x={R - 8} y={KOPF_Y - 28} w={Math.min(250, 62 + breite(name, "titel"))} label={eigen ? "Zu deinem Profil" : `Profil von ${name}`} onTap={zumMenschen} />
-      <Tipp cx={RE - 12} cy={KOPF_Y} label="Schliessen" onTap={() => nav.pop()} />
+      {hatTon && <Tipp cx={TON_X} cy={KOPF_Y} w={44} label={`${story.song ? `Lied: ${story.song.title}. ` : ""}${laut ? "Ton ausschalten" : "Ton einschalten"}`} an={laut} onTap={() => ton.setze(!laut)} />}
+      <Tipp cx={RE - 12} cy={KOPF_Y} w={48} label="Schliessen" onTap={() => nav.pop()} />
       {offen && <Tipp x={R - 8} y={M.hauptOhneY + dy - 30} w={BR + 16} h={60} label={`${offen.title}, ${fmtDay(new Date(offen.start))}. Treffen ansehen`} onTap={() => nav.zeigeTreffen(offen.id)} />}
       {!offen && eigen && (
         <Tipp

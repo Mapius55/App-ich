@@ -1,11 +1,30 @@
-// Vorlagen auf einem Bild: Wort, Linie, Kreis. Gezeichnet wie im Heft, bewegt wie im Heft:
+// Vorlagen auf einem Bild: Wort, Linie, Kreis, dazu freie Striche mit dem Stift. Gezeichnet wie im Heft, bewegt wie im Heft:
 // Gezogenes zieht sich in 0,3 Sekunden, Gesetztes steht in 0,1 da (Entscheidungen 16 bis 18).
 
 import { useEffect, useRef, useState } from "react";
 import type { Part } from "../domain/types";
 import { partProgress } from "../domain/rules";
 import { Szene, useBuehne, useRuhig } from "./basis";
-import { AB, M, R, RE, breite } from "./z";
+import { AB, INK, M, R, RE, WHITE, breite } from "./z";
+
+/**
+ * Die Farbreihe für Wort, Linie, Kreis und Stift. Weiss ist die Regel (so steht es im Heft), dann Tinte
+ * und vier Farben, die es am Berg gibt. Gespeichert wird die Stelle in der Reihe.
+ */
+export const FARBEN: { name: string; hex: string }[] = [
+  { name: "Weiss", hex: WHITE },
+  { name: "Tinte", hex: INK },
+  { name: "Alpenrose", hex: "#E5306C" },
+  { name: "Arnika", hex: "#F6B92B" },
+  { name: "Enzian", hex: "#3C6FE4" },
+  { name: "Arve", hex: "#2E9E6B" },
+];
+const farbe = (c: number | undefined) => FARBEN[c ?? 0] ?? FARBEN[0];
+/** Dunkle Tinte bekommt keinen dunklen Rand; unter einem dunklen Wort liegt ein heller Schleier. */
+const stil = (p: Part) => (p.c === 1 ? { c: farbe(1).hex, rand: false, grund: WHITE } : { c: farbe(p.c).hex });
+
+/** Ein Strich mit dem Stift: durch seine Punkte gezogen, ruhig wie die Linie. */
+export const strichPunkte = (points: [number, number][]) => AB.handPunkte(AB.kurve(points, false), "vs", 0.25);
 
 /** Wo ein Wort beginnt: Es rastet an einer der drei Linien ein. */
 export function wortX(p: Extract<Part, { kind: "wort" }>): number {
@@ -16,9 +35,10 @@ export function wortX(p: Extract<Part, { kind: "wort" }>): number {
 /** Ein Teil, so weit es schon da ist (0 bis 1). */
 export function teilHtml(p: Part, teil = 1): string {
   if (teil <= 0) return "";
-  if (p.kind === "kreis") return AB.vKreis(p.x, p.y, p.r, { breit: p.wide, teil, seed: "vk" });
-  if (p.kind === "linie") return AB.vLinie(p.a, p.m, p.b, { teil, seed: "vl" });
-  return p.text ? AB.vWort(wortX(p), p.y, p.text, { teil }) : "";
+  if (p.kind === "kreis") return AB.vKreis(p.x, p.y, p.r, { breit: p.wide, teil, seed: "vk", ...stil(p) });
+  if (p.kind === "linie") return AB.vLinie(p.a, p.m, p.b, { teil, seed: "vl", ...stil(p) });
+  if (p.kind === "strich") return p.points.length > 1 ? AB.vStrich(strichPunkte(p.points), { teil, ...stil(p) }) : "";
+  return p.text ? AB.vWort(wortX(p), p.y, p.text, { teil, ...stil(p) }) : "";
 }
 
 export const teileHtml = (parts: Part[], fort?: number[]) => parts.map((p, i) => teilHtml(p, fort ? fort[i] : 1)).join("");

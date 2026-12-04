@@ -1,6 +1,6 @@
 // Alles, was eine Person in der App selbst anlegt oder verändert.
-// Nur dieser Teil wird auf dem Gerät gespeichert, je Konto getrennt; die Beispiel-Welt wird
-// bei jedem Start neu aus `data/seed.ts` gebaut.
+// Dieser Teil wird auf dem Gerät gespeichert, je Konto getrennt. Mit einem Server ist er für alles,
+// was andere sehen, nur die Abschrift: Die Wahrheit liegt dort (siehe `sync.ts`).
 
 import type { Comment, Id, Media, Meetup, Page, Reel, Story } from "../domain/types";
 
@@ -18,6 +18,10 @@ export interface UserState {
     avatar?: Media;
     /** Ein Satz über mich */
     about?: string;
+    /** Mit Server: die Gegend aus dem Profil. Ohne Server steht Chur da. */
+    region?: string;
+    /** Mit Server: wie viele mir folgen */
+    followers?: number;
   };
   liked: Id[];
   /** gemerkte Reels */

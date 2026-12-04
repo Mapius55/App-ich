@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Id, Media } from "../domain/types";
 import { guestMustSignIn } from "../domain/rules";
 import { pendingAfter } from "../app/world";
-import { BuehneRahmen, Leiste, NavCtx, ORT, useApp, useAppState, useNow, useWorld, type Nav, type Sheet, type View, type ZeigeArt } from "./basis";
+import { BuehneRahmen, Leiste, NavCtx, ORT, Szene, useApp, useAppState, useNotice, useNow, useSzene, useWorld, type Nav, type Sheet, type View, type ZeigeArt } from "./basis";
+import { AB, BR, INK, M, R, WHITE, umbruch } from "./z";
 import { Anmelden, IchBlatt, Kommentare, Nachweise, Suche, Treffensuche } from "./screens/Blaetter";
 import { Einladen } from "./screens/Einladen";
 import { Ich } from "./screens/Ich";
@@ -72,6 +73,24 @@ function Bildschirm({ view, aktiv, ziel, onWechsel }: { view: View; aktiv: boole
     case "schnitt":
       return <Schnitt />;
   }
+}
+
+/** Eine Zeile oben, wenn etwas nicht geklappt hat. Sie geht nach ein paar Sekunden von selbst. */
+function Meldung() {
+  const text = useNotice();
+  const zeilen = text ? umbruch(text, "klein", BR - 40, true).slice(0, 2) : [];
+  const h = 22 + zeilen.length * 18;
+  const html = useSzene(
+    () => (text ? AB.flaeche(R, 0, BR, h, INK, { r: 20, amp: 0.5, seed: "meldung" }) + zeilen.map((z, i) => AB.t(M.B / 2, 25 + i * 18, z, "klein", { fill: WHITE, stark: true, anchor: "middle" })).join("") : ""),
+    [text, h],
+  );
+  if (!text) return null;
+  return (
+    <div className="meldung" role="status">
+      <Szene html={html} h={h} />
+      <p className="vorlesen">{text}</p>
+    </div>
+  );
 }
 
 function Innen() {
@@ -208,6 +227,11 @@ function Innen() {
     }, 1000);
     return () => clearInterval(t);
   }, [gast]);
+  // Wer über Google oder Apple kam, hat noch keinen Benutzernamen: Das Blatt dafür steht, bis er gewählt ist.
+  const ohneName = !!app.remote && !!s.account && !s.account.username;
+  useEffect(() => {
+    if (ohneName) setSheet({ k: "anmelden" });
+  }, [ohneName]);
   const wechsel = useRef(() => {
     if (!app.store.getState().account && guestMustSignIn(sek.current, "wechsel")) setSheet({ k: "anmelden" });
   }).current;
@@ -255,6 +279,7 @@ function Innen() {
       {sheet?.k === "ich" && <IchBlatt />}
       {sheet?.k === "nachweise" && <Nachweise />}
       {sheet?.k === "anmelden" && <Anmelden onFertig={nachAnmeldung} />}
+      <Meldung />
     </NavCtx.Provider>
   );
 }

@@ -1,21 +1,35 @@
 // Ein Reel bearbeiten (AB_schnitt): drei Vorlagen, mehr nicht. Wort, Linie, Kreis.
 // Gezogenes zieht sich in 0,3 Sekunden, Gesetztes steht in 0,1 da (Entscheidungen 16 bis 18).
+// Dazu, nicht im Heft gezeichnet: der Stift für freie Striche, eine Farbe je Teil, eine Farbstimmung je Bild und ein Lied.
 // Was nach «Fertig» kommt, ist im Heft nicht gezeichnet: ein Blatt mit zwei Wegen, Beitrag (mit dem einen Satz) oder Story.
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
-import type { Part } from "../../domain/types";
-import { CAPTION_MAX, PARTS_PER_SLIDE, WORD_MAX, canAddPart, clampCaption, clampWord } from "../../domain/rules";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent as RPointerEvent } from "react";
+import type { Media, Part, Song } from "../../domain/types";
+import { LOOKS } from "../../domain/looks";
+import { CAPTION_MAX, PARTS_PER_SLIDE, STROKES_PER_SLIDE, WORD_MAX, canAddPart, canDraw, clampCaption, clampWord, thinStroke } from "../../domain/rules";
 import { fmtClock } from "../../domain/time";
-import { postReel, postStory } from "../../app/actions";
+import { LIEDER } from "../../data/lieder";
+import { SONG_TITLE_MAX, postReel, postStory, storeBlob } from "../../app/actions";
+import { isAudio } from "../../infra/media";
 import { Blatt, Feld, Heim, ORT, Szene, Tipp, useApp, useBuehne, useNav, useRuhig, useSzene, type ZeigeArt } from "../basis";
-import { Bild } from "../bild";
-import { Vorlagen, teilHtml, useBildMass, wortX } from "../teile";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, breite, dot, grenze } from "../z";
+import { Bild, faerben } from "../bild";
+import { FARBEN, Vorlagen, teilHtml, useBildMass, wortX } from "../teile";
+import { probe, useLied } from "../ton";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, breite, dot, grenze, kuerzen, rememberBlob, tonOf, umbruch, type ZeichenName } from "../z";
 
 type Art = Part["kind"];
-const NAME: Record<Art, string> = { wort: "Wort", linie: "Linie", kreis: "Kreis" };
+/** Was gesetzt wird und zu den drei Teilen zählt. Striche mit dem Stift zählen für sich. */
+type Setzbar = Exclude<Art, "strich">;
+const NAME: Record<Art, string> = { wort: "Wort", linie: "Linie", kreis: "Kreis", strich: "Strich" };
 const ZEICHEN = { wort: "wort", linie: "linie", kreis: "ring" } as const;
-const WERKZEUG: Art[] = ["wort", "linie", "kreis"];
+const WERKZEUG: Setzbar[] = ["wort", "linie", "kreis"];
+/** Sechs Werkzeuge im gleichen Schritt über die ganze Breite. */
+const WX = (i: number) => R + 14 + (i * (BR - 28)) / 5;
+/** Die Zeile unter der Rubrik: Farben, Stimmungen oder ein Hinweis. */
+const OBEN = 110;
+const FX = (i: number) => R + 12 + i * 32;
+const LX = (i: number) => R + ((i + 0.5) * BR) / LOOKS.length;
+const ZAHL = ["", "Ein Strich", "Zwei Striche", "Drei Striche", "Vier Striche", "Fünf Striche", "Sechs Striche"];
 const BLASS = "#B4BEC7";
 /** Der Griff am Kreis sitzt unten rechts auf dem Strich, das Kreuz gegenüber. */
 const GW = 0.72, GX = Math.cos(GW) * 1.03, GY = Math.sin(GW) * 1.03;
@@ -23,10 +37,17 @@ const GW = 0.72, GX = Math.cos(GW) * 1.03, GY = Math.sin(GW) * 1.03;
 const mitte = (a: [number, number], b: [number, number]): [number, number] => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 const rund = (v: number) => Math.round(v * 10) / 10;
 const imBild = (x: number, y: number): [number, number] => [rund(grenze(x, 12, M.B - 12)), rund(grenze(y, 96, 700))];
+/** Abstand eines Punkts zur Strecke von a nach b */
+function zurStrecke(a: [number, number], b: [number, number], x: number, y: number): number {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+  const t = l2 ? grenze(((x - a[0]) * dx + (y - a[1]) * dy) / l2, 0, 1) : 0;
+  return Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y);
+}
 
 /** Trifft ein Tipp dieses Teil? */
 function trifft(p: Part, x: number, y: number): boolean {
   if (p.kind === "kreis") return ((x - p.x) / (p.r * p.wide + 14)) ** 2 + ((y - p.y) / (p.r + 14)) ** 2 <= 1;
+  if (p.kind === "strich") return p.points.some((q, i) => i > 0 && zurStrecke(p.points[i - 1], q, x, y) < 22);
   if (p.kind === "wort") {
     const wx = wortX(p), w = breite(p.text || " ", M.vorlage.wort);
     return x >= wx - 16 && x <= wx + w + 16 && y >= p.y - 38 && y <= p.y + 20;
@@ -42,6 +63,7 @@ function trifft(p: Part, x: number, y: number): boolean {
 /** Wo das Kreuz zum Entfernen steht. */
 function kreuzOrt(p: Part): [number, number] {
   if (p.kind === "kreis") return [p.x - GX * p.r * p.wide, p.y - GY * p.r];
+  if (p.kind === "strich") return [grenze(p.points[0][0] - 18, 18, M.B - 18), grenze(p.points[0][1] - 18, 104, 700)];
   if (p.kind === "linie") {
     const dx = p.b[0] - p.a[0], dy = p.b[1] - p.a[1], l = Math.hypot(dx, dy) || 1;
     // neben der Biegung, auf der Seite, zu der sie sich wölbt
@@ -61,7 +83,7 @@ function griffeHtml(p: Part): string {
   return kreuz;
 }
 
-function neuesTeil(art: Art, at: number, schon: Part[]): Part {
+function neuesTeil(art: Setzbar, at: number, schon: Part[]): Part {
   const n = schon.filter((p) => p.kind === art).length;
   if (art === "kreis") return { kind: "kreis", at, x: 195 + n * 24, y: 400 + n * 40, r: 64, wide: 1.4 };
   if (art === "linie") return { kind: "linie", at, a: [120 + n * 70, 300], m: [103 + n * 70, 378], b: [112 + n * 70, 450] };
@@ -81,12 +103,18 @@ interface Griff {
 // ====================== Das Blatt nach «Fertig» ======================
 
 /** Zwei Wege: ein Beitrag, der bleibt (mit einem Satz), oder eine Story, die 24 Stunden zu sehen ist. */
-function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt; bilder: number; onClose: () => void; onZeigen: (art: ZeigeArt, satz: string) => void; onVerwerfen: () => void }) {
+/** Was beim Zeigen herauskommt: wohin es danach geht, oder ein Satz, warum es nicht ging. */
+type Gezeigt = { danach: () => void } | { fehler: string };
+
+function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt; bilder: number; onClose: () => void; onZeigen: (art: ZeigeArt, satz: string, melde: (stand: string) => void) => Promise<Gezeigt>; onVerwerfen: () => void }) {
   const [art, setArt] = useState<ZeigeArt>(als);
   const [satz, setSatz] = useState("");
   const [sicher, setSicher] = useState(false);
+  /** Es lädt hoch: null heisst nein, sonst steht hier, was gerade hochgeht. */
+  const [laeuft, setLaeuft] = useState<string | null>(null);
+  const [fehler, setFehler] = useState("");
   const beitrag = art === "beitrag";
-  const gut = !beitrag || satz.trim().length >= 2;
+  const gut = (!beitrag || satz.trim().length >= 2) && laeuft === null;
   const mitte = M.B / 2;
   const html = useSzene(
     () =>
@@ -98,32 +126,140 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
       (beitrag
         ? AB.t(R, 150, "Ein Satz dazu.", "titel") +
           AB.t(RE, 150, `${satz.length} von ${CAPTION_MAX}`, "klein", { fill: INK3, anchor: "end" }) +
-          AB.flaeche(R, 166, BR, 56, AB.SOFT, { r: 28, amp: 0.5, seed: "g4" }) +
-          AB.t(R, 250, "Wer einen Beitrag zeigt, den findet die Suche.", "klein", { stark: true }) +
-          AB.t(R, 268, "Bis dahin findet dich dort niemand.", "klein", { fill: INK3 })
+          AB.flaeche(R, 166, BR, 56, AB.SOFT, { r: 28, amp: 0.5, seed: "g4" })
         : AB.t(R, 150, "24 Stunden zu sehen.", "titel") +
           AB.t(R, 176, "Deine Story steht oben auf «Start», im Kreis", "text", { fill: INK2 }) +
-          AB.t(R, 196, "mit deinem Bild. Danach ist sie weg.", "text", { fill: INK2 }) +
-          AB.t(R, 232, bilder > 1 ? `Jedes der ${bilder} Bilder wird eine eigene Story.` : "Ohne Satz: Was du sagen willst, steht im Bild.", "klein", { fill: INK3 })) +
-      AB.knopf(322, "Zeigen", beitrag ? (gut ? "Auf «Start» und «Entdecken»." : "Zuerst fehlt der Satz.") : "Oben auf «Start».", { fill: gut ? INK : AB.GRAU }) +
-      AB.t(RE, 327, sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", { stark: true, anchor: "end", fill: sicher ? RED : INK }),
-    [satz.length, gut, sicher, beitrag, bilder, mitte],
+          AB.t(R, 196, "mit deinem Bild. Danach ist sie weg.", "text", { fill: INK2 })) +
+      // Zwei Zeilen über dem Knopf: der Hinweis, oder warum es eben nicht ging. Der Entwurf bleibt dann, wie er ist.
+      (fehler
+        ? umbruch(fehler, "klein", BR, true)
+            .slice(0, 2)
+            .map((z, i) => AB.t(R, 250 + i * 18, z, "klein", { stark: true }))
+            .join("")
+        : beitrag
+          ? AB.t(R, 250, "Wer einen Beitrag zeigt, den findet die Suche.", "klein", { stark: true }) + AB.t(R, 268, "Bis dahin findet dich dort niemand.", "klein", { fill: INK3 })
+          : AB.t(R, 250, bilder > 1 ? `Jedes der ${bilder} Bilder wird eine eigene Story.` : "Ohne Satz: Was du sagen willst, steht im Bild.", "klein", { fill: INK3 })) +
+      (laeuft !== null
+        ? AB.knopf(322, "Lädt hoch …", laeuft || "Einen Moment.", { fill: AB.GRAU })
+        : AB.knopf(322, fehler ? "Noch einmal" : "Zeigen", beitrag ? (gut ? "Auf «Start» und «Entdecken»." : "Zuerst fehlt der Satz.") : "Oben auf «Start».", { fill: gut ? INK : AB.GRAU }) +
+          AB.t(RE, 327, sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", { stark: true, anchor: "end", fill: sicher ? RED : INK })),
+    [satz.length, gut, sicher, beitrag, bilder, mitte, laeuft, fehler],
   );
   return (
-    <Blatt top={406} onClose={onClose} label="Zeigen" mitTastatur grund={0.45}>
+    <Blatt top={406} onClose={onClose} label="Zeigen" mitTastatur grund={0.45} fest={laeuft !== null}>
       {(zu) => {
-        const los = () => gut && zu(() => onZeigen(art, satz));
+        const los = async () => {
+          if (!gut) return;
+          setFehler("");
+          setLaeuft("");
+          const r = await onZeigen(art, satz, setLaeuft);
+          setLaeuft(null);
+          if ("fehler" in r) return setFehler(r.fehler);
+          zu(r.danach);
+        };
+        const frei = laeuft === null;
         return (
           <>
             <Szene html={html} h={438} />
-            <Tipp x={R} y={68} w={BR / 2} h={48} label="Als Beitrag zeigen: Er bleibt" an={beitrag} onTap={() => setArt("beitrag")} />
-            <Tipp x={mitte} y={68} w={BR / 2} h={48} label="Als Story zeigen: 24 Stunden zu sehen" an={!beitrag} onTap={() => setArt("story")} />
-            {beitrag && <Feld x={R + 24} y={170} w={BR - 48} wert={satz} onWert={(v) => setSatz(clampCaption(v))} label="Ein Satz zum Beitrag" leer="Zum Beispiel: Kaffee um zehn, oben." max={CAPTION_MAX} onFertig={los} />}
-            <Tipp x={R - 8} y={322 - 28} w={200} label="Zeigen" onTap={los} />
-            <Tipp x={RE - 150} y={322 - 28} w={158} label={sicher ? "Wirklich verwerfen: Bilder und Vorlagen gehen verloren" : "Verwerfen"} onTap={() => (sicher ? zu(onVerwerfen) : setSicher(true))} />
+            <p className="vorlesen" role="status">{laeuft !== null ? `Lädt hoch. ${laeuft}` : fehler}</p>
+            {frei && <Tipp x={R} y={68} w={BR / 2} h={48} label="Als Beitrag zeigen: Er bleibt" an={beitrag} onTap={() => setArt("beitrag")} />}
+            {frei && <Tipp x={mitte} y={68} w={BR / 2} h={48} label="Als Story zeigen: 24 Stunden zu sehen" an={!beitrag} onTap={() => setArt("story")} />}
+            {beitrag && frei && <Feld x={R + 24} y={170} w={BR - 48} wert={satz} onWert={(v) => setSatz(clampCaption(v))} label="Ein Satz zum Beitrag" leer="Zum Beispiel: Kaffee um zehn, oben." max={CAPTION_MAX} onFertig={() => void los()} />}
+            {beitrag && !frei && <Szene html={AB.t(R + 24, 199, kuerzen(satz, "text", BR - 48), "text")} h={438} />}
+            {frei && <Tipp x={R - 8} y={322 - 28} w={200} label={fehler ? "Noch einmal zeigen" : "Zeigen"} onTap={() => void los()} />}
+            {frei && <Tipp x={RE - 150} y={322 - 28} w={158} label={sicher ? "Wirklich verwerfen: Bilder und Vorlagen gehen verloren" : "Verwerfen"} onTap={() => (sicher ? zu(onVerwerfen) : setSicher(true))} />}
           </>
         );
       }}
+    </Blatt>
+  );
+}
+
+// ====================== Das Blatt «Lied» ======================
+
+const TON_MB = 10;
+const LY = 104, LZ = 52;
+
+/** Ein Lied wählen: eines der sechs, die zur App gehören, eine eigene Tondatei, oder keines. Ein Tipp wählt und spielt es an. */
+function Lieder({ lied, onLied, onClose }: { lied: Song | undefined; onLied: (s: Song | undefined) => void; onClose: () => void }) {
+  const app = useApp();
+  const datei = useRef<HTMLInputElement>(null);
+  const [hinweis, setHinweis] = useState("");
+  // Schliesst das Blatt, ist Ruhe.
+  useEffect(() => () => probe(null), []);
+  const eigen = lied && !lied.id ? lied : undefined;
+  const reihen = useMemo(
+    () => [
+      { key: "ohne", titel: "Ohne Lied", rechts: "Ein Video behält seinen Ton.", an: !lied },
+      ...LIEDER.map((l) => ({ key: l.id, titel: l.title, rechts: `${l.art} · ${fmtClock(l.sek)}`, an: lied?.id === l.id })),
+      { key: "eigen", titel: eigen ? kuerzen(eigen.title, "titel", 190) : "Eigene Tondatei", rechts: eigen ? "von deinem Gerät" : "wählen", an: !!eigen },
+    ],
+    [lied, eigen],
+  );
+  const html = useSzene(
+    () =>
+      AB.t(R, 54, "LIED", "rubrik", { fill: INK3 }) +
+      AB.t(RE, 56, "Fertig", "text", { stark: true, anchor: "end" }) +
+      reihen
+        .map((r, i) => {
+          const y = LY + i * LZ;
+          return (
+            (r.an ? dot(R + 10, y, 9, INK, "lw" + i) + AB.ikon("haken", R + 10, y, 11, { c: WHITE, w: 2 }) : AB.ring(R + 10, y, 9, { seed: "lw" + i })) +
+            AB.t(R + 34, y + 5, r.titel, "titel") +
+            AB.t(RE, y + 5, r.rechts, "klein", { fill: INK3, anchor: "end" }) +
+            (i < reihen.length - 1 ? AB.haar(R + 34, y + LZ / 2, RE) : "")
+          );
+        })
+        .join("") +
+      umbruch(hinweis || "Die sechs Lieder gehören zur App. Eine eigene Tondatei nur, wenn du sie zeigen darfst.", "klein", BR, !!hinweis)
+        .slice(0, 2)
+        .map((z, i) => AB.t(R, LY + reihen.length * LZ + 8 + i * 18, z, "klein", hinweis ? { stark: true } : { fill: INK3 }))
+        .join(""),
+    [reihen, hinweis],
+  );
+  const waehle = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    if (!isAudio(f)) return setHinweis("Diese Datei ist kein Ton.");
+    if (f.size > TON_MB * 1024 * 1024) return setHinweis(`Diese Tondatei ist zu gross. Bis ${TON_MB} MB geht es.`);
+    const blob = await storeBlob(app, f);
+    rememberBlob(blob, f);
+    const s: Song = { blob, title: f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim().slice(0, SONG_TITLE_MAX) || "Eigener Ton" };
+    setHinweis("");
+    onLied(s);
+    probe(tonOf(s));
+  };
+  const tipp = (key: string) => {
+    setHinweis("");
+    if (key === "ohne") {
+      onLied(undefined);
+      return probe(null);
+    }
+    if (key === "eigen") {
+      // Schon gewählt: noch einmal anspielen. Sonst vom Gerät holen.
+      if (eigen) return probe(tonOf(eigen));
+      return datei.current?.click();
+    }
+    const l = LIEDER.find((x) => x.id === key);
+    if (!l) return;
+    const s: Song = { id: l.id, title: l.title };
+    onLied(s);
+    probe(tonOf(s));
+  };
+  return (
+    <Blatt top={250} onClose={onClose} label="Lied wählen" grund={0.45}>
+      {(zu) => (
+        <>
+          <Szene html={html} h={594} />
+          <input ref={datei} className="datei" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" onChange={(e) => void waehle(e)} tabIndex={-1} aria-hidden="true" />
+          <Tipp x={RE - 76} y={56 - 30} w={84} label="Fertig" onTap={() => zu()} />
+          {reihen.map((r, i) => (
+            <Tipp key={r.key} x={R - 8} y={LY + i * LZ - LZ / 2} w={BR + 16} h={LZ} label={r.key === "eigen" && !eigen ? "Eigene Tondatei vom Gerät wählen" : `${r.titel}. ${r.rechts}`} an={r.an} onTap={() => tipp(r.key)} />
+          ))}
+          {eigen && <Tipp x={RE - 120} y={LY + (reihen.length - 1) * LZ - LZ / 2} w={128} h={LZ} label="Andere Tondatei wählen" onTap={() => datei.current?.click()} />}
+        </>
+      )}
     </Blatt>
   );
 }
@@ -147,6 +283,19 @@ export function Schnitt() {
   const [laenge, setLaenge] = useState(0);
   const [neu, setNeu] = useState<{ idx: number; teil: number } | null>(null);
   const [blatt, setBlatt] = useState(false);
+  /** Der Stift zeichnet, oder die Farbstimmungen stehen zur Wahl. Sonst wird gesetzt und versetzt. */
+  const [werk, setWerk] = useState<"stift" | "filter" | null>(null);
+  const [stiftFarbe, setStiftFarbe] = useState(0);
+  const [strich, setStrich] = useState<[number, number][] | null>(null);
+  /** Farbstimmung je Bild; leer heisst: wie es ist */
+  const [stimmung, setStimmung] = useState<string[]>(() => slides.map(() => ""));
+  const [lied, setLied] = useState<Song | undefined>(undefined);
+  const [liedBlatt, setLiedBlatt] = useState(false);
+  /** Bilder, denen die Stimmung schon eingerechnet ist: Ein zweiter Versuch rechnet nicht noch einmal. */
+  const gefaerbt = useRef(new Map<string, Media>());
+  const zeichnet = useRef<[number, number][] | null>(null);
+  /** Wie viele Stories aus diesem Entwurf schon gezeigt sind */
+  const gezeigt = useRef(0);
   const raum = useRef<HTMLDivElement>(null);
   const leiste = useRef<HTMLDivElement>(null);
   const griff = useRef<Griff | null>(null);
@@ -158,6 +307,10 @@ export function Schnitt() {
   const istVideo = slide?.kind === "video";
   const Y = M.hauptOhneY + dy, ZY = 720 + dy;
   const voll = !canAddPart(parts);
+  const striche = parts.filter((p) => p.kind === "strich").length;
+  const look = stimmung[bild] ?? "";
+  // Das Lied läuft mit, wenn das Video läuft. Sein eigener Ton schweigt dann.
+  useLied(tonOf(lied), spielt && !blatt && !liedBlatt);
 
   const setze = (idx: number, p: Part) => setAlle((a) => a.map((ps, i) => (i === bild ? ps.map((q, j) => (j === idx ? p : q)) : ps)));
   const entferne = (idx: number) => {
@@ -173,6 +326,8 @@ export function Schnitt() {
     setWahl(null);
     setSchreibt(false);
     setNeu(null);
+    setStrich(null);
+    zeichnet.current = null;
     setSpielt(false);
     setZeit(0);
     setLaenge(0);
@@ -218,7 +373,8 @@ export function Schnitt() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [neu?.idx, neu === null]);
 
-  const nimm = (art: Art) => {
+  const nimm = (art: Setzbar) => {
+    setWerk(null);
     if (voll) {
       const da = parts.findIndex((p) => p.kind === art);
       if (da >= 0) setWahl(da);
@@ -245,6 +401,14 @@ export function Schnitt() {
   };
   const aufBild = (e: RPointerEvent<HTMLElement>) => {
     const [x, y] = ort(e);
+    if (werk === "stift") {
+      if (!canDraw(parts)) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setSpielt(false);
+      zeichnet.current = [imBild(x, y)];
+      setStrich(zeichnet.current);
+      return;
+    }
     const reihe = parts.map((_, j) => j).sort((a, b) => (a === wahl ? -1 : b === wahl ? 1 : b - a));
     const idx = reihe.find((j) => trifft(parts[j], x, y));
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -254,9 +418,17 @@ export function Schnitt() {
     }
     griff.current = { art: "ganz", idx, x0: x, y0: y, von: parts[idx], weit: false, schonGewaehlt: wahl === idx };
     setWahl(idx);
+    setWerk(null);
     setSpielt(false);
   };
   const fahr = (e: RPointerEvent) => {
+    const zug2 = zeichnet.current;
+    if (zug2) {
+      const p = imBild(...ort(e)), l = zug2[zug2.length - 1];
+      if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 2) return;
+      zeichnet.current = [...zug2, p];
+      return setStrich(zeichnet.current);
+    }
     const g = griff.current;
     if (!g) return;
     const [x, y] = ort(e), dx = x - g.x0, dy2 = y - g.y0;
@@ -283,12 +455,28 @@ export function Schnitt() {
         const ey = grenze(dy2, 96 - Math.min(p.a[1], p.b[1]), 700 - Math.max(p.a[1], p.b[1]));
         setze(g.idx, { ...p, a: [rund(p.a[0] + ex), rund(p.a[1] + ey)], m: [rund(p.m[0] + ex), rund(p.m[1] + ey)], b: [rund(p.b[0] + ex), rund(p.b[1] + ey)] });
       }
+    } else if (p.kind === "strich") {
+      // Der ganze Strich wandert, bis er am Rand ansteht.
+      const xs = p.points.map((q) => q[0]), ys = p.points.map((q) => q[1]);
+      const ex = grenze(dx, Math.min(0, 12 - Math.min(...xs)), Math.max(0, M.B - 12 - Math.max(...xs))), ey = grenze(dy2, Math.min(0, 96 - Math.min(...ys)), Math.max(0, 700 - Math.max(...ys)));
+      setze(g.idx, { ...p, points: p.points.map((q): [number, number] => [Math.round(q[0] + ex), Math.round(q[1] + ey)]) });
     } else {
       // Ein Wort rastet an einer der drei Linien ein: links, Mitte, rechts.
       setze(g.idx, { ...p, y: rund(grenze(p.y + dy2, 130, 690)), align: x < 130 ? "links" : x > 260 ? "rechts" : "mitte" });
     }
   };
   const los = (e: RPointerEvent) => {
+    const zug2 = zeichnet.current;
+    if (zug2) {
+      zeichnet.current = null;
+      setStrich(null);
+      const points = thinStroke(zug2);
+      // Ein Tupfer ist kein Strich.
+      if (points.length < 2 || points.reduce((l, q, i) => (i ? l + Math.hypot(q[0] - points[i - 1][0], q[1] - points[i - 1][1]) : 0), 0) < 10) return;
+      const p: Part = { kind: "strich", at: istVideo ? rund(video?.currentTime ?? 0) : 0, points, ...(stiftFarbe ? { c: stiftFarbe } : {}) };
+      setAlle((a) => a.map((ps, i) => (i === bild ? [...ps, p] : ps)));
+      return;
+    }
     const g = griff.current;
     griff.current = null;
     if (!g) return;
@@ -331,10 +519,11 @@ export function Schnitt() {
   // ---------- Tasten ----------
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (blatt) return;
+      if (blatt || liedBlatt) return;
       const tippt = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
       if (e.key === "Escape") {
-        if (wahl !== null) {
+        if (werk) setWerk(null);
+        else if (wahl !== null) {
           setWahl(null);
           setSchreibt(false);
         } else setBlatt(true);
@@ -356,24 +545,44 @@ export function Schnitt() {
   const schleier = useSzene(() => AB.dach() + AB.schleier(620 + dy, 696 + dy, M.schleier, 0.82, H), [H, dy]);
   const griffe = useSzene(() => (gewaehlt && !schreibt && !spielt ? griffeHtml(gewaehlt) : ""), [gewaehlt, schreibt, spielt]);
 
+  const palette = werk === "stift" || (!!gewaehlt && werk === null);
+  const farbeAn = werk === "stift" ? stiftFarbe : (gewaehlt?.c ?? 0);
   const chrome = useSzene(() => {
-    const werkzeug = (x: number, art: Art) => {
-      const an = gewaehlt?.kind === art, c = voll && !parts.some((p) => p.kind === art) ? BLASS : WHITE;
-      return AB.ikon(ZEICHEN[art], x, Y, 24, { c, rand: true, w: an ? M.strich.laut : M.strich.zeichen }) + AB.t(x, Y + 29, NAME[art], "klein", { anchor: "middle", fill: c, stark: an });
+    const werkzeug = (i: number, zeichen: ZeichenName, wort: string, an: boolean, blass = false) => {
+      const c = blass ? BLASS : WHITE;
+      return AB.ikon(zeichen, WX(i), Y, 24, { c, rand: true, w: an ? M.strich.laut : M.strich.zeichen }) + AB.t(WX(i), Y + 29, wort, "klein", { anchor: "middle", fill: c, stark: an });
     };
-    const zeilen: [string, string] = gewaehlt
-      ? istVideo
-        ? [`${NAME[gewaehlt.kind]} ab ${fmtClock(gewaehlt.at)}`, "bleibt bis zum Schluss"]
-        : [NAME[gewaehlt.kind], "kommt mit dem Bild"]
-      : voll
-        ? ["Drei Teile", "Mehr trägt ein Bild nicht."]
-        : parts.length
-          ? ["Tipp ein Teil an", "dann lässt es sich versetzen"]
-          : ["Wort, Linie oder Kreis", `höchstens ${PARTS_PER_SLIDE} je Bild`];
-    let strich = "";
+    // Die Zeile unter der Rubrik: die Farbstimmungen, die Farbreihe für das gewählte Teil oder den Stift, sonst ein Hinweis.
+    let oben: string;
+    if (werk === "filter") {
+      oben = LOOKS.map((l, i) => AB.t(LX(i), OBEN + 4, l.name, "klein", { anchor: "middle", fill: WHITE, stark: l.id === look }) + (l.id === look ? AB.strecke(LX(i) - 15, OBEN + 13, LX(i) + 15, OBEN + 13, { w: 2.2, c: WHITE, wackel: 0.3 }) : "")).join("");
+    } else {
+      const zurueck = werk === "stift" && striche > 0;
+      const rechts =
+        werk === "stift"
+          ? striche >= STROKES_PER_SLIDE
+            ? `${ZAHL[striche] ?? "Genug"}. Zurück`
+            : zurueck
+              ? "Zurück"
+              : "Zeichne ins Bild."
+          : gewaehlt
+            ? istVideo
+              ? `${NAME[gewaehlt.kind]} ab ${fmtClock(gewaehlt.at)}`
+              : NAME[gewaehlt.kind]
+            : lied
+              ? `Lied: ${lied.title}`
+              : "";
+      const links = voll ? "Drei Teile: Mehr trägt ein Bild nicht." : parts.length > striche ? "Tipp ein Teil an, dann lässt es sich versetzen." : `Wort, Linie, Kreis: höchstens ${PARTS_PER_SLIDE} je Bild.`;
+      const rb = rechts ? Math.min(palette ? RE - FX(FARBEN.length - 1) - 30 : 150, breite(rechts, "klein", zurueck)) : 0;
+      oben =
+        (palette
+          ? FARBEN.map((f, i) => dot(FX(i), OBEN, 10, f.hex, "pf" + i) + AB.ring(FX(i), OBEN, 10, { w: 1.3, c: WHITE, seed: "pr" + i }) + (i === farbeAn ? AB.ring(FX(i), OBEN, 14.5, { w: 2, c: WHITE, seed: "pa" + i }) : "")).join("")
+          : AB.t(R, OBEN + 4, kuerzen(links, "klein", BR - (rb ? rb + 16 : 0)), "klein", { fill: WHITE })) + (rechts ? AB.t(RE, OBEN + 4, kuerzen(rechts, "klein", rb + 1, zurueck), "klein", { fill: WHITE, anchor: "end", stark: zurueck }) : "");
+    }
+    let zeitstrich = "";
     if (istVideo && dauer > 0) {
       const xAt = (sek: number) => R + BR * grenze(sek / dauer, 0, 1), jetzt = xAt(zeit);
-      strich =
+      zeitstrich =
         AB.strecke(R, ZY, RE, ZY, { w: 2, c: WHITE, opacity: 0.55, wackel: 0.3, spitz: [false, false] }) +
         (jetzt > R + 3 ? AB.strecke(R, ZY, jetzt, ZY, { w: M.vorlage.strich, c: WHITE, wackel: 0.3, spitz: [false, false] }) : "") +
         parts.map((p, j) => AB.ring(xAt(p.at), ZY, j === wahl ? 5.5 : 4, { w: j === wahl ? 2.2 : 1.6, c: WHITE, fill: AB.DUNKEL, seed: "vz" + j })).join("") +
@@ -384,12 +593,14 @@ export function Schnitt() {
     return (
       AB.rubrik(`REEL · BILD ${bild + 1} VON ${slides.length}`, { fill: WHITE }) +
       AB.t(RE, M.rubrikY + 2, "Fertig", "text", { stark: true, anchor: "end", fill: WHITE }) +
-      strich +
-      WERKZEUG.map((art, i) => werkzeug(R + 14 + i * 64, art)).join("") +
-      AB.t(RE, Y - 3, zeilen[0], "klein", { stark: true, anchor: "end", fill: WHITE }) +
-      AB.t(RE, Y + 15, zeilen[1], "klein", { anchor: "end", fill: WHITE })
+      oben +
+      zeitstrich +
+      WERKZEUG.map((art, i) => werkzeug(i, ZEICHEN[art], NAME[art], gewaehlt?.kind === art, voll && !parts.some((p) => p.kind === art))).join("") +
+      werkzeug(3, "stift", "Stift", werk === "stift", striche >= STROKES_PER_SLIDE && werk !== "stift") +
+      werkzeug(4, "filter", "Filter", werk === "filter" || !!look) +
+      werkzeug(5, "note", "Lied", !!lied)
     );
-  }, [parts, gewaehlt, wahl, voll, istVideo, dauer, Math.round(zeit * 10), bild, slides.length, H, dy]);
+  }, [parts, gewaehlt, wahl, voll, istVideo, dauer, Math.round(zeit * 10), bild, slides.length, H, dy, werk, striche, look, lied, palette, farbeAn]);
 
   if (!slide) {
     return (
@@ -401,29 +612,64 @@ export function Schnitt() {
   }
 
   const kreuz = gewaehlt ? kreuzOrt(gewaehlt) : null;
-  const zeigen = (art: ZeigeArt, satz: string) => {
-    if (art === "story") {
-      // Jedes Bild wird eine eigene Story, in der gewählten Reihenfolge.
-      slides.forEach((m, i) => postStory(app, { media: m, parts: alle[i] }));
-      nav.pop(true);
-      return nav.go(ORT.start);
+  /** Das Bild mit seiner Farbstimmung: einem Foto eingerechnet, einem Video mitgegeben. */
+  const mitFarbe = async (i: number): Promise<Media> => {
+    const st = stimmung[i];
+    if (!st) return slides[i];
+    const key = `${i}:${st}`, da = gefaerbt.current.get(key);
+    if (da) return da;
+    const fertig = await faerben(app, slides[i], st);
+    gefaerbt.current.set(key, fertig);
+    return fertig;
+  };
+  const zeigen = async (art: ZeigeArt, satz: string, melde: (stand: string) => void): Promise<Gezeigt> => {
+    const fertig: Media[] = [];
+    try {
+      for (let i = 0; i < slides.length; i++) fertig.push(await mitFarbe(i));
+    } catch {
+      return { fehler: "Die Farbstimmung liess sich nicht einrechnen. Versuch es noch einmal." };
     }
-    const reel = postReel(app, { slides, parts: alle, caption: satz });
-    nav.pop(true);
-    if (reel) nav.zeigeReel(reel.id);
+    if (art === "story") {
+      // Jedes Bild wird eine eigene Story, in der gewählten Reihenfolge. Was schon oben ist, geht bei einem zweiten Versuch nicht noch einmal hoch.
+      for (let i = gezeigt.current; i < slides.length; i++) {
+        melde(slides.length > 1 ? `Story ${i + 1} von ${slides.length}` : "");
+        const r = await postStory(app, { media: fertig[i], parts: alle[i], song: lied });
+        if (!r.ok) return { fehler: r.error };
+        gezeigt.current = i + 1;
+      }
+      return {
+        danach: () => {
+          nav.pop(true);
+          nav.go(ORT.start);
+        },
+      };
+    }
+    const r = await postReel(app, { slides: fertig, parts: alle, caption: satz, song: lied }, (n, von) => melde(von > 1 ? `Bild ${n} von ${von}` : ""));
+    if (!r.ok) return { fehler: r.error };
+    return {
+      danach: () => {
+        nav.pop(true);
+        nav.zeigeReel(r.item.id);
+      },
+    };
   };
 
   return (
     <div className="ansicht ansicht--nacht">
-      <h1 className="vorlesen">{`Reel bearbeiten. Bild ${bild + 1} von ${slides.length}. ${parts.length} von ${PARTS_PER_SLIDE} Vorlagen auf diesem Bild.`}</h1>
-      <Bild key={bild} m={slide} spielt={spielt} onVideo={setVideo} />
+      <h1 className="vorlesen">{`Reel bearbeiten. Bild ${bild + 1} von ${slides.length}. ${parts.length - striche} von ${PARTS_PER_SLIDE} Vorlagen auf diesem Bild${striche ? `, dazu ${ZAHL[striche] ?? "Striche"}` : ""}.${lied ? ` Lied: ${lied.title}.` : ""}`}</h1>
+      <Bild key={bild} m={slide} spielt={spielt} onVideo={setVideo} ton={!lied} look={look} />
       {/* Die Vorlagen stehen über dem Schleier: so hell wie später im Reel. */}
       <Szene html={schleier} h={H} />
       {spielt && istVideo ? <Vorlagen parts={parts} aktiv video={video} /> : <Szene html={teile} h={M.H} style={mass.stil} />}
       <Szene html={chrome} h={H} />
 
       <div ref={raum} className="bildraum" style={{ left: mass.stil.left, width: M.B, height: M.H, transform: `scale(${mass.k})` }}>
-        <div className="buehne-fang" onPointerDown={aufBild} {...halter} />
+        <div className="buehne-fang" style={werk === "stift" ? { cursor: "crosshair" } : undefined} onPointerDown={aufBild} {...halter} />
+        {strich && strich.length > 1 && (
+          <svg className="sz" viewBox={`0 0 ${M.B} ${M.H}`} width={M.B} height={M.H} aria-hidden="true">
+            <polyline points={strich.map((q) => q.join(",")).join(" ")} fill="none" stroke={FARBEN[stiftFarbe]?.hex ?? WHITE} strokeWidth={M.vorlage.strich} strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )}
         <Szene html={griffe} h={M.H} />
         {gewaehlt && !schreibt && !spielt && wahl !== null && (
           <>
@@ -485,11 +731,85 @@ export function Schnitt() {
         />
       )}
       <Tipp x={RE - 76} y={M.rubrikY - 30} w={84} label="Fertig: als Beitrag oder Story zeigen" onTap={() => setBlatt(true)} />
+      {werk === "filter" &&
+        LOOKS.map((l, i) => (
+          <Tipp key={l.id} cx={LX(i)} cy={OBEN} w={BR / LOOKS.length} h={44} label={`Farbstimmung ${l.name}`} an={l.id === look} onTap={() => setStimmung((a) => slides.map((_, j) => (j === bild ? l.id : (a[j] ?? ""))))} />
+        ))}
+      {werk !== "filter" &&
+        palette &&
+        FARBEN.map((f, i) => (
+          <Tipp
+            key={f.name}
+            cx={FX(i)}
+            cy={OBEN}
+            w={32}
+            h={44}
+            label={`Farbe ${f.name}`}
+            an={i === farbeAn}
+            onTap={() => {
+              if (werk === "stift") return setStiftFarbe(i);
+              if (gewaehlt && wahl !== null) setze(wahl, { ...gewaehlt, c: i || undefined });
+            }}
+          />
+        ))}
+      {werk === "stift" && striche > 0 && (
+        <Tipp
+          x={RE - 150}
+          y={OBEN - 22}
+          w={158}
+          h={44}
+          label="Letzten Strich entfernen"
+          onTap={() =>
+            setAlle((a) =>
+              a.map((ps, i) => {
+                const letzter = ps.map((q) => q.kind).lastIndexOf("strich");
+                return i === bild && letzter >= 0 ? ps.filter((_, j) => j !== letzter) : ps;
+              }),
+            )
+          }
+        />
+      )}
       {WERKZEUG.map((art, i) => (
-        <Tipp key={art} cx={R + 14 + i * 64} cy={Y + 8} h={64} label={voll ? `${NAME[art]}: Drei Teile sind das Mass für ein Bild` : `${NAME[art]} auf das Bild setzen`} an={gewaehlt?.kind === art} onTap={() => nimm(art)} />
+        <Tipp key={art} cx={WX(i)} cy={Y + 8} h={64} label={voll ? `${NAME[art]}: Drei Teile sind das Mass für ein Bild` : `${NAME[art]} auf das Bild setzen`} an={gewaehlt?.kind === art} onTap={() => nimm(art)} />
       ))}
+      <Tipp
+        cx={WX(3)}
+        cy={Y + 8}
+        h={64}
+        label={striche >= STROKES_PER_SLIDE ? "Stift: Sechs Striche sind das Mass für ein Bild" : "Stift: frei ins Bild zeichnen"}
+        an={werk === "stift"}
+        onTap={() => {
+          setWerk((x) => (x === "stift" ? null : "stift"));
+          setWahl(null);
+          setSchreibt(false);
+          setSpielt(false);
+        }}
+      />
+      <Tipp
+        cx={WX(4)}
+        cy={Y + 8}
+        h={64}
+        label="Filter: Farbstimmung für dieses Bild"
+        an={werk === "filter"}
+        onTap={() => {
+          setWerk((x) => (x === "filter" ? null : "filter"));
+          setWahl(null);
+          setSchreibt(false);
+        }}
+      />
+      <Tipp
+        cx={WX(5)}
+        cy={Y + 8}
+        h={64}
+        label={lied ? `Lied: ${lied.title}. Ändern` : "Lied dazu wählen"}
+        onTap={() => {
+          setSpielt(false);
+          setLiedBlatt(true);
+        }}
+      />
       <Heim hell />
       {blatt && <Zeigen als={nav.entwurfAls} bilder={slides.length} onClose={() => setBlatt(false)} onZeigen={zeigen} onVerwerfen={() => nav.pop()} />}
+      {liedBlatt && <Lieder lied={lied} onLied={setLied} onClose={() => setLiedBlatt(false)} />}
     </div>
   );
 }

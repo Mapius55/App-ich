@@ -44,10 +44,24 @@ export function useAppState(): UserState {
 let lastWorld: { seed: World; state: UserState; world: World } | null = null;
 
 export function useWorld(): World {
-  const app = useApp();
+  const { shared } = useApp();
+  // Die Welt der anderen kann sich ändern, während die App offen ist: Der Server meldet Neues.
+  const seed = useSyncExternalStore(shared.subscribe, shared.get, shared.get);
   const state = useAppState();
-  if (!lastWorld || lastWorld.seed !== app.seed || lastWorld.state !== state) lastWorld = { seed: app.seed, state, world: buildWorld(app.seed, state) };
+  if (!lastWorld || lastWorld.seed !== seed || lastWorld.state !== state) lastWorld = { seed, state, world: buildWorld(seed, state) };
   return lastWorld.world;
+}
+
+/** Die Zeile, wenn etwas nicht geklappt hat. Leer heisst: nichts. Sie geht nach ein paar Sekunden von selbst. */
+export function useNotice(): string {
+  const { notice } = useApp();
+  const text = useSyncExternalStore(notice.subscribe, notice.get, notice.get);
+  useEffect(() => {
+    if (!text) return;
+    const t = setTimeout(() => notice.say(""), 5000);
+    return () => clearTimeout(t);
+  }, [text, notice]);
+  return text;
 }
 
 /** Aktuelle Zeit, wird regelmässig aufgefrischt. */

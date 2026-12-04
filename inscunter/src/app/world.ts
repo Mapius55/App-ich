@@ -1,4 +1,4 @@
-// Setzt die Beispiel-Welt und den eigenen Zustand zu der Welt zusammen,
+// Setzt die Welt der anderen (vom Server oder die Beispiel-Welt) und den eigenen Zustand zu der Welt zusammen,
 // die die App zeigt. Dazu Abfragen, die mehrere Bildschirme brauchen.
 
 import type { Comment, Id, Meetup, Page, Reel, User, World } from "../domain/types";
@@ -7,7 +7,7 @@ import { isUpcoming, joinMeetup } from "../domain/rules";
 import type { UserState } from "./state";
 
 export function buildWorld(seed: World, s: UserState): World {
-  const me: User = { id: ME, name: s.me.name || "Du", region: "Chur", followers: 0, photo: s.me.photo, avatar: s.me.avatar, about: s.me.about, username: s.account?.username };
+  const me: User = { id: ME, name: s.me.name || "Du", region: s.me.region ?? "Chur", followers: s.me.followers ?? 0, photo: s.me.photo, avatar: s.me.avatar, about: s.me.about, username: s.account?.username };
   const users: Record<Id, User> = { ...seed.users, [ME]: me };
   for (const id of s.following) {
     const u = users[id];
@@ -61,7 +61,7 @@ export function myHistory(w: World, now: Date): { meetup: Meetup; missed: boolea
 }
 
 /**
- * Die Blätter des Notizbuchs, das neueste zuerst: ein Blatt je Treffen, bei dem ich war.
+ * Die Blätter des Notizbuchs, das neueste zuerst: ein Blatt je Treffen, bei dem ich war, dazu die freien Blätter.
  * Für ein Treffen, dem ich selbst zugesagt oder zu dem ich eingeladen habe, liegt danach ein leeres Blatt bereit.
  */
 export function myPages(w: World, s: UserState, now: Date): Page[] {
@@ -72,7 +72,7 @@ export function myPages(w: World, s: UserState, now: Date): Page[] {
     if (!own.has(m.id) || !m.attendeeIds.includes(ME) || pages.some((p) => p.meetupId === m.id)) continue;
     pages.push({ id: `pg_${m.id}`, meetupId: m.id, title: m.title, items: [], shown: false });
   }
-  const at = (p: Page) => new Date(w.meetups[p.meetupId]?.start ?? 0).getTime();
+  const at = (p: Page) => new Date(p.at ?? w.meetups[p.meetupId]?.start ?? 0).getTime();
   return pages.sort((a, b) => at(b) - at(a));
 }
 

@@ -34,7 +34,7 @@ declare module "virtual:zeichnung" {
   export type Punkt = [number, number];
   export type ZeichenName =
     | "haus" | "spiel" | "berg" | "kreis" | "herz" | "blase" | "merken" | "lupe" | "plus" | "weiter" | "hoch" | "haken"
-    | "hinaus" | "mikro" | "foto" | "wort" | "stift" | "zu" | "linie" | "ring";
+    | "hinaus" | "mikro" | "foto" | "wort" | "stift" | "zu" | "linie" | "ring" | "ton" | "stumm" | "note" | "filter";
   export type FormArt = "g" | "w" | "d" | "h" | Punkt[];
 
   export interface Zeichner {

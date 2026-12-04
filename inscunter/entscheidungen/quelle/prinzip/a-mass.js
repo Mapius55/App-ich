@@ -144,6 +144,11 @@ const AB = (() => {
     zu: ['M6 6L18 18', 'M18 6L6 18'],
     linie: ['M4.4 18.8C8.2 15.4 11.6 13.6 14.2 10.6C16 8.6 17.6 7 19.6 5.2'],
     ring: ['M6.6 8.6C9.4 3.8 17.4 4 19.8 9.6C22 15 17.6 20.4 12 20.2C6.2 20 2.8 14.6 4.8 9.6C6.2 6 9.8 3.6 14.4 3.2'],
+    // Nur in der App: Ton an, Ton aus, Lied, Farbstimmung.
+    ton: ['M3.6 9.6H7.4L12.4 5.2V18.8L7.4 14.4H3.6Z', 'M15.6 9.2C17 10.8 17 13.2 15.6 14.8', 'M18.2 6.6C20.9 9.6 20.9 14.4 18.2 17.4'],
+    stumm: ['M3.6 9.6H7.4L12.4 5.2V18.8L7.4 14.4H3.6Z', 'M16 9.4L21 14.6', 'M21 9.4L16 14.6'],
+    note: [blob(7, 17.4, 2.7, 'note1'), blob(16.6, 15.6, 2.7, 'note2'), 'M9.6 17.2V6L19.2 4V15.4'],
+    filter: [blob(9.2, 9.4, 5.4, 'f1'), blob(14.8, 9.4, 5.4, 'f2'), blob(12, 14.6, 5.4, 'f3')],
   };
   /** o.c Farbe · o.voll gefüllt · o.punkte drei Punkte in der Blase · o.w Strich in Punkt · o.rand dunkler Rand für helle Fotos */
   function ikon(name, cx, cy, gr = M.zeichen.mittel, o = {}) {

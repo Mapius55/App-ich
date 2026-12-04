@@ -7,7 +7,8 @@ import type { Id, Media, User } from "../../domain/types";
 import { ME } from "../../domain/types";
 import { USERNAME_MAX, emailError, lastShared, lastSharedLine, nameError, nextLine, nextMeetupOf, passwordError, searchPeople, shortName, usernameError } from "../../domain/rules";
 import { fmtAgo, fmtDay, fmtWhen } from "../../domain/time";
-import { ABOUT_MAX, NAME_MAX, addComment, deleteAccount, login, register, setAbout, setAvatar, setName, setPhoto, setTourDone, signOut } from "../../app/actions";
+import { ABOUT_MAX, NAME_MAX, addComment, chooseUsername, deleteAccount, login, loginWith, providers, register, setAbout, setAvatar, setName, setPhoto, setTourDone, signOut } from "../../app/actions";
+import type { Provider } from "../../app/ports";
 import { commentsOf, upcomingMeetups } from "../../app/world";
 import { CREDITS } from "../../data/seed";
 import { prepareImage } from "../../infra/media";
@@ -307,7 +308,7 @@ export function Treffensuche() {
 
 // ====================== Konto: erstellen, anmelden, Profil ======================
 
-type Modus = "neu" | "rein" | "profil";
+type Modus = "neu" | "rein" | "name" | "profil";
 /** Felder mit dem Wort davor, damit es stehen bleibt, wenn man schreibt. */
 const FELD_H = 52, FELD_Y = [152, 212, 272], WORT_B = 128;
 /** Das Profil: Bild, zwei Felder, Knopf, Hinweis. */
@@ -320,11 +321,17 @@ const hinweis = (y: number, text: string | string[], stark: boolean) =>
     .slice(0, 2)
     .map((z, i) => AB.t(R, y + i * 18, z, "klein", stark ? { stark: true } : { fill: INK3 }))
     .join("");
+/** Ein fremdes Konto als Wort im Rahmen. Kein Zeichen der Firma: Das Wort genügt. */
+const FREMD: { art: Provider; wort: string }[] = [
+  { art: "google", wort: "Google" },
+  { art: "apple", wort: "Apple" },
+];
+const FREMD_H = 48;
 
 /**
  * Das Blatt lässt sich nicht wegwischen (Entscheidung 15, Weg C). Was auf ihm steht, ist im Heft nicht gezeichnet:
  * ein Konto mit E-Mail-Adresse, Benutzername und Passwort, danach das Profil mit Bild.
- * Das Konto liegt auf diesem Gerät. Es gibt keinen Server; darum geht keine E-Mail hinaus.
+ * Ohne Server liegt das Konto auf diesem Gerät. Mit Server gilt es überall; Google und Apple stehen nur da, wenn er sie annimmt.
  */
 export function Anmelden({ onFertig }: { onFertig: () => void }) {
   const app = useApp();
@@ -332,7 +339,8 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
   const w = useWorld();
   const nav = useNav();
   const blobs = useBlobs();
-  const [modus, setModus] = useState<Modus>(() => (s.account ? "profil" : app.accounts.length > 0 ? "rein" : "neu"));
+  const server = !!app.remote;
+  const [modus, setModus] = useState<Modus>(() => (s.account ? (s.account.username ? "profil" : "name") : app.known || app.accounts.length > 0 ? "rein" : "neu"));
   const [email, setEmail] = useState("");
   const [benutzer, setBenutzer] = useState("");
   const [wer, setWer] = useState("");
@@ -343,25 +351,48 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
   const [versucht, setVersucht] = useState(false);
   const [antwort, setAntwort] = useState("");
   const [laeuft, setLaeuft] = useState(false);
+  const [fremd, setFremd] = useState<Record<Provider, boolean>>({ google: false, apple: false });
   const bild = useAuswahl((slides) => void setAvatar(app, slides[0] ?? null), true);
+
+  useEffect(() => {
+    let da = true;
+    void providers(app).then((p) => da && setFremd(p));
+    return () => {
+      da = false;
+    };
+  }, [app]);
 
   const fehlt =
     modus === "neu"
       ? emailError(email) || usernameError(benutzer) || passwordError(pw)
       : modus === "rein"
-        ? (wer.trim() ? "" : "E-Mail-Adresse oder Benutzername fehlt.") || (pw ? "" : "Das Passwort fehlt.")
-        : nameError(name);
+        ? (wer.trim() ? "" : server ? "Die E-Mail-Adresse fehlt." : "E-Mail-Adresse oder Benutzername fehlt.") || (pw ? "" : "Das Passwort fehlt.")
+        : modus === "name"
+          ? usernameError(benutzer)
+          : nameError(name);
   const gut = !fehlt && !laeuft;
-  const felder = modus === "rein" ? 2 : 3;
+  const felder = modus === "rein" ? 2 : modus === "name" ? 1 : 3;
   const KY = FELD_Y[felder - 1] + FELD_H + 16, HY = KY + 80, LY = HY + 58;
-  const wechsel = modus === "neu" ? "Ich habe schon ein Konto" : "Neu hier? Konto erstellen";
+  const wechsel = modus === "neu" ? "Ich habe schon ein Konto" : modus === "name" ? "Abmelden" : "Neu hier? Konto erstellen";
   const meldung = antwort || (versucht ? fehlt : "");
+  // Google und Apple stehen unter dem Wechsel, nebeneinander; ist nur eines da, über die ganze Breite.
+  const andere = modus === "neu" || modus === "rein" ? FREMD.filter((f) => fremd[f.art]) : [];
+  const FY = LY + 30, fb = andere.length > 1 ? (BR - 8) / 2 : BR;
+  const top = andere.length ? 312 - 64 : 312;
 
   const html = useSzene(() => {
     const auge = AB.t(RE - 20, FELD_Y[modus === "neu" ? 2 : 1] + 31, offen ? "Verbergen" : "Zeigen", "klein", { stark: true, anchor: "end" });
-    const ruhig = app.persistence.durable
-      ? ["Dein Konto liegt nur auf diesem Gerät.", "Es geht keine E-Mail hinaus."]
-      : ["Dieses Fenster speichert nichts auf Dauer:", "Nach dem Schliessen ist das Konto wieder weg."];
+    const ruhig = server
+      ? ["Dein Konto gilt auf jedem Gerät.", "Vom Passwort speichern wir nur den Abdruck."]
+      : app.persistence.durable
+        ? ["Dein Konto liegt nur auf diesem Gerät.", "Es geht keine E-Mail hinaus."]
+        : ["Dieses Fenster speichert nichts auf Dauer:", "Nach dem Schliessen ist das Konto wieder weg."];
+    const fremde = andere
+      .map((f, i) => {
+        const x = R + i * (fb + 8);
+        return AB.rahmen(x, FY, fb, FREMD_H, { r: FREMD_H / 2, amp: 0.4, ecke: 0.5, seed: `fr${f.art}` }) + AB.t(x + fb / 2, FY + 29, `Weiter mit ${f.wort}`, "text", { stark: true, anchor: "middle" });
+      })
+      .join("");
     if (modus === "neu") {
       return (
         AB.t(R, 54, "KONTO ERSTELLEN", "rubrik", { fill: INK3 }) +
@@ -374,20 +405,36 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
         auge +
         knopfBreit(KY, laeuft ? "Einen Moment …" : "Konto erstellen", gut) +
         (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ruhig, false)) +
-        AB.t(M.B / 2, LY, wechsel, "text", { stark: true, anchor: "middle" })
+        AB.t(M.B / 2, LY, wechsel, "text", { stark: true, anchor: "middle" }) +
+        fremde
       );
     }
     if (modus === "rein") {
       return (
         AB.t(R, 54, "ANMELDEN", "rubrik", { fill: INK3 }) +
         AB.t(R, 88, "Willkommen zurück.", "kopf") +
-        AB.t(R, 116, "Mit E-Mail-Adresse oder Benutzername", "text", { fill: INK2 }) +
+        AB.t(R, 116, server ? "Mit deiner E-Mail-Adresse" : "Mit E-Mail-Adresse oder Benutzername", "text", { fill: INK2 }) +
         AB.t(R, 136, "und deinem Passwort.", "text", { fill: INK2 }) +
-        pille(FELD_Y[0], "Konto", "k1") +
+        pille(FELD_Y[0], server ? "E-Mail" : "Konto", "k1") +
         pille(FELD_Y[1], "Passwort", "k3") +
         auge +
         knopfBreit(KY, laeuft ? "Einen Moment …" : "Anmelden", gut) +
-        (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ["Ein vergessenes Passwort lässt sich nicht zurück-", "holen: Das Konto liegt nur auf diesem Gerät."], false)) +
+        (meldung
+          ? hinweis(HY, meldung, true)
+          : hinweis(HY, server ? ["Passwort vergessen? Zurücksetzen lässt es sich", "in dieser Testfassung noch nicht."] : ["Ein vergessenes Passwort lässt sich nicht zurück-", "holen: Das Konto liegt nur auf diesem Gerät."], false)) +
+        AB.t(M.B / 2, LY, wechsel, "text", { stark: true, anchor: "middle" }) +
+        fremde
+      );
+    }
+    if (modus === "name") {
+      return (
+        AB.t(R, 54, "FAST FERTIG", "rubrik", { fill: INK3 }) +
+        AB.t(R, 88, "Wie heisst du hier?", "kopf") +
+        AB.t(R, 116, "Dein Benutzername steht bei allem,", "text", { fill: INK2 }) +
+        AB.t(R, 136, "was du zeigst. So findet man dich.", "text", { fill: INK2 }) +
+        pille(FELD_Y[0], "Benutzername", "k2") +
+        knopfBreit(KY, laeuft ? "Einen Moment …" : "Weiter", gut) +
+        (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ["Kleine Buchstaben, Zahlen, Punkt und Unterstrich.", "Ändern lässt er sich später nicht."], false)) +
         AB.t(M.B / 2, LY, wechsel, "text", { stark: true, anchor: "middle" })
       );
     }
@@ -403,10 +450,10 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
       knopfBreit(PROFIL.knopf, "Fertig", gut) +
       (meldung ? hinweis(PROFIL.hinweis, meldung, true) : hinweis(PROFIL.hinweis, [`Gezeigt wird «${shortName(name) || "Vorname N."}»`, `und dein Benutzername @${s.account?.username ?? ""}.`], false))
     );
-  }, [modus, offen, laeuft, gut, meldung, KY, HY, LY, wechsel, name, s.account, w.users, blobs, bild.stand, app.persistence.durable]);
+  }, [modus, offen, laeuft, gut, meldung, KY, HY, LY, FY, fb, wechsel, name, s.account, w.users, blobs, bild.stand, app.persistence.durable, server, andere.map((f) => f.art).join()]);
 
   return (
-    <Blatt top={312} onClose={nav.close} fest label={modus === "profil" ? "Dein Profil" : modus === "neu" ? "Konto erstellen" : "Anmelden"} mitTastatur grund={0.45}>
+    <Blatt top={top} onClose={nav.close} fest label={modus === "profil" ? "Dein Profil" : modus === "neu" ? "Konto erstellen" : modus === "name" ? "Benutzername wählen" : "Anmelden"} mitTastatur grund={0.45}>
       {(zu) => {
         const tippt = (setze: (v: string) => void) => (v: string) => {
           setAntwort("");
@@ -419,6 +466,19 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
           setPw("");
           setOffen(false);
         };
+        /** Nach dem Anmelden: Wer noch keinen Benutzernamen hat, wählt ihn; wer noch kein Profil hat, füllt es aus. */
+        const weiter = (neu: boolean) => {
+          const st = app.store.getState();
+          if (!st.account) return;
+          if (!st.account.username) {
+            setBenutzer("");
+            return zuModus("name");
+          }
+          if (!neu && st.me.name) return zu(onFertig);
+          setNameWert(st.me.name);
+          setSatz(st.me.about ?? "");
+          zuModus("profil");
+        };
         const los = async () => {
           setVersucht(true);
           if (!gut) return;
@@ -428,15 +488,20 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
             return zu(onFertig);
           }
           setLaeuft(true);
-          const r = modus === "neu" ? await register(app, { email, username: benutzer, password: pw }) : await login(app, wer, pw);
+          const r = modus === "neu" ? await register(app, { email, username: benutzer, password: pw }) : modus === "name" ? await chooseUsername(app, benutzer) : await login(app, wer, pw);
           setLaeuft(false);
           if (!r.ok) return setAntwort(r.error);
-          const ich = app.store.getState().me;
-          // Wer schon ein Profil hat, ist fertig. Sonst kommt es jetzt.
-          if (modus === "rein" && ich.name) return zu(onFertig);
-          setNameWert(ich.name);
-          setSatz(ich.about ?? "");
-          zuModus("profil");
+          weiter(modus !== "rein");
+        };
+        const mit = async (art: Provider) => {
+          if (laeuft) return;
+          setLaeuft(true);
+          const r = await loginWith(app, art);
+          // Klappt es, verlässt die Seite die App und kommt angemeldet zurück.
+          if (!r.ok) {
+            setLaeuft(false);
+            setAntwort(r.error);
+          }
         };
         const fx = R + WORT_B, fw = BR - WORT_B - 16, pwW = fw - 70;
         const pwFeld = (y: number, neu: boolean) => (
@@ -445,23 +510,27 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
             <Tipp x={RE - 84} y={y - 2} w={84} label={offen ? "Passwort verbergen" : "Passwort zeigen"} an={offen} onTap={() => setOffen((o) => !o)} />
           </>
         );
+        const benutzerFeld = (y: number) => (
+          <Feld x={fx} y={y + 2} w={fw} wert={benutzer} onWert={tippt((v) => setBenutzer(v.toLowerCase().replace(/\s/g, "")))} label="Benutzername" leer="zum Beispiel nina.c" auto="username" max={USERNAME_MAX} onFertig={() => void los()} />
+        );
         return (
           <>
-            <Szene html={html} h={532} />
+            <Szene html={html} h={596} />
             {bild.feld}
             {modus === "neu" && (
               <>
                 <Feld x={fx} y={FELD_Y[0] + 2} w={fw} wert={email} onWert={tippt(setEmail)} label="E-Mail-Adresse" leer="du@beispiel.ch" typ="email" auto="email" tastatur="email" max={120} onFertig={() => void los()} />
-                <Feld x={fx} y={FELD_Y[1] + 2} w={fw} wert={benutzer} onWert={tippt((v) => setBenutzer(v.toLowerCase().replace(/\s/g, "")))} label="Benutzername" leer="zum Beispiel nina.c" auto="username" max={USERNAME_MAX} onFertig={() => void los()} />
+                {benutzerFeld(FELD_Y[1])}
                 {pwFeld(FELD_Y[2], true)}
               </>
             )}
             {modus === "rein" && (
               <>
-                <Feld x={fx} y={FELD_Y[0] + 2} w={fw} wert={wer} onWert={tippt(setWer)} label="E-Mail-Adresse oder Benutzername" leer="E-Mail oder Benutzername" auto="username" tastatur="email" max={120} onFertig={() => void los()} />
+                <Feld x={fx} y={FELD_Y[0] + 2} w={fw} wert={wer} onWert={tippt(setWer)} label={server ? "E-Mail-Adresse" : "E-Mail-Adresse oder Benutzername"} leer={server ? "du@beispiel.ch" : "E-Mail oder Benutzername"} typ={server ? "email" : undefined} auto={server ? "email" : "username"} tastatur="email" max={120} onFertig={() => void los()} />
                 {pwFeld(FELD_Y[1], false)}
               </>
             )}
+            {modus === "name" && benutzerFeld(FELD_Y[0])}
             {modus === "profil" && (
               <>
                 <Tipp x={R} y={PROFIL.bild - 32} w={BR} h={64} label={w.users[ME]?.avatar ? "Profilbild ändern" : "Profilbild wählen"} onTap={bild.oeffne} />
@@ -469,8 +538,12 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
                 <Feld x={fx} y={PROFIL.felder[1] + 2} w={fw} wert={satz} onWert={setSatz} label="Ein Satz über dich, wenn du magst" leer="fährt Velo, kocht gern" max={ABOUT_MAX} onFertig={() => void los()} />
               </>
             )}
-            <Tipp x={R} y={modus === "profil" ? PROFIL.knopf : KY} w={BR} h={56} label={modus === "profil" ? "Fertig" : modus === "neu" ? "Konto erstellen" : "Anmelden"} onTap={() => void los()} />
-            {modus !== "profil" && <Tipp x={R} y={LY - 34} w={BR} h={56} label={wechsel} onTap={() => zuModus(modus === "neu" ? "rein" : "neu")} />}
+            <Tipp x={R} y={modus === "profil" ? PROFIL.knopf : KY} w={BR} h={56} label={modus === "profil" ? "Fertig" : modus === "neu" ? "Konto erstellen" : modus === "name" ? "Weiter" : "Anmelden"} onTap={() => void los()} />
+            {(modus === "neu" || modus === "rein") && <Tipp x={R} y={LY - 30} w={BR} h={48} label={wechsel} onTap={() => zuModus(modus === "neu" ? "rein" : "neu")} />}
+            {modus === "name" && <Tipp x={R} y={LY - 30} w={BR} h={48} label="Abmelden" onTap={() => zu(() => void signOut(app))} />}
+            {andere.map((f, i) => (
+              <Tipp key={f.art} x={R + i * (fb + 8)} y={FY} w={fb} h={FREMD_H} label={`Weiter mit ${f.wort}`} onTap={() => void mit(f.art)} />
+            ))}
           </>
         );
       }}
@@ -518,10 +591,10 @@ export function IchBlatt() {
       zeile(ys[1], "Bild oben ändern", "Das Foto über deiner Bergkette.") +
       zeile(ys[2], "Rundgang ansehen", "Noch einmal kurz durch die vier Orte.") +
       zeile(ys[3], "Bildnachweise", "Woher die Fotos der Beispielwelt sind.") +
-      zeile(ys[4], sicher === "ab" ? "Wirklich abmelden?" : "Abmelden", sicher === "ab" ? "Tippe noch einmal." : "Dein Konto bleibt auf diesem Gerät.", false) +
-      zeile(ys[5], sicher === "weg" ? "Wirklich löschen?" : "Konto löschen", sicher === "weg" ? "Tippe noch einmal. Das lässt sich nicht zurückholen." : "Samt allem Eigenen auf diesem Gerät.", false, false)
+      zeile(ys[4], sicher === "ab" ? "Wirklich abmelden?" : "Abmelden", sicher === "ab" ? "Tippe noch einmal." : app.remote ? "Dein Konto bleibt. Du kannst dich wieder anmelden." : "Dein Konto bleibt auf diesem Gerät.", false) +
+      zeile(ys[5], sicher === "weg" ? "Wirklich löschen?" : "Konto löschen", sicher === "weg" ? "Tippe noch einmal. Das lässt sich nicht zurückholen." : app.remote ? "Samt allem, was du gezeigt hast." : "Samt allem Eigenen auf diesem Gerät.", false, false)
     );
-  }, [stand, sicher, zeigen.stand, profilbild.stand, konto, w.users, blobs]);
+  }, [stand, sicher, zeigen.stand, profilbild.stand, konto, w.users, blobs, app.remote]);
 
   const fotoGewaehlt = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -540,7 +613,7 @@ export function IchBlatt() {
     <Blatt top={152} onClose={nav.close} label="Bearbeiten" mitTastatur>
       {(zu) => {
         schliesse.current = zu;
-        const zweimal = (art: "ab" | "weg", tun: () => Promise<void>) => () => {
+        const zweimal = (art: "ab" | "weg", tun: () => Promise<unknown>) => () => {
           if (sicher !== art) return setSicher(art);
           zu(() => {
             nav.go(ORT.start);

@@ -362,12 +362,12 @@
     for (let i = 0; i <= n; i++) { const q = i / n, a = a0 + ganz * q, rr = r * (0.965 + 0.085 * q + 0.03 * Math.sin(a * 2 + 0.6)); P.push([cx + Math.cos(a) * rr * (o.breit ?? 1), cy + Math.sin(a) * rr]); }
     return vStrich(handPunkte(AB.kurve(P, false), o.seed ?? 'vk' + cx + cy, o.amp ?? 0.7), o);
   }
-  /** Wort auf dem Video: gesetzt, weiss, darunter ein weicher Schleier. o.teil 0 bis 1: so weit ist es schon eingeblendet. */
+  /** Wort auf dem Video: gesetzt, weiss, darunter ein weicher Schleier. o.teil 0 bis 1: so weit ist es schon eingeblendet. o.grund: Farbe des Schleiers (hell unter dunkler Schrift). */
   function vWort(x, y, s, o = {}) {
     const a = o.teil ?? 1; if (a <= 0) return '';
     const id = 'vw' + ++u, w = s.length * M.schrift[V.wort] * 0.54;
     return `<g opacity="${a}"><defs><filter id="${id}" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="9"/></filter></defs>`
-      + `<rect x="${x - 16}" y="${y - 34}" width="${f1(w + 32)}" height="52" rx="16" fill="${DUNKEL}" opacity="${V.schleier + 0.05}" filter="url(#${id})"/>` + t(x, y, s, V.wort, { fill: o.c ?? WHITE }) + `</g>`;
+      + `<rect x="${x - 16}" y="${y - 34}" width="${f1(w + 32)}" height="52" rx="16" fill="${o.grund ?? DUNKEL}" opacity="${V.schleier + 0.05}" filter="url(#${id})"/>` + t(x, y, s, V.wort, { fill: o.c ?? WHITE }) + `</g>`;
   }
   // Das Beispiel: die Hütte im Kreis, der Weg als Linie, ein Wort. Drei Teile sind das Mass für ein Bild.
   const BSP = { foto: 'r13-3', kreis: [240, 524, 80], breit: 1.6, linie: [[120, 340], [103, 418], [112, 490]], wort: [R, 644, 'Kaffee um zehn.'] };

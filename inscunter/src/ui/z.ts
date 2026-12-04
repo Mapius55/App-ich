@@ -2,7 +2,7 @@
 // Dateien wie das Heft «Gestaltungsprinzipien» (siehe vite.config.ts): eine Quelle für beides.
 
 import { AB, GELAENDE, MASS, setBildUrl, type Art, type FormArt, type Punkt } from "virtual:zeichnung";
-import type { LineForm, Media, User } from "../domain/types";
+import type { LineForm, Media, Song, User } from "../domain/types";
 import { initials } from "../domain/rules";
 
 export { AB, MASS };
@@ -64,18 +64,39 @@ function blobUrl(id: string): string {
   return "";
 }
 
+// Dateien im gemeinsamen Speicher: Die Adresse baut die App aus dem Ort, nie umgekehrt.
+const pathUrls = new Map<string, string>();
+let fromPath: (path: string) => string = () => "";
+export function setMediaUrl(f: (path: string) => string): void {
+  fromPath = f;
+}
+/** Eben selbst hochgeladen: Die App zeigt die Datei vom Gerät, statt sie wieder zu holen. */
+export function rememberPath(path: string, blob: Blob): void {
+  if (!pathUrls.has(path)) pathUrls.set(path, URL.createObjectURL(blob));
+}
+const pathUrl = (path: string): string => pathUrls.get(path) ?? fromPath(path);
+
 /** Adresse eines Fotos oder Videos. Leer, solange Hochgeladenes noch geladen wird. */
 export function srcOf(m: Media | undefined): string {
   if (!m) return "";
   if (m.blob) return blobUrl(m.blob);
+  if (m.path) return pathUrl(m.path);
   return m.url ? `media/${m.url}` : "";
 }
 
 /** Adresse eines stehenden Bildes: bei einem Video das Standbild. */
 export function stillOf(m: Media | undefined): string {
   if (!m) return "";
-  if (m.kind === "video") return m.posterBlob ? blobUrl(m.posterBlob) : m.poster ? `media/${m.poster}` : "";
+  if (m.kind === "video") return m.posterBlob ? blobUrl(m.posterBlob) : m.posterPath ? pathUrl(m.posterPath) : m.poster ? `media/${m.poster}` : "";
   return srcOf(m);
+}
+
+/** Adresse eines Liedes: ein mitgeliefertes, oder die eigene Tondatei. Leer, solange sie noch geladen wird. */
+export function tonOf(s: Song | undefined): string {
+  if (!s) return "";
+  if (s.blob) return blobUrl(s.blob);
+  if (s.path) return pathUrl(s.path);
+  return s.id && /^l[0-9]{2}$/.test(s.id) ? `lied/${s.id}.mp3` : "";
 }
 
 // ---------- Menschen ----------

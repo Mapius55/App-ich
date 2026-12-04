@@ -5,8 +5,9 @@ import { useMemo, useState } from "react";
 import { ME } from "../../domain/types";
 import { shortName } from "../../domain/rules";
 import { fmtDay } from "../../domain/time";
+import { addPage } from "../../app/actions";
 import { myHistory, myPages, myUpcoming, peopleMet } from "../../app/world";
-import { Szene, Tipp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
+import { Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK3, K3, M, R, RE, WHITE, bildnis, grenze, k3x, kuerzen, stillOf } from "../z";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
@@ -16,6 +17,7 @@ export const BUCH_KLEIN = 100;
 export const buchArt = (blaetter: number) => ({ dicke: grenze(blaetter + 2, 3, 6), weich: 14, wolke: 0.26 });
 
 export function Ich() {
+  const app = useApp();
   const s = useAppState();
   const w = useWorld();
   const nav = useNav();
@@ -68,17 +70,29 @@ export function Ich() {
   }, [s.me, s.account, w.users, d, reiter, blobs]);
 
   const buch = useSzene(() => {
-    if (!letzte) return AB.t(R, 600, "Noch kein Blatt.", "titel") + AB.t(R, 620, "Nach deinem ersten Treffen liegt hier eines.", "klein", { fill: INK3 });
+    const breit = BR - BUCH_KLEIN - 16;
+    if (!letzte) {
+      // Ohne Konto gibt es kein Buch. Mit Konto liegt es bereit: Das erste Blatt beginnt, wer es aufschlägt.
+      if (!s.account) return AB.t(R, 600, "Noch kein Blatt.", "titel") + AB.t(R, 620, "Nach deinem ersten Treffen liegt hier eines.", "klein", { fill: INK3 });
+      return (
+        AB.t(R, 574, "NOCH LEER", "rubrik", { fill: INK3 }) +
+        AB.t(R, 600, "Dein Notizbuch", "titel") +
+        AB.t(R, 620, kuerzen("Ein Blatt je Treffen, und freie dazu.", "klein", breit), "klein", { fill: INK3 }) +
+        AB.knopf(M.hauptY + dy, "Aufschlagen", "Das erste Blatt beginnen.") +
+        AB.buchZu(RE - BUCH_KLEIN, 552 + dy, BUCH_KLEIN, buchArt(0))
+      );
+    }
     const m = w.meetups[letzte.meetupId];
     const namen = m ? m.attendeeIds.filter((x) => x !== ME).map((x) => vorname(w.users[x]?.name ?? "")).filter(Boolean) : [];
+    const wann = m ? fmtDay(new Date(m.start)) : letzte.at ? fmtDay(new Date(letzte.at)) : "";
     return (
-      AB.t(R, 574, "ZULETZT", "rubrik", { fill: INK3 }) +
-      AB.t(R, 600, kuerzen(letzte.title, "titel", BR - BUCH_KLEIN - 16), "titel") +
-      AB.t(R, 620, kuerzen(`${m ? fmtDay(new Date(m.start)) : ""}${namen.length ? ` · mit ${namen.join(", ")}` : ""}`, "klein", BR - BUCH_KLEIN - 16), "klein", { fill: INK3 }) +
+      AB.t(R, 574, d.pages.length > 1 ? `ZULETZT · ${d.pages.length} BLÄTTER` : "ZULETZT", "rubrik", { fill: INK3 }) +
+      AB.t(R, 600, kuerzen(letzte.title, "titel", breit), "titel") +
+      AB.t(R, 620, kuerzen(`${wann}${namen.length ? ` · mit ${namen.join(", ")}` : ""}`, "klein", breit), "klein", { fill: INK3 }) +
       AB.knopf(M.hauptY + dy, "Aufschlagen", "Nur du siehst hinein.") +
       AB.buchZu(RE - BUCH_KLEIN, 552 + dy, BUCH_KLEIN, buchArt(d.pages.length))
     );
-  }, [letzte, d.pages.length, w, dy]);
+  }, [letzte, d.pages.length, w, dy, s.account]);
 
   const kacheln = useSzene(
     () =>
@@ -97,7 +111,11 @@ export function Ich() {
     [gemerkt, blobs],
   );
 
-  const auf = () => letzte && nav.zeigeNotiz(letzte.id, "buch");
+  const auf = () => {
+    const blatt = letzte ?? addPage(app);
+    if (blatt) nav.zeigeNotiz(blatt.id, "buch");
+  };
+  const offen = !!letzte || !!s.account;
 
   return (
     <div className="ansicht">
@@ -109,8 +127,8 @@ export function Ich() {
       {reiter === "buch" ? (
         <>
           <Szene html={buch} h={H} />
-          {letzte && <Tipp x={R - 8} y={M.hauptY + dy - 28} w={220} label={`Notizbuch aufschlagen: ${letzte.title}. Nur du siehst hinein.`} onTap={auf} />}
-          {letzte && <Tipp x={RE - BUCH_KLEIN} y={552 + dy} w={BUCH_KLEIN} h={bh} label="Notizbuch aufschlagen" onTap={auf} />}
+          {offen && <Tipp x={R - 8} y={M.hauptY + dy - 28} w={220} label={letzte ? `Notizbuch aufschlagen: ${letzte.title}. Nur du siehst hinein.` : "Notizbuch aufschlagen und das erste Blatt beginnen"} onTap={auf} />}
+          {offen && <Tipp x={RE - BUCH_KLEIN} y={552 + dy} w={BUCH_KLEIN} h={bh} label="Notizbuch aufschlagen" onTap={auf} />}
         </>
       ) : (
         <div className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>
