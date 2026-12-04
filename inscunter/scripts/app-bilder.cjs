@@ -10,7 +10,7 @@ const brandSrc = fs.readFileSync(path.join(root, 'src/ui/brand.ts'), 'utf8').rep
 const brand = {}; new Function('out', brandSrc)(brand);
 const js = fs.readdirSync(path.join(quelle, 'ux')).filter((f) => f.endsWith('.js')).sort();
 const BILDER = [
-  ['AB_reel', 'Entdecken', 'Wischen: Foto um Foto', 'Unten rechts läuft die Strecke mit. Herz, Kommentar, Merken.'],
+  ['AB_reel', 'Entdecken', 'Wischen: Foto um Foto', 'Statt Herz ein Steinmann: Wer mag, legt einen Stein dazu. Unten läuft die Strecke mit.'],
   ['AB_strecke', 'Entdecken', 'Am Schluss wird die Linie gross', 'Die Strecke kommt aus der Uhr oder der Sport-App. Die Fotos sitzen dort, wo sie entstanden.'],
   ['AB_kommentare', 'Entdecken', 'Kommentare, auch mit GIF', 'Aus einem Kommentar wird ein Treffen.'],
   ['AB_ski', 'Treffen', 'Wer kommt, steht auf der Linie', 'Das Foto bleibt ganz. Die Linie ist das echte Gelände.'],

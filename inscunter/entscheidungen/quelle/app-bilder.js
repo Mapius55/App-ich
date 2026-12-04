@@ -28,14 +28,12 @@
   }
   const heim = (c = INK) => `<rect x="135" y="830" width="120" height="4" rx="2" fill="${c}" opacity=".8"/>`;
 
-  /** Ein echtes Herz, fein gezeichnet. voll: rot gefüllt. */
-  function herz(x, y, s, o = {}) {
-    const c = o.voll ? RED : (o.c ?? WHITE), w = 2.1 / s;
-    const koerper = 'M8 3.4H10.3V6.5C10.7 5.1 11.8 4.2 13.3 4.2C15.3 4.2 16.6 5.6 16.6 7.4L18.9 5.6L20.3 7.4L18.2 9.2C20 10.4 20.6 12.6 20 14.8C19.2 17.8 16.4 20.4 13.2 21.6C9.2 20.6 5.4 17.6 4.6 13.6C4.1 11 5.4 8.6 8 7.8Z';
-    const adern = 'M12.7 8.8C12.7 7.4 13.2 6.6 14.2 6.6M14.8 10.2C13.4 13 12.8 16.6 13.2 20.4M10.4 12.4C9.6 13.8 9.4 15.4 9.8 17';
-    return `<g transform="translate(${x - 12 * s} ${y - 12 * s}) scale(${s})">`
-      + `<path d="${koerper}" fill="${o.voll ? RED : 'none'}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`
-      + `<path d="${adern}" fill="none" stroke="${o.voll ? 'rgba(255,255,255,.8)' : c}" stroke-width="${w * 0.8}" stroke-linecap="round"/></g>`;
+  /** Statt Herz: ein Steinmann. Wer mag, legt einen Stein dazu; der oberste wird rot. */
+  function stein(x, y, s, o = {}) {
+    const c = o.c ?? WHITE, w = 2.1 / Math.min(s, 1.6);
+    const e = [[12.6, 5.7, 3.1, 2.1, -7], [11.5, 11.3, 4.9, 2.4, 4], [12.1, 17.6, 7.3, 2.8, -2]];
+    return `<g transform="translate(${x - 12 * s} ${y - 12 * s}) scale(${s})">` + e.map(([cx, cy, rx, ry, a], i) =>
+      `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${cx} ${cy})" fill="${o.voll ? (i === 0 ? RED : c) : 'none'}" stroke="${o.voll && i === 0 ? RED : c}" stroke-width="${w}"/>`).join('') + '</g>';
   }
   const blase = (x, y, s, c = WHITE) => `<g transform="translate(${x - 12 * s} ${y - 12 * s}) scale(${s})"><path d="M5 6.5C5 5.1 6.1 4 7.5 4H16.5C17.9 4 19 5.1 19 6.5V13.5C19 14.9 17.9 16 16.5 16H10.4L6.6 19.4V15.9C5.7 15.6 5 14.6 5 13.5Z" fill="none" stroke="${c}" stroke-width="${2.1 / s}" stroke-linejoin="round"/></g>`;
   const merken = (x, y, s, o = {}) => `<g transform="translate(${x - 12 * s} ${y - 12 * s}) scale(${s})"><path d="M7 3.8H17V20.2L12 16.6L7 20.2Z" fill="${o.voll ? (o.c ?? WHITE) : 'none'}" stroke="${o.c ?? WHITE}" stroke-width="${2.1 / s}" stroke-linejoin="round"/></g>`;
@@ -70,47 +68,51 @@
     pts.push(P[bis]);
     return { d: 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'), P };
   }
-  const segs = (n, akt) => Array.from({ length: n }, (_, i) => { const w = (350 - (n - 1) * 4) / n;
-    return `<rect x="${20 + i * (w + 4)}" y="54" width="${w}" height="3" rx="1.5" fill="${WHITE}" opacity="${i <= akt ? 1 : 0.4}"/>`; }).join('');
-  const aktionen = (y, o = {}) => herz(38, y, 1.3, { voll: true }) + txt(60, y + 5, '48', { size: 13, weight: 600, fill: WHITE })
-    + blase(108, y, 1.3) + txt(130, y + 5, '12', { size: 13, weight: 600, fill: WHITE }) + merken(o.mx ?? 352, y, 1.3, { voll: true });
-  const autor = (y) => mensch(36, y, 'AC', { r: 13 }) + txt(58, y - 4, 'Andri C.', { size: 13.5, weight: 650, fill: WHITE }) + txt(58, y + 12, 'Wanderung zur Hütte', { size: 11, fill: WHITE, opacity: 0.78 });
-  const naechstes = (y) => `<path d="M24 ${y - 18.5}H366" stroke="rgba(255,255,255,.22)"/>` + txt(24, y, 'Nächstes mit Andri · Sa 5. Dez, Skitour', { size: 11.5, fill: WHITE, opacity: 0.88 })
-    + `<path d="M${362} ${y - 8}L${366} ${y - 4}L${362} ${y}" ${strich({ c: WHITE, w: 1.9 })}/>`;
+  // Unten: wie weit man ist. Rechts: Steinmann, Kommentar, Merken, gross genug für den Daumen.
+  const segs = (n, akt, y = 778) => Array.from({ length: n }, (_, i) => { const w = (342 - (n - 1) * 5) / n;
+    return `<rect x="${24 + i * (w + 5)}" y="${y}" width="${w}" height="3" rx="1.5" fill="${WHITE}" opacity="${i <= akt ? 1 : 0.42}"/>`; }).join('');
+  const SCHATTEN = `<defs><filter id="abS" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="1" stdDeviation="2.4" flood-color="#08101A" flood-opacity=".6"/></filter></defs>`;
+  const zahl2 = (x, y, s) => txt(x, y, s, { size: 12.5, weight: 650, fill: WHITE, anchor: 'middle' });
+  const spalte = (y) => stein(352, y, 1.6, { voll: true }) + zahl2(352, y + 33, '48')
+    + blase(352, y + 66, 1.55) + zahl2(352, y + 98, '12') + merken(352, y + 132, 1.55, { voll: true });
+  const autor = (y) => mensch(45, y, 'AC', { r: 21 }) + txt(77, y - 3, 'Andri C.', { size: 16.5, weight: 650, fill: WHITE, ls: -0.2 })
+    + txt(77, y + 15, 'Nächstes: Sa 5. Dez, Skitour', { size: 12, fill: WHITE, opacity: 0.92 })
+    + `<path d="M245 ${y + 6}L249.5 ${y + 10.5}L245 ${y + 15}" ${strich({ c: WHITE, w: 1.8 })}/>`;
 
   SCREENS.AB_reel = () => {
-    const kx = 280, ky = 548, s = spur(kx, ky, 88, 84, { amp: 0.35, schritt: 3 }), b = spur(kx, ky, 88, 84, { amp: 0.35, schritt: 3, bis: FOTOS[1][1] }), [px, py] = s.P[FOTOS[1][1]];
-    return tel(img('r13-2', 0, 0, 390, 844) + kopf(0, 150) + fuss(470, 844, 0.85) + segs(4, 1)
-      + `<path d="${s.d}" ${strich({ c: 'rgba(255,255,255,.42)', w: 1.6 })}/><path d="${b.d}" ${strich({ c: WHITE, w: 2.0 })}/>`
-      + `<circle cx="${px}" cy="${py}" r="3" fill="${WHITE}"/><circle cx="${px}" cy="${py}" r="6" fill="none" stroke="${WHITE}" stroke-width="1.2" opacity=".7"/>`
-      + autor(606) + txt(24, 650, 'Um sieben los, um zehn Kaffee oben.', { size: 14, fill: WHITE })
-      + aktionen(690) + naechstes(752) + leiste(0, true), { bg: NIGHT });
+    const kx = 296, ky = 694, s = spur(kx, ky, 74, 70, { amp: 0.3, schritt: 3 }), b = spur(kx, ky, 74, 70, { amp: 0.3, schritt: 3, bis: FOTOS[1][1] }), [px, py] = s.P[FOTOS[1][1]];
+    return tel(SCHATTEN + img('r13-2', 0, 0, 390, 844) + fuss(650, 844, 0.72)
+      + `<g filter="url(#abS)">` + spalte(538)
+      + `<path d="${s.d}" ${strich({ c: 'rgba(255,255,255,.5)', w: 1.7 })}/><path d="${b.d}" ${strich({ c: WHITE, w: 2.4 })}/>`
+      + `<circle cx="${px}" cy="${py}" r="3.6" fill="${WHITE}"/><circle cx="${px}" cy="${py}" r="7.5" fill="none" stroke="${WHITE}" stroke-width="1.2" opacity=".75"/>`
+      + txt(24, 700, 'Um sieben los, um zehn Kaffee oben.', { size: 14, fill: WHITE }) + autor(738) + '</g>'
+      + segs(4, 1) + leiste(0, true), { bg: NIGHT });
   };
 
   SCREENS.AB_strecke = () => {
-    const s = spur(46, 128, 298, 380, { amp: 1.1, schritt: 5 });
+    const s = spur(40, 84, 300, 372, { amp: 1.1, schritt: 5 });
     const blur = `<filter id="abBlur"><feGaussianBlur stdDeviation="18"/></filter>`;
-    const pins = FOTOS.map(([f, i], k) => { const [x, y] = s.P[i], dx = k === 1 ? -34 : 30;
-      return `<path d="M${x} ${y}L${x + dx * 0.62} ${y - 14}" stroke="${WHITE}" stroke-width="1.3" opacity=".7"/><circle cx="${x}" cy="${y}" r="2.6" fill="${WHITE}"/>`
-        + img(f, x + dx - 18, y - 36, 36, 36, 'clip-path="inset(0 round 50%)"') + `<circle cx="${x + dx}" cy="${y - 18}" r="18" fill="none" stroke="${WHITE}" stroke-width="2.0"/>`; }).join('');
-    const prof = ridge([{ x: 24, y: 640, k: 't' }, { x: 70, y: 634, k: 't' }, { x: 132, y: 612, k: 'g' }, { x: 150, y: 618, k: 't' }, { x: 198, y: 592, k: 'g' }, { x: 222, y: 606, k: 't' }, { x: 280, y: 624, k: 't' }, { x: 366, y: 640, k: 't' }]);
+    const pins = FOTOS.map(([f, i], k) => { const [x, y] = s.P[i], dx = k === 1 ? -36 : 32;
+      return `<path d="M${x} ${y}L${x + dx * 0.62} ${y - 14}" stroke="${WHITE}" stroke-width="1.3" opacity=".7"/><circle cx="${x}" cy="${y}" r="3.6" fill="${WHITE}"/>`
+        + img(f, x + dx - 20, y - 38, 40, 40, 'clip-path="inset(0 round 50%)"') + `<circle cx="${x + dx}" cy="${y - 18}" r="20" fill="none" stroke="${WHITE}" stroke-width="2"/>`; }).join('');
+    const prof = ridge([{ x: 24, y: 642, k: 't' }, { x: 62, y: 637, k: 't' }, { x: 112, y: 618, k: 'g' }, { x: 128, y: 623, k: 't' }, { x: 168, y: 598, k: 'g' }, { x: 190, y: 611, k: 't' }, { x: 236, y: 627, k: 't' }, { x: 300, y: 642, k: 't' }]);
     const [sx, sy] = s.P[0];
-    const zahl = (x, a, b) => txt(x, 562, a, { size: 20, weight: 650, ls: -0.5, fill: WHITE }) + txt(x, 580, b, { size: 10.5, fill: WHITE, opacity: 0.72 });
-    return tel(`<defs>${blur}</defs><g filter="url(#abBlur)" opacity=".55">${img('r13-3', -40, -40, 470, 924)}</g><rect width="390" height="844" fill="rgba(8,16,26,.55)"/>`
-      + segs(4, 3) + kl(24, 92, 'DIE STRECKE', { fill: WHITE, opacity: 0.85 })
-      + `<path d="${s.d}" ${strich({ c: WHITE, w: 3.4 })}/>` + `<circle cx="${sx}" cy="${sy}" r="5" fill="${NIGHT}" stroke="${WHITE}" stroke-width="2.2"/>` + pins
-      + zahl(24, '11,4 km', 'Strecke') + zahl(138, '860 m', 'hinauf') + zahl(246, '4 h 10', 'unterwegs')
-      + `<path d="${prof}" ${strich({ c: 'rgba(255,255,255,.7)', w: 1.7 })}/>`
-      + txt(24, 666, 'Aus der Uhr übernommen. Anfang und Ende verwischt.', { size: 11, fill: WHITE, opacity: 0.7 })
-      + aktionen(708) + naechstes(764) + leiste(0, true), { bg: NIGHT });
+    const zahl = (x, a, b) => txt(x, 546, a, { size: 20, weight: 650, ls: -0.5, fill: WHITE }) + txt(x, 564, b, { size: 10.5, fill: WHITE, opacity: 0.75 });
+    return tel(SCHATTEN + `<defs>${blur}</defs><g filter="url(#abBlur)" opacity=".55">${img('r13-3', -40, -40, 470, 924)}</g><rect width="390" height="844" fill="rgba(8,16,26,.55)"/>`
+      + kl(24, 72, 'DIE STRECKE', { fill: WHITE, opacity: 0.85 })
+      + `<path d="${s.d}" ${strich({ c: WHITE, w: 3.4 })}/>` + `<circle cx="${sx}" cy="${sy}" r="6" fill="${NIGHT}" stroke="${WHITE}" stroke-width="2.2"/>` + pins
+      + zahl(24, '11,4 km', 'Strecke') + zahl(124, '860 m', 'hinauf') + zahl(214, '4 h 10', 'unterwegs')
+      + `<path d="${prof}" ${strich({ c: 'rgba(255,255,255,.75)', w: 1.8 })}/>`
+      + txt(24, 668, 'Aus der Uhr. Anfang und Ende verwischt.', { size: 11, fill: WHITE, opacity: 0.72 })
+      + spalte(538) + autor(738) + segs(4, 3) + leiste(0, true), { bg: NIGHT });
   };
 
   // ====================== 2 · Kommentare mit GIF ======================
   SCREENS.AB_kommentare = () => {
     const zeile = (y, ini, name, zeit, text) => mensch(38, y, ini, { r: 14, fill: INK, ink: WHITE })
-      + txt(62, y - 4, name, { size: 12.5, weight: 650 }) + txt(332, y - 4, zeit, { size: 11, fill: GRAU, anchor: 'end' }) + herz(358, y - 2, 0.8, { c: INK3 })
+      + txt(62, y - 4, name, { size: 12.5, weight: 650 }) + txt(332, y - 4, zeit, { size: 11, fill: GRAU, anchor: 'end' }) + stein(358, y - 2, 0.85, { c: INK3 })
       + (text ? txt(62, y + 14, text, { size: 13.5, fill: INK2 }) : '');
-    return tel(img('r13-2', 0, 0, 390, 844) + `<rect width="390" height="844" fill="rgba(8,16,26,.38)"/>` + segs(4, 1)
+    return tel(img('r13-2', 0, 0, 390, 844) + `<rect width="390" height="844" fill="rgba(8,16,26,.38)"/>`
       + `<g transform="translate(0 34)"><rect x="0" y="292" width="390" height="570" rx="22" fill="#fff"/><rect x="171" y="302" width="48" height="4" rx="2" fill="${HAIR}"/>`
       + txt(195, 336, '12 Kommentare', { size: 13.5, weight: 650, anchor: 'middle' })
       + zeile(380, 'NC', 'Nina C.', '2 Std', 'Die Kehren unter dem Fels. So schön.')
