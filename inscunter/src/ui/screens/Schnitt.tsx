@@ -162,8 +162,8 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
           <>
             <Szene html={html} h={438} />
             <p className="vorlesen" role="status">{laeuft !== null ? `Lädt hoch. ${laeuft}` : fehler}</p>
-            {frei && <Tipp x={R} y={68} w={BR / 2} h={48} label="Als Beitrag zeigen: Er bleibt" an={beitrag} onTap={() => setArt("beitrag")} />}
-            {frei && <Tipp x={mitte} y={68} w={BR / 2} h={48} label="Als Story zeigen: 24 Stunden zu sehen" an={!beitrag} onTap={() => setArt("story")} />}
+            {frei && <Tipp x={R} y={62} w={BR / 2} h={56} label="Als Beitrag zeigen: Er bleibt" an={beitrag} onTap={() => setArt("beitrag")} />}
+            {frei && <Tipp x={mitte} y={62} w={BR / 2} h={56} label="Als Story zeigen: 24 Stunden zu sehen" an={!beitrag} onTap={() => setArt("story")} />}
             {beitrag && frei && <Feld x={R + 24} y={170} w={BR - 48} wert={satz} onWert={(v) => setSatz(clampCaption(v))} label="Ein Satz zum Beitrag" leer="Zum Beispiel: Kaffee um zehn, oben." max={CAPTION_MAX} onFertig={() => void los()} />}
             {beitrag && !frei && <Szene html={AB.t(R + 24, 199, kuerzen(satz, "text", BR - 48), "text")} h={438} />}
             {frei && <Tipp x={R - 8} y={322 - 28} w={200} label={fehler ? "Noch einmal zeigen" : "Zeigen"} onTap={() => void los()} />}
@@ -178,7 +178,7 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
 // ====================== Das Blatt «Lied» ======================
 
 const TON_MB = 10;
-const LY = 104, LZ = 52;
+const LY = 104, LZ = 56;
 
 /** Ein Lied wählen: eines der sechs, die zur App gehören, eine eigene Tondatei, oder keines. Ein Tipp wählt und spielt es an. */
 function Lieder({ lied, onLied, onClose }: { lied: Song | undefined; onLied: (s: Song | undefined) => void; onClose: () => void }) {
@@ -248,7 +248,7 @@ function Lieder({ lied, onLied, onClose }: { lied: Song | undefined; onLied: (s:
     probe(tonOf(s));
   };
   return (
-    <Blatt top={250} onClose={onClose} label="Lied wählen" grund={0.45}>
+    <Blatt top={218} onClose={onClose} label="Lied wählen" grund={0.45}>
       {(zu) => (
         <>
           <Szene html={html} h={594} />
@@ -591,7 +591,7 @@ export function Schnitt() {
         AB.t(RE, ZY - 12, fmtClock(dauer), "klein", { fill: WHITE, anchor: "end" });
     }
     return (
-      AB.rubrik(`REEL · BILD ${bild + 1} VON ${slides.length}`, { fill: WHITE }) +
+      AB.rubrik(`ZEIGEN · BILD ${bild + 1} VON ${slides.length}`, { fill: WHITE }) +
       AB.t(RE, M.rubrikY + 2, "Fertig", "text", { stark: true, anchor: "end", fill: WHITE }) +
       oben +
       zeitstrich +
@@ -605,7 +605,7 @@ export function Schnitt() {
   if (!slide) {
     return (
       <div className="ansicht ansicht--nacht">
-        <Szene html={AB.rubrik("REEL", { fill: WHITE }) + AB.t(R, 112, "Kein Bild gewählt.", "titel", { fill: WHITE }) + AB.t(RE, M.rubrikY + 2, "Zurück", "text", { stark: true, anchor: "end", fill: WHITE })} h={H} />
+        <Szene html={AB.rubrik("ZEIGEN", { fill: WHITE }) + AB.t(R, 112, "Kein Bild gewählt.", "titel", { fill: WHITE }) + AB.t(RE, M.rubrikY + 2, "Zurück", "text", { stark: true, anchor: "end", fill: WHITE })} h={H} />
         <Tipp x={RE - 76} y={M.rubrikY - 30} w={84} label="Zurück" onTap={() => nav.pop()} />
       </div>
     );
@@ -656,7 +656,7 @@ export function Schnitt() {
 
   return (
     <div className="ansicht ansicht--nacht">
-      <h1 className="vorlesen">{`Reel bearbeiten. Bild ${bild + 1} von ${slides.length}. ${parts.length - striche} von ${PARTS_PER_SLIDE} Vorlagen auf diesem Bild${striche ? `, dazu ${ZAHL[striche] ?? "Striche"}` : ""}.${lied ? ` Lied: ${lied.title}.` : ""}`}</h1>
+      <h1 className="vorlesen">{`Bearbeiten. Bild ${bild + 1} von ${slides.length}. ${parts.length - striche} von ${PARTS_PER_SLIDE} Vorlagen auf diesem Bild${striche ? `, dazu ${ZAHL[striche] ?? "Striche"}` : ""}.${lied ? ` Lied: ${lied.title}.` : ""}`}</h1>
       <Bild key={bild} m={slide} spielt={spielt} onVideo={setVideo} ton={!lied} look={look} />
       {/* Die Vorlagen stehen über dem Schleier: so hell wie später im Reel. */}
       <Szene html={schleier} h={H} />
@@ -733,7 +733,7 @@ export function Schnitt() {
       <Tipp x={RE - 76} y={M.rubrikY - 30} w={84} label="Fertig: als Beitrag oder Story zeigen" onTap={() => setBlatt(true)} />
       {werk === "filter" &&
         LOOKS.map((l, i) => (
-          <Tipp key={l.id} cx={LX(i)} cy={OBEN} w={BR / LOOKS.length} h={44} label={`Farbstimmung ${l.name}`} an={l.id === look} onTap={() => setStimmung((a) => slides.map((_, j) => (j === bild ? l.id : (a[j] ?? ""))))} />
+          <Tipp key={l.id} cx={LX(i)} y={OBEN - 22} w={BR / LOOKS.length} h={56} label={`Farbstimmung ${l.name}`} an={l.id === look} onTap={() => setStimmung((a) => slides.map((_, j) => (j === bild ? l.id : (a[j] ?? ""))))} />
         ))}
       {werk !== "filter" &&
         palette &&

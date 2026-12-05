@@ -50,6 +50,9 @@ export interface UserState {
   tourDone: boolean;
 }
 
+/** Der Einstieg, solange niemand einen eigenen genannt hat. Eine Annahme: Die App sagt das auch so. */
+export const DEFAULT_STOP = "Domat/Ems, Crusch";
+
 export function initialState(): UserState {
   return {
     version: STATE_VERSION,
@@ -67,7 +70,7 @@ export function initialState(): UserState {
     comments: [],
     pages: {},
     answers: {},
-    stop: "Domat/Ems, Crusch",
+    stop: DEFAULT_STOP,
     tourDone: false,
   };
 }

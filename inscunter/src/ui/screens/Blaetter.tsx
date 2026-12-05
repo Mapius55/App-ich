@@ -7,7 +7,7 @@ import type { Id, Media, User } from "../../domain/types";
 import { ME } from "../../domain/types";
 import { USERNAME_MAX, emailError, lastShared, lastSharedLine, nameError, nextLine, nextMeetupOf, passwordError, searchPeople, shortName, usernameError } from "../../domain/rules";
 import { fmtAgo, fmtDay, fmtWhen } from "../../domain/time";
-import { ABOUT_MAX, NAME_MAX, addComment, chooseUsername, deleteAccount, login, loginWith, providers, register, removeAsAdmin, setAbout, setAvatar, setName, setPhoto, setTourDone, signOut } from "../../app/actions";
+import { ABOUT_MAX, NAME_MAX, addComment, chooseUsername, deleteAccount, deleteReel, login, loginWith, providers, register, removeAsAdmin, setAbout, setAvatar, setName, setPhoto, setTourDone, signOut } from "../../app/actions";
 import type { Provider } from "../../app/ports";
 import { commentsOf, upcomingMeetups } from "../../app/world";
 import { CREDITS, MIT_SERVER } from "../../data/seed";
@@ -166,8 +166,55 @@ export function Kommentare({ reelId }: { reelId: Id }) {
           {hinweis && <p className="zeile" style={{ left: R, top: 386, width: BR }}>{hinweis}</p>}
           <Feld x={R + 20} y={FY - 24} w={206} wert={text} onWert={setText} label="Kommentar" leer="Schreib etwas …" max={280} onFertig={senden} />
           <input ref={datei} className="datei" type="file" accept="video/*" onChange={schleife} tabIndex={-1} aria-hidden="true" />
-          <Tipp cx={280} cy={FY} w={48} label="Eigene kurze Schleife anhängen, zwei Sekunden, ohne Ton" onTap={() => datei.current?.click()} />
+          <Tipp cx={280} cy={FY} label="Eigene kurze Schleife anhängen, zwei Sekunden, ohne Ton" onTap={() => datei.current?.click()} />
           <Tipp cx={RE - 20} cy={FY} label="Senden" onTap={senden} />
+        </>
+      )}
+    </Blatt>
+  );
+}
+
+// ====================== Der eigene Beitrag (nicht gezeichnet) ======================
+
+/**
+ * Hinter den drei Punkten auf dem eigenen Beitrag: entfernen, mit einer Rückfrage wie bei der Story.
+ * Im Test suchte man danach und fand nichts. Die drei Punkte und das Blatt sind das bekannte Zeichen dafür (Regel 5).
+ */
+export function EigenerBeitrag({ reelId }: { reelId: Id }) {
+  const app = useApp();
+  const w = useWorld();
+  const nav = useNav();
+  const [sicher, setSicher] = useState(false);
+  const reel = w.reels.find((r) => r.id === reelId);
+  const html = useSzene(
+    () =>
+      AB.t(M.B / 2, 54, "Dein Beitrag", "titel", { anchor: "middle" }) +
+      AB.t(R, 106, sicher ? "Wirklich entfernen" : "Entfernen", "titel") +
+      AB.t(R, 125, sicher ? "Tippe noch einmal. Das lässt sich nicht zurückholen." : "Er verschwindet für alle, mit Herzen und Kommentaren.", "klein", { fill: INK3 }) +
+      AB.haar(R, 144, RE) +
+      AB.t(R, 178, "Behalten", "titel"),
+    [sicher],
+  );
+  return (
+    <Blatt top={604} onClose={nav.close} label="Dein Beitrag">
+      {(zu) => (
+        <>
+          <Szene html={html} h={240} />
+          <Tipp
+            x={R - 8}
+            y={80}
+            w={BR + 16}
+            h={60}
+            label={sicher ? "Wirklich entfernen: Das lässt sich nicht zurückholen" : "Beitrag entfernen"}
+            onTap={() => {
+              if (!sicher) return setSicher(true);
+              zu(() => {
+                if (reel) deleteReel(app, reel.id);
+                app.notice.say("Beitrag entfernt.");
+              });
+            }}
+          />
+          <Tipp x={R - 8} y={148} w={BR + 16} h={56} label="Behalten und schliessen" onTap={() => zu()} />
         </>
       )}
     </Blatt>
@@ -199,7 +246,7 @@ export function Suche() {
   const zeilen = useSzene(
     () =>
       leer
-        ? AB.t(R, 34, "Niemand mit diesem Namen.", "text", { stark: true }) + AB.t(R, 54, "Vielleicht zeigt die Person kein Reel.", "klein", { fill: INK3 })
+        ? AB.t(R, 34, "Niemand mit diesem Namen.", "text", { stark: true }) + AB.t(R, 54, "Vielleicht hat die Person noch nichts gezeigt.", "klein", { fill: INK3 })
         : leute
             .map((u, i) => {
               const y = 32 + i * 64;
@@ -217,7 +264,7 @@ export function Suche() {
     () =>
       AB.t(M.B / 2, 54, "Leute", "titel", { anchor: "middle" }) +
       (q.trim() === "" && leute.length > 0 ? AB.t(R, 92, "AUS DEINEN RUNDEN", "rubrik", { fill: INK3 }) : "") +
-      AB.t(R, 376, "Gefunden wird, wer ein Reel zeigt", "klein", { fill: INK3 }) +
+      AB.t(R, 376, "Gefunden wird, wer einen Beitrag zeigt", "klein", { fill: INK3 }) +
       AB.t(R, 394, "oder mit dir draussen war.", "klein", { fill: INK3 }) +
       AB.flaeche(R, FY - 24, BR, 48, SOFT, { r: 24, amp: 0.5 }) +
       AB.ikon("lupe", R + 26, FY, 18, { c: INK2 }),
@@ -314,7 +361,7 @@ type Modus = "neu" | "rein" | "name" | "profil";
 const FELD_H = 52, FELD_Y = [152, 212, 272], WORT_B = 128;
 /** Das Profil: Bild, zwei Felder, Knopf, Hinweis. */
 const PROFIL = { bild: 144, felder: [190, 250], knopf: 318, hinweis: 398 };
-const pille = (y: number, wort: string, seed: string) => AB.flaeche(R, y, BR, FELD_H, SOFT, { r: 26, amp: 0.5, seed }) + AB.t(R + 20, y + 31, wort, "klein", { fill: INK3 });
+const pille = (y: number, wort: string, seed: string) => AB.flaeche(R, y, BR, FELD_H, SOFT, { r: 26, amp: 0.5, seed }) + AB.t(R + 20, y + 31, wort, "klein", { fill: INK2 });
 const knopfBreit = (y: number, wort: string, an: boolean) => AB.flaeche(R, y, BR, 56, an ? INK : AB.GRAU, { r: 28, amp: 0.5, seed: "g1" }) + AB.t(M.B / 2, y + 34, wort, "titel", { fill: WHITE, anchor: "middle" });
 /** Höchstens zwei Zeilen unter dem Knopf: ein Hinweis, oder was noch fehlt. */
 const hinweis = (y: number, text: string | string[], stark: boolean) =>
@@ -334,7 +381,7 @@ const FREMD_H = 48;
  * ein Konto mit E-Mail-Adresse, Benutzername und Passwort, danach das Profil mit Bild.
  * Ohne Server liegt das Konto auf diesem Gerät. Mit Server gilt es überall; Google und Apple stehen nur da, wenn er sie annimmt.
  */
-export function Anmelden({ onFertig }: { onFertig: () => void }) {
+export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei?: boolean; onWeg?: () => void }) {
   const app = useApp();
   const s = useAppState();
   const w = useWorld();
@@ -354,6 +401,9 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
   const [laeuft, setLaeuft] = useState(false);
   const [fremd, setFremd] = useState<Record<Provider, boolean>>({ google: false, apple: false });
   const bild = useAuswahl((slides) => void setAvatar(app, slides[0] ?? null), true);
+  const fertig = useRef(false);
+  // Weglegen geht nur vor dem Konto und nur, solange das Fenster des Gastes läuft (Apple: Modality › «Always give people an obvious way to dismiss a modal view»).
+  const weglegbar = !!frei && (modus === "neu" || modus === "rein") && !laeuft;
 
   useEffect(() => {
     let da = true;
@@ -388,6 +438,7 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
       : app.persistence.durable
         ? ["Dein Konto liegt nur auf diesem Gerät.", "Es geht keine E-Mail hinaus."]
         : ["Dieses Fenster speichert nichts auf Dauer:", "Nach dem Schliessen ist das Konto wieder weg."];
+    const spaeter = weglegbar ? AB.t(RE, 58, "Später", "text", { stark: true, anchor: "end" }) : "";
     const fremde = andere
       .map((f, i) => {
         const x = R + i * (fb + 8);
@@ -397,6 +448,7 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
     if (modus === "neu") {
       return (
         AB.t(R, 54, "KONTO ERSTELLEN", "rubrik", { fill: INK3 }) +
+        spaeter +
         AB.t(R, 88, "Damit du mitkommen kannst.", "kopf") +
         AB.t(R, 116, "Mit einem Konto gibst du Herzen, schreibst", "text", { fill: INK2 }) +
         AB.t(R, 136, "und sagst bei einem Treffen zu.", "text", { fill: INK2 }) +
@@ -413,6 +465,7 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
     if (modus === "rein") {
       return (
         AB.t(R, 54, "ANMELDEN", "rubrik", { fill: INK3 }) +
+        spaeter +
         AB.t(R, 88, "Willkommen zurück.", "kopf") +
         AB.t(R, 116, server ? "Mit deiner E-Mail-Adresse" : "Mit E-Mail-Adresse oder Benutzername", "text", { fill: INK2 }) +
         AB.t(R, 136, "und deinem Passwort.", "text", { fill: INK2 }) +
@@ -451,11 +504,26 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
       knopfBreit(PROFIL.knopf, "Fertig", gut) +
       (meldung ? hinweis(PROFIL.hinweis, meldung, true) : hinweis(PROFIL.hinweis, [`Gezeigt wird «${shortName(name) || "Vorname N."}»`, `und dein Benutzername @${s.account?.username ?? ""}.`], false))
     );
-  }, [modus, offen, laeuft, gut, meldung, KY, HY, LY, FY, fb, wechsel, name, s.account, w.users, blobs, bild.stand, app.persistence.durable, server, andere.map((f) => f.art).join()]);
+  }, [modus, offen, laeuft, gut, meldung, weglegbar, KY, HY, LY, FY, fb, wechsel, name, s.account, w.users, blobs, bild.stand, app.persistence.durable, server, andere.map((f) => f.art).join()]);
 
   return (
-    <Blatt top={top} onClose={nav.close} fest label={modus === "profil" ? "Dein Profil" : modus === "neu" ? "Konto erstellen" : modus === "name" ? "Benutzername wählen" : "Anmelden"} mitTastatur grund={0.45}>
-      {(zu) => {
+    <Blatt
+      top={top}
+      onClose={() => {
+        if (!fertig.current) onWeg?.();
+        nav.close();
+      }}
+      fest={!weglegbar}
+      label={modus === "profil" ? "Dein Profil" : modus === "neu" ? "Konto erstellen" : modus === "name" ? "Benutzername wählen" : "Anmelden"}
+      mitTastatur
+      grund={0.45}
+    >
+      {(zuBlatt) => {
+        /** Schliesst nach getaner Sache: Was der Gast vorhatte, geht danach weiter. */
+        const zu = (danach?: () => void) => {
+          fertig.current = true;
+          zuBlatt(danach);
+        };
         const tippt = (setze: (v: string) => void) => (v: string) => {
           setAntwort("");
           setze(v);
@@ -518,6 +586,7 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
           <>
             <Szene html={html} h={596} />
             {bild.feld}
+            {weglegbar && <Tipp x={RE - 76} y={24} w={84} label="Später: ohne Konto weiter ansehen" onTap={() => zuBlatt()} />}
             {modus === "neu" && (
               <>
                 <Feld x={fx} y={FELD_Y[0] + 2} w={fw} wert={email} onWert={tippt(setEmail)} label="E-Mail-Adresse" leer="du@beispiel.ch" typ="email" auto="email" tastatur="email" max={120} onFertig={() => void los()} />
@@ -540,8 +609,8 @@ export function Anmelden({ onFertig }: { onFertig: () => void }) {
               </>
             )}
             <Tipp x={R} y={modus === "profil" ? PROFIL.knopf : KY} w={BR} h={56} label={modus === "profil" ? "Fertig" : modus === "neu" ? "Konto erstellen" : modus === "name" ? "Weiter" : "Anmelden"} onTap={() => void los()} />
-            {(modus === "neu" || modus === "rein") && <Tipp x={R} y={LY - 30} w={BR} h={48} label={wechsel} onTap={() => zuModus(modus === "neu" ? "rein" : "neu")} />}
-            {modus === "name" && <Tipp x={R} y={LY - 30} w={BR} h={48} label="Abmelden" onTap={() => zu(() => void signOut(app))} />}
+            {(modus === "neu" || modus === "rein") && <Tipp x={R} y={LY - 33} w={BR} h={56} label={wechsel} onTap={() => zuModus(modus === "neu" ? "rein" : "neu")} />}
+            {modus === "name" && <Tipp x={R} y={LY - 33} w={BR} h={56} label="Abmelden" onTap={() => zuBlatt(() => void signOut(app))} />}
             {andere.map((f, i) => (
               <Tipp key={f.art} x={R + i * (fb + 8)} y={FY} w={fb} h={FREMD_H} label={`Weiter mit ${f.wort}`} onTap={() => void mit(f.art)} />
             ))}
@@ -583,7 +652,7 @@ export function IchBlatt() {
 
   useEffect(() => {
     if (!sicher) return;
-    const t = setTimeout(() => setSicher(""), 4000);
+    const t = setTimeout(() => setSicher(""), 6000);
     return () => clearTimeout(t);
   }, [sicher]);
 
@@ -605,7 +674,9 @@ export function IchBlatt() {
       (admin ? zeile(yNeu, "Neu von Leuten", "Was zuletzt gezeigt wurde. Du darfst aufräumen.") : "") +
       (heimWeg !== "app" ? zeile(yApp, "Als App behalten", HEIM_SATZ[heimWeg], heimWeg === "knopf") : "") +
       zeile(yAb, sicher === "ab" ? "Wirklich abmelden?" : "Abmelden", sicher === "ab" ? "Tippe noch einmal." : app.remote ? "Dein Konto bleibt. Du kannst dich wieder anmelden." : "Dein Konto bleibt auf diesem Gerät.", false) +
-      zeile(yWeg, sicher === "weg" ? "Wirklich löschen?" : "Konto löschen", sicher === "weg" ? "Tippe noch einmal. Das lässt sich nicht zurückholen." : app.remote ? "Samt allem, was du gezeigt hast." : "Samt allem Eigenen auf diesem Gerät.", false, false)
+      zeile(yWeg, sicher === "weg" ? "Wirklich löschen?" : "Konto löschen", sicher === "weg" ? "Das lässt sich nicht zurückholen." : app.remote ? "Samt allem, was du gezeigt hast." : "Samt allem Eigenen auf diesem Gerät.", false, false) +
+      // Die Bestätigung steht an einem anderen Ort als der erste Tipp: Zweimal dieselbe Stelle löscht nichts.
+      (sicher === "weg" ? AB.t(RE, yWeg + 6, "Löschen", "text", { stark: true, anchor: "end" }) : "")
     );
   }, [stand, sicher, zeigen.stand, profilbild.stand, konto, w.users, blobs, app.remote, heimWeg, admin]);
 
@@ -650,7 +721,14 @@ export function IchBlatt() {
             {admin && <Tipp x={R} y={yNeu - ZH / 2} w={BR} h={ZH} label="Neu von Leuten: was zuletzt gezeigt wurde" onTap={() => zu(() => nav.open({ k: "neu" }))} />}
             {heimWeg === "knopf" && <Tipp x={R} y={yApp - ZH / 2} w={BR} h={ZH} label="Als App behalten: inscunter zu deinen Apps legen" onTap={() => void heim.ablegen()} />}
             <Tipp x={R} y={yAb - ZH / 2} w={BR} h={ZH} label={sicher === "ab" ? "Wirklich abmelden" : "Abmelden"} onTap={zweimal("ab", () => signOut(app))} />
-            <Tipp x={R} y={yWeg - ZH / 2} w={BR} h={ZH} label={sicher === "weg" ? "Wirklich löschen: Das lässt sich nicht zurückholen" : "Konto löschen"} onTap={zweimal("weg", () => deleteAccount(app))} />
+            {sicher === "weg" ? (
+              <>
+                <Tipp x={R} y={yWeg - ZH / 2} w={BR - 124} h={ZH} label="Doch nicht löschen" onTap={() => setSicher("")} />
+                <Tipp x={RE - 116} y={yWeg - ZH / 2} w={124} h={ZH} label="Konto wirklich löschen: Das lässt sich nicht zurückholen" onTap={zweimal("weg", () => deleteAccount(app))} />
+              </>
+            ) : (
+              <Tipp x={R} y={yWeg - ZH / 2} w={BR} h={ZH} label="Konto löschen" onTap={() => setSicher("weg")} />
+            )}
           </>
         );
       }}
@@ -734,7 +812,7 @@ export function Neues() {
 
   useEffect(() => {
     if (!sicher) return;
-    const t = setTimeout(() => setSicher(""), 4000);
+    const t = setTimeout(() => setSicher(""), 6000);
     return () => clearTimeout(t);
   }, [sicher]);
 

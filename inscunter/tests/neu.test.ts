@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ME, type Part } from "../src/domain/types";
 import { LOOKS, applyLook, isLook, lookCss } from "../src/domain/looks";
 import { PARTS_PER_SLIDE, STROKES_PER_SLIDE, STROKE_POINTS, canAddPart, canDraw, cleanParts, partProgress, thinStroke } from "../src/domain/rules";
-import { addPage, createContext, currentWorld, postReel, postStory, register, removePage, savePage, type AppContext } from "../src/app/actions";
+import { addPage, createContext, createMeetup, currentWorld, postReel, postStory, register, removePage, savePage, type AppContext } from "../src/app/actions";
 import type { Snapshot } from "../src/app/ports";
 import { createStore } from "../src/app/store";
 import { mediaFrom, mediaRow, songFrom, songRow, splitSnapshot } from "../src/app/sync";
@@ -30,6 +30,10 @@ const stand = () => app.store.getState();
 const welt = () => ({ pages: myPages(currentWorld(app), stand(), jetzt) });
 
 describe("Notizbuch mit freien Blättern", () => {
+  // Ein neues Konto beginnt leer. Ein Blatt zu einem Treffen entsteht erst nach einem eigenen Treffen.
+  beforeEach(() => {
+    createMeetup(app, { title: "Jass", start: new Date(NOW.getTime() - 26 * 3_600_000), durationMin: 120, place: "Arcas", region: "Chur", capacity: 4, cover: FOTO });
+  });
   it("legt ein freies Blatt an: zuoberst, mit dem Tag als Titel, nur für mich", () => {
     const vorher = welt().pages.length;
     const blatt = addPage(app);

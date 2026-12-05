@@ -26,6 +26,10 @@ export function Zeichen({ x, y, aus, an, ist }: { x: number; y: number; aus: str
   );
 }
 
+/** Drei Punkte: mehr zum eigenen Beitrag. Weiss mit dunklem Rand wie die anderen Zeichen auf dem Bild. */
+const MEHR_X = RE - M.zeichen.mittel / 2 - M.tipp;
+const PUNKTE = (cx: number, cy: number) => [-8, 0, 8].map((d) => `<circle cx="${cx + d}" cy="${cy}" r="3.6" fill="#08101A" opacity="0.5"/>`).join("") + [-8, 0, 8].map((d, i) => dot(cx + d, cy, 2.4, WHITE, `mp${i}`)).join("");
+
 const mitte = M.tipp / 2;
 export const HERZ = [AB.ikon("herz", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("herz", mitte, mitte, GR, { c: WHITE, rand: true, voll: true })];
 export const BLASE = [AB.ikon("blase", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("blase", mitte, mitte, GR, { c: WHITE, rand: true, punkte: true })];
@@ -121,6 +125,8 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
   const fest = useSzene(
     () =>
       AB.ikon("lupe", RE - M.zeichen.mittel / 2, M.rubrikY, M.zeichen.mittel, { c: WHITE, rand: true }) +
+      // Am eigenen Beitrag: drei Punkte, dahinter «Entfernen».
+      (eigen ? PUNKTE(MEHR_X, M.rubrikY) : "") +
       (hatTon ? AB.ikon(laut ? "ton" : "stumm", R + M.zeichen.mittel / 2, M.rubrikY, M.zeichen.mittel, { c: WHITE, rand: true }) + (lied ? AB.t(R + M.zeichen.mittel + 10, M.rubrikY + 5, lied, "klein", { fill: WHITE }) : "") : "") +
       // Auf der Strecke steht statt des Satzes, woher die Linie kommt.
       (aufStrecke
@@ -164,7 +170,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
   const sy = (i: number) => M.spalte.ys[i] + dy / 2;
 
   return (
-    <section className="reel" style={{ height: H }} aria-label={`Reel von ${name}: ${reel.caption}`}>
+    <section className="reel" style={{ height: H }} aria-label={`Beitrag von ${name}: ${reel.caption}`}>
       {nah && (
         <div className="bilder" ref={bilder} onScroll={(e) => setAkt(Math.round(e.currentTarget.scrollLeft / M.B))} onClick={tipp}>
           {reel.slides.map((m, i) => (
@@ -184,6 +190,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
       <Zeichen x={M.spalte.x} y={sy(2)} aus={MERKEN[0]} an={MERKEN[1]} ist={gemerkt} />
 
       <Tipp x={RE - M.zeichen.mittel / 2 - M.tipp / 2} y={M.oben} label="Leute suchen" onTap={() => nav.open({ k: "suche" })} />
+      {eigen && <Tipp cx={MEHR_X} cy={M.rubrikY} label="Mehr zu deinem Beitrag: entfernen" onTap={() => nav.open({ k: "beitrag", reelId: reel.id })} />}
       {hatTon && <Tipp x={R + M.zeichen.mittel / 2 - M.tipp / 2} y={M.oben} w={lied ? M.tipp + 4 + breite(lied, "klein") : M.tipp} label={`${reel.song ? `Lied: ${reel.song.title}. ` : ""}${laut ? "Ton ausschalten" : "Ton einschalten"}`} an={laut} onTap={() => ton.setze(!laut)} />}
       <Tipp cx={M.spalte.x} cy={sy(0)} label="Herz" an={herz} onTap={() => nav.tun(() => toggleLike(app, reel.id))} />
       <Tipp cx={M.spalte.x} cy={sy(1)} label={geschrieben ? "Kommentare lesen und schreiben" : "Kommentar schreiben"} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />

@@ -3,11 +3,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Id, Media } from "../domain/types";
-import { guestMustSignIn } from "../domain/rules";
+import { guestMayDismiss, guestMustSignIn } from "../domain/rules";
 import { pendingAfter } from "../app/world";
 import { BuehneRahmen, Leiste, NavCtx, ORT, Szene, useApp, useAppState, useNotice, useNow, useSzene, useWorld, type Nav, type Sheet, type View, type ZeigeArt } from "./basis";
 import { AB, BR, INK, M, R, WHITE, umbruch } from "./z";
-import { Anmelden, IchBlatt, Kommentare, Nachweise, Suche, Treffensuche, Neues } from "./screens/Blaetter";
+import { Anmelden, EigenerBeitrag, IchBlatt, Kommentare, Nachweise, Suche, Treffensuche, Neues } from "./screens/Blaetter";
 import { Einladen } from "./screens/Einladen";
 import { Ich } from "./screens/Ich";
 import { Notiz } from "./screens/Notiz";
@@ -116,7 +116,8 @@ function Innen() {
     const tun = (action: () => void) => {
       if (konto()) return action();
       offen.current = action;
-      setSheet({ k: "anmelden" });
+      // Solange das Fenster des Gastes läuft, lässt sich das Blatt weglegen.
+      setSheet({ k: "anmelden", frei: guestMayDismiss(sek.current) });
     };
     /** Ein Gast, der schon eine Weile schaut, meldet sich an einer solchen Stelle an; danach geht es von selbst weiter. */
     const schwelle = (action: () => void) => {
@@ -264,13 +265,13 @@ function Innen() {
           const oben = tab === lage.tab && e === top;
           const klasse = ["lage", e.raus === "raus" ? "raus" : e.rein, tab === lage.tab ? "" : "lage--weg"].filter(Boolean).join(" ");
           return (
-            <div key={e.key} className={klasse} inert={!oben || !!sheet}>
+            <div key={e.key} className={klasse} inert={!oben || !!sheet} role={oben ? "main" : undefined}>
               <Bildschirm view={e.view} aktiv={oben && (!sheet || sheet.k === "kommentare")} ziel={ziel} onWechsel={wechsel} />
             </div>
           );
         }),
       )}
-      {MIT_LEISTE.has(top.view.k) && <Leiste dunkel={top.view.k === "reel"} />}
+      {MIT_LEISTE.has(top.view.k) && <Leiste dunkel={top.view.k === "reel"} ruht={!!sheet} />}
       {/* Nach dem Erstellen des Kontos führt ein kurzer Rundgang durch die vier Orte. */}
       {!!s.account && !s.tourDone && !sheet && <Rundgang />}
       {sheet?.k === "kommentare" && <Kommentare reelId={sheet.reelId} />}
@@ -279,7 +280,16 @@ function Innen() {
       {sheet?.k === "ich" && <IchBlatt />}
       {sheet?.k === "nachweise" && <Nachweise />}
       {sheet?.k === "neu" && <Neues />}
-      {sheet?.k === "anmelden" && <Anmelden onFertig={nachAnmeldung} />}
+      {sheet?.k === "beitrag" && <EigenerBeitrag reelId={sheet.reelId} />}
+      {sheet?.k === "anmelden" && (
+        <Anmelden
+          onFertig={nachAnmeldung}
+          frei={sheet.frei}
+          onWeg={() => {
+            offen.current = null;
+          }}
+        />
+      )}
       <Meldung />
     </NavCtx.Provider>
   );

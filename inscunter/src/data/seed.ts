@@ -5,8 +5,7 @@
 // Sie zeigen nicht die erfundenen Menschen und oft nicht den genannten Ort.
 // Mit Server ist die Welt die gemeinsame Beispiel-Welt (supabase/beispielwelt.json): Ihre Fotos stehen in beispiel-credits.json.
 
-import type { Comment, Id, LineForm, Media, Meetup, Page, Reel, Story, Track, User, World } from "../domain/types";
-import { ME } from "../domain/types";
+import type { Comment, Id, LineForm, Media, Meetup, Reel, Story, Track, User, World } from "../domain/types";
 import { HOUR, MIN, addDays, atTime } from "../domain/time";
 import rawBeispiel from "./beispiel-credits.json";
 import rawCredits from "./media-credits.json";
@@ -130,14 +129,14 @@ function meetups(now: Date): Meetup[] {
     { id: "m_probe", title: "Offene Probe", short: "Probe", group: "Musik · Keller", host: "u_flurin", start: day(5, 19, 30), min: 120, place: "Proberaum, Domat/Ems", region: "Domat/Ems", facts: "2 Stunden · drei Akkorde genügen · gratis", cap: 8, with: ["u_flurin", "u_curdin", "u_mara"], cover: "r05", form: "w" as const },
     { id: "m_ton", title: "Töpfern am Abend", short: "Töpfern", group: "Handwerk · Offene Werkstatt", host: "u_mirjam", start: day(6, 19, 0), min: 120, place: "Werkstatt, Thusis", region: "Thusis", facts: "2 Stunden · ohne Vorkenntnis · 8 Franken", cap: 6, with: ["u_mirjam", "u_seraina", "u_nina"], cover: "r12", form: "d" as const },
     // Was war: jedes ein Gipfel in «Ich», das verpasste ein Tal
-    { id: "p_schlitteln", title: "Schlitteln Brambrüesch", group: "Schnee · Frühschicht", host: "u_ladina", start: day(-290, 14, 0), min: 150, place: "Bergstation Brambrüesch", region: "Chur", facts: "", cap: 8, with: [ME, "u_ladina", "u_gian", "u_mara"], cover: "r02", form: "g" as const },
-    { id: "p_lauf", title: "Mondscheinlauf", group: "Laufen · Rossboden", host: "u_nina", start: day(-250, 20, 15), min: 50, place: "Rossboden, Chur", region: "Chur", facts: "", cap: 9, with: [ME, "u_nina", "u_luca"], cover: "r09", form: "w" as const },
-    { id: "p_boulder", title: "Bouldern nach Feierabend", group: "Klettern · Halle", host: "u_andri", start: day(-200, 18, 30), min: 120, place: "Kletterhalle, Chur", region: "Chur", facts: "", cap: 6, with: [ME, "u_andri", "u_luca"], cover: "r07", form: "d" as const },
-    { id: "p_heidsee", title: "Velo zum Heidsee", group: "Velo · Lenzerheide", host: "u_nina", start: day(-165, 9, 0), min: 240, place: "Bahnhof Chur", region: "Chur", facts: "", cap: 6, with: [ME, "u_nina", "u_flurin"], cover: "r10", form: "g" as const },
-    { id: "m_huette", title: "Zur Hütte", short: "Hütte", group: "Berg · Zur Hütte", host: "u_andri", start: huette, min: 420, place: "Bahnhof Pontresina", region: "Engadin", facts: "", cap: 4, with: [ME, "u_nina", "u_luca", "u_andri"], cover: "r13-1", form: "g" as const, after: "Zurück von der Hütte" },
-    { id: "p_capuns", title: "Capuns kochen", group: "Kochen · Nonas Küche", host: "u_seraina", start: day(-70, 18, 30), min: 180, place: "Bei Seraina, Ilanz", region: "Ilanz", facts: "", cap: 6, with: ["u_seraina", "u_mirjam"], missed: [ME], cover: "r04-2", form: "d" as const },
-    { id: "p_jass", title: "Jass im Arcas", group: "Spiele · Arcas", host: "u_seraina", start: day(-30, 20, 0), min: 120, place: "Arcas, Chur", region: "Chur", facts: "", cap: 4, with: [ME, "u_seraina", "u_mara", "u_gian"], cover: "r11", form: "d" as const },
-    { id: "p_spiel", title: "Spielabend", group: "Spiele · Bei Mirjam", host: "u_mirjam", start: day(-1, 19, 30), min: 180, place: "Bei Mirjam, Chur", region: "Chur", facts: "", cap: 6, with: [ME, "u_mirjam", "u_andri", "u_mara"], cover: "r08", form: "d" as const },
+    { id: "p_schlitteln", title: "Schlitteln Brambrüesch", group: "Schnee · Frühschicht", host: "u_ladina", start: day(-290, 14, 0), min: 150, place: "Bergstation Brambrüesch", region: "Chur", facts: "", cap: 8, with: ["u_ladina", "u_gian", "u_mara"], cover: "r02", form: "g" as const },
+    { id: "p_lauf", title: "Mondscheinlauf", group: "Laufen · Rossboden", host: "u_nina", start: day(-250, 20, 15), min: 50, place: "Rossboden, Chur", region: "Chur", facts: "", cap: 9, with: ["u_nina", "u_luca"], cover: "r09", form: "w" as const },
+    { id: "p_boulder", title: "Bouldern nach Feierabend", group: "Klettern · Halle", host: "u_andri", start: day(-200, 18, 30), min: 120, place: "Kletterhalle, Chur", region: "Chur", facts: "", cap: 6, with: ["u_andri", "u_luca"], cover: "r07", form: "d" as const },
+    { id: "p_heidsee", title: "Velo zum Heidsee", group: "Velo · Lenzerheide", host: "u_nina", start: day(-165, 9, 0), min: 240, place: "Bahnhof Chur", region: "Chur", facts: "", cap: 6, with: ["u_nina", "u_flurin"], cover: "r10", form: "g" as const },
+    { id: "m_huette", title: "Zur Hütte", short: "Hütte", group: "Berg · Zur Hütte", host: "u_andri", start: huette, min: 420, place: "Bahnhof Pontresina", region: "Engadin", facts: "", cap: 4, with: ["u_nina", "u_luca", "u_andri"], cover: "r13-1", form: "g" as const, after: "Zurück von der Hütte" },
+    { id: "p_capuns", title: "Capuns kochen", group: "Kochen · Nonas Küche", host: "u_seraina", start: day(-70, 18, 30), min: 180, place: "Bei Seraina, Ilanz", region: "Ilanz", facts: "", cap: 6, with: ["u_seraina", "u_mirjam"], cover: "r04-2", form: "d" as const },
+    { id: "p_jass", title: "Jass im Arcas", group: "Spiele · Arcas", host: "u_seraina", start: day(-30, 20, 0), min: 120, place: "Arcas, Chur", region: "Chur", facts: "", cap: 4, with: ["u_seraina", "u_mara", "u_gian"], cover: "r11", form: "d" as const },
+    { id: "p_spiel", title: "Spielabend", group: "Spiele · Bei Mirjam", host: "u_mirjam", start: day(-1, 19, 30), min: 180, place: "Bei Mirjam, Chur", region: "Chur", facts: "", cap: 6, with: ["u_mirjam", "u_andri", "u_mara"], cover: "r08", form: "d" as const },
   ].map(meetup);
 }
 
@@ -203,32 +202,11 @@ function comments(now: Date): Comment[] {
   ];
 }
 
-// ---------- Notizbuch ----------
-
-function pages(): Page[] {
-  return [
-    {
-      id: "pg_huette",
-      meetupId: "m_huette",
-      title: "Zur Hütte",
-      shown: false,
-      items: [
-        { kind: "foto", id: "i1", media: media("r13-1"), x: 30, y: 184, w: 232, h: 166, rot: -2.2 },
-        { kind: "foto", id: "i2", media: media("r13-3"), x: 232, y: 318, w: 128, h: 100, rot: 3.6 },
-        { kind: "text", id: "i3", text: "Um sieben los.\nKaffee um zehn,\nNebel im Abstieg.", x: 26, y: 404, size: 23, rot: -1 },
-        { kind: "text", id: "i4", text: "oben, 10:05", x: 206, y: 489, size: 18, rot: -3 },
-        { kind: "text", id: "i5", text: "wir vier", x: 28, y: 632, size: 18, rot: -2 },
-        { kind: "zettel", id: "i6", lines: ["2 KAFFEE", "1 NUSSGIPFEL", "CHF 13.50"], x: 255, y: 616, rot: 5 },
-        { kind: "strich", id: "i7", points: [[84, 622], [93, 613], [103, 603], [114, 592], [126, 580], [137, 571], [146, 565]] },
-      ],
-    },
-  ];
-}
-
 export function buildSeed(now: Date): World {
   const users: Record<Id, User> = {};
   for (const u of PEOPLE) users[u.id] = u;
   const ms: Record<Id, Meetup> = {};
   for (const m of meetups(now)) ms[m.id] = m;
-  return { users, meetups: ms, reels: reels(now), stories: stories(now), comments: comments(now), pages: pages() };
+  // Die Beispiel-Welt gehört den Beispiel-Leuten. Wer ein Konto erstellt, beginnt leer: keine fremden Treffen, kein fremdes Blatt im Notizbuch.
+  return { users, meetups: ms, reels: reels(now), stories: stories(now), comments: comments(now), pages: [] };
 }

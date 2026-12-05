@@ -20,7 +20,8 @@ import type { Id, Media, World } from "../domain/types";
 import type { AppContext } from "../app/actions";
 import type { UserState } from "../app/state";
 import { buildWorld } from "../app/world";
-import { AB, HAIR, INK, M, WHITE, blobStore } from "./z";
+import { AB, HAIR, INK, INK3, M, WHITE, blobStore } from "./z";
+import { WORT_HUB, besuch, useMitWort } from "./orte";
 
 // ---------- App, Zustand, Welt ----------
 
@@ -108,15 +109,17 @@ export interface Buehne {
 const BuehneCtx = createContext<Buehne>({ H: M.H, dy: 0, k: 1, rahmen: false });
 export const useBuehne = () => useContext(BuehneCtx);
 
-function messen(): Buehne & { links: number; oben: number } {
+function messen(): Buehne & { links: number; oben: number; quer: boolean } {
   const w = window.innerWidth, h = window.innerHeight;
   if (w / M.B <= h / M.H) {
     const k = w / M.B, H = Math.round(h / k);
-    return { H, dy: H - M.H, k, rahmen: false, links: 0, oben: 0 };
+    return { H, dy: H - M.H, k, rahmen: false, links: 0, oben: 0, quer: false };
   }
   const rand = h > 700 ? 14 : 0;
   const k = (h - 2 * rand) / M.H;
-  return { H: M.H, dy: 0, k, rahmen: true, links: (w - M.B * k) / 2, oben: rand };
+  // Ein Telefon quer: Die App wäre ein Bild von 180 Punkt Breite. Lieber sagen, dass sie hochkant gemacht ist.
+  const quer = h < 520 && typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  return { H: M.H, dy: 0, k, rahmen: true, links: (w - M.B * k) / 2, oben: rand, quer };
 }
 
 export function BuehneRahmen({ children }: { children: ReactNode }) {
@@ -156,6 +159,34 @@ export function BuehneRahmen({ children }: { children: ReactNode }) {
           {children}
           {b.rahmen && <div className="insel" aria-hidden="true" />}
         </div>
+        {/* Am Computer steht die App als Telefon in der Mitte. Daneben steht, was sie ist und wie sie sich hier bedienen lässt. */}
+        {b.rahmen && !b.quer && b.links >= 340 && (
+          <aside className="neben" style={{ left: Math.max(40, b.links - 348), width: 292 }} aria-label="Über inscunter">
+            <p className="neben-name">inscunter</p>
+            <p className="neben-satz">Zeigen, was du machst, und Leute für das Nächste finden.</p>
+            <p className="neben-klein">Gemacht fürs Telefon. Hier geht es mit Maus und Tasten.</p>
+            <dl className="neben-tasten">
+              <div>
+                <dt>↑ ↓</dt>
+                <dd>nächster Beitrag</dd>
+              </div>
+              <div>
+                <dt>← →</dt>
+                <dd>nächstes Bild</dd>
+              </div>
+              <div>
+                <dt>Esc</dt>
+                <dd>zurück, Blatt schliessen</dd>
+              </div>
+            </dl>
+          </aside>
+        )}
+        {b.quer && (
+          <div className="quer-hinweis" role="status">
+            <p className="neben-name">Bitte hochkant.</p>
+            <p className="neben-satz">inscunter ist für das Telefon in der Hand gemacht. Dreh es, dann geht es weiter.</p>
+          </div>
+        )}
       </div>
     </BuehneCtx.Provider>
   );
@@ -202,10 +233,13 @@ export type Sheet =
   | { k: "kommentare"; reelId: Id }
   | { k: "suche" }
   | { k: "treffensuche" }
-  | { k: "anmelden" }
+  /** `frei`: Das Blatt lässt sich weglegen, weil das Fenster des Gastes noch läuft. */
+  | { k: "anmelden"; frei?: boolean }
   | { k: "ich" }
   | { k: "nachweise" }
-  | { k: "neu" };
+  | { k: "neu" }
+  /** Der eigene Beitrag: entfernen. */
+  | { k: "beitrag"; reelId: Id };
 
 
 /** Was aus den gewählten Bildern wird: ein Beitrag, der bleibt, oder eine Story für 24 Stunden. */
@@ -274,16 +308,38 @@ interface TippProps {
   an?: boolean;
   children?: ReactNode;
   className?: string;
+  /** Eine zweite Fläche für dasselbe: Der Finger trifft sie, Tastatur und Sprachausgabe überspringen sie. */
+  stumm?: boolean;
 }
 
 /** Eine Tippfläche, mindestens 56 mal 56 Punkt (Regel 4). Sichtbar ist nur, was darunter gezeichnet ist. */
-export function Tipp({ cx, cy, x, y, w = M.tipp, h = M.tipp, label, onTap, an, children, className }: TippProps) {
+export function Tipp({ cx, cy, x, y, w = M.tipp, h = M.tipp, label, onTap, an, children, className, stumm }: TippProps) {
   const left = cx != null ? cx - w / 2 : (x ?? 0);
   const top = cy != null ? cy - h / 2 : (y ?? 0);
   return (
-    <button type="button" className={className ? `tipp ${className}` : "tipp"} style={{ left, top, width: w, height: h }} aria-label={label} aria-pressed={an} onClick={onTap}>
+    <button type="button" className={className ? `tipp ${className}` : "tipp"} style={{ left, top, width: w, height: h }} aria-label={stumm ? undefined : label} aria-pressed={an} aria-hidden={stumm || undefined} tabIndex={stumm ? -1 : undefined} onClick={onTap}>
       {children}
     </button>
+  );
+}
+
+/** Der Rand links: derselbe wie überall (erste der drei Linien). */
+const ZX = M.rand + 7, ZY = M.rubrikY - 4;
+/** So weit rückt die Rubrik nach rechts, wenn das Zeichen «zurück» davor steht. */
+export const NACH_ZURUECK = 26;
+
+/**
+ * Der Weg zurück auf einem Bildschirm, der von rechts hereinkam: der Winkel oben links, das bekannte Zeichen (Regel 5).
+ * Im Test fand niemand aus «Hinkommen» zurück. Über einem Foto ist er weiss mit dunklem Rand.
+ */
+export function Zurueck({ hell }: { hell?: boolean }) {
+  const nav = useNav();
+  const html = useSzene(() => `<g transform="translate(${2 * ZX} 0) scale(-1 1)">${AB.ikon("weiter", ZX, ZY, 20, { c: hell ? WHITE : INK, w: 2.2, rand: hell })}</g>`, [hell]);
+  return (
+    <>
+      <Szene html={html} h={M.rubrikY + 24} />
+      <Tipp cx={ZX} cy={ZY} label="Zurück" onTap={() => nav.pop()} />
+    </>
   );
 }
 
@@ -323,6 +379,16 @@ export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund 
     return () => cancelAnimationFrame(t);
   }, []);
 
+  // Wer mit Tasten bedient, steht beim Öffnen im Blatt und nach dem Schliessen wieder dort, wo er war.
+  const blatt = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const vorher = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!blatt.current?.contains(document.activeElement)) blatt.current?.focus({ preventScroll: true });
+    return () => {
+      if (vorher?.isConnected) requestAnimationFrame(() => vorher.focus({ preventScroll: true }));
+    };
+  }, []);
+
   const zu = useCallback(
     (danach?: () => void) => {
       setPhase("raus");
@@ -344,8 +410,9 @@ export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund 
   }, [zu, fest]);
 
   const flaeche = useSzene(
-    () => AB.flaeche(-4, 0, M.B + 8, h + 60, WHITE, { r: M.radius.blatt, amp: 1, ecke: 0.6, seed: `blatt${top}` }) + AB.strecke(177, 14, 213, 14, { w: 4, c: HAIR, wackel: 0.2 }),
-    [h, top],
+    () => // Der Griff steht nur da, wenn sich das Blatt auch wegziehen lässt.
+      AB.flaeche(-4, 0, M.B + 8, h + 60, WHITE, { r: M.radius.blatt, amp: 1, ecke: 0.6, seed: `blatt${top}` }) + (fest ? "" : AB.strecke(177, 14, 213, 14, { w: 4, c: HAIR, wackel: 0.2 })),
+    [h, top, fest],
   );
 
   const down = (e: RPointerEvent) => {
@@ -371,7 +438,7 @@ export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund 
   return (
     <div className="blatt-ebene" role="dialog" aria-modal="true" aria-label={label}>
       <div className="blatt-grund" style={{ background: `rgba(8,16,26,${grund})`, opacity: phase === "da" ? 1 : 0, transition: `opacity ${dauer}s linear` }} onClick={fest ? undefined : () => zu()} />
-      <div className="blatt" style={stil}>
+      <div className="blatt" style={stil} ref={blatt} tabIndex={-1}>
         <Szene html={flaeche} h={h + 60} className="blatt-flaeche" />
         <div className="blatt-griff" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
         {children(zu)}
@@ -459,25 +526,32 @@ export const ORTE: { zeichen: "haus" | "spiel" | "berg" | "kreis"; name: string 
   { zeichen: "kreis", name: "Ich" },
 ];
 
-/** Vier Zeichen, fünf gleiche Lücken. Wo du bist, ist der Strich dicker. Kein Punkt, kein Wort. */
-export function Leiste({ dunkel }: { dunkel: boolean }) {
+/** Vier Zeichen, fünf gleiche Lücken. Wo du bist, ist der Strich dicker. Das Wort darunter steht, bis man die Orte kennt. */
+export function Leiste({ dunkel, ruht }: { dunkel: boolean; ruht?: boolean }) {
   const { H, dy, rahmen } = useBuehne();
   const nav = useNav();
+  const mitWort = useMitWort();
   const L = LEISTE;
+  useEffect(() => besuch(nav.tab), [nav.tab]);
   const html = useSzene(() => {
-    const on = dunkel ? WHITE : INK, off = dunkel ? "#C9CED3" : AB.GRAU;
+    const on = dunkel ? WHITE : INK, off = dunkel ? "#C9CED3" : AB.GRAU, wortAus = dunkel ? "#DDE1E5" : INK3;
     const grund = dunkel ? "" : `<rect x="0" y="${L.oben + dy}" width="${M.B}" height="${H - L.oben - dy}" fill="#fff"/>` + AB.haar(0, L.oben + dy, M.B);
+    const y = L.y + dy - (mitWort ? WORT_HUB : 0);
     return (
       grund +
-      ORTE.map((o, i) => AB.ikon(o.zeichen, L.xs[i], L.y + dy, L.feld, { c: i === nav.tab ? on : off, w: i === nav.tab ? M.strich.laut : M.strich.leise })).join("") +
+      ORTE.map(
+        (o, i) =>
+          AB.ikon(o.zeichen, L.xs[i], y, L.feld, { c: i === nav.tab ? on : off, w: i === nav.tab ? M.strich.laut : M.strich.leise }) +
+          (mitWort ? AB.t(L.xs[i], y + 25, o.name, "rubrik", { anchor: "middle", ls: 0.1, weight: i === nav.tab ? M.gewicht.stark : M.gewicht.normal, fill: i === nav.tab ? on : wortAus }) : ""),
+      ).join("") +
       (rahmen ? AB.heim(on) : "")
     );
-  }, [dunkel, nav.tab, H, dy, rahmen]);
+  }, [dunkel, nav.tab, H, dy, rahmen, mitWort]);
   return (
-    <nav className="leiste" aria-label="Orte">
+    <nav className="leiste" aria-label="Orte" inert={ruht}>
       <Szene html={html} h={H} />
       {ORTE.map((o, i) => (
-        <Tipp key={o.name} cx={L.xs[i]} y={L.oben + dy} w={L.luecke + L.feld} h={M.sicherUnten - L.oben} label={o.name} an={i === nav.tab} onTap={() => nav.go(i)} />
+        <Tipp key={o.name} cx={L.xs[i]} y={L.oben + dy} w={L.luecke + L.feld} h={M.H - L.oben} label={o.name} an={i === nav.tab} onTap={() => nav.go(i)} />
       ))}
     </nav>
   );

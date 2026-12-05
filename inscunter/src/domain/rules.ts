@@ -45,6 +45,15 @@ export function guestMustSignIn(seconds: number, event: GuestEvent): boolean {
   return seconds >= GUEST_MAX_SECONDS;
 }
 
+/**
+ * Lässt sich das Blatt zur Anmeldung noch weglegen?
+ * Ja, solange das Fenster des Gastes läuft: Wer in Sekunde 5 auf ein Herz tippt, darf weiterschauen.
+ * Ab Sekunde 20 bleibt das Blatt stehen, bis das Konto da ist.
+ */
+export function guestMayDismiss(seconds: number): boolean {
+  return seconds < GUEST_MIN_SECONDS;
+}
+
 // ---------- Konto: E-Mail-Adresse, Benutzername, Passwort ----------
 
 export const USERNAME_MIN = 3;

@@ -7,8 +7,9 @@ import { ME } from "../../domain/types";
 import { initials, isUpcoming, placesLeft, placesLine } from "../../domain/rules";
 import { MIN, WEEKDAYS, addDays, dayKey, fmtDay, fmtRelDay, fmtStamp, fmtTime, fmtWhen, startOfDay, weekdayIndex } from "../../domain/time";
 import { answerAfter, join, leave, setStop, toggleSaveMeetup } from "../../app/actions";
+import { DEFAULT_STOP } from "../../app/state";
 import { myPages, upcomingMeetups } from "../../app/world";
-import { Feld, Heim, Szene, Tipp, Verweis, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
+import { Feld, Heim, NACH_ZURUECK, Szene, Tipp, Verweis, Zurueck, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt } from "../z";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
@@ -149,7 +150,7 @@ export function Treffen({ id }: { id: Id }) {
   const absagen = dabei && kommt && m?.hostId !== ME;
 
   const html = useSzene(() => {
-    if (!m) return AB.rubrik("TREFFEN", { fill: INK3 }) + AB.t(R, 112, "Dieses Treffen gibt es nicht mehr.", "titel");
+    if (!m) return AB.t(R + NACH_ZURUECK, M.rubrikY, "TREFFEN", "rubrik", { fill: INK3 }) + AB.t(R, 112, "Dieses Treffen gibt es nicht mehr.", "titel");
     const g = lage(m.form), base = 500 + dy, d = AB.linie(formOf(m.form), g.x0, g.x1, base, g.hh), wann = new Date(m.start);
     const andere = m.attendeeIds.filter((x) => x !== ME).slice(0, 6);
     const y = M.hauptY + dy;
@@ -162,7 +163,7 @@ export function Treffen({ id }: { id: Id }) {
           : dot(R + 16, y, 16, RED, "ab" + m.title) + AB.t(R + 48, y - 3, "Ich komm mit", "titel") + AB.t(R + 48, y + 15, m.sample ? "Beispiel: findet nicht statt." : placesLine(m), "klein", { fill: INK3 });
     return (
       AB.kopfbild(stillOf(m.cover), 556 + dy, AB.dach() + AB.hauch(396 + dy, 560 + dy, 0, 0.3)) +
-      AB.rubrik(kuerzen(`${m.sample ? "Beispiel · " : ""}${m.group}`.toUpperCase(), "rubrik", BR - 40), { fill: WHITE }) +
+      AB.t(R + NACH_ZURUECK, M.rubrikY, kuerzen(`${m.sample ? "Beispiel · " : ""}${m.group}`.toUpperCase(), "rubrik", BR - 40 - NACH_ZURUECK), "rubrik", { fill: WHITE }) +
       AB.zug(d) +
       andere.map((pid, i) => AB.mensch(g.start + i * g.schritt, yAt(d, g.start + i * g.schritt) - 15, gast ? "" : initials(w.users[pid]?.name ?? ""))).join("") +
       (dabei ? dot(g.start + andere.length * g.schritt, yAt(d, g.start + andere.length * g.schritt) - 15, 10, RED, "ich" + m.id) : "") +
@@ -184,6 +185,7 @@ export function Treffen({ id }: { id: Id }) {
     <div className="ansicht">
       <h1 className="vorlesen">{m ? `${m.title}. ${m.sample ? "Beispiel-Treffen, es findet nicht statt. " : ""}${gast ? fmtDay(new Date(m.start)) : fmtWhen(new Date(m.start))}. ${gast ? m.region : m.place}. ${gast ? "" : m.facts}` : "Treffen"}</h1>
       <Szene html={html} h={H} />
+      <Zurueck hell={!!m} />
       {m && kommt && (dabei || !voll) && (
         <Tipp x={R - 8} y={M.hauptY + dy - 28} w={236} label={dabei ? "Hinkommen. Du bist dabei." : `Ich komm mit. ${placesLine(m)}`} onTap={() => (dabei ? nav.push({ k: "hinkommen", id }) : nav.tun(mit))} />
       )}
@@ -208,7 +210,7 @@ export function Hinkommen({ id }: { id: Id }) {
   const X = R + 12;
 
   const html = useSzene(() => {
-    if (!m) return AB.rubrik("HINKOMMEN", { fill: INK3 });
+    if (!m) return AB.t(R + NACH_ZURUECK, M.rubrikY, "HINKOMMEN", "rubrik", { fill: INK3 });
     const beginn = new Date(m.start), weg = m.way ?? { line: "Bus", from: s.stop, to: m.place.split(",")[0], wait: 10 };
     const t2 = new Date(beginn.getTime() - weg.wait * MIN), t1 = new Date(t2.getTime() - 11 * MIN), t0 = new Date(t1.getTime() - 10 * MIN);
     const andere = m.attendeeIds.filter((x) => x !== ME).slice(0, 2);
@@ -217,7 +219,8 @@ export function Hinkommen({ id }: { id: Id }) {
       AB.ring(X, y, 5, { fill: "#fff", seed: "h" + y }) + AB.t(60, y + 5, zeit, "text", { stark: true }) + AB.t(116, y + 5, kuerzen(a, "text", RE - 116 - 44, true), "text", { stark: true }) + (b ? AB.t(116, y + 24, kuerzen(b, "klein", RE - 116), "klein", { fill: INK3 }) : "");
     return (
       AB.kopfbild(stillOf(m.cover), 176, AB.decke(0, 0, M.B, 190)) +
-      AB.rubrik(`${fmtDay(beginn).toUpperCase()} · HINKOMMEN`, { fill: WHITE }) +
+      // Wer eben zugesagt hat, liest zuerst, dass es gilt.
+      AB.t(R + NACH_ZURUECK, M.rubrikY, `DU KOMMST MIT · ${fmtDay(beginn).toUpperCase()}`, "rubrik", { fill: WHITE }) +
       AB.t(R, 150, kuerzen(m.title, "titel", BR), "titel", { fill: WHITE }) +
       AB.t(R, 242, fmtTime(t0), "zahl") +
       AB.t(116, 225, "los", "titel") +
@@ -234,7 +237,7 @@ export function Hinkommen({ id }: { id: Id }) {
       AB.t(R, 594, "Dein Einstieg", "klein", { fill: INK3 }) +
       (aendert ? "" : AB.t(R, 614, kuerzen(s.stop, "text", BR - 80, true), "text", { stark: true })) +
       AB.t(RE, 614, aendert ? "Fertig" : "Ändern", "text", { stark: true, anchor: "end" }) +
-      AB.t(R, 633, "Nur die App kennt ihn.", "klein", { fill: INK3 }) +
+      AB.t(R, 633, s.stop === DEFAULT_STOP ? "Angenommen. «Ändern» setzt deine Haltestelle." : "Nur die App kennt ihn.", "klein", { fill: INK3 }) +
       AB.haar(R, 654, RE) +
       AB.t(R, 682, "Billett", "klein", { fill: INK3 }) +
       AB.t(R, 702, "Im Fahrplan der SBB öffnen", "text", { stark: true }) +
@@ -250,8 +253,9 @@ export function Hinkommen({ id }: { id: Id }) {
 
   return (
     <div className="ansicht">
-      <h1 className="vorlesen">{m ? `Hinkommen: ${m.title}` : "Hinkommen"}</h1>
+      <h1 className="vorlesen">{m ? `Du kommst mit. Hinkommen: ${m.title}` : "Hinkommen"}</h1>
       <Szene html={html} h={H} />
+      <Zurueck hell={!!m} />
       {aendert && <Feld x={R} y={596} w={BR - 80} h={26} wert={halt} onWert={setHalt} label="Dein Einstieg" art="feld--stark" max={60} onFertig={fertig} fokus />}
       <Tipp
         x={RE - 76}

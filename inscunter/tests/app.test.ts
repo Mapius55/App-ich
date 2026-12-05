@@ -116,12 +116,21 @@ describe("Gast", () => {
 describe("Mit Konto", () => {
   beforeEach(() => mitKonto(app, "  Marta   Beispiel "));
 
-  it("merkt den Namen und bringt die Bergkette mit: sieben Gipfel, ein Tal", () => {
+  it("merkt den Namen und beginnt ohne fremde Geschichte", () => {
     expect(stand(app).me.name).toBe("Marta Beispiel");
+    const w = currentWorld(app);
+    expect(Object.values(w.meetups).some((m) => m.attendeeIds.includes(ME) || m.missedIds?.includes(ME))).toBe(false);
+    expect(myHistory(w, NOW)).toEqual([]);
+    expect(myPages(w, stand(app), NOW)).toEqual([]);
+    expect(pendingAfter(w, stand(app), NOW)).toBeUndefined();
+    expect(peopleMet(w, ME, NOW)).toBe(0);
+  });
+  it("zählt jedes eigene Treffen als Gipfel und die Menschen, die dabei waren", () => {
+    const m = createMeetup(app, { title: "Jass", start: atTime(addDays(NOW, -1), 20), durationMin: 120, place: "Arcas", region: "Chur", capacity: 4, cover: FOTO });
     const hist = myHistory(currentWorld(app), NOW);
-    expect(hist).toHaveLength(8);
-    expect(hist.filter((h) => h.missed).map((h) => h.meetup.id)).toEqual(["p_capuns"]);
-    expect(peopleMet(currentWorld(app), ME, NOW)).toBe(9);
+    expect(hist.map((h) => [h.meetup.id, h.missed])).toEqual([[m?.id, false]]);
+    // Die Beispiel-Leute haben ihre eigene Geschichte: Andri war mit drei anderen bei der Hütte und sonst unterwegs.
+    expect(peopleMet(currentWorld(app), "u_andri", NOW)).toBeGreaterThan(2);
   });
   it("schaltet Herz, Merken und Folgen ein und wieder aus", () => {
     toggleLike(app, "r_huette");
@@ -158,19 +167,23 @@ describe("Mit Konto", () => {
     expect(currentWorld(app).meetups[m?.id ?? ""].attendeeIds).toEqual([ME]);
   });
   it("fragt nach einem Treffen einmal «Wie war’s?»", () => {
-    expect(pendingAfter(currentWorld(app), stand(app), NOW)?.id).toBe("m_huette");
-    answerAfter(app, "m_huette", "gern");
+    expect(pendingAfter(currentWorld(app), stand(app), NOW)).toBeUndefined();
+    const m = createMeetup(app, { title: "Jass", start: atTime(addDays(NOW, -1), 20), durationMin: 120, place: "Arcas", region: "Chur", capacity: 4, cover: FOTO });
+    expect(pendingAfter(currentWorld(app), stand(app), NOW)?.id).toBe(m?.id);
+    answerAfter(app, m?.id ?? "", "gern");
     expect(pendingAfter(currentWorld(app), stand(app), NOW)).toBeUndefined();
   });
   it("legt nach einem eigenen Treffen ein leeres Blatt ins Notizbuch, das neueste zuoberst", () => {
-    expect(myPages(currentWorld(app), stand(app), NOW).map((p) => p.id)).toEqual(["pg_huette"]);
+    expect(myPages(currentWorld(app), stand(app), NOW)).toEqual([]);
+    const alt = createMeetup(app, { title: "Capuns", start: atTime(addDays(NOW, -9), 18), durationMin: 180, place: "Ilanz", region: "Ilanz", capacity: 6, cover: FOTO });
     const m = createMeetup(app, { title: "Jass", start: atTime(addDays(NOW, -1), 20), durationMin: 120, place: "Arcas", region: "Chur", capacity: 4, cover: FOTO });
     const pages = myPages(currentWorld(app), stand(app), NOW);
-    expect(pages.map((p) => p.id)).toEqual([`pg_${m?.id}`, "pg_huette"]);
+    expect(pages.map((p) => p.id)).toEqual([`pg_${m?.id}`, `pg_${alt?.id}`]);
     expect(pages[0]).toMatchObject({ title: "Jass", items: [], shown: false });
     expect(pendingAfter(currentWorld(app), stand(app), NOW)?.id).toBe(m?.id);
   });
   it("behält, was ich ins Notizbuch schreibe, und zeigt es der Runde nur auf Wunsch", () => {
+    createMeetup(app, { title: "Zur Hütte", start: atTime(addDays(NOW, -3), 7), durationMin: 420, place: "Pontresina", region: "Engadin", capacity: 4, cover: FOTO });
     const page = myPages(currentWorld(app), stand(app), NOW)[0];
     savePage(app, { ...page, title: "Zur Hütte, im Nebel", items: [...page.items, { kind: "text", id: "neu", text: "Nächstes Mal früher los.", x: 26, y: 660, size: 19, rot: -1 }] });
     const nach = myPages(currentWorld(app), stand(app), NOW)[0];

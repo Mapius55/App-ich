@@ -1,30 +1,38 @@
-// «Start»: was heute los ist. Oben die Stories (24 Stunden), darunter die nächsten Treffen, darunter die Beiträge.
+// «Start»: was heute los ist. Oben trägt ein Foto von heute, auf seiner Kante stehen die Menschen mit einer Story.
+// Darunter die nächsten Treffen mit grosser Uhrzeit an der Linie des Tages, darunter die Beiträge.
 // Ein Beitrag ist ein Reel im Format eines Fotos: Er steht still in der Reihe, ein Tipp öffnet ihn gross unter «Entdecken».
-// Im Heft «Gestaltungsprinzipien» ist dieser Ort nicht gezeichnet. Er besteht aus dessen Bausteinen und Massen.
+// Im Heft «Gestaltungsprinzipien» ist dieser Ort nicht gezeichnet. Er besteht aus dessen Bausteinen und Massen:
+// das Foto oben wie bei «Treffen» (Regel 10), Menschen als Punkte auf einer Linie, gross nur «wann» und «was» (Regel 7).
 
 import { memo, useMemo, useState } from "react";
 import type { Reel } from "../../domain/types";
 import { ME } from "../../domain/types";
-import { nextLine, nextMeetupOf, placesLeft, placesLine, shortName, storyRows } from "../../domain/rules";
-import { DAY, MONTHS_SHORT, WEEKDAYS, fmtAgo, fmtDay, fmtStamp, weekdayIndex } from "../../domain/time";
+import { firstUnseen, nextLine, nextMeetupOf, placesLeft, shortName, storyRows } from "../../domain/rules";
+import { MONTHS_SHORT, WEEKDAYS, dayDiff, fmtAgo, fmtDay, fmtRelDay, fmtTime, weekdayIndex } from "../../domain/time";
 import { toggleLike, toggleSave } from "../../app/actions";
 import { upcomingMeetups } from "../../app/world";
 import { ORT, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, stillOf } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, bildnis, breite, dot, gesicht, kuerzen, stillOf } from "../z";
 import { BLASE, HERZ, MERKEN, Zeichen } from "./Reel";
 
-/** Der feste Kopf: die Rubrik und zwei Zeichen. Darunter rollt alles. */
+/** Das Foto oben: so hoch wie bei «Treffen». Seine Kante ist die Linie, auf der die Menschen stehen. */
+const HB = 336;
+/** Der feste Kopf, sobald das Foto weggerollt ist: die Rubrik und zwei Zeichen. */
 const KOPF = 96;
-/** Stories: ein Kreis je Mensch. */
-const SR = 30, SRING = 35, SSCHRITT = 78, SY = 44;
-/** Die Karte eines Treffens: das Foto, darunter was und wann. Das Foto bleibt ganz, ohne Schrift darauf. */
-const KB = 216, KH = 96, KY = 162, KZ = 150;
-/** Ein Beitrag: wer, das Bild, der Satz, was als Nächstes kommt. */
-const BY = 52, IH = 420, PH = 560;
-const BEITRAEGE_Y = KY + KZ + 30;
-const ERSTER = BEITRAEGE_Y + 20;
+/** Menschen auf der Kante: das Bild, der Ring darum, das Weiss dahinter, der Schritt zum nächsten. */
+const FR = 23, FRING = 27, FWEISS = 31, FSCHRITT = 68, FX = R + FWEISS;
+/** Die Reihe der Menschen rollt zur Seite: von hier bis unter die Namen. */
+const FOBEN = HB - 36, FHOCH = 96;
+const NAME_Y = HB + 49;
+/** Die nächsten Treffen: die Rubrik, darunter eine Zeile je Treffen. Links gross die Zeit, dann die Linie des Tages. */
+const TREFFEN_Y = HB + 86, ZY0 = TREFFEN_Y + 46, ZH = 72, LX = 120, TX = 136, ZEILEN = 2;
+/** Ein Beitrag: das Bild, der Satz, wer es war und was als Nächstes kommt. Dieselbe Reihenfolge wie auf dem Reel. */
+const IH = 420, AY = IH + 66, PH = IH + 136;
 export const PLUS_X = RE - 12 - 56;
+
+const gross = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const zahlwort = (n: number) => gross(ZAHLWORT[n] ?? String(n));
 
 const seit = (at: string, now: Date) => {
   const a = fmtAgo(new Date(at), now);
@@ -45,48 +53,55 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
   const name = author ? shortName(author.name) : "";
   const herz = s.liked.includes(reel.id), gemerkt = s.saved.includes(reel.id);
   const geschrieben = w.comments.some((c) => c.reelId === reel.id);
-  const weiter = next ? kuerzen(nextLine(next), "klein", BR - 20) : "";
+  const weiter = next ? kuerzen(nextLine(next), "klein", BR - 48 - 20) : "";
   const schnitt = useMemo(() => AB.schnitt(0, 0, BR, IH, { seed: reel.id }), [reel.id]);
-  const xs = RE - 28, ys = [BY + IH - 146, BY + IH - 90, BY + IH - 34];
+  const xs = RE - 28, ys = [IH - 146, IH - 90, IH - 34];
 
-  const html = useSzene(
-    () =>
-      gesicht(author, R + 18, 22, { r: 18, fill: INK, ink: WHITE }) +
-      AB.t(R + 48, 19, name, "titel") +
-      AB.t(R + 48, 37, kuerzen([seit(reel.takenAt, now), author?.region].filter(Boolean).join(" · "), "klein", BR - 48), "klein", { fill: INK3 }) +
-      (reel.slides[akt]?.kind === "video" ? AB.ikon("spiel", R + 24, BY + 24, 18, { c: WHITE, rand: true, voll: true }) : "") +
+  const html = useSzene(() => {
+    const wann = seit(reel.takenAt, now), wo = author?.region ?? "";
+    return (
+      (reel.slides[akt]?.kind === "video" ? AB.ikon("spiel", R + 24, 24, 18, { c: WHITE, rand: true, voll: true }) : "") +
       // Ein Lied liegt darüber: Zu hören ist es, wenn der Beitrag gross geöffnet ist.
-      (reel.song ? AB.ikon("note", R + (reel.slides[akt]?.kind === "video" ? 50 : 24), BY + 24, 18, { c: WHITE, rand: true }) : "") +
-      (n > 1 ? AB.weg(n, akt, { y: BY + IH - 18, mitte: M.B / 2 }) : "") +
-      AB.t(R, BY + IH + 28, kuerzen(reel.caption, "text", BR), "text") +
-      (weiter ? AB.t(R, BY + IH + 50, weiter, "klein", { fill: INK3 }) + AB.ikon("weiter", R + breite(weiter, "klein") + 9, BY + IH + 45.5, 12, { w: 1.8, c: INK3 }) : ""),
-    [author, name, reel, akt, n, weiter, now, blobs],
-  );
+      (reel.song ? AB.ikon("note", R + (reel.slides[akt]?.kind === "video" ? 50 : 24), 24, 18, { c: WHITE, rand: true }) : "") +
+      (n > 1 ? AB.weg(n, akt, { y: IH - 18, mitte: M.B / 2 }) : "") +
+      AB.t(R, IH + 28, kuerzen(reel.caption, "text", BR), "text") +
+      // Wer es war und was als Nächstes kommt: wie auf dem Reel, der Kreis führt zum Menschen, die Zeile zum Treffen.
+      gesicht(author, R + 18, AY, { r: 18, fill: INK, ink: WHITE }) +
+      AB.t(R + 48, AY + (weiter || wo ? -4 : 6), kuerzen(name, "titel", BR - 48 - (weiter ? breite(wann, "klein") + 12 : 0)), "titel") +
+      (weiter
+        ? AB.t(RE, AY - 4, wann, "klein", { fill: INK3, anchor: "end" }) + AB.t(R + 48, AY + 15, weiter, "klein", { fill: INK2 }) + AB.ikon("weiter", R + 48 + breite(weiter, "klein") + 9, AY + 10.5, 12, { w: 1.8, c: INK2 })
+        : AB.t(R + 48, AY + 15, kuerzen([wann, wo].filter(Boolean).join(" · "), "klein", BR - 48), "klein", { fill: INK3 }))
+    );
+  }, [author, name, reel, akt, n, weiter, now, blobs]);
 
   if (!author) return null;
   const zumMenschen = () => (author.id === ME ? nav.go(ORT.ich) : nav.push({ k: "profil", userId: author.id }));
   return (
     <article className="beitrag" style={{ top: y, height: PH }} aria-label={`Beitrag von ${name}: ${reel.caption}`}>
-      <div className="post-bilder" style={{ left: R, top: BY, width: BR, height: IH, clipPath: `path('${schnitt}')` }} onScroll={(e) => setAkt(Math.round(e.currentTarget.scrollLeft / BR))}>
+      <div className="post-bilder" style={{ left: R, top: 0, width: BR, height: IH, clipPath: `path('${schnitt}')` }} onScroll={(e) => setAkt(Math.round(e.currentTarget.scrollLeft / BR))} role="group" aria-label={n > 1 ? `${n} Bilder von ${name}, zur Seite rollen` : `Bild von ${name}`} tabIndex={n > 1 ? 0 : -1}>
         {reel.slides.map((m, i) => (
           <div className="post-bild" key={i}>
             <img className="voll" src={stillOf(m) || undefined} alt={beschreibung(m)} loading="lazy" draggable={false} />
           </div>
         ))}
       </div>
-      <div className="post-schleier" style={{ left: R, top: BY, width: BR, height: IH, clipPath: `path('${schnitt}')` }} />
+      <div className="post-schleier" style={{ left: R, top: 0, width: BR, height: IH, clipPath: `path('${schnitt}')` }} />
       <Szene html={html} h={PH} />
       <Zeichen x={xs} y={ys[0]} aus={HERZ[0]} an={HERZ[1]} ist={herz} />
       <Zeichen x={xs} y={ys[1]} aus={BLASE[0]} an={BLASE[1]} ist={geschrieben} />
       <Zeichen x={xs} y={ys[2]} aus={MERKEN[0]} an={MERKEN[1]} ist={gemerkt} />
 
-      <Tipp x={R - 8} y={-6} w={BR + 16} h={56} label={`Profil von ${name}`} onTap={zumMenschen} />
-      <Tipp x={R} y={BY} w={BR - 56} h={IH} label={`Beitrag von ${name} gross ansehen: ${reel.caption}`} onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" />
-      <Tipp x={RE - 56} y={BY} w={56} h={IH - 174} label="Beitrag gross ansehen" onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" />
-      <Tipp cx={xs} cy={ys[0]} label="Herz" an={herz} onTap={() => nav.tun(() => toggleLike(app, reel.id))} />
-      <Tipp cx={xs} cy={ys[1]} label={geschrieben ? "Kommentare lesen und schreiben" : "Kommentar schreiben"} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
-      <Tipp cx={xs} cy={ys[2]} label="Merken" an={gemerkt} onTap={() => nav.tun(() => toggleSave(app, reel.id))} />
-      {next && <Tipp x={R - 8} y={BY + IH + 34} w={Math.max(160, breite(weiter, "klein") + 40)} h={36} label={`${nextLine(next)}. Treffen ansehen`} onTap={() => nav.zeigeTreffen(next.id)} />}
+      <Tipp x={R} y={0} w={BR - 56} h={IH} label={`Beitrag von ${name} gross ansehen: ${reel.caption}`} onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" />
+      <Tipp x={RE - 56} y={0} w={56} h={IH - 174} label="Beitrag gross ansehen" onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" stumm />
+      <Tipp cx={xs} cy={ys[0]} label={`Herz für den Beitrag von ${name}`} an={herz} onTap={() => nav.tun(() => toggleLike(app, reel.id))} />
+      <Tipp cx={xs} cy={ys[1]} label={`${geschrieben ? "Kommentare lesen und schreiben" : "Kommentar schreiben"} zum Beitrag von ${name}`} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
+      <Tipp cx={xs} cy={ys[2]} label={`Beitrag von ${name} merken`} an={gemerkt} onTap={() => nav.tun(() => toggleSave(app, reel.id))} />
+      <Tipp cx={R + 18} cy={AY} label={`Profil von ${name}`} onTap={zumMenschen} />
+      {next ? (
+        <Tipp x={R + 46} y={AY - 28} w={BR - 46} h={56} label={`${nextLine(next)}. Treffen ansehen`} onTap={() => nav.zeigeTreffen(next.id)} />
+      ) : (
+        <Tipp x={R + 46} y={AY - 28} w={BR - 46} h={56} label={`Profil von ${name}`} onTap={zumMenschen} />
+      )}
     </article>
   );
 });
@@ -103,139 +118,172 @@ export function Start() {
   const zeigen = useAuswahl((slides) => nav.bearbeite(slides));
   const story = useAuswahl((slides) => nav.bearbeite(slides, "story"));
 
-  // Die Reihenfolge der Kreise bleibt, solange man hier ist: Was man eben ansah, springt nicht ans Ende.
+  // Die Reihenfolge der Menschen bleibt, solange man hier ist: Was man eben ansah, springt nicht ans Ende.
   const [gesehenBeimStart] = useState(s.seenStories);
   const reihen = useMemo(() => storyRows(w.stories, gast ? null : ME, gesehenBeimStart, now), [w.stories, gast, gesehenBeimStart, now]);
   const meine = !gast && reihen[0]?.authorId === ME ? reihen[0] : undefined;
   const andere = meine ? reihen.slice(1) : reihen;
-  const sx = (i: number) => R + SRING + i * SSCHRITT;
-  const storyB = sx(andere.length) + SRING + R;
+  const fx = (i: number) => FX + i * FSCHRITT;
+  const reiheB = fx(andere.length) + FWEISS + R;
 
+  // Das Foto oben: die erste Story, die man noch nicht sah. Ein Foto trägt besser als das Standbild eines Videos,
+  // darum geht ein Foto vor. Wer oben zu sehen ist, steht auch im Satz darunter, und ein Tipp öffnet seine Story.
+  const titel = useMemo(() => {
+    const erste = (r: (typeof andere)[number]) => r.stories[firstUnseen(r, gesehenBeimStart)];
+    const neue = andere.filter((r) => !r.seen);
+    const reihe = neue.find((r) => erste(r)?.media.kind === "photo") ?? neue[0] ?? andere[0];
+    return reihe ? { reihe, story: erste(reihe) } : undefined;
+  }, [andere, gesehenBeimStart]);
   const karten = useMemo(() => {
     const kommende = upcomingMeetups(w, now);
-    return [...kommende.filter((m) => m.attendeeIds.includes(ME)), ...kommende.filter((m) => !m.attendeeIds.includes(ME) && placesLeft(m) > 0)].slice(0, 6);
+    return [...kommende.filter((m) => m.attendeeIds.includes(ME)), ...kommende.filter((m) => !m.attendeeIds.includes(ME) && placesLeft(m) > 0)].slice(0, ZEILEN);
   }, [w, now]);
-  const kx = (i: number) => R + i * (KB + 8);
-  const kartenB = kx(karten.length) - 8 + R;
-
   const reels = w.reels;
-  const ende = ERSTER + reels.length * PH;
-  const h = Math.max(H - KOPF, ende + 40 + (M.H - M.leiste.oben) + 24);
+  const titelbild = stillOf(titel ? titel.story?.media : meine?.stories[0]?.media) || stillOf(reels[0]?.slides[0]) || stillOf(karten[0]?.cover);
 
-  const kopf = useSzene(() => {
-    const heute = `HEUTE · ${WEEKDAYS[weekdayIndex(now)]} ${now.getDate()}. ${MONTHS_SHORT[now.getMonth()]}`.toUpperCase();
+  const treffenEnde = karten.length ? ZY0 + (karten.length - 1) * ZH + 36 : TREFFEN_Y + 44;
+  const beitraegeY = treffenEnde + 44, erster = beitraegeY + 20;
+  const ende = erster + reels.length * PH;
+  const h = Math.max(H, ende + 40 + (M.H - M.leiste.oben) + 24);
+  const heute = `HEUTE · ${WEEKDAYS[weekdayIndex(now)]} ${now.getDate()}. ${MONTHS_SHORT[now.getMonth()]}`.toUpperCase();
+
+  // Was oben gross steht: wie viel es heute Neues zu sehen gibt. Die Zahl sagt etwas über die Sache (Regel 9).
+  const lage = useMemo(() => {
+    const alle = andere.flatMap((r) => r.stories);
+    const neu = alle.filter((x) => !s.seenStories.includes(x.id)).length;
+    const von = titel?.story ? `${shortName(w.users[titel.reihe.authorId]?.name ?? "")} · ${seit(titel.story.at, now)}` : "";
+    if (neu > 0) return { gross: `${zahlwort(neu)} neue ${neu === 1 ? "Story" : "Stories"}`, klein: von };
+    if (alle.length > 0) return { gross: "Alles gesehen", klein: von };
+    return { gross: "Noch still heute", klein: meine ? "Zu sehen ist nur deine Story." : "Zeig, was bei dir los ist." };
+  }, [andere, titel, meine, s.seenStories, w.users, now]);
+
+  const bild = useSzene(() => {
+    const f1 = titelbild ? WHITE : INK, f2 = titelbild ? WHITE : INK3;
     return (
-      `<rect x="0" y="0" width="${M.B}" height="${KOPF}" fill="#fff"/>` +
-      AB.rubrik(heute, { fill: INK3 }) +
-      AB.ikon("plus", PLUS_X, M.rubrikY, M.zeichen.mittel) +
-      AB.ikon("lupe", RE - 12, M.rubrikY, M.zeichen.mittel) +
-      (gerollt ? AB.haar(0, KOPF, M.B) : "")
+      (titelbild ? AB.kopfbild(titelbild, HB, AB.dach({ voll: 142, aus: 236 })) : AB.haar(0, HB, M.B)) +
+      AB.rubrik(heute, { fill: f2 }) +
+      AB.t(R, 112, lage.gross, "zahl", { fill: f1 }) +
+      AB.t(R, 134, kuerzen(lage.klein, "klein", BR), "klein", { fill: f2 })
     );
-  }, [now, gerollt]);
+  }, [titelbild, heute, lage, blobs]);
 
-  const kreise = useSzene(() => {
-    const ich = w.users[ME];
+  const menschen = useSzene(() => {
+    const ich = w.users[ME], y = HB - FOBEN;
+    const weiss = (x: number, k: string) => dot(x, y, FWEISS, WHITE, `fw${k}`);
+    const ring = (x: number, gesehen: boolean, k: string) => AB.ring(x, y, FRING, gesehen ? { w: 1.2, c: AB.GRAU, seed: `fr${k}` } : { w: 2.4, c: INK, seed: `fr${k}` });
     const du =
-      (gast ? dot(sx(0), SY, SR, AB.SOFT, "du") + AB.ikon("kreis", sx(0), SY, 22, { c: INK3, w: 1.9 }) : bildnis(ich, sx(0), SY, SR) || gesicht(ich, sx(0), SY, { r: SR, fill: AB.SOFT, ink: INK })) +
-      (meine
-        ? AB.ring(sx(0), SY, SRING, meine.seen ? { w: 1.2, c: AB.GRAU, seed: "sr-du" } : { w: 2.4, c: INK, seed: "sr-du" })
-        : dot(sx(0) + 22, SY + 22, 10.5, WHITE, "du-r") + dot(sx(0) + 22, SY + 22, 9, INK, "du-p") + AB.ikon("plus", sx(0) + 22, SY + 22, 11, { c: WHITE, w: 1.9 })) +
-      AB.t(sx(0), SY + 56, "Du", "klein", { anchor: "middle", fill: INK2 });
+      weiss(fx(0), "du") +
+      (gast ? dot(fx(0), y, FR, AB.SOFT, "du") + AB.ikon("kreis", fx(0), y, 20, { c: INK3, w: 1.9 }) : bildnis(ich, fx(0), y, FR) || gesicht(ich, fx(0), y, { r: FR, fill: AB.SOFT, ink: INK })) +
+      // Rot heisst «du» (Regel 8): Hier zeigst du selbst etwas.
+      (meine ? ring(fx(0), meine.seen, "du") : dot(fx(0) + 18, y + 18, 11.5, WHITE, "du-r") + dot(fx(0) + 18, y + 18, 9.5, RED, "du-p") + AB.ikon("plus", fx(0) + 18, y + 18, 11, { c: WHITE, w: 1.9 })) +
+      AB.t(fx(0), NAME_Y - FOBEN, "Du", "klein", { anchor: "middle", fill: INK2 });
     return (
       du +
       andere
         .map((r, k) => {
-          const u = w.users[r.authorId], x = sx(k + 1);
-          const bild = stillOf(u?.avatar) || stillOf(u?.photo);
+          const u = w.users[r.authorId], x = fx(k + 1);
+          const foto = stillOf(u?.avatar) || stillOf(u?.photo);
           return (
-            (bild ? AB.bild(bild, x - SR, SY - SR, 2 * SR, 2 * SR, { r: SR, amp: 0.5, ecke: 0.6, seed: `sb${r.authorId}` }) : gesicht(u, x, SY, { r: SR, fill: INK, ink: WHITE })) +
-            AB.ring(x, SY, SRING, r.seen ? { w: 1.2, c: AB.GRAU, seed: `sr${r.authorId}` } : { w: 2.4, c: INK, seed: `sr${r.authorId}` }) +
-            AB.t(x, SY + 56, kuerzen(u ? u.name.trim().split(/\s+/)[0] : "", "klein", SSCHRITT - 8), "klein", { anchor: "middle", fill: r.seen ? INK3 : INK2, stark: !r.seen })
+            weiss(x, r.authorId) +
+            (foto ? AB.bild(foto, x - FR, y - FR, 2 * FR, 2 * FR, { r: FR, amp: 0.5, ecke: 0.6, seed: `sb${r.authorId}` }) : gesicht(u, x, y, { r: FR, fill: INK, ink: WHITE })) +
+            ring(x, r.seen, r.authorId) +
+            AB.t(x, NAME_Y - FOBEN, kuerzen(u ? u.name.trim().split(/\s+/)[0] : "", "klein", FSCHRITT - 6, !r.seen), "klein", { anchor: "middle", fill: r.seen ? INK3 : INK, stark: !r.seen })
           );
         })
         .join("")
     );
   }, [andere, meine, gast, w.users, blobs]);
 
-  const treffen = useSzene(
-    () =>
-      karten
-        .map((m, i) => {
-          const x = kx(i), wann = new Date(m.start), dabei = m.attendeeIds.includes(ME);
-          // Diese Woche genügt der Wochentag. Ein Gast sieht den Tag, nicht die Uhrzeit.
-          const tag = gast || wann.getTime() - now.getTime() > 6 * DAY ? fmtDay(wann) : fmtStamp(wann);
-          return (
-            AB.bild(stillOf(m.cover), x, 8, KB, KH, { seed: `tk${m.id}` }) +
-            AB.t(x, 8 + KH + 24, kuerzen(m.title, "text", KB, true), "text", { stark: true }) +
-            (dabei
-              ? dot(x + 6, 8 + KH + 39, 5, RED, "tk") + AB.t(x + 18, 8 + KH + 43, kuerzen(`Du kommst mit · ${tag}`, "klein", KB - 18), "klein", { fill: INK2 })
-              : AB.t(x, 8 + KH + 43, kuerzen(`${tag} · ${placesLine(m)}`, "klein", KB), "klein", { fill: INK3 }))
-          );
-        })
-        .join(""),
-    [karten, gast, now, blobs],
-  );
+  const text = useSzene(() => {
+    const zeilen = karten
+      .map((m, i) => {
+        const y = ZY0 + i * ZH, wann = new Date(m.start), dabei = m.attendeeIds.includes(ME), frei = placesLeft(m);
+        const tage = dayDiff(wann, now), tag = tage > 6 ? fmtDay(wann) : gross(fmtRelDay(wann, now));
+        // Ein Gast sieht den Tag, nicht die Uhrzeit. Der Tag steht einmal: Was am selben Tag folgt, hängt an derselben Linie.
+        const davor = i > 0 ? new Date(karten[i - 1].start) : undefined;
+        const zeit = !gast ? fmtTime(wann) : davor && dayDiff(wann, davor) === 0 ? "" : WEEKDAYS[weekdayIndex(wann)];
+        return (
+          AB.t(R, y + 10, zeit, "zahl") +
+          (dabei ? dot(LX, y, 6, RED, `tl${m.id}`) : dot(LX, y, 7, WHITE, `tw${m.id}`) + AB.ring(LX, y, 5, { w: 1.9, c: INK, seed: `tl${m.id}` })) +
+          AB.t(TX, y - 3, kuerzen(m.title, "text", RE - TX - 20, true), "text", { stark: true }) +
+          AB.t(TX, y + 16, kuerzen(dabei ? `Du kommst mit · ${tag.toLowerCase()}` : `${tag} · ${frei === 1 ? "noch 1 Platz" : `noch ${frei} Plätze`}`, "klein", RE - TX - 20), "klein", { fill: dabei ? INK2 : INK3 }) +
+          AB.ikon("weiter", RE - 6, y, 12, { w: 1.8, c: INK3 })
+        );
+      })
+      .join("");
+    return (
+      AB.t(R, TREFFEN_Y, "NÄCHSTE TREFFEN", "rubrik", { fill: INK3 }) +
+      // Die Linie des Tages: Sie verbindet, was nacheinander kommt. Die Punkte liegen darauf.
+      (karten.length > 1 ? AB.strecke(LX, ZY0, LX, ZY0 + (karten.length - 1) * ZH, { w: M.strich.klein, c: INK, spitz: [false, false] }) : "") +
+      zeilen +
+      (karten.length === 0 ? AB.t(R, TREFFEN_Y + 32, "Gerade steht nichts an.", "text", { fill: INK3 }) : "") +
+      AB.t(R, beitraegeY, "BEITRÄGE", "rubrik", { fill: INK3 }) +
+      (reels.length === 0 ? AB.t(R, erster + 20, "Noch hat niemand etwas gezeigt.", "text", { fill: INK3 }) : AB.t(M.B / 2, ende + 12, "Das ist alles.", "klein", { fill: INK3, anchor: "middle" }))
+    );
+  }, [karten, gast, now, reels.length, beitraegeY, erster, ende]);
 
-  const text = useSzene(
-    () =>
-      AB.t(R, 148, "NÄCHSTE TREFFEN", "rubrik", { fill: INK3 }) +
-      AB.t(RE, 149, "Alle", "klein", { stark: true, anchor: "end" }) +
-      (karten.length === 0 ? AB.t(R, KY + 40, "Gerade steht nichts an.", "text", { fill: INK3 }) : "") +
-      AB.t(R, BEITRAEGE_Y, "BEITRÄGE", "rubrik", { fill: INK3 }) +
-      (reels.length === 0 ? AB.t(R, ERSTER + 20, "Noch hat niemand etwas gezeigt.", "text", { fill: INK3 }) : AB.t(M.B / 2, ende + 12, "Das ist alles.", "klein", { fill: INK3, anchor: "middle" })),
-    [karten.length, reels.length, ende],
-  );
+  // Der Kopf: Über dem Foto stehen nur die zwei Zeichen, weiss mit dunklem Rand. Ist das Foto weg, steht die Rubrik auf Weiss.
+  const zeichen = (c: string, rand: boolean) => AB.ikon("plus", PLUS_X, M.rubrikY, M.zeichen.mittel, { c, rand }) + AB.ikon("lupe", RE - 12, M.rubrikY, M.zeichen.mittel, { c, rand });
+  const kopfHell = useSzene(() => zeichen(titelbild ? WHITE : INK, !!titelbild), [titelbild]);
+  const kopfFest = useSzene(() => `<rect x="0" y="0" width="${M.B}" height="${KOPF}" fill="#fff"/>` + AB.rubrik(heute, { fill: INK3 }) + zeichen(INK, false) + AB.haar(0, KOPF, M.B), [heute]);
+  const stand = zeigen.stand || story.stand;
 
   return (
     <div className="ansicht">
-      <h1 className="vorlesen">Start. Stories, die nächsten Treffen und Beiträge</h1>
-      <div className="rolle" style={{ left: 0, top: KOPF, width: M.B, height: H - KOPF }} onScroll={(e) => setGerollt(e.currentTarget.scrollTop > 2)}>
+      <h1 className="vorlesen">Start. Stories von heute, die nächsten Treffen und Beiträge</h1>
+      {/* Plus und Lupe stehen zuerst im Dokument: Die Tabulatortaste erreicht sie vor den Beiträgen. Gezeichnet sind sie weiter unten. */}
+      <Tipp cx={PLUS_X} cy={M.rubrikY} label="Zeigen: Fotos oder Videos wählen, als Beitrag oder Story" onTap={() => (gast ? nav.tun(() => undefined) : zeigen.oeffne())} className="tipp--oben" />
+      <Tipp cx={RE - 12} cy={M.rubrikY} label="Leute suchen" onTap={() => nav.open({ k: "suche" })} className="tipp--oben" />
+      <div className="rolle" style={{ left: 0, top: 0, width: M.B, height: H }} onScroll={(e) => setGerollt(e.currentTarget.scrollTop > HB - FWEISS - KOPF + 12)}>
         <div className="inhalt" style={{ height: h }}>
+          <Szene html={bild} h={HB + 8} />
           <Szene html={text} h={h} />
+          {titel && <Tipp x={0} y={M.oben + 40} w={M.B} h={FOBEN - M.oben - 40} label={`Story von ${shortName(w.users[titel.reihe.authorId]?.name ?? "")} ansehen`} onTap={() => nav.zeigeStory(titel.reihe.authorId)} />}
 
-          <div className="quer" style={{ left: 0, top: 0, width: M.B, height: 116 }} role="group" aria-label="Stories">
-            <div className="inhalt" style={{ width: Math.max(M.B, storyB) }}>
-              <Szene html={kreise} h={116} w={Math.max(M.B, storyB)} />
+          <div className="quer" style={{ left: 0, top: FOBEN, width: M.B, height: FHOCH }} role="group" aria-label="Stories">
+            <div className="inhalt" style={{ width: Math.max(M.B, reiheB) }}>
+              <Szene html={menschen} h={FHOCH} w={Math.max(M.B, reiheB)} />
               <Tipp
-                cx={sx(0)}
-                y={SY - SRING - 4}
-                w={SSCHRITT}
-                h={108}
+                cx={fx(0)}
+                y={0}
+                w={FSCHRITT}
+                h={FHOCH}
                 label={meine ? "Deine Story ansehen" : "Eine Story zeigen: Foto oder Video wählen, 24 Stunden zu sehen"}
                 onTap={() => (meine ? nav.zeigeStory(ME) : gast ? nav.tun(() => undefined) : story.oeffne())}
               />
               {andere.map((r, k) => (
-                <Tipp key={r.authorId} cx={sx(k + 1)} y={SY - SRING - 4} w={SSCHRITT} h={108} label={`Story von ${shortName(w.users[r.authorId]?.name ?? "")}${r.seen ? ", schon gesehen" : ""}`} onTap={() => nav.zeigeStory(r.authorId)} />
+                <Tipp key={r.authorId} cx={fx(k + 1)} y={0} w={FSCHRITT} h={FHOCH} label={`Story von ${shortName(w.users[r.authorId]?.name ?? "")}${r.seen ? ", schon gesehen" : ""}`} onTap={() => nav.zeigeStory(r.authorId)} />
               ))}
             </div>
           </div>
 
-          <Tipp x={RE - 64} y={120} w={72} label="Alle Treffen" onTap={() => nav.go(ORT.treffen)} />
-          <div className="quer" style={{ left: 0, top: KY - 8, width: M.B, height: KZ + 8 }} role="group" aria-label="Nächste Treffen">
-            <div className="inhalt" style={{ width: Math.max(M.B, kartenB) }}>
-              <Szene html={treffen} h={KZ + 8} w={Math.max(M.B, kartenB)} />
-              {karten.map((m, i) => (
-                <Tipp key={m.id} x={kx(i)} y={8} w={KB} h={KZ - 8} label={`${m.title}, ${fmtDay(new Date(m.start))}, ${m.attendeeIds.includes(ME) ? "du kommst mit" : placesLine(m)}`} onTap={() => nav.zeigeTreffen(m.id)} />
-              ))}
-            </div>
-          </div>
+          {karten.map((m, i) => (
+            <Tipp
+              key={m.id}
+              x={R - 8}
+              y={ZY0 + i * ZH - ZH / 2}
+              w={BR + 16}
+              h={ZH}
+              label={`${m.title}, ${gast ? fmtDay(new Date(m.start)) : `${fmtDay(new Date(m.start))}, ${fmtTime(new Date(m.start))}`}, ${m.attendeeIds.includes(ME) ? "du kommst mit" : placesLeft(m) === 1 ? "noch 1 Platz" : `noch ${placesLeft(m)} Plätze`}`}
+              onTap={() => nav.zeigeTreffen(m.id)}
+            />
+          ))}
 
           {reels.map((r, i) => (
-            <Beitrag key={r.id} reel={r} y={ERSTER + i * PH} />
+            <Beitrag key={r.id} reel={r} y={erster + i * PH} />
           ))}
         </div>
       </div>
 
-      <Szene html={kopf} h={KOPF + 2} />
+      <Szene html={kopfHell} h={KOPF + 2} style={{ opacity: gerollt ? 0 : 1 }} className="kopf-weich" />
+      <Szene html={kopfFest} h={KOPF + 2} style={{ opacity: gerollt ? 1 : 0 }} className="kopf-weich" />
       {zeigen.feld}
       {story.feld}
-      {(zeigen.stand || story.stand) && (
-        <p className="zeile" style={{ left: R, top: KOPF - 20, width: 240 }} role="status">
-          {zeigen.stand || story.stand}
+      {stand && (
+        <p className="zeile zeile--marke" style={{ left: R, top: KOPF + 8, maxWidth: BR }} role="status">
+          {stand}
         </p>
       )}
-      <Tipp cx={PLUS_X} cy={M.rubrikY} label="Zeigen: Fotos oder Videos wählen, als Beitrag oder Story" onTap={() => (gast ? nav.tun(() => undefined) : zeigen.oeffne())} />
-      <Tipp cx={RE - 12} cy={M.rubrikY} label="Leute suchen" onTap={() => nav.open({ k: "suche" })} />
     </div>
   );
 }

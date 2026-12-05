@@ -9,6 +9,7 @@ import { LEISTE, ORT, Szene, Tipp, useApp, useBuehne, useNav, useRuhig, useSzene
 import { AB, INK, INK2, INK3, M, R, RE, WHITE, dot, type ZeichenName } from "../z";
 import { heim, useHeim, type HeimWeg } from "../heim";
 import { PLUS_X } from "./Start";
+import { WORT_HUB, useMitWort } from "../orte";
 
 interface Schritt {
   ort: number;
@@ -22,7 +23,7 @@ interface Schritt {
 
 const SCHRITTE: Schritt[] = [
   { ort: ORT.start, zeichen: "haus", titel: "Start", zeilen: ["Was heute los ist: Stories, die nächsten", "Treffen und Beiträge aus deiner Gegend."] },
-  { ort: ORT.entdecken, zeichen: "spiel", titel: "Entdecken", zeilen: ["Ein Reel füllt den ganzen Bildschirm.", "Nach oben wischen bringt das nächste."] },
+  { ort: ORT.entdecken, zeichen: "spiel", titel: "Entdecken", zeilen: ["Ein Beitrag füllt den ganzen Bildschirm.", "Nach oben wischen bringt den nächsten."] },
   { ort: ORT.treffen, zeichen: "berg", titel: "Treffen", zeilen: ["Deine Woche. Sag zu, wo du mitkommst,", "oder lade selbst ein: Ein Satz genügt."] },
   { ort: ORT.ich, zeichen: "kreis", titel: "Ich", zeilen: ["Jedes Treffen wird ein Gipfel in deiner", "Bergkette. Hier liegt auch dein Notizbuch."] },
   { ort: ORT.start, zeichen: "plus", titel: "Zeigen", zeilen: ["Mit dem Plus zeigst du Fotos und Videos:", "als Beitrag oder als Story für 24 Stunden."], oben: true },
@@ -45,6 +46,7 @@ export function Rundgang() {
   const ruhig = useRuhig();
   const [i, setI] = useState(0);
   const [teil, setTeil] = useState(0);
+  const mitWort = useMitWort();
   const weg = useHeim();
   // Der Weg steht beim ersten Schritt fest: Die Zahl der Punkte ändert sich unterwegs nicht mehr, nur der Satz.
   const [mitApp] = useState(weg !== "app");
@@ -77,8 +79,18 @@ export function Rundgang() {
     nav.go(ORT.start, true);
   };
 
+  // Mit der Tastatur: Escape überspringt, wie der Knopf.
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (e.key === "Escape") ende();
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const html = useSzene(() => {
-    const zx = sch.oben ? PLUS_X : LEISTE.xs[sch.ort], zy = sch.oben ? M.rubrikY : LEISTE.y + dy;
+    const zx = sch.oben ? PLUS_X : LEISTE.xs[sch.ort], zy = sch.oben ? M.rubrikY : LEISTE.y + dy - (mitWort ? WORT_HUB : 0);
     const y = KARTE_Y + dy;
     return (
       `<rect x="0" y="0" width="${M.B}" height="${H}" fill="${AB.DUNKEL}" opacity=".62"/>` +
@@ -97,7 +109,7 @@ export function Rundgang() {
       `<g transform="translate(8 0)">${AB.knopf(y + 164, ablegen ? "Ablegen" : letzter ? "Los" : "Weiter", undefined, { zeichen: letzter ? "haken" : "weiter" })}</g>` +
       (ablegen ? AB.t(RE - 8, y + 170, "Später", "text", { fill: INK3, anchor: "end" }) : letzter ? "" : AB.t(RE - 8, y + 170, "Überspringen", "text", { fill: INK3, anchor: "end" }))
     );
-  }, [sch, schritte, i, teil, letzter, ablegen, H, dy]);
+  }, [sch, schritte, i, teil, letzter, ablegen, H, dy, mitWort]);
 
   return (
     <div className="rundgang" role="dialog" aria-modal="true" aria-label={`Rundgang, Schritt ${i + 1} von ${schritte.length}: ${sch.titel}`}>

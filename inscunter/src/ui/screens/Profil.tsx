@@ -7,7 +7,7 @@ import { followersLine, nextMeetupOf, placesLeft, shortName } from "../../domain
 import { fmtDay, fmtWhen } from "../../domain/time";
 import { join, toggleFollow } from "../../app/actions";
 import { pastMeetups, peopleMet, reelsOf } from "../../app/world";
-import { Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
+import { Szene, Tipp, Zurueck, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK3, K3, M, R, RE, RED, WHITE, dot, grenze, hash, k3x, kuerzen, stillOf } from "../z";
 
 export function Profil({ userId }: { userId: Id }) {
@@ -36,7 +36,7 @@ export function Profil({ userId }: { userId: Id }) {
   const h = Math.max(H, ry + 12 + Math.max(1, zeilen) * 104 + 96);
 
   const html = useSzene(() => {
-    if (!u) return AB.rubrik("PROFIL", { fill: INK3 }) + AB.t(R, 112, "Dieses Profil gibt es nicht.", "titel");
+    if (!u) return AB.t(R + 26, M.rubrikY, "PROFIL", "rubrik", { fill: INK3 }) + AB.t(R, 112, "Dieses Profil gibt es nicht.", "titel");
     // Ein erfundener Mensch der Beispiel-Welt ist als solcher zu erkennen.
     const zeile = [u.sample ? "Beispiel" : "", u.region, u.about, followersLine(u.followers)].filter(Boolean).join(" · ");
     let s2 =
@@ -56,8 +56,8 @@ export function Profil({ userId }: { userId: Id }) {
         AB.t(R + 36, 664, dabei ? "Du kommst mit" : frei > 0 ? "Ich komm mit" : "Voll", "titel", { fill: dabei || frei > 0 ? INK : INK3 }) +
         AB.t(RE, 663, `${frei} von ${next.capacity} frei`, "klein", { fill: INK3, anchor: "end" });
     }
-    s2 += AB.t(R, ry, "REELS", "rubrik", { fill: INK3 });
-    s2 += d.reels.length === 0 ? AB.t(R, ry + 34, "Noch kein Reel.", "text", { fill: INK3 }) : d.reels.map((r, i) => AB.bild(stillOf(r.slides[0]), k3x(i % 3), ry + 12 + Math.floor(i / 3) * 104, K3, 96)).join("");
+    s2 += AB.t(R, ry, "BEITRÄGE", "rubrik", { fill: INK3 });
+    s2 += d.reels.length === 0 ? AB.t(R, ry + 34, "Noch kein Beitrag.", "text", { fill: INK3 }) : d.reels.map((r, i) => AB.bild(stillOf(r.slides[0]), k3x(i % 3), ry + 12 + Math.floor(i / 3) * 104, K3, 96)).join("");
     return s2;
   }, [u, d, next, dabei, frei, folgt, gast, ry, blobs]);
 
@@ -65,6 +65,7 @@ export function Profil({ userId }: { userId: Id }) {
     return (
       <div className="ansicht">
         <Szene html={html} h={H} />
+        <Zurueck />
       </div>
     );
   }
@@ -91,10 +92,11 @@ export function Profil({ userId }: { userId: Id }) {
             />
           )}
           {d.reels.map((r, i) => (
-            <Tipp key={r.id} x={k3x(i % 3)} y={ry + 12 + Math.floor(i / 3) * 104} w={K3} h={96} label={`Reel: ${r.caption}`} onTap={() => nav.zeigeReel(r.id)} />
+            <Tipp key={r.id} x={k3x(i % 3)} y={ry + 12 + Math.floor(i / 3) * 104} w={K3} h={96} label={`Beitrag: ${r.caption}`} onTap={() => nav.zeigeReel(r.id)} />
           ))}
         </div>
       </div>
+      <Zurueck hell />
     </div>
   );
 }

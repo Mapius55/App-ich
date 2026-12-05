@@ -10,7 +10,7 @@ import {
   clampWord,
   followersLine,
   guessInvite,
-  guestMustSignIn,
+  guestMayDismiss, guestMustSignIn,
   initials,
   isFindable,
   joinMeetup,
@@ -26,6 +26,7 @@ import {
   shortName,
   whenLine,
 } from "../src/domain/rules";
+import { GENUG, kenntAlle } from "../src/ui/orte";
 
 const NOW = new Date(2026, 11, 3, 10, 0);
 const iso = (tage: number, h = 18) => new Date(2026, 11, 3 + tage, h, 0).toISOString();
@@ -66,6 +67,20 @@ describe("Gast (Entscheidung 15, Weg C)", () => {
   it("fragt spätestens nach 60 Sekunden", () => {
     expect(guestMustSignIn(59, "zeit")).toBe(false);
     expect(guestMustSignIn(60, "zeit")).toBe(true);
+  });
+  it("lässt das Blatt weglegen, solange das Fenster läuft, danach nicht mehr", () => {
+    expect(guestMayDismiss(5)).toBe(true);
+    expect(guestMayDismiss(19)).toBe(true);
+    expect(guestMayDismiss(20)).toBe(false);
+  });
+});
+
+describe("Wörter unter den Zeichen der Leiste", () => {
+  it("bleiben, bis jeder der vier Orte oft genug besucht wurde", () => {
+    expect(kenntAlle([])).toBe(false);
+    expect(kenntAlle([GENUG, GENUG, GENUG, 0])).toBe(false);
+    expect(kenntAlle([GENUG, GENUG, GENUG, GENUG - 1])).toBe(false);
+    expect(kenntAlle([GENUG, GENUG, GENUG, GENUG])).toBe(true);
   });
 });
 
