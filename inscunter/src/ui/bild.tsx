@@ -145,8 +145,16 @@ export function useAuswahl(fertig: (slides: Media[]) => void, nurBild = false): 
     }
     if (slides.length === 0) return setStand(fehler || "Das hat nicht geklappt.");
     setStand("");
+    // Ging ein Teil nicht, sagt es die App, statt die Datei stumm wegzulassen.
+    if (fehler) app.notice.say(`Nicht alles kam mit. ${fehler}`);
     melde.current(slides);
   };
+  // Ein Satz, warum es nicht ging, bleibt ein paar Sekunden stehen und geht dann von selbst.
+  useEffect(() => {
+    if (!stand || stand === "Einen Moment …") return;
+    const t = setTimeout(() => setStand(""), 8000);
+    return () => clearTimeout(t);
+  }, [stand]);
   const feld = <input ref={ref} className="datei" type="file" accept={nurBild ? "image/*" : "image/*,video/*"} multiple={!nurBild} onChange={(e) => void gewaehlt(e)} tabIndex={-1} aria-hidden="true" />;
   return { feld, oeffne: () => ref.current?.click(), stand };
 }

@@ -58,7 +58,9 @@ export function Ich() {
     [s.saved, s.savedMeetups, w, nav],
   );
   const eigene = useMemo(() => reelsOf(w, ME), [w]);
-  const LISTE = 540, LISTE_H = H - LISTE;
+  // Im niedrigen Fenster wird das Bild oben kürzer; alles darunter rückt mit nach oben.
+  const ab = Math.min(0, dy);
+  const LISTE = 540 + ab, LISTE_H = H - LISTE;
   const gh = Math.max(LISTE_H, 12 + Math.ceil(gemerkt.length / 3) * 124 + 96);
   const eh = Math.max(LISTE_H, 12 + Math.ceil(eigene.length / 3) * 124 + 96);
   const drittel = BR / 3;
@@ -66,32 +68,32 @@ export function Ich() {
   const kopf = useSzene(() => {
     const foto = stillOf(s.me.photo) || stillOf(d.naechstes?.cover) || LEER_BILD;
     // Mit Profilbild rückt der Name daneben.
-    const ich = w.users[ME], portrait = bildnis(ich, R + 24, 462, 24), nx = portrait ? R + 60 : R;
+    const ich = w.users[ME], portrait = bildnis(ich, R + 24, 462 + ab, 24), nx = portrait ? R + 60 : R;
     // Unter dem Namen: der eigene Satz. Ohne Satz steht da, was die Linie auf dem Bild bedeutet.
     const linie = d.taeler.length ? "Ein Tal heisst verpasst. Nur du siehst es." : d.gipfel ? "Jedes Treffen ein Gipfel." : "Hier wächst deine Bergkette.";
     const zweite = [s.account ? `@${s.account.username}` : "", s.me.about?.trim() || linie].filter(Boolean).join(" · ");
     const an = REITER.findIndex((r) => r.k === reiter);
     return (
-      AB.kopfbild(foto, 420, AB.hauch(0, 120, 0.4, 0) + AB.hauch(290, 424, 0, 0.55) + (d.gipfel ? AB.kette(386, { seed: 7, n: d.gipfel, taeler: d.taeler, lichter: grenze(d.lichter * 4, 6, 34) }) : "")) +
+      AB.kopfbild(foto, 420 + ab, AB.hauch(0, 120, 0.4, 0) + AB.hauch(290 + ab, 424 + ab, 0, 0.55) + (d.gipfel ? AB.kette(386 + ab, { seed: 7, n: d.gipfel, taeler: d.taeler, lichter: grenze(d.lichter * 4, 6, 34) }) : "")) +
       portrait +
-      AB.t(nx, 462, kuerzen(shortName(s.me.name) || "Du", "kopf", RE - nx - 110), "kopf") +
-      AB.t(nx, 482, kuerzen(zweite, "klein", RE - nx), "klein", { fill: INK3 }) +
-      AB.t(RE, 462, "Bearbeiten", "text", { stark: true, anchor: "end" }) +
-      REITER.map((r, i) => AB.t(R + (i + 0.5) * drittel, 524, r.wort, "text", i === an ? { stark: true, anchor: "middle" } : { fill: INK3, anchor: "middle" })).join("") +
-      AB.haar(R, 538, RE) +
-      AB.strecke(R + an * drittel, 538, R + (an + 1) * drittel, 538, { w: 2.4, wackel: 0.4 })
+      AB.t(nx, 462 + ab, kuerzen(shortName(s.me.name) || "Du", "kopf", RE - nx - 110), "kopf") +
+      AB.t(nx, 482 + ab, kuerzen(zweite, "klein", RE - nx), "klein", { fill: INK3 }) +
+      AB.t(RE, 462 + ab, "Bearbeiten", "text", { stark: true, anchor: "end" }) +
+      REITER.map((r, i) => AB.t(R + (i + 0.5) * drittel, 524 + ab, r.wort, "text", i === an ? { stark: true, anchor: "middle" } : { fill: INK3, anchor: "middle" })).join("") +
+      AB.haar(R, 538 + ab, RE) +
+      AB.strecke(R + an * drittel, 538 + ab, R + (an + 1) * drittel, 538 + ab, { w: 2.4, wackel: 0.4 })
     );
-  }, [s.me, s.account, w.users, d, reiter, drittel, blobs]);
+  }, [s.me, s.account, w.users, d, reiter, drittel, ab, blobs]);
 
   const buch = useSzene(() => {
     const breit = BR - BUCH_KLEIN - 16;
     if (!letzte) {
       // Ohne Konto gibt es kein Buch. Mit Konto liegt es bereit: Das erste Blatt beginnt, wer es aufschlägt.
-      if (!s.account) return AB.t(R, 600, "Noch kein Blatt.", "titel") + AB.t(R, 620, "Nach deinem ersten Treffen liegt hier eines.", "klein", { fill: INK3 });
+      if (!s.account) return AB.t(R, 600 + ab, "Noch kein Blatt.", "titel") + AB.t(R, 620 + ab, "Nach deinem ersten Treffen liegt hier eines.", "klein", { fill: INK3 });
       return (
-        AB.t(R, 574, "NOCH LEER", "rubrik", { fill: INK3 }) +
-        AB.t(R, 600, "Dein Notizbuch", "titel") +
-        AB.t(R, 620, kuerzen("Ein Blatt je Treffen, und freie dazu.", "klein", breit), "klein", { fill: INK3 }) +
+        AB.t(R, 574 + ab, "NOCH LEER", "rubrik", { fill: INK3 }) +
+        AB.t(R, 600 + ab, "Dein Notizbuch", "titel") +
+        AB.t(R, 620 + ab, kuerzen("Ein Blatt je Treffen, und freie dazu.", "klein", breit), "klein", { fill: INK3 }) +
         AB.knopf(M.hauptY + dy, "Aufschlagen", "Das erste Blatt beginnen.") +
         AB.buchZu(RE - BUCH_KLEIN, 552 + dy, BUCH_KLEIN, buchArt(0))
       );
@@ -100,13 +102,13 @@ export function Ich() {
     const namen = m ? m.attendeeIds.filter((x) => x !== ME).map((x) => vorname(w.users[x]?.name ?? "")).filter(Boolean) : [];
     const wann = m ? fmtDay(new Date(m.start)) : letzte.at ? fmtDay(new Date(letzte.at)) : "";
     return (
-      AB.t(R, 574, d.pages.length > 1 ? `ZULETZT · ${d.pages.length} BLÄTTER` : "ZULETZT", "rubrik", { fill: INK3 }) +
-      AB.t(R, 600, kuerzen(letzte.title, "titel", breit), "titel") +
-      AB.t(R, 620, kuerzen(`${wann}${namen.length ? ` · mit ${namen.join(", ")}` : ""}`, "klein", breit), "klein", { fill: INK3 }) +
+      AB.t(R, 574 + ab, d.pages.length > 1 ? `ZULETZT · ${d.pages.length} BLÄTTER` : "ZULETZT", "rubrik", { fill: INK3 }) +
+      AB.t(R, 600 + ab, kuerzen(letzte.title, "titel", breit), "titel") +
+      AB.t(R, 620 + ab, kuerzen(`${wann}${namen.length ? ` · mit ${namen.join(", ")}` : ""}`, "klein", breit), "klein", { fill: INK3 }) +
       AB.knopf(M.hauptY + dy, "Aufschlagen", "Nur du siehst hinein.") +
       AB.buchZu(RE - BUCH_KLEIN, 552 + dy, BUCH_KLEIN, buchArt(d.pages.length))
     );
-  }, [letzte, d.pages.length, w, dy, s.account]);
+  }, [letzte, d.pages.length, w, dy, ab, s.account]);
 
   const kacheln = useSzene(
     () =>
@@ -151,13 +153,13 @@ export function Ich() {
     <div className="ansicht">
       <h1 className="vorlesen">{`Ich: ${shortName(s.me.name).replace(/\.$/, "")}, ${d.gipfel} Treffen bisher`}</h1>
       <Szene html={kopf} h={H} />
-      <Tipp x={RE - 100} y={462 - 36} w={108} label="Bearbeiten" onTap={() => nav.open({ k: "ich" })} />
+      <Tipp x={RE - 100} y={462 + ab - 36} w={108} label="Bearbeiten" onTap={() => nav.open({ k: "ich" })} />
       {REITER.map((r, i) => (
-        <Tipp key={r.k} x={R + i * drittel} y={490} w={drittel} h={56} label={r.wort} an={reiter === r.k} onTap={() => setReiter(r.k)} />
+        <Tipp key={r.k} x={R + i * drittel} y={490 + ab} w={drittel} h={56} label={r.wort} an={reiter === r.k} onTap={() => setReiter(r.k)} />
       ))}
       {zeigen.feld}
       {reiter === "beitraege" && zeigen.stand && (
-        <p className="zeile zeile--marke" style={{ left: R, top: 548, maxWidth: BR }} role="status">
+        <p className="zeile zeile--marke" style={{ left: R, top: 548 + ab, maxWidth: BR }} role="status">
           {zeigen.stand}
         </p>
       )}

@@ -1,15 +1,15 @@
 // Der Ort «Treffen»: deine Woche (AB_woche), ein Treffen (AB_ski, AB_ton), der Weg dorthin (AB_hinkommen)
 // und die Frage danach (AB_danach). Jeder Bildschirm ist so gesetzt wie im Heft «Gestaltungsprinzipien».
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Id, LineForm, Meetup, Page } from "../../domain/types";
 import { ME } from "../../domain/types";
 import { initials, isUpcoming, placesLeft, placesLine } from "../../domain/rules";
 import { MIN, WEEKDAYS, addDays, dayKey, fmtDay, fmtRelDay, fmtStamp, fmtTime, fmtWhen, startOfDay, weekdayIndex } from "../../domain/time";
-import { answerAfter, join, leave, setStop, toggleSaveMeetup } from "../../app/actions";
+import { answerAfter, cancelMeetup, join, leave, setStop, toggleSaveMeetup } from "../../app/actions";
 import { DEFAULT_STOP } from "../../app/state";
 import { myPages, upcomingMeetups } from "../../app/world";
-import { Feld, Heim, NACH_ZURUECK, Szene, Tipp, Verweis, Zurueck, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
+import { Feld, Heim, LEISTE, NACH_ZURUECK, Szene, Tipp, Verweis, Zurueck, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt } from "../z";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
@@ -43,16 +43,18 @@ export function Woche() {
   const tag = gewaehlt ?? Math.max(0, tage.findIndex((t) => t.liste.length > 0));
   const liste = tage[tag].liste;
 
-  const LISTE = 448, LISTE_H = M.hauptY + dy - 36 - LISTE;
+  // Im niedrigen Fenster gibt das Bild oben Platz ab, damit die Liste mehr als eine Zeile zeigt.
+  const ab = Math.max(-90, Math.min(0, dy));
+  const KOPF = 336 + ab, LISTE = 448 + ab, LISTE_H = M.hauptY + dy - 36 - LISTE;
   const h = Math.max(LISTE_H, liste.length * 80 + 8);
 
   const oben = useSzene(() => {
     let kopfTeil = "";
     if (kopf) {
-      const wann = new Date(kopf.start), d = AB.linie(formOf(kopf.form), 150, 366, 306, 120);
+      const wann = new Date(kopf.start), d = AB.linie(formOf(kopf.form), 150, 366, KOPF - 30, 120 + ab * 0.55);
       const leute = kopf.attendeeIds.filter((id) => id !== ME).slice(0, 3);
       kopfTeil =
-        AB.kopfbild(stillOf(kopf.cover), 336, AB.dach({ voll: 142, aus: 236 }) + AB.hauch(284, 340, 0, 0.25)) +
+        AB.kopfbild(stillOf(kopf.cover), KOPF, AB.dach({ voll: 142, aus: 236 }) + AB.hauch(KOPF - 52, KOPF + 4, 0, 0.25)) +
         AB.rubrik(meins ? "DEIN NÄCHSTES" : "DAS NÄCHSTE OFFENE", { fill: WHITE }) +
         AB.t(R, 112, gast ? fmtDay(wann) : fmtStamp(wann), "zahl", { fill: WHITE }) +
         AB.t(R, 134, kuerzen(`${kopf.title} · ${fmtRelDay(wann, now)}`, "klein", BR), "klein", { fill: WHITE }) +
@@ -64,22 +66,22 @@ export function Woche() {
     }
     return (
       kopfTeil +
-      AB.t(R, 376, "OFFEN IN DEINER GEGEND", "rubrik", { fill: INK3 }) +
-      AB.ikon("lupe", RE - 12, 372, 24) +
+      AB.t(R, KOPF + 40, "OFFEN IN DEINER GEGEND", "rubrik", { fill: INK3 }) +
+      AB.ikon("lupe", RE - 12, KOPF + 36, 24) +
       tage
         .map((t, i) => {
           const x = R + ((i + 0.5) * BR) / 7, a = i === tag;
           return (
-            AB.t(x, 410, WEEKDAYS[weekdayIndex(t.d)].toUpperCase(), "rubrik", { anchor: "middle", fill: a ? INK : INK3 }) +
-            AB.t(x, 429, t.liste.length ? String(t.liste.length) : "–", "klein", { anchor: "middle", stark: a, fill: a ? INK : INK3 }) +
-            (a ? AB.strecke(x - 10, 438, x + 10, 438, { w: 2.4, wackel: 0.2 }) : "")
+            AB.t(x, KOPF + 74, WEEKDAYS[weekdayIndex(t.d)].toUpperCase(), "rubrik", { anchor: "middle", fill: a ? INK : INK3 }) +
+            AB.t(x, KOPF + 93, t.liste.length ? String(t.liste.length) : "–", "klein", { anchor: "middle", stark: a, fill: a ? INK : INK3 }) +
+            (a ? AB.strecke(x - 10, KOPF + 102, x + 10, KOPF + 102, { w: 2.4, wackel: 0.2 }) : "")
           );
         })
         .join("") +
-      AB.haar(R, 448, RE) +
-      AB.knopf(M.hauptY + dy, "Selbst einladen", "Ein Satz genügt.", { zeichen: "plus" })
+      AB.haar(R, LISTE, RE) +
+      AB.knopf(M.hauptY + dy, "Selbst einladen", "Schreib in einem Satz, was du vorhast.", { zeichen: "plus" })
     );
-  }, [kopf, meins, tage, tag, gast, now, dy, blobs, w.users]);
+  }, [kopf, meins, tage, tag, gast, now, dy, ab, blobs, w.users]);
 
   const zeilen = useSzene(
     () =>
@@ -106,10 +108,10 @@ export function Woche() {
     <div className="ansicht">
       <h1 className="vorlesen">Treffen. Deine Woche</h1>
       <Szene html={oben} h={H} />
-      {kopf && <Tipp x={0} y={M.oben} w={M.B} h={336 - M.oben} label={`${meins ? "Dein nächstes Treffen" : "Das nächste offene Treffen"}: ${kopf.title}, ${fmtDay(new Date(kopf.start))}`} onTap={() => nav.push({ k: "treffen", id: kopf.id })} />}
-      <Tipp cx={RE - 12} cy={372} label="Treffen suchen" onTap={() => nav.open({ k: "treffensuche" })} />
+      {kopf && <Tipp x={0} y={M.oben} w={M.B} h={KOPF - M.oben} label={`${meins ? "Dein nächstes Treffen" : "Das nächste offene Treffen"}: ${kopf.title}, ${fmtDay(new Date(kopf.start))}`} onTap={() => nav.push({ k: "treffen", id: kopf.id })} />}
+      <Tipp cx={RE - 12} cy={KOPF + 36} label="Treffen suchen" onTap={() => nav.open({ k: "treffensuche" })} />
       {tage.map((t, i) => (
-        <Tipp key={i} x={R + (i * BR) / 7} y={392} w={BR / 7} h={56} an={i === tag} label={`${fmtDay(t.d)}: ${t.liste.length} offen`} onTap={() => setGewaehlt(i)} />
+        <Tipp key={i} x={R + (i * BR) / 7} y={KOPF + 56} w={BR / 7} h={56} an={i === tag} label={`${fmtDay(t.d)}: ${t.liste.length} offen`} onTap={() => setGewaehlt(i)} />
       ))}
       <div className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>
         <div className="inhalt" style={{ height: h }}>
@@ -119,7 +121,7 @@ export function Woche() {
           ))}
         </div>
       </div>
-      <Tipp x={R - 8} y={M.hauptY + dy - 28} w={230} label="Selbst einladen. Ein Satz genügt." onTap={() => nav.tun(() => nav.push({ k: "einladen" }))} />
+      <Tipp x={R - 8} y={M.hauptY + dy - 28} w={300} label="Selbst einladen. Schreib in einem Satz, was du vorhast." onTap={() => nav.tun(() => nav.push({ k: "einladen" }))} />
     </div>
   );
 }
@@ -147,7 +149,17 @@ export function Treffen({ id }: { id: Id }) {
   const kommt = !!m && isUpcoming(m, now);
   const voll = !!m && placesLeft(m) === 0;
   const gemerkt = s.savedMeetups.includes(id);
-  const absagen = dabei && kommt && m?.hostId !== ME;
+  // Wer zugesagt hat, kann absagen. Wer einlädt, sagt das ganze Treffen ab: mit einer Rückfrage, weil es für alle wegfällt.
+  const meins = !!m && m.hostId === ME;
+  const absagen = dabei && kommt;
+  const [sicher, setSicher] = useState(false);
+  useEffect(() => {
+    if (!sicher) return;
+    const t = setTimeout(() => setSicher(false), 6000);
+    return () => clearTimeout(t);
+  }, [sicher]);
+  const absageWort = sicher ? "Wirklich absagen" : "Absagen";
+  const absageB = Math.ceil(breite(absageWort, "text", true));
 
   const html = useSzene(() => {
     if (!m) return AB.t(R + NACH_ZURUECK, M.rubrikY, "TREFFEN", "rubrik", { fill: INK3 }) + AB.t(R, 112, "Dieses Treffen gibt es nicht mehr.", "titel");
@@ -167,19 +179,24 @@ export function Treffen({ id }: { id: Id }) {
       AB.zug(d) +
       andere.map((pid, i) => AB.mensch(g.start + i * g.schritt, yAt(d, g.start + i * g.schritt) - 15, gast ? "" : initials(w.users[pid]?.name ?? ""))).join("") +
       (dabei ? dot(g.start + andere.length * g.schritt, yAt(d, g.start + andere.length * g.schritt) - 15, 10, RED, "ich" + m.id) : "") +
-      AB.t(R, 592 + dy, kuerzen(m.title, "titel", BR - (absagen ? 84 : 0)), "titel") +
-      (absagen ? AB.t(RE, 592 + dy, "Absagen", "text", { stark: true, anchor: "end" }) : "") +
+      AB.t(R, 592 + dy, kuerzen(m.title, "titel", BR - (absagen ? absageB + 20 : 0)), "titel") +
+      (absagen ? AB.t(RE, 592 + dy, absageWort, "text", { stark: true, anchor: "end" }) : "") +
       AB.t(R, 628 + dy, gast ? fmtDay(wann) : fmtWhen(wann), "zahl") +
       AB.t(R, 654 + dy, kuerzen(gast ? m.region : m.place, "text", BR, true), "text", { stark: true }) +
-      AB.t(R, 674 + dy, gast ? "Mit einem Konto siehst du Zeit, Ort und wer kommt." : kuerzen(m.facts, "klein", BR), "klein", { fill: INK3 }) +
+      AB.t(R, 674 + dy, gast ? "Mit einem Konto siehst du Zeit, Ort und wer kommt." : sicher ? "Das Treffen fällt dann für alle weg." : kuerzen(m.facts || (meins && kommt ? `Du lädst ein. ${placesLine(m)}.` : ""), "klein", BR), "klein", { fill: sicher ? INK : INK3, stark: sicher }) +
       haupt +
       AB.ikon("merken", RE - 12, y, 24, { voll: gemerkt })
     );
-  }, [m, gast, dabei, kommt, voll, gemerkt, absagen, dy, blobs, w.users]);
+  }, [m, gast, dabei, kommt, voll, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users]);
 
   const mit = () => {
     if (join(app, id) === "dabei") nav.push({ k: "hinkommen", id });
   };
+  // Die Menschen auf der Linie sind eine Tippfläche: Sie öffnet «Wer kommt» mit Namen.
+  const andereZahl = m ? Math.min(6, m.attendeeIds.filter((x) => x !== ME).length) : 0;
+  const gForm = m ? lage(m.form) : null;
+  const g0 = gForm?.start ?? 0, gSchritt = gForm?.schritt ?? 0;
+  const leuteY = m && gForm ? yAt(AB.linie(formOf(m.form), gForm.x0, gForm.x1, 500 + dy, gForm.hh), g0 + ((andereZahl - 1) * gSchritt) / 2) - 15 : 0;
 
   return (
     <div className="ansicht">
@@ -189,7 +206,23 @@ export function Treffen({ id }: { id: Id }) {
       {m && kommt && (dabei || !voll) && (
         <Tipp x={R - 8} y={M.hauptY + dy - 28} w={236} label={dabei ? "Hinkommen. Du bist dabei." : `Ich komm mit. ${placesLine(m)}`} onTap={() => (dabei ? nav.push({ k: "hinkommen", id }) : nav.tun(mit))} />
       )}
-      {absagen && <Tipp x={RE - 84} y={592 + dy - 34} w={92} label="Absagen" onTap={() => leave(app, id)} />}
+      {absagen && (
+        <Tipp
+          x={RE - absageB - 12}
+          y={592 + dy - 34}
+          w={absageB + 20}
+          label={meins ? (sicher ? "Wirklich absagen: Das Treffen fällt für alle weg" : "Dein Treffen absagen") : "Absagen: Du kommst doch nicht"}
+          onTap={() => {
+            if (!meins) return leave(app, id);
+            if (!sicher) return setSicher(true);
+            if (cancelMeetup(app, id)) {
+              app.notice.say("Dein Treffen ist abgesagt.");
+              nav.pop();
+            }
+          }}
+        />
+      )}
+      {m && !gast && andereZahl > 0 && <Tipp x={g0 - 28} y={leuteY - 28} w={Math.max(56, andereZahl * gSchritt + 30)} h={56} label={`Wer kommt: ${andereZahl === 1 ? "eine Person" : `${andereZahl} Leute`} ansehen`} onTap={() => nav.open({ k: "dabei", meetupId: id })} />}
       {m && <Tipp cx={RE - 12} cy={M.hauptY + dy} label="Treffen merken" an={gemerkt} onTap={() => nav.tun(() => toggleSaveMeetup(app, id))} />}
     </div>
   );
@@ -202,49 +235,61 @@ export function Hinkommen({ id }: { id: Id }) {
   const app = useApp();
   const s = useAppState();
   const w = useWorld();
-  const { H } = useBuehne();
+  const { H, dy } = useBuehne();
   const blobs = useBlobs();
   const m = w.meetups[id];
   const [aendert, setAendert] = useState(false);
   const [halt, setHalt] = useState(s.stop);
   const X = R + 12;
 
+  // Unter dem Bild liegt der Weg in einer Rolle: Im niedrigen Fenster lässt er sich schieben, statt hinter der Leiste zu enden.
+  const WEG = 190, WEG_H = LEISTE.oben + dy - WEG, wegH = Math.max(WEG_H, 556);
+
   const html = useSzene(() => {
     if (!m) return AB.t(R + NACH_ZURUECK, M.rubrikY, "HINKOMMEN", "rubrik", { fill: INK3 });
-    const beginn = new Date(m.start), weg = m.way ?? { line: "Bus", from: s.stop, to: m.place.split(",")[0], wait: 10 };
-    const t2 = new Date(beginn.getTime() - weg.wait * MIN), t1 = new Date(t2.getTime() - 11 * MIN), t0 = new Date(t1.getTime() - 10 * MIN);
-    const andere = m.attendeeIds.filter((x) => x !== ME).slice(0, 2);
-    const namen = andere.map((x) => vorname(w.users[x]?.name ?? "")).filter(Boolean);
-    const stop = (y: number, zeit: string, a: string, b: string) =>
-      AB.ring(X, y, 5, { fill: "#fff", seed: "h" + y }) + AB.t(60, y + 5, zeit, "text", { stark: true }) + AB.t(116, y + 5, kuerzen(a, "text", RE - 116 - 44, true), "text", { stark: true }) + (b ? AB.t(116, y + 24, kuerzen(b, "klein", RE - 116), "klein", { fill: INK3 }) : "");
+    const beginn = new Date(m.start);
     return (
       AB.kopfbild(stillOf(m.cover), 176, AB.decke(0, 0, M.B, 190)) +
       // Wer eben zugesagt hat, liest zuerst, dass es gilt.
       AB.t(R + NACH_ZURUECK, M.rubrikY, `DU KOMMST MIT · ${fmtDay(beginn).toUpperCase()}`, "rubrik", { fill: WHITE }) +
-      AB.t(R, 150, kuerzen(m.title, "titel", BR), "titel", { fill: WHITE }) +
-      AB.t(R, 242, fmtTime(t0), "zahl") +
-      AB.t(116, 225, "los", "titel") +
-      AB.t(116, 243, kuerzen(`ab ${s.stop}`, "klein", RE - 116), "klein", { fill: INK3 }) +
-      AB.strecke(X, 292, X, 512, { w: M.strich.zeichen, wackel: 0.7, spitz: [false, false] }) +
-      dot(X, 292, 7, RED, "hk") +
-      AB.t(60, 297, fmtTime(t0), "text", { stark: true }) +
-      AB.t(116, 297, "zu Fuss, 10 Minuten", "text", { stark: true }) +
-      stop(364, fmtTime(t1), weg.line, `ab ${weg.from}`) +
-      stop(438, fmtTime(t2), `an ${weg.to}`, `${weg.wait} Minuten Zeit`) +
-      stop(512, fmtTime(beginn), m.place.split(",")[0], namen.length ? `mit ${namen.join(" und ")}` : "") +
-      andere.map((x, i) => AB.mensch(RE - 8 - (andere.length - 1 - i) * 22, 508, initials(w.users[x]?.name ?? ""), { r: 8, fill: INK, ink: WHITE })).join("") +
-      AB.haar(R, 566, RE) +
-      AB.t(R, 594, "Dein Einstieg", "klein", { fill: INK3 }) +
-      (aendert ? "" : AB.t(R, 614, kuerzen(s.stop, "text", BR - 80, true), "text", { stark: true })) +
-      AB.t(RE, 614, aendert ? "Fertig" : "Ändern", "text", { stark: true, anchor: "end" }) +
-      AB.t(R, 633, s.stop === DEFAULT_STOP ? "Angenommen. «Ändern» setzt deine Haltestelle." : "Nur die App kennt ihn.", "klein", { fill: INK3 }) +
-      AB.haar(R, 654, RE) +
-      AB.t(R, 682, "Billett", "klein", { fill: INK3 }) +
-      AB.t(R, 702, "Im Fahrplan der SBB öffnen", "text", { stark: true }) +
-      AB.ikon("hinaus", RE - 9, 697, 18) +
-      AB.t(R, 730, "Die Zeiten oben sind ein Beispiel, kein Fahrplan.", "klein", { fill: INK3 })
+      AB.t(R, 150, kuerzen(m.title, "titel", BR), "titel", { fill: WHITE })
     );
-  }, [m, s.stop, aendert, blobs, w.users]);
+  }, [m, blobs]);
+
+  const weg = useSzene(() => {
+    if (!m) return "";
+    const beginn = new Date(m.start), fahrt = m.way ?? { line: "Bus", from: s.stop, to: m.place.split(",")[0], wait: 10 };
+    const t2 = new Date(beginn.getTime() - fahrt.wait * MIN), t1 = new Date(t2.getTime() - 11 * MIN), t0 = new Date(t1.getTime() - 10 * MIN);
+    const andere = m.attendeeIds.filter((x) => x !== ME).slice(0, 2);
+    const namen = andere.map((x) => vorname(w.users[x]?.name ?? "")).filter(Boolean);
+    const stop = (y: number, zeit: string, a: string, b: string) =>
+      AB.ring(X, y, 5, { fill: "#fff", seed: "h" + y }) + AB.t(60, y + 5, zeit, "text", { stark: true }) + AB.t(116, y + 5, kuerzen(a, "text", RE - 116 - 44, true), "text", { stark: true }) + (b ? AB.t(116, y + 24, kuerzen(b, "klein", RE - 116), "klein", { fill: INK3 }) : "");
+    // Alle Höhen in der Rolle: wie im Heft, weniger die Höhe des Bildes.
+    const o = -WEG;
+    return (
+      AB.t(R, 242 + o, fmtTime(t0), "zahl") +
+      AB.t(116, 225 + o, "los", "titel") +
+      AB.t(116, 243 + o, kuerzen(`ab ${s.stop}`, "klein", RE - 116), "klein", { fill: INK3 }) +
+      AB.strecke(X, 292 + o, X, 512 + o, { w: M.strich.zeichen, wackel: 0.7, spitz: [false, false] }) +
+      dot(X, 292 + o, 7, RED, "hk") +
+      AB.t(60, 297 + o, fmtTime(t0), "text", { stark: true }) +
+      AB.t(116, 297 + o, "zu Fuss, 10 Minuten", "text", { stark: true }) +
+      stop(364 + o, fmtTime(t1), fahrt.line, `ab ${fahrt.from}`) +
+      stop(438 + o, fmtTime(t2), `an ${fahrt.to}`, `${fahrt.wait} Minuten Zeit`) +
+      stop(512 + o, fmtTime(beginn), m.place.split(",")[0], namen.length ? `mit ${namen.join(" und ")}` : "") +
+      andere.map((x, i) => AB.mensch(RE - 8 - (andere.length - 1 - i) * 22, 508 + o, initials(w.users[x]?.name ?? ""), { r: 8, fill: INK, ink: WHITE })).join("") +
+      AB.haar(R, 566 + o, RE) +
+      AB.t(R, 594 + o, "Dein Einstieg", "klein", { fill: INK3 }) +
+      (aendert ? "" : AB.t(R, 614 + o, kuerzen(s.stop, "text", BR - 80, true), "text", { stark: true })) +
+      AB.t(RE, 614 + o, aendert ? "Fertig" : "Ändern", "text", { stark: true, anchor: "end" }) +
+      AB.t(R, 633 + o, s.stop === DEFAULT_STOP ? "Angenommen. «Ändern» setzt deine Haltestelle." : "Nur die App kennt ihn.", "klein", { fill: INK3 }) +
+      AB.haar(R, 654 + o, RE) +
+      AB.t(R, 682 + o, "Billett", "klein", { fill: INK3 }) +
+      AB.t(R, 702 + o, "Im Fahrplan der SBB öffnen", "text", { stark: true }) +
+      AB.ikon("hinaus", RE - 9, 697 + o, 18) +
+      AB.t(R, 730 + o, "Die Zeiten oben sind ein Beispiel, kein Fahrplan.", "klein", { fill: INK3 })
+    );
+  }, [m, s.stop, aendert, w.users]);
 
   const fertig = () => {
     setStop(app, halt);
@@ -256,19 +301,26 @@ export function Hinkommen({ id }: { id: Id }) {
       <h1 className="vorlesen">{m ? `Du kommst mit. Hinkommen: ${m.title}` : "Hinkommen"}</h1>
       <Szene html={html} h={H} />
       <Zurueck hell={!!m} />
-      {aendert && <Feld x={R} y={596} w={BR - 80} h={26} wert={halt} onWert={setHalt} label="Dein Einstieg" art="feld--stark" max={60} onFertig={fertig} fokus />}
-      <Tipp
-        x={RE - 76}
-        y={580}
-        w={84}
-        label={aendert ? "Fertig" : "Einstieg ändern"}
-        onTap={() => {
-          if (aendert) return fertig();
-          setHalt(s.stop);
-          setAendert(true);
-        }}
-      />
-      <Verweis x={R} y={668} w={BR} h={44} href="https://www.sbb.ch/de" label="Im Fahrplan der SBB öffnen, in einem neuen Fenster" />
+      {m && (
+        <div className="rolle" style={{ left: 0, top: WEG, width: M.B, height: WEG_H }}>
+          <div className="inhalt" style={{ height: wegH }}>
+            <Szene html={weg} h={wegH} />
+            {aendert && <Feld x={R} y={596 - WEG} w={BR - 80} h={26} wert={halt} onWert={setHalt} label="Dein Einstieg" art="feld--stark" max={60} onFertig={fertig} fokus />}
+            <Tipp
+              x={RE - 76}
+              y={580 - WEG}
+              w={84}
+              label={aendert ? "Fertig" : "Einstieg ändern"}
+              onTap={() => {
+                if (aendert) return fertig();
+                setHalt(s.stop);
+                setAendert(true);
+              }}
+            />
+            <Verweis x={R} y={668 - WEG} w={BR} h={44} href="https://www.sbb.ch/de" label="Im Fahrplan der SBB öffnen, in einem neuen Fenster" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -684,6 +684,15 @@ export function leave(app: AppContext, meetupId: Id): void {
   if (ok) void send(app, () => app.remote!.remove("attendance", { meetup_id: meetupId }));
 }
 
+/** Die eigene Einladung absagen: Das Treffen fällt weg, für alle. */
+export function cancelMeetup(app: AppContext, meetupId: Id): boolean {
+  const s = app.store.getState(), m = s.meetups.find((x) => x.id === meetupId);
+  if (!s.account || !m || m.hostId !== ME) return false;
+  app.store.update((st) => ({ ...st, meetups: st.meetups.filter((x) => x.id !== meetupId), savedMeetups: st.savedMeetups.filter((id) => id !== meetupId) }));
+  void send(app, () => app.remote!.remove("meetups", { id: meetupId }));
+  return true;
+}
+
 export interface MeetupDraft {
   title: string;
   start: Date;

@@ -170,7 +170,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
   const sy = (i: number) => M.spalte.ys[i] + dy / 2;
 
   return (
-    <section className="reel" style={{ height: H }} aria-label={`Beitrag von ${name}: ${reel.caption}`}>
+    <section className="reel" style={{ height: H }} aria-label={`Beitrag von ${name}: ${reel.caption}`} inert={!aktiv}>
       {nah && (
         <div className="bilder" ref={bilder} onScroll={(e) => setAkt(Math.round(e.currentTarget.scrollLeft / M.B))} onClick={tipp}>
           {reel.slides.map((m, i) => (

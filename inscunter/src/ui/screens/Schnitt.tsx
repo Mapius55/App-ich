@@ -11,7 +11,7 @@ import { fmtClock } from "../../domain/time";
 import { LIEDER } from "../../data/lieder";
 import { SONG_TITLE_MAX, postReel, postStory, storeBlob } from "../../app/actions";
 import { isAudio } from "../../infra/media";
-import { Blatt, Feld, Heim, ORT, Szene, Tipp, useApp, useBuehne, useNav, useRuhig, useSzene, type ZeigeArt } from "../basis";
+import { Blatt, Feld, Heim, NACH_ZURUECK, ORT, Szene, Tipp, Zurueck, useApp, useBuehne, useNav, useRuhig, useSzene, type ZeigeArt } from "../basis";
 import { Bild, faerben } from "../bild";
 import { FARBEN, Vorlagen, teilHtml, useBildMass, wortX } from "../teile";
 import { probe, useLied } from "../ton";
@@ -125,7 +125,8 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
       (beitrag ? AB.strecke(R, 110, mitte, 110, { w: 2.4, wackel: 0.4 }) : AB.strecke(mitte, 110, RE, 110, { w: 2.4, wackel: 0.4 })) +
       (beitrag
         ? AB.t(R, 150, "Ein Satz dazu.", "titel") +
-          AB.t(RE, 150, `${satz.length} von ${CAPTION_MAX}`, "klein", { fill: INK3, anchor: "end" }) +
+          // Ist der Satz voll, steht es da: Sonst hört das Feld stumm auf zu schreiben.
+          AB.t(RE, 150, satz.length >= CAPTION_MAX ? `Voll: ${CAPTION_MAX} Zeichen` : `${satz.length} von ${CAPTION_MAX}`, "klein", satz.length >= CAPTION_MAX ? { stark: true, anchor: "end" } : { fill: INK3, anchor: "end" }) +
           AB.flaeche(R, 166, BR, 56, AB.SOFT, { r: 28, amp: 0.5, seed: "g4" })
         : AB.t(R, 150, "24 Stunden zu sehen.", "titel") +
           AB.t(R, 176, "Deine Story steht oben auf «Start», im Kreis", "text", { fill: INK2 }) +
@@ -164,7 +165,7 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
             <p className="vorlesen" role="status">{laeuft !== null ? `Lädt hoch. ${laeuft}` : fehler}</p>
             {frei && <Tipp x={R} y={62} w={BR / 2} h={56} label="Als Beitrag zeigen: Er bleibt" an={beitrag} onTap={() => setArt("beitrag")} />}
             {frei && <Tipp x={mitte} y={62} w={BR / 2} h={56} label="Als Story zeigen: 24 Stunden zu sehen" an={!beitrag} onTap={() => setArt("story")} />}
-            {beitrag && frei && <Feld x={R + 24} y={170} w={BR - 48} wert={satz} onWert={(v) => setSatz(clampCaption(v))} label="Ein Satz zum Beitrag" leer="Zum Beispiel: Kaffee um zehn, oben." max={CAPTION_MAX} onFertig={() => void los()} />}
+            {beitrag && frei && <Feld x={R + 24} y={170} w={BR - 48} wert={satz} onWert={(v) => setSatz(clampCaption(v))} label={`Ein Satz zum Beitrag, höchstens ${CAPTION_MAX} Zeichen${satz.length >= CAPTION_MAX ? ". Der Satz ist voll." : ""}`} leer="Zum Beispiel: Kaffee um zehn, oben." max={CAPTION_MAX} onFertig={() => void los()} />}
             {beitrag && !frei && <Szene html={AB.t(R + 24, 199, kuerzen(satz, "text", BR - 48), "text")} h={438} />}
             {frei && <Tipp x={R - 8} y={322 - 28} w={200} label={fehler ? "Noch einmal zeigen" : "Zeigen"} onTap={() => void los()} />}
             {frei && <Tipp x={RE - 150} y={322 - 28} w={158} label={sicher ? "Wirklich verwerfen: Bilder und Vorlagen gehen verloren" : "Verwerfen"} onTap={() => (sicher ? zu(onVerwerfen) : setSicher(true))} />}
@@ -291,6 +292,7 @@ export function Schnitt() {
   const [stimmung, setStimmung] = useState<string[]>(() => slides.map(() => ""));
   const [lied, setLied] = useState<Song | undefined>(undefined);
   const [liedBlatt, setLiedBlatt] = useState(false);
+  const wegSicher = useRef(0);
   /** Bilder, denen die Stimmung schon eingerechnet ist: Ein zweiter Versuch rechnet nicht noch einmal. */
   const gefaerbt = useRef(new Map<string, Media>());
   const zeichnet = useRef<[number, number][] | null>(null);
@@ -528,7 +530,11 @@ export function Schnitt() {
           setSchreibt(false);
         } else setBlatt(true);
       } else if (tippt) return;
-      else if (e.key === "ArrowRight") zuBild(bild + 1);
+      else if (e.key.startsWith("Arrow") && gewaehlt && wahl !== null) {
+        // Mit Tasten lässt sich ein gewähltes Teil schieben: ein kleiner Schritt, mit der Umschalttaste ein grosser.
+        const schritt = e.shiftKey ? 16 : 4;
+        setze(wahl, schiebe(gewaehlt, e.key === "ArrowLeft" ? -schritt : e.key === "ArrowRight" ? schritt : 0, e.key === "ArrowUp" ? -schritt : e.key === "ArrowDown" ? schritt : 0));
+      } else if (e.key === "ArrowRight") zuBild(bild + 1);
       else if (e.key === "ArrowLeft") zuBild(bild - 1);
       else if ((e.key === "Backspace" || e.key === "Delete") && wahl !== null) entferne(wahl);
       else if (e.key === " " && istVideo) setSpielt((s) => !s);
@@ -591,7 +597,7 @@ export function Schnitt() {
         AB.t(RE, ZY - 12, fmtClock(dauer), "klein", { fill: WHITE, anchor: "end" });
     }
     return (
-      AB.rubrik(`ZEIGEN · BILD ${bild + 1} VON ${slides.length}`, { fill: WHITE }) +
+      AB.t(R + NACH_ZURUECK, M.rubrikY, `ZEIGEN · ${istVideo ? "VIDEO" : "FOTO"}${slides.length > 1 ? ` ${bild + 1} VON ${slides.length}` : ""}`, "rubrik", { fill: WHITE }) +
       AB.t(RE, M.rubrikY + 2, "Fertig", "text", { stark: true, anchor: "end", fill: WHITE }) +
       oben +
       zeitstrich +
@@ -621,6 +627,13 @@ export function Schnitt() {
     const fertig = await faerben(app, slides[i], st);
     gefaerbt.current.set(key, fertig);
     return fertig;
+  };
+  // Der Pfeil oben links verwirft. Ist schon etwas gesetzt, fragt er einmal nach.
+  const verwerfen = () => {
+    const etwas = alle.some((ps) => ps.length > 0) || stimmung.some(Boolean) || !!lied;
+    if (!etwas || wegSicher.current > Date.now()) return nav.pop();
+    wegSicher.current = Date.now() + 6000;
+    app.notice.say("Tippe noch einmal: Der Entwurf geht dann verloren.");
   };
   const zeigen = async (art: ZeigeArt, satz: string, melde: (stand: string) => void): Promise<Gezeigt> => {
     const fertig: Media[] = [];
@@ -656,7 +669,9 @@ export function Schnitt() {
 
   return (
     <div className="ansicht ansicht--nacht">
-      <h1 className="vorlesen">{`Bearbeiten. Bild ${bild + 1} von ${slides.length}. ${parts.length - striche} von ${PARTS_PER_SLIDE} Vorlagen auf diesem Bild${striche ? `, dazu ${ZAHL[striche] ?? "Striche"}` : ""}.${lied ? ` Lied: ${lied.title}.` : ""}`}</h1>
+      {/* Liegt ein Blatt darüber, ruht die Bearbeitung darunter: auch für Tasten und Vorlesen. */}
+      <div className="ansicht-innen" inert={blatt || liedBlatt}>
+      <h1 className="vorlesen">{`Bearbeiten. ${istVideo ? "Video" : "Foto"} ${bild + 1} von ${slides.length}. ${parts.length - striche} von ${PARTS_PER_SLIDE} Vorlagen auf diesem Bild${striche ? `, dazu ${ZAHL[striche] ?? "Striche"}` : ""}.${lied ? ` Lied: ${lied.title}.` : ""}`}</h1>
       <Bild key={bild} m={slide} spielt={spielt} onVideo={setVideo} ton={!lied} look={look} />
       {/* Die Vorlagen stehen über dem Schleier: so hell wie später im Reel. */}
       <Szene html={schleier} h={H} />
@@ -730,6 +745,7 @@ export function Schnitt() {
           }}
         />
       )}
+      <Zurueck hell label="Verwerfen: zurück, ohne zu zeigen" onTap={verwerfen} />
       <Tipp x={RE - 76} y={M.rubrikY - 30} w={84} label="Fertig: als Beitrag oder Story zeigen" onTap={() => setBlatt(true)} />
       {werk === "filter" &&
         LOOKS.map((l, i) => (
@@ -808,10 +824,20 @@ export function Schnitt() {
         }}
       />
       <Heim hell />
+      </div>
       {blatt && <Zeigen als={nav.entwurfAls} bilder={slides.length} onClose={() => setBlatt(false)} onZeigen={zeigen} onVerwerfen={() => nav.pop()} />}
       {liedBlatt && <Lieder lied={lied} onLied={setLied} onClose={() => setLiedBlatt(false)} />}
     </div>
   );
+}
+
+/** Ein Teil um ein Stück verschieben, in Punkt der Bühne. Es bleibt im Bild. */
+function schiebe(p: Part, dx: number, dy: number): Part {
+  const x = (v: number) => Math.min(M.B, Math.max(0, v + dx)), y = (v: number) => Math.min(M.H, Math.max(0, v + dy));
+  const punkt = (q: [number, number]): [number, number] => [x(q[0]), y(q[1])];
+  if (p.kind === "linie") return { ...p, a: punkt(p.a), m: punkt(p.m), b: punkt(p.b) };
+  if (p.kind === "strich") return { ...p, points: p.points.map(punkt) };
+  return { ...p, x: x(p.x), y: y(p.y) };
 }
 
 const LEER: Part[] = [];

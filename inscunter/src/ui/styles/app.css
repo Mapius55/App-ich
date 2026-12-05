@@ -156,7 +156,7 @@ body {
 
 /* Der Zeiger der Tastatur in einem Feld: eine Linie unter der Schrift. */
 .feld:not(.feld--hand):not(.feld--wort):focus-visible { background: linear-gradient(#1B2A3A, #1B2A3A) no-repeat 0 calc(50% + 13px) / 100% 1.5px; }
-.blatt:focus { outline: none; }
+.blatt:focus, .rundgang:focus { outline: none; }
 /* Am Computer: Was die App ist, steht neben dem Telefon. */
 .neben { position: absolute; top: 50%; transform: translateY(-58%); color: #1B2A3A; font-family: Inter, sans-serif; }
 .neben-name { margin: 0 0 12px; font-size: 28px; line-height: 34px; font-weight: 650; letter-spacing: -.5px; }
@@ -171,3 +171,4 @@ body {
 .quer-hinweis .neben-satz { color: #DDE1E5; margin: 0; max-width: 420px; }
 .tipp--oben { z-index: 24; }
 .post-bilder:focus-visible { outline: 2px solid #1B2A3A; outline-offset: 2px; }
+.ansicht-innen { position: absolute; inset: 0; }

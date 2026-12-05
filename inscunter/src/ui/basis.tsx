@@ -96,7 +96,7 @@ export function useRuhig(): boolean {
 // ---------- Bühne: 390 Punkt breit, wie das Bezugstelefon ----------
 
 export interface Buehne {
-  /** Höhe der Bühne in Punkt. Mindestens 844. */
+  /** Höhe der Bühne in Punkt: 844 auf dem Bezugstelefon, im niedrigen Fenster weniger (bis 664), auf hohen Telefonen mehr. */
   H: number;
   /** Was unten verankert ist, rückt um so viel tiefer. */
   dy: number;
@@ -109,17 +109,32 @@ export interface Buehne {
 const BuehneCtx = createContext<Buehne>({ H: M.H, dy: 0, k: 1, rahmen: false });
 export const useBuehne = () => useContext(BuehneCtx);
 
+/** Bis zu dieser Breite ist das Fenster ein Telefon hochkant. */
+const SCHMAL = 520;
+/** So kurz darf die Bühne werden: Darunter passt nicht mehr jeder Bildschirm. */
+export const H_MIN = 664;
+
 function messen(): Buehne & { links: number; oben: number; quer: boolean } {
   const w = window.innerWidth, h = window.innerHeight;
   if (w / M.B <= h / M.H) {
     const k = w / M.B, H = Math.round(h / k);
     return { H, dy: H - M.H, k, rahmen: false, links: 0, oben: 0, quer: false };
   }
-  const rand = h > 700 ? 14 : 0;
-  const k = (h - 2 * rand) / M.H;
+  // Ein Telefon hochkant mit niedrigem Fenster (Browser mit seinen Leisten, kleinere Geräte): Die Breite zählt.
+  // Die Bühne wird kürzer statt kleiner; erst unter der kleinsten Höhe wird sie verkleinert. Kein Rahmen, keine Insel.
+  if (w <= SCHMAL) {
+    const k1 = w / M.B, H1 = Math.round(h / k1);
+    if (H1 >= H_MIN) return { H: H1, dy: H1 - M.H, k: k1, rahmen: false, links: 0, oben: 0, quer: false };
+    const k0 = h / H_MIN;
+    return { H: H_MIN, dy: H_MIN - M.H, k: k0, rahmen: false, links: (w - M.B * k0) / 2, oben: 0, quer: false };
+  }
+  const rand = h > 700 ? 14 : 0, frei = h - 2 * rand;
+  // Auch am Computer gilt: Ist das Fenster niedrig, wird die Bühne kürzer, die Schrift bleibt so gross, wie sie gesetzt ist.
+  const H = frei >= M.H ? M.H : Math.max(H_MIN, Math.round(frei));
+  const k = frei / H;
   // Ein Telefon quer: Die App wäre ein Bild von 180 Punkt Breite. Lieber sagen, dass sie hochkant gemacht ist.
   const quer = h < 520 && typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
-  return { H: M.H, dy: 0, k, rahmen: true, links: (w - M.B * k) / 2, oben: rand, quer };
+  return { H, dy: H - M.H, k, rahmen: true, links: (w - M.B * k) / 2, oben: rand, quer };
 }
 
 export function BuehneRahmen({ children }: { children: ReactNode }) {
@@ -239,7 +254,9 @@ export type Sheet =
   | { k: "nachweise" }
   | { k: "neu" }
   /** Der eigene Beitrag: entfernen. */
-  | { k: "beitrag"; reelId: Id };
+  | { k: "beitrag"; reelId: Id }
+  /** Wer zu einem Treffen kommt, mit Namen. */
+  | { k: "dabei"; meetupId: Id };
 
 
 /** Was aus den gewählten Bildern wird: ein Beitrag, der bleibt, oder eine Story für 24 Stunden. */
@@ -332,13 +349,13 @@ export const NACH_ZURUECK = 26;
  * Der Weg zurück auf einem Bildschirm, der von rechts hereinkam: der Winkel oben links, das bekannte Zeichen (Regel 5).
  * Im Test fand niemand aus «Hinkommen» zurück. Über einem Foto ist er weiss mit dunklem Rand.
  */
-export function Zurueck({ hell }: { hell?: boolean }) {
+export function Zurueck({ hell, label = "Zurück", onTap }: { hell?: boolean; label?: string; onTap?: () => void }) {
   const nav = useNav();
   const html = useSzene(() => `<g transform="translate(${2 * ZX} 0) scale(-1 1)">${AB.ikon("weiter", ZX, ZY, 20, { c: hell ? WHITE : INK, w: 2.2, rand: hell })}</g>`, [hell]);
   return (
     <>
       <Szene html={html} h={M.rubrikY + 24} />
-      <Tipp cx={ZX} cy={ZY} label="Zurück" onTap={() => nav.pop()} />
+      <Tipp cx={ZX} cy={ZY} label={label} onTap={onTap ?? (() => nav.pop())} />
     </>
   );
 }
@@ -360,6 +377,16 @@ interface BlattProps {
   grund?: number;
 }
 
+/** So weit oben darf ein Blatt höchstens beginnen: Darüber bleibt ein Streifen vom Bild, auch im niedrigen Fenster. */
+export const BLATT_OBEN = 44;
+/** Die obere Kante eines Blatts auf der Bühne. */
+export const blattOben = (top: number, dy: number) => Math.max(BLATT_OBEN, top + dy);
+/** So hoch ist ein Blatt wirklich. Hohe Blätter werden im niedrigen Fenster kürzer als im Heft. */
+export function useBlattHoehe(top: number): number {
+  const { H, dy } = useBuehne();
+  return H - blattOben(top, dy);
+}
+
 /** Ein Blatt von unten: oben ein Griff, darüber bleibt das Bild sichtbar. Nach unten wischen schliesst es. */
 export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund = 0.38 }: BlattProps) {
   const { H, dy } = useBuehne();
@@ -368,7 +395,7 @@ export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund 
   const [phase, setPhase] = useState<"rein" | "da" | "raus">("rein");
   const [zug, setZug] = useState(0);
   const start = useRef<number | null>(null);
-  const y0 = top + dy;
+  const y0 = blattOben(top, dy);
   const h = H - y0;
   const dauer = ruhig ? M.bewegung.ruhig : M.bewegung.blatt;
   const schluss = useRef(onClose);
@@ -388,6 +415,11 @@ export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund 
       if (vorher?.isConnected) requestAnimationFrame(() => vorher.focus({ preventScroll: true }));
     };
   }, []);
+
+  // Wechselt der Inhalt und das Feld mit dem Fokus verschwindet, stünde er im Leeren. Dann steht er wieder im Blatt.
+  useEffect(() => {
+    if (document.activeElement === document.body) blatt.current?.focus({ preventScroll: true });
+  });
 
   const zu = useCallback(
     (danach?: () => void) => {

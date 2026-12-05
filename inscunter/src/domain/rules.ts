@@ -209,14 +209,74 @@ export function isFindable(userId: Id, viewerId: Id | null, reels: Reel[], meetu
   return viewerId !== null && roundMates(viewerId, meetups).includes(userId);
 }
 
-/** Suche nach Namen. Ohne Eingabe: die Leute aus den eigenen Runden. */
+/** Passt die Eingabe zu diesem Menschen? Name, Benutzername, Ort, und ab drei Zeichen auch der Satz über sich. */
+function personHit(u: User, q: string): boolean {
+  const worte = (t: string) => t.toLowerCase().split(/[\s/,.-]+/).filter(Boolean);
+  return (
+    worte(u.name).some((w) => w.startsWith(q)) ||
+    (u.username ?? "").toLowerCase().includes(q) ||
+    worte(u.region).some((w) => w.startsWith(q)) ||
+    (q.length >= 3 && (u.about ?? "").toLowerCase().includes(q))
+  );
+}
+
+/** Suche nach Name, Benutzername, Ort oder dem, was jemand macht. Ohne Eingabe: die Leute aus den eigenen Runden. */
 export function searchPeople(query: string, viewerId: Id | null, users: User[], reels: Reel[], meetups: Meetup[]): User[] {
-  const q = query.trim().toLowerCase();
+  const q = query.trim().toLowerCase().replace(/^@+/, "");
   const mates = viewerId ? roundMates(viewerId, meetups) : [];
   if (!q) return mates.map((id) => users.find((u) => u.id === id)).filter((u): u is User => !!u);
+  const imNamen = (u: User) => Number(u.name.toLowerCase().split(/\s+/).some((w) => w.startsWith(q)));
   return users
-    .filter((u) => isFindable(u.id, viewerId, reels, meetups) && u.name.toLowerCase().split(/\s+/).some((w) => w.startsWith(q)))
-    .sort((a, b) => Number(mates.includes(b.id)) - Number(mates.includes(a.id)) || a.name.localeCompare(b.name, "de"));
+    .filter((u) => isFindable(u.id, viewerId, reels, meetups) && personHit(u, q))
+    .sort((a, b) => imNamen(b) - imNamen(a) || Number(mates.includes(b.id)) - Number(mates.includes(a.id)) || a.name.localeCompare(b.name, "de"));
+}
+
+/** Wer zuletzt etwas gezeigt hat: der Vorschlag, solange man noch mit niemandem in einer Runde war. */
+export function recentPosters(viewerId: Id | null, users: User[], reels: Reel[], limit = 6): User[] {
+  const out: User[] = [];
+  for (const r of [...reels].sort((a, b) => b.takenAt.localeCompare(a.takenAt))) {
+    if (r.authorId === viewerId || out.some((u) => u.id === r.authorId)) continue;
+    const u = users.find((x) => x.id === r.authorId);
+    if (u) out.push(u);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+// ---------- Treffen suchen ----------
+
+/** Die Art eines Treffens: das erste Wort der Runde, «Klettern» aus «Klettern · Halle». */
+export function meetupKind(m: Meetup): string {
+  return m.group.split("·")[0].trim();
+}
+
+/** Die Arten der Treffen, die häufigste zuerst. Nur einzelne Wörter: «Deine Einladung» ist keine Art. */
+export function meetupKinds(meetups: Meetup[], limit = 8): string[] {
+  const zahl = new Map<string, number>();
+  for (const m of meetups) {
+    const k = meetupKind(m);
+    if (k && !k.includes(" ")) zahl.set(k, (zahl.get(k) ?? 0) + 1);
+  }
+  return [...zahl.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "de")).slice(0, limit).map(([k]) => k);
+}
+
+const gemeinsam = (a: string, b: string) => {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return i;
+};
+/** Passt ein Suchwort zu einem Wort im Text? In beide Richtungen: «Foto» findet «Fotorunde», «Fotografieren» findet «Foto», «Klettern» findet «Kletterhalle». */
+const wordHit = (q: string, t: string) => t.includes(q) || (t.length >= 4 && q.includes(t)) || gemeinsam(q, t) >= 5;
+
+/** Treffen zu einer Eingabe: Jedes Wort der Eingabe muss in Titel, Runde, Region (und mit Konto im Ort) vorkommen. */
+export function searchMeetups(query: string, meetups: Meetup[], withPlace: boolean): Meetup[] {
+  const teile = (t: string) => t.toLowerCase().split(/[\s,.;·/]+/).filter(Boolean);
+  const worte = teile(query);
+  if (worte.length === 0) return meetups;
+  return meetups.filter((m) => {
+    const text = teile([m.title, m.group, m.short, m.region, withPlace ? m.place : ""].join(" "));
+    return worte.every((q) => text.some((t) => wordHit(q, t)));
+  });
 }
 
 // ---------- Reel und Vorlagen (Entscheidungen 16 bis 18) ----------
@@ -343,7 +403,12 @@ export interface WhenGuess {
 export interface InviteGuess extends WhenGuess {
   title: string;
   place: string;
+  /** Wie viele mitkönnen, wenn es im Satz steht: «4 Plätze», «zwei Mitspieler», «zu viert» */
+  seats: number | null;
 }
+
+/** Mit so vielen kann man höchstens einladen (ohne sich selbst). */
+export const SEATS_MAX = 11;
 
 const DAYS_LONG = ["montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag"];
 const DAYS_SHORT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
@@ -421,12 +486,41 @@ export function whenLine(g: WhenGuess, now: Date): string {
   return `${fmtDay(d)}, ${hm(g.minutes)}${end}`;
 }
 
+const COUNT_WORDS = ["ein", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf"];
+const GROUP_WORDS = ["zweit", "dritt", "viert", "fünft", "sechst", "siebt", "acht", "neunt", "zehnt", "elft", "zwölft"];
+const SEAT_NOUN = "Plätze|Platz|Leute|Personen|Menschen|Mitspielerinnen|Mitspieler|Mitspielende|Gäste|Mitfahrende|Mitfahrer";
+
+/**
+ * Wie viele mitkönnen: «4 Plätze», «zwei Mitspieler», «für drei Leute». «Zu viert» heisst: drei können mit.
+ * `rest` ist der Text ohne diese Angabe, damit «Plätze» nicht im Titel landet.
+ */
+export function parseSeats(text: string): { seats: number | null; rest: string } {
+  const ok = (n: number) => (Number.isInteger(n) && n >= 1 && n <= SEATS_MAX ? n : null);
+  const zahl = text.match(new RegExp(`(?:^|[^\\d${LETTER}])(?:noch\\s+|für\\s+)?(\\d{1,2}|eine?n?|${COUNT_WORDS.slice(1).join("|")})\\s+(?:freie\\s+|weitere\\s+)?(?:${SEAT_NOUN})(?![${LETTER}])`, "i"));
+  if (zahl) {
+    const wort = zahl[1].toLowerCase(), n = /^\d/.test(wort) ? Number(wort) : wort.startsWith("ein") ? 1 : COUNT_WORDS.indexOf(wort) + 1;
+    return { seats: ok(n), rest: text.replace(zahl[0], " ") };
+  }
+  const gruppe = text.match(new RegExp(`(?:^|[^${LETTER}])zu\\s+(${GROUP_WORDS.join("|")})(?![${LETTER}])`, "i"));
+  if (gruppe) return { seats: ok(GROUP_WORDS.indexOf(gruppe[1].toLowerCase()) + 1), rest: text.replace(gruppe[0], " ") };
+  return { seats: null, rest: text };
+}
+
+/** Die Region zu einem Treffpunkt: was nach dem Komma oder nach «in» steht, sonst die eigene. */
+export function regionOf(place: string, own: string): string {
+  const komma = place.includes(",") ? place.split(",").pop()!.trim() : "";
+  if (komma) return komma;
+  const drin = place.match(/\sin\s+([A-ZÄÖÜ][^,]*)$/);
+  return drin ? drin[1].trim() : own;
+}
+
 /**
  * Liest aus einem Satz, was, wann und wo. Das ist ein Vorschlag: Die Person prüft jede Zeile.
  */
 export function guessInvite(sentence: string, now: Date): InviteGuess {
-  const s = sentence.replace(/-\s*\n\s*/g, "").replace(/\s+/g, " ").trim();
-  const when = parseWhen(s, now);
+  const ganz = sentence.replace(/-\s*\n\s*/g, "").replace(/\s+/g, " ").trim();
+  const when = parseWhen(ganz, now);
+  const { seats, rest: s } = parseSeats(ganz);
 
   // Wo: was nach «bei der», «vor dem», «im» … mit grossem Anfang steht. Ein Wochentag ist kein Ort.
   let place = "";
@@ -454,5 +548,5 @@ export function guessInvite(sentence: string, now: Date): InviteGuess {
     .filter((w) => w && !FILL.test(w) && !isDayWord(w) && !placeWords.has(w) && !/^\d/.test(w) && /^[A-ZÄÖÜ]/.test(w))
     .slice(0, 3)
     .join(" ");
-  return { title, place, ...when };
+  return { title, place, seats, ...when };
 }

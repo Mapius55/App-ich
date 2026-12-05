@@ -374,10 +374,15 @@ export function Notiz({ pageId, von }: { pageId: Id; von?: "buch" | "links" }) {
 
   // Escape schliesst das Buch, wie «Fertig».
   const zuRef = useRef<() => void>(() => undefined);
+  const blaettern = useRef<(richtung: 1 | -1) => void>(() => undefined);
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       const el = document.activeElement;
-      if (e.key === "Escape" && !(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) zuRef.current();
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return;
+      if (e.key === "Escape") zuRef.current();
+      // Mit den Pfeiltasten blättern, wie mit den Pfeilen am Rand.
+      else if (e.key === "ArrowRight") blaettern.current(1);
+      else if (e.key === "ArrowLeft") blaettern.current(-1);
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
@@ -408,6 +413,7 @@ export function Notiz({ pageId, von }: { pageId: Id; von?: "buch" | "links" }) {
     const next = pages[stelle + richtung];
     if (next) zuBlatt(next.id, richtung);
   };
+  blaettern.current = nachbar;
   const neu = () => {
     // Auf einem leeren freien Blatt ist das neue schon da.
     if (leer) return;

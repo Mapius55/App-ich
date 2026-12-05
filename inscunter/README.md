@@ -48,17 +48,30 @@ Die ausgelieferte Seite lässt sich auf den Home-Bildschirm legen (`public/manif
 
 ## Was der Prototyp kann
 
-Vier Orte, unten als Zeichen ohne Wort: Start, Entdecken, Treffen, Ich.
+Vier Orte, unten als Zeichen mit Wort: Start, Entdecken, Treffen, Ich. Im Heft steht die Leiste ohne Wort; in den Testrunden fand man die Orte so nicht, deshalb steht das Wort da.
 
 - **Start**: oben die Stories (24 Stunden zu sehen, ohne Zahlen und ohne Antworten), darunter die nächsten Treffen, darunter die Beiträge im Format eines Fotos. Ein Beitrag ist ein Reel; ein Tipp öffnet es gross. Oben rechts das Plus zum Zeigen und die Suche nach Leuten.
 - **Entdecken**: ein Reel je Bildschirm, hoch und runter von Reel zu Reel, seitwärts durch seine Bilder. Am Schluss die Strecke als Linie ohne Karte. Rechts Herz, Kommentare (mit eigener kurzer Schleife), Merken. Unter dem Namen steht das nächste Treffen der Person. Oben rechts die Suche nach Leuten.
-- **Als Gast**: 20 bis 60 Sekunden schauen, dann das Konto. Wer etwas tun will, erstellt es sofort.
-- **Konto**: E-Mail-Adresse, Benutzername und Passwort, danach Name, ein Satz und ein Profilbild. Nach dem Erstellen führt ein Rundgang in fünf Schritten durch die App; er lässt sich überspringen und unter Ich → Bearbeiten wieder ansehen.
-- **Treffen**: die Woche mit dem nächsten Treffen oben, ein Treffen mit Zusage und Absage, der Weg dorthin, nach dem Treffen einmal «Wie war’s?». Selbst einladen mit einem Satz: Die App schlägt Was, Wann und Wo vor.
-- **Ich**: dein Bild mit der Bergkette (jedes Treffen ein Gipfel, ein verpasstes ein Tal, das nur du siehst), das Notizbuch und das Gemerkte.
+- **Als Gast**: 20 bis 60 Sekunden schauen, dann das Konto. Wer vorher etwas tun will, bekommt das Blatt sofort und kann es mit «Später» weglegen; ab Sekunde 20 bleibt es stehen.
+- **Leute suchen**: nach Name, Benutzername, Ort oder dem, was jemand macht. Ohne Eingabe stehen dort Leute aus den eigenen Runden oder wer zuletzt etwas gezeigt hat.
+- **Konto**: E-Mail-Adresse, Benutzername und Passwort, danach Name, ein Satz und ein Profilbild. Nach dem Erstellen führt ein Rundgang in fünf Schritten durch die App (im Browser kommt ein sechster dazu: als App ablegen); er lässt sich überspringen und unter Ich → Bearbeiten wieder ansehen.
+- **Treffen**: die Woche mit dem nächsten Treffen oben, die Suche nach Was oder Wo mit Stichworten zum Antippen, ein Treffen mit Zusage und Absage, «Wer kommt», der Weg dorthin, nach dem Treffen einmal «Wie war’s?». Selbst einladen mit einem Satz: Die App liest Was, Wann, Wo und die Zahl der Plätze heraus («4 Plätze», «zu viert»). Ein eigenes Treffen lässt sich absagen, nach einer Rückfrage.
+- **Ich**: dein Bild mit der Bergkette (jedes Treffen ein Gipfel, ein verpasstes ein Tal, das nur du siehst), darunter drei Reiter: das Notizbuch, deine Beiträge und das Gemerkte. Ein eigener Beitrag lässt sich über die drei Punkte entfernen.
 - **Notizbuch**: ein Lederbuch, das aufgeht. Ein Blatt je Treffen und beliebig viele freie Blätter: Fotos einkleben, schreiben, zeichnen, alles verschieben, blättern. Nur du siehst es, bis du ein Blatt der Runde zeigst.
 - **Zeigen**: über das Plus auf «Start» bis zu acht Fotos oder Videos wählen. Je Bild höchstens drei Vorlagen (Wort, Linie, Kreis) in sechs Farben, dazu bis zu sechs freie Striche mit dem Stift und eine von sechs Farbstimmungen. Die Vorlagen kommen im Reel mit derselben Bewegung wie in der App. Am Schluss die Wahl: als Beitrag, der bleibt, oder als Story.
 - **Lieder und Ton**: Zu Beitrag und Story passt eines von sechs Liedern, die zur App gehören (eigene Stücke, erzeugt mit `scripts/make-lieder.py`), oder eine eigene Tondatei. Ein Lied ersetzt den Ton eines Videos. In Reel und Story schaltet ein Zeichen den Ton aus und ein; lässt der Browser Ton noch nicht zu, läuft das Bild stumm weiter, bis man es antippt.
+
+## Fenster und Bedienung
+
+Die Bühne ist 390 Punkt breit, wie das Bezugstelefon (`messen()` in `src/ui/basis.tsx`).
+
+- Ein Telefon hochkant füllt die Breite. Ist das Fenster niedrig (Browser mit seinen Leisten, kleinere Geräte), wird die Bühne kürzer statt kleiner, bis 664 Punkt: Das Bild oben gibt Platz ab, lange Bildschirme (Einladen, Hinkommen, Bearbeiten) lassen sich schieben. Erst darunter wird verkleinert.
+- Am Computer steht die App als Telefon in der Mitte, auch dort in voller Schriftgrösse. Ein Telefon quer bekommt den Hinweis, es zu drehen.
+- Mit Tasten: Die Tabulatortaste erreicht zuerst die vier Orte, dann den Bildschirm. Pfeil hoch und runter wechselt den Beitrag, Pfeil links und rechts das Bild, Escape schliesst ein Blatt oder geht zurück. Blätter und der Rundgang halten den Fokus bei sich.
+- Die Zurück-Taste von Telefon und Browser schliesst zuerst das Blatt, dann geht sie einen Bildschirm zurück.
+- Wer weniger Bewegung eingestellt hat, bekommt Überblendungen statt Schieben.
+
+Grenzen: Die Schrift folgt nicht der Schriftgrösse, die am Telefon eingestellt ist. Ein Foto im Querformat wird im Beitrag beschnitten.
 
 ## Was gespielt ist
 

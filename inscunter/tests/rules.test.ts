@@ -16,12 +16,17 @@ import {
   joinMeetup,
   lastShared,
   leaveMeetup,
+  meetupKinds,
   nextLine,
   nextMeetupOf,
+  parseSeats,
   parseWhen,
   partProgress,
   placesLine,
+  recentPosters,
+  regionOf,
   roundMates,
+  searchMeetups,
   searchPeople,
   shortName,
   whenLine,
@@ -132,6 +137,47 @@ describe("Leute suchen (Entscheidung 20, Weg B)", () => {
     expect(searchPeople("Cad", null, leute, reels, runden).map((u) => u.id)).toEqual(["u3"]);
     expect(searchPeople("ina", null, leute, reels, runden)).toEqual([]);
   });
+  it("findet auch über Benutzername, Ort und das, was jemand macht", () => {
+    const mehr = [...leute, { ...mensch("u4", "Gian Demont"), username: "gian.d", region: "Domat/Ems", about: "fotografiert die Altstadt" }];
+    const zeigt = [...reels, reel("r2", "u4")];
+    expect(searchPeople("@gian", null, mehr, zeigt, runden).map((u) => u.id)).toEqual(["u4"]);
+    expect(searchPeople("ems", null, mehr, zeigt, runden).map((u) => u.id)).toEqual(["u4"]);
+    expect(searchPeople("foto", null, mehr, zeigt, runden).map((u) => u.id)).toEqual(["u4"]);
+    // Zwei Zeichen reichen für den Satz über sich nicht: zu viele Zufallstreffer.
+    expect(searchPeople("fo", null, mehr, zeigt, runden)).toEqual([]);
+    // Wer im Namen passt, steht vor dem, der nur im Ort passt.
+    expect(searchPeople("chur", null, [...mehr, mensch("u5", "Churchill Meier")], [...zeigt, reel("r3", "u5")], runden).map((u) => u.id)).toEqual(["u5", "u3"]);
+  });
+  it("schlägt ohne eigene Runde vor, wer zuletzt etwas gezeigt hat", () => {
+    const zeigt = [{ ...reel("alt", "u3"), takenAt: iso(-9) }, { ...reel("neu", "u1"), takenAt: iso(-1) }, { ...reel("meins", "me"), takenAt: iso(0) }, { ...reel("neu2", "u1"), takenAt: iso(-2) }];
+    expect(recentPosters("me", leute, zeigt).map((u) => u.id)).toEqual(["u1", "u3"]);
+    expect(recentPosters(null, leute, zeigt, 1).map((u) => u.id)).toEqual(["me"]);
+  });
+});
+
+describe("Treffen suchen", () => {
+  const t = (id: string, title: string, group: string, place = "Arcas, Chur"): Meetup => ({ ...treffen(id, 2, ["u1"]), title, group, short: title.split(" ")[0], place });
+  const alle = [t("a", "Altstadt im Abendlicht", "Foto · Altstadt"), t("b", "Bouldern nach Feierabend", "Klettern · Halle", "Kletterhalle, Chur"), t("c", "Jass im Arcas", "Spiele · Arcas"), t("d", "Spielabend", "Spiele · Bei Mirjam"), { ...t("e", "Jassrunde", "Deine Einladung"), region: "Domat/Ems" }];
+  const ids = (q: string, ort = true) => searchMeetups(q, alle, ort).map((m) => m.id);
+  it("findet in beide Richtungen: das kurze Wort im langen und das lange im kurzen", () => {
+    expect(ids("foto")).toEqual(["a"]);
+    expect(ids("Fotografieren")).toEqual(["a"]);
+    expect(ids("klettern")).toEqual(["b"]);
+    expect(ids("Spiel")).toEqual(["c", "d"]);
+    expect(ids("jass")).toEqual(["c", "e"]);
+    expect(ids("")).toHaveLength(5);
+    expect(ids("xyz")).toEqual([]);
+  });
+  it("verlangt jedes Wort der Eingabe, und zeigt einem Gast den genauen Ort nicht", () => {
+    expect(ids("jass ems")).toEqual(["e"]);
+    expect(ids("kletterhalle", false)).toEqual(["b"]);
+    expect(searchMeetups("arcas", [t("x", "Lauf", "Laufen · Rossboden")], false)).toEqual([]);
+    expect(searchMeetups("arcas", [t("x", "Lauf", "Laufen · Rossboden")], true)).toHaveLength(1);
+  });
+  it("nennt die Arten der Treffen, die häufigste zuerst, ohne «Deine Einladung»", () => {
+    expect(meetupKinds(alle)).toEqual(["Spiele", "Foto", "Klettern"]);
+    expect(meetupKinds(alle, 1)).toEqual(["Spiele"]);
+  });
 });
 
 describe("Vorlagen im Reel (Entscheidungen 16 bis 18)", () => {
@@ -188,7 +234,7 @@ describe("Einladen in eigenen Worten", () => {
   });
   it("schlägt Was, Wann und Wo aus einem Satz vor", () => {
     expect(guessInvite("Skitour auf den Dreibündenstein. Samstag früh 6:42 bei der Talstation Brambrüesch, zurück gegen Mittag.", NOW)).toEqual({
-      title: "Skitour Dreibündenstein", place: "Talstation Brambrüesch", dayOffset: 2, minutes: 402, endMinutes: 720,
+      title: "Skitour Dreibündenstein", place: "Talstation Brambrüesch", seats: null, dayOffset: 2, minutes: 402, endMinutes: 720,
     });
     expect(guessInvite("Jass im Arcas, morgen um 20 Uhr.", NOW)).toMatchObject({ title: "Jass", place: "Arcas", dayOffset: 1, minutes: 1200 });
   });
@@ -197,6 +243,22 @@ describe("Einladen in eigenen Worten", () => {
     expect(guessInvite("Lauf am Samstag", NOW)).toMatchObject({ title: "Lauf", place: "", dayOffset: 2 });
   });
   it("lässt leer, was der Satz nicht sagt", () => {
-    expect(guessInvite("", NOW)).toEqual({ title: "", place: "", dayOffset: null, minutes: null, endMinutes: null });
+    expect(guessInvite("", NOW)).toEqual({ title: "", place: "", seats: null, dayOffset: null, minutes: null, endMinutes: null });
+  });
+  it("liest, wie viele mitkönnen, und lässt das Wort «Plätze» nicht in den Titel", () => {
+    // Der Satz aus dem Test: Vorher wurde daraus «Jassrunde Plätze», und die Zahl blieb leer.
+    expect(guessInvite("Jassrunde am Freitag, 11. Dezember, 19.30 Uhr im Restaurant Sternen in Domat/Ems, 4 Plätze", NOW)).toMatchObject({ title: "Jassrunde", place: "Restaurant Sternen in Domat/Ems", seats: 4, dayOffset: 8, minutes: 1170 });
+    expect(parseSeats("Jass am Freitag, zwei Mitspieler gesucht").seats).toBe(2);
+    expect(parseSeats("Znacht für drei Leute").seats).toBe(3);
+    expect(parseSeats("noch ein Platz frei").seats).toBe(1);
+    expect(parseSeats("Wir wandern zu viert").seats).toBe(3);
+    expect(parseSeats("Platz für 12 Personen").seats).toBeNull();
+    expect(parseSeats("Um 8 Uhr beim Platzspitz")).toEqual({ seats: null, rest: "Um 8 Uhr beim Platzspitz" });
+  });
+  it("nimmt die Region aus dem Ort, sonst die eigene", () => {
+    expect(regionOf("Talstation Brambrüesch, Chur", "Bern")).toBe("Chur");
+    expect(regionOf("Restaurant Sternen in Domat/Ems", "Chur")).toBe("Domat/Ems");
+    expect(regionOf("Arcas", "Chur")).toBe("Chur");
+    expect(regionOf("Arcas", "")).toBe("");
   });
 });

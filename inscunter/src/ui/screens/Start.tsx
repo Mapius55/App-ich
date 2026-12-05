@@ -81,7 +81,8 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
       <div className="post-bilder" style={{ left: R, top: 0, width: BR, height: IH, clipPath: `path('${schnitt}')` }} onScroll={(e) => setAkt(Math.round(e.currentTarget.scrollLeft / BR))} role="group" aria-label={n > 1 ? `${n} Bilder von ${name}, zur Seite rollen` : `Bild von ${name}`} tabIndex={n > 1 ? 0 : -1}>
         {reel.slides.map((m, i) => (
           <div className="post-bild" key={i}>
-            <img className="voll" src={stillOf(m) || undefined} alt={beschreibung(m)} loading="lazy" draggable={false} />
+            {/* Ohne Datei bleibt die Fläche ruhig: kein Zeichen für ein kaputtes Bild. */}
+            {stillOf(m) && <img className="voll" src={stillOf(m)} alt={beschreibung(m)} loading="lazy" draggable={false} />}
           </div>
         ))}
       </div>
@@ -145,7 +146,8 @@ export function Start() {
   const beitraegeY = treffenEnde + 44, erster = beitraegeY + 20;
   const ende = erster + reels.length * PH;
   const h = Math.max(H, ende + 40 + (M.H - M.leiste.oben) + 24);
-  const heute = `HEUTE · ${WEEKDAYS[weekdayIndex(now)]} ${now.getDate()}. ${MONTHS_SHORT[now.getMonth()]}`.toUpperCase();
+  // Ein Gast liest zuerst, wie die App heisst. Wer ein Konto hat, weiss es: Dort steht «Heute».
+  const heute = `${gast ? "inscunter" : "Heute"} · ${WEEKDAYS[weekdayIndex(now)]} ${now.getDate()}. ${MONTHS_SHORT[now.getMonth()]}`.toUpperCase();
 
   // Was oben gross steht: wie viel es heute Neues zu sehen gibt. Die Zahl sagt etwas über die Sache (Regel 9).
   const lage = useMemo(() => {
@@ -280,7 +282,8 @@ export function Start() {
       {zeigen.feld}
       {story.feld}
       {stand && (
-        <p className="zeile zeile--marke" style={{ left: R, top: KOPF + 8, maxWidth: BR }} role="status">
+        // Der Satz steht unter den zwei Zeilen auf dem Foto, nicht darauf. Ist das Foto weggerollt, steht er unter dem Kopf.
+        <p className="zeile zeile--marke" style={{ left: R, top: gerollt ? KOPF + 8 : 148, maxWidth: BR }} role="status">
           {stand}
         </p>
       )}

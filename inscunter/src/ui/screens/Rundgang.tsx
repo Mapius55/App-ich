@@ -3,7 +3,7 @@
 // dieselbe Bewegung wie der Kreis auf einem Bild (in 0,3 Sekunden gezogen). Man kann ihn jederzeit überspringen.
 // Läuft inscunter noch im Browser, sagt ein letzter Schritt, wie sie auf den Home-Bildschirm kommt.
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { setTourDone } from "../../app/actions";
 import { LEISTE, ORT, Szene, Tipp, useApp, useBuehne, useNav, useRuhig, useSzene } from "../basis";
 import { AB, INK, INK2, INK3, M, R, RE, WHITE, dot, type ZeichenName } from "../z";
@@ -50,7 +50,12 @@ export function Rundgang() {
   const weg = useHeim();
   // Der Weg steht beim ersten Schritt fest: Die Zahl der Punkte ändert sich unterwegs nicht mehr, nur der Satz.
   const [mitApp] = useState(weg !== "app");
-  const schritte = useMemo<Schritt[]>(() => (mitApp ? [...SCHRITTE, { ort: ORT.start, titel: "Als App", zeilen: ALS_APP[weg === "app" ? "menue" : weg] }] : SCHRITTE), [mitApp, weg]);
+  const schritte = useMemo<Schritt[]>(() => {
+    // Wer mit Maus und Tasten da ist, wischt nicht: Dort steht die Taste.
+    const tasten = typeof matchMedia === "function" && !matchMedia("(pointer: coarse)").matches;
+    const basis = tasten ? SCHRITTE.map((x): Schritt => (x.ort === ORT.entdecken ? { ...x, zeilen: [x.zeilen[0], "Die Pfeiltaste nach unten bringt den nächsten."] } : x)) : SCHRITTE;
+    return mitApp ? [...basis, { ort: ORT.start, titel: "Als App", zeilen: ALS_APP[weg === "app" ? "menue" : weg] }] : basis;
+  }, [mitApp, weg]);
   const sch = schritte[i];
   const letzter = i === schritte.length - 1;
   /** Der Browser kann die App selbst ablegen: Dann tut es der Knopf. */
@@ -78,6 +83,12 @@ export function Rundgang() {
     setTourDone(app, true);
     nav.go(ORT.start, true);
   };
+
+  // Wer mit Tasten bedient, steht gleich in der Karte: Die Tabulatortaste geht zu «Weiter», nicht in den Bildschirm dahinter.
+  const karte = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    karte.current?.focus({ preventScroll: true });
+  }, []);
 
   // Mit der Tastatur: Escape überspringt, wie der Knopf.
   useEffect(() => {
@@ -112,7 +123,7 @@ export function Rundgang() {
   }, [sch, schritte, i, teil, letzter, ablegen, H, dy, mitWort]);
 
   return (
-    <div className="rundgang" role="dialog" aria-modal="true" aria-label={`Rundgang, Schritt ${i + 1} von ${schritte.length}: ${sch.titel}`}>
+    <div className="rundgang" ref={karte} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Rundgang, Schritt ${i + 1} von ${schritte.length}: ${sch.titel}`}>
       <Szene html={html} h={H} />
       <p className="vorlesen" role="status">{`${sch.titel}. ${sch.zeilen.join(" ")}`}</p>
       <Tipp

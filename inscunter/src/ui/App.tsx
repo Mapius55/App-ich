@@ -7,7 +7,7 @@ import { guestMayDismiss, guestMustSignIn } from "../domain/rules";
 import { pendingAfter } from "../app/world";
 import { BuehneRahmen, Leiste, NavCtx, ORT, Szene, useApp, useAppState, useNotice, useNow, useSzene, useWorld, type Nav, type Sheet, type View, type ZeigeArt } from "./basis";
 import { AB, BR, INK, M, R, WHITE, umbruch } from "./z";
-import { Anmelden, EigenerBeitrag, IchBlatt, Kommentare, Nachweise, Suche, Treffensuche, Neues } from "./screens/Blaetter";
+import { Anmelden, EigenerBeitrag, IchBlatt, Kommentare, Nachweise, Suche, Treffensuche, Neues, WerKommt } from "./screens/Blaetter";
 import { Einladen } from "./screens/Einladen";
 import { Ich } from "./screens/Ich";
 import { Notiz } from "./screens/Notiz";
@@ -229,7 +229,8 @@ function Innen() {
     return () => clearInterval(t);
   }, [gast]);
   // Wer über Google oder Apple kam, hat noch keinen Benutzernamen: Das Blatt dafür steht, bis er gewählt ist.
-  const ohneName = !!app.remote && !!s.account && !s.account.username;
+  // Dasselbe gilt für das Profil: Wer mitten darin neu lädt, soll nicht ohne Namen dastehen.
+  const ohneName = !!s.account && (s.account.username ? !s.me.name : !!app.remote);
   useEffect(() => {
     if (ohneName) setSheet({ k: "anmelden" });
   }, [ohneName]);
@@ -252,28 +253,65 @@ function Innen() {
     return () => window.removeEventListener("keydown", on);
   }, [nav, top.view.k]);
 
+  // Die Zurück-Taste des Telefons und des Browsers geht in der App einen Schritt zurück, statt sie zu verlassen.
+  // Solange etwas offen ist (ein Blatt oder ein Bildschirm über dem Ort), steht dafür ein eigener Eintrag im Verlauf.
+  // Das feste Blatt zur Anmeldung zählt nicht: Dort führt «Zurück» hinaus, wie gewohnt.
+  const tiefe = stapel.length - 1 + (sheet && !(sheet.k === "anmelden" && !sheet.frei) ? 1 : 0);
+  const marke = useRef(false);
+  const stumm = useRef(false);
+  const [runde, setRunde] = useState(0);
+  useEffect(() => {
+    const on = () => {
+      marke.current = false;
+      // «Zurück» tut dasselbe wie die Taste Escape: Blatt weglegen, sonst einen Bildschirm zurück.
+      if (!stumm.current) window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      stumm.current = false;
+      setRunde((n) => n + 1);
+    };
+    window.addEventListener("popstate", on);
+    return () => window.removeEventListener("popstate", on);
+  }, []);
+  useEffect(() => {
+    try {
+      if (tiefe > 0 && !marke.current) {
+        window.history.pushState({ inscunter: true }, "");
+        marke.current = true;
+      } else if (tiefe === 0 && marke.current) {
+        marke.current = false;
+        stumm.current = true;
+        window.history.back();
+      }
+    } catch {
+      // Wo der Verlauf gesperrt ist, bleibt es beim gewohnten Verhalten.
+    }
+  }, [tiefe, runde]);
+
   const nachAnmeldung = () => {
     const a = offen.current;
     offen.current = null;
     a?.();
   };
 
+  // Der Rundgang liegt über allem wie ein Blatt: Was dahinter steht, ruht für Tasten und Vorlesen.
+  const rundgang = !!s.account && !s.tourDone && !sheet;
+
   return (
     <NavCtx.Provider value={wert}>
+      {/* Die Leiste steht im Dokument vor den Bildschirmen: Wer mit Tasten bedient, erreicht die vier Orte zuerst und nicht erst nach allen Beiträgen. Gezeichnet ist sie unten. */}
+      {MIT_LEISTE.has(top.view.k) && <Leiste dunkel={top.view.k === "reel"} ruht={!!sheet || rundgang} />}
       {lage.stacks.map((st, tab) =>
         st.map((e) => {
           const oben = tab === lage.tab && e === top;
           const klasse = ["lage", e.raus === "raus" ? "raus" : e.rein, tab === lage.tab ? "" : "lage--weg"].filter(Boolean).join(" ");
           return (
-            <div key={e.key} className={klasse} inert={!oben || !!sheet} role={oben ? "main" : undefined}>
+            <div key={e.key} className={klasse} inert={!oben || !!sheet || rundgang} role={oben ? "main" : undefined}>
               <Bildschirm view={e.view} aktiv={oben && (!sheet || sheet.k === "kommentare")} ziel={ziel} onWechsel={wechsel} />
             </div>
           );
         }),
       )}
-      {MIT_LEISTE.has(top.view.k) && <Leiste dunkel={top.view.k === "reel"} ruht={!!sheet} />}
       {/* Nach dem Erstellen des Kontos führt ein kurzer Rundgang durch die vier Orte. */}
-      {!!s.account && !s.tourDone && !sheet && <Rundgang />}
+      {rundgang && <Rundgang />}
       {sheet?.k === "kommentare" && <Kommentare reelId={sheet.reelId} />}
       {sheet?.k === "suche" && <Suche />}
       {sheet?.k === "treffensuche" && <Treffensuche />}
@@ -281,6 +319,7 @@ function Innen() {
       {sheet?.k === "nachweise" && <Nachweise />}
       {sheet?.k === "neu" && <Neues />}
       {sheet?.k === "beitrag" && <EigenerBeitrag reelId={sheet.reelId} />}
+      {sheet?.k === "dabei" && <WerKommt meetupId={sheet.meetupId} />}
       {sheet?.k === "anmelden" && (
         <Anmelden
           onFertig={nachAnmeldung}

@@ -106,11 +106,12 @@ export function StoryAnsicht({ authorId, aktiv }: { authorId: Id; aktiv: boolean
     const el = striche.current?.querySelector<SVGRectElement>(`#${FORT} rect`);
     let fort = 0, zuletzt = performance.now(), raf = 0;
     const schritt = (t: number) => {
-      const dt = Math.min(0.1, (t - zuletzt) / 1000);
+      // Die erste Zeit des Bildtakts kann vor «jetzt» liegen: nie rückwärts zählen.
+      const dt = Math.min(0.1, Math.max(0, (t - zuletzt) / 1000));
       zuletzt = t;
       if (!lage.current.steht) fort += dt / lage.current.dauer;
       if (fort >= 1) return geh(1);
-      el?.setAttribute("width", ruhig ? "400" : (fort * (sw + 4)).toFixed(1));
+      el?.setAttribute("width", ruhig ? "400" : Math.max(0, fort * (sw + 4)).toFixed(1));
       raf = requestAnimationFrame(schritt);
     };
     raf = requestAnimationFrame(schritt);

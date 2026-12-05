@@ -5,14 +5,14 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { Id, Media, User } from "../../domain/types";
 import { ME } from "../../domain/types";
-import { USERNAME_MAX, emailError, lastShared, lastSharedLine, nameError, nextLine, nextMeetupOf, passwordError, searchPeople, shortName, usernameError } from "../../domain/rules";
+import { USERNAME_MAX, emailError, lastShared, lastSharedLine, meetupKinds, nameError, nextLine, nextMeetupOf, passwordError, recentPosters, searchMeetups, searchPeople, shortName, usernameError } from "../../domain/rules";
 import { fmtAgo, fmtDay, fmtWhen } from "../../domain/time";
 import { ABOUT_MAX, NAME_MAX, addComment, chooseUsername, deleteAccount, deleteReel, login, loginWith, providers, register, removeAsAdmin, setAbout, setAvatar, setName, setPhoto, setTourDone, signOut } from "../../app/actions";
 import type { Provider } from "../../app/ports";
 import { commentsOf, upcomingMeetups } from "../../app/world";
 import { CREDITS, MIT_SERVER } from "../../data/seed";
 import { prepareImage } from "../../infra/media";
-import { Blatt, Feld, ORT, Szene, Tipp, Verweis, useApp, useAppState, useBlobs, useNav, useNow, useSzene, useWorld } from "../basis";
+import { Blatt, Feld, ORT, Szene, Tipp, Verweis, useApp, useAppState, useBlattHoehe, useBlobs, useNav, useNow, useSzene, useWorld } from "../basis";
 import { HEIM_SATZ, heim, useHeim } from "../heim";
 import { aufnehmen, beschreibung, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch } from "../z";
@@ -115,7 +115,7 @@ export function Kommentare({ reelId }: { reelId: Id }) {
     () =>
       lage.rows
         .filter((r) => r.loopY)
-        .map((r) => AB.flaeche(80, r.loopY + 80, 34, 20, "#fff", { r: 10, amp: 0.3, ecke: 0.4, opacity: 0.94 }) + AB.t(97, r.loopY + 94, "GIF", "rubrik", { anchor: "middle", ls: 0.4 }))
+        .map((r) => AB.flaeche(80, r.loopY + 80, 34, 20, "#fff", { r: 10, amp: 0.3, ecke: 0.4, opacity: 0.94 }) + AB.t(97, r.loopY + 94, "CLIP", "rubrik", { anchor: "middle", ls: 0.4 }))
         .join(""),
     [lage],
   );
@@ -125,10 +125,11 @@ export function Kommentare({ reelId }: { reelId: Id }) {
       AB.haar(0, 410, M.B) +
       AB.flaeche(R, FY - 24, 290, 48, SOFT, { r: 24, amp: 0.5 }) +
       AB.rahmen(258, FY - 12, 44, 24, { r: 12, amp: 0.3, ecke: 0.4 }) +
-      AB.t(280, FY + 4, "GIF", "rubrik", { anchor: "middle", ls: 0.4 }) +
-      dot(RE - 20, FY, 20, INK, "senden") +
+      AB.t(280, FY + 4, "CLIP", "rubrik", { anchor: "middle", ls: 0.4 }) +
+      // Ohne Text ist «Senden» grau: Es gibt noch nichts zu senden.
+      dot(RE - 20, FY, 20, text.trim() ? INK : AB.GRAU, "senden") +
       AB.ikon("hoch", RE - 20, FY, 18, { c: WHITE, w: 2.4 }),
-    [FY],
+    [FY, text.trim() === ""],
   );
 
   const senden = () => {
@@ -166,8 +167,8 @@ export function Kommentare({ reelId }: { reelId: Id }) {
           {hinweis && <p className="zeile" style={{ left: R, top: 386, width: BR }}>{hinweis}</p>}
           <Feld x={R + 20} y={FY - 24} w={206} wert={text} onWert={setText} label="Kommentar" leer="Schreib etwas …" max={280} onFertig={senden} />
           <input ref={datei} className="datei" type="file" accept="video/*" onChange={schleife} tabIndex={-1} aria-hidden="true" />
-          <Tipp cx={280} cy={FY} label="Eigene kurze Schleife anhängen, zwei Sekunden, ohne Ton" onTap={() => datei.current?.click()} />
-          <Tipp cx={RE - 20} cy={FY} label="Senden" onTap={senden} />
+          <Tipp cx={280} cy={FY} label="Clip: eigenes kurzes Video anhängen, zwei Sekunden, ohne Ton" onTap={() => datei.current?.click()} />
+          <Tipp cx={RE - 20} cy={FY} label={text.trim() ? "Senden" : "Senden: zuerst etwas schreiben"} onTap={senden} />
         </>
       )}
     </Blatt>
@@ -232,7 +233,13 @@ export function Suche() {
   const TOP = 328, FY = M.hauptOhneY - TOP, LISTE = 100, LISTE_H = 264;
   const ich = s.account ? ME : null;
 
-  const leute = useMemo(() => searchPeople(q, ich, Object.values(w.users), w.reels, Object.values(w.meetups)), [q, ich, w]);
+  // Ohne Eingabe: die Leute aus den eigenen Runden. Wer noch in keiner war, sieht, wer zuletzt etwas gezeigt hat.
+  const { leute, rubrik } = useMemo(() => {
+    const alle = Object.values(w.users);
+    const treffer = searchPeople(q, ich, alle, w.reels, Object.values(w.meetups));
+    if (q.trim() !== "") return { leute: treffer, rubrik: "" };
+    return treffer.length > 0 ? { leute: treffer, rubrik: "AUS DEINEN RUNDEN" } : { leute: recentPosters(ich, alle, w.reels), rubrik: "ZULETZT ETWAS GEZEIGT" };
+  }, [q, ich, w]);
   const zweite = (u: User): string => {
     const alle = Object.values(w.meetups);
     const next = nextMeetupOf(u.id, alle, now);
@@ -246,7 +253,7 @@ export function Suche() {
   const zeilen = useSzene(
     () =>
       leer
-        ? AB.t(R, 34, "Niemand mit diesem Namen.", "text", { stark: true }) + AB.t(R, 54, "Vielleicht hat die Person noch nichts gezeigt.", "klein", { fill: INK3 })
+        ? AB.t(R, 34, "Niemand gefunden.", "text", { stark: true }) + AB.t(R, 54, "Versuch einen Namen, einen Ort oder was jemand macht.", "klein", { fill: INK3 })
         : leute
             .map((u, i) => {
               const y = 32 + i * 64;
@@ -263,12 +270,12 @@ export function Suche() {
   const fest = useSzene(
     () =>
       AB.t(M.B / 2, 54, "Leute", "titel", { anchor: "middle" }) +
-      (q.trim() === "" && leute.length > 0 ? AB.t(R, 92, "AUS DEINEN RUNDEN", "rubrik", { fill: INK3 }) : "") +
+      (rubrik && leute.length > 0 ? AB.t(R, 92, rubrik, "rubrik", { fill: INK3 }) : "") +
       AB.t(R, 376, "Gefunden wird, wer einen Beitrag zeigt", "klein", { fill: INK3 }) +
       AB.t(R, 394, "oder mit dir draussen war.", "klein", { fill: INK3 }) +
       AB.flaeche(R, FY - 24, BR, 48, SOFT, { r: 24, amp: 0.5 }) +
       AB.ikon("lupe", R + 26, FY, 18, { c: INK2 }),
-    [q.trim() === "", leute.length > 0, FY],
+    [rubrik, leute.length > 0, FY],
   );
 
   return (
@@ -276,13 +283,64 @@ export function Suche() {
       {(zu) => (
         <>
           <Szene html={fest} h={516} />
+          {/* Das Feld steht zuerst im Dokument: Mit Tasten ist man sofort darin. Gezeichnet ist es unten, beim Daumen. */}
+          <Feld x={R + 46} y={FY - 24} w={BR - 62} wert={q} onWert={setQ} label="Name, Ort oder was jemand macht" leer="Name oder Ort …" max={40} />
           <div className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>
             <div className="inhalt" style={{ height: h }}>
               <Szene html={zeilen} h={h} />
               {!leer && leute.map((u, i) => <Tipp key={u.id} x={R} y={i * 64} w={BR} h={64} label={`${shortName(u.name)}. ${zweite(u)}`} onTap={() => zu(() => nav.push({ k: "profil", userId: u.id }))} />)}
             </div>
           </div>
-          <Feld x={R + 46} y={FY - 24} w={BR - 62} wert={q} onWert={setQ} label="Name" leer="Name …" max={40} />
+        </>
+      )}
+    </Blatt>
+  );
+}
+
+// ====================== Wer kommt (nicht gezeichnet; Bausteine wie «Leute») ======================
+
+/**
+ * Auf der Linie eines Treffens stehen die Menschen als kleine Kreise mit zwei Buchstaben.
+ * Im Test liess sich daraus niemand erkennen: Dieses Blatt nennt sie beim Namen und führt zum Profil.
+ */
+export function WerKommt({ meetupId }: { meetupId: Id }) {
+  const w = useWorld();
+  const nav = useNav();
+  const blobs = useBlobs();
+  const m = w.meetups[meetupId];
+  const TOP = 328, LISTE = 78, LISTE_H = 358;
+  const leute = useMemo(() => (m ? m.attendeeIds.filter((id) => id !== ME).map((id) => w.users[id]).filter((u): u is User => !!u) : []), [m, w.users]);
+  const zweite = (u: User) => (m && u.id === m.hostId ? "lädt ein" : u.about || u.region);
+  const h = Math.max(LISTE_H, leute.length * 64);
+  const zeilen = useSzene(
+    () =>
+      leute
+        .map((u, i) => {
+          const y = 32 + i * 64;
+          return (
+            gesicht(u, R + 20, y, { r: 20, fill: INK, ink: WHITE }) +
+            AB.t(R + 52, y - 4, shortName(u.name), "titel") +
+            AB.t(R + 52, y + 15, kuerzen(zweite(u), "klein", BR - 52), "klein", { fill: INK3 }) +
+            (i < leute.length - 1 ? AB.haar(R + 52, y + 32, RE) : "")
+          );
+        })
+        .join(""),
+    [leute, m?.hostId, blobs],
+  );
+  const fest = useSzene(() => AB.t(M.B / 2, 54, "Wer kommt", "titel", { anchor: "middle" }), []);
+  return (
+    <Blatt top={TOP} onClose={nav.close} label="Wer kommt">
+      {(zu) => (
+        <>
+          <Szene html={fest} h={80} />
+          <div className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>
+            <div className="inhalt" style={{ height: h }}>
+              <Szene html={zeilen} h={h} />
+              {leute.map((u, i) => (
+                <Tipp key={u.id} x={R} y={i * 64} w={BR} h={64} label={`${shortName(u.name)}, ${zweite(u)}. Profil ansehen`} onTap={() => zu(() => nav.push({ k: "profil", userId: u.id }))} />
+              ))}
+            </div>
+          </div>
         </>
       )}
     </Blatt>
@@ -298,13 +356,32 @@ export function Treffensuche() {
   const now = useNow();
   const blobs = useBlobs();
   const [q, setQ] = useState("");
-  const TOP = 328, FY = M.hauptOhneY - TOP, LISTE = 100, LISTE_H = 290;
+  const TOP = 328, FY = M.hauptOhneY - TOP, WORTE_Y = 66, LISTE = 126, LISTE_H = 264;
   const gast = !s.account;
 
-  const liste = useMemo(() => {
-    const wort = q.trim().toLowerCase();
-    return upcomingMeetups(w, now).filter((m) => !wort || [m.title, m.group, m.region, gast ? "" : m.place].some((t) => t.toLowerCase().includes(wort)));
-  }, [q, w, now, gast]);
+  const kommende = useMemo(() => upcomingMeetups(w, now), [w, now]);
+  const liste = useMemo(() => searchMeetups(q, kommende, !gast), [q, kommende, gast]);
+  // Wofür es Treffen gibt: Ein Tipp auf ein Wort sucht danach. So findet man auch, was man nicht zu benennen wüsste.
+  const worte = useMemo(() => {
+    let x = R;
+    return meetupKinds(kommende).map((wort) => {
+      const b = Math.max(56, Math.ceil(breite(wort, "klein", true)) + 28), da = { wort, x, b };
+      x += b + 8;
+      return da;
+    });
+  }, [kommende]);
+  const worteB = worte.length ? worte[worte.length - 1].x + worte[worte.length - 1].b + R : M.B;
+  const gewaehlt = q.trim().toLowerCase();
+  const wortReihe = useSzene(
+    () =>
+      worte
+        .map(({ wort, x, b }) => {
+          const an = wort.toLowerCase() === gewaehlt;
+          return AB.flaeche(x, 10, b, 36, an ? INK : SOFT, { r: 18, amp: 0.4, seed: `w${wort}` }) + AB.t(x + b / 2, 33, wort, "klein", { anchor: "middle", stark: true, fill: an ? WHITE : INK });
+        })
+        .join(""),
+    [worte, gewaehlt],
+  );
   const leer = liste.length === 0;
   const h = Math.max(LISTE_H, liste.length * 64);
 
@@ -328,10 +405,9 @@ export function Treffensuche() {
   const fest = useSzene(
     () =>
       AB.t(M.B / 2, 54, "Treffen", "titel", { anchor: "middle" }) +
-      (q.trim() === "" && !leer ? AB.t(R, 92, "DIE NÄCHSTEN TAGE", "rubrik", { fill: INK3 }) : "") +
       AB.flaeche(R, FY - 24, BR, 48, SOFT, { r: 24, amp: 0.5 }) +
       AB.ikon("lupe", R + 26, FY, 18, { c: INK2 }),
-    [q.trim() === "", leer, FY],
+    [FY],
   );
 
   return (
@@ -339,6 +415,18 @@ export function Treffensuche() {
       {(zu) => (
         <>
           <Szene html={fest} h={516} />
+          <Feld x={R + 46} y={FY - 24} w={BR - 62} wert={q} onWert={setQ} label="Was oder wo" leer="Was oder wo …" max={40} />
+          {worte.length > 0 && (
+            <div className="quer" style={{ left: 0, top: WORTE_Y, width: M.B, height: 56 }} role="group" aria-label="Wofür es Treffen gibt">
+              <div className="inhalt" style={{ width: Math.max(M.B, worteB) }}>
+                <Szene html={wortReihe} h={56} w={Math.max(M.B, worteB)} />
+                {worte.map(({ wort, x, b }) => {
+                  const an = wort.toLowerCase() === gewaehlt;
+                  return <Tipp key={wort} x={x} y={0} w={b} h={56} an={an} label={an ? `${wort}: wieder alle zeigen` : `Treffen zu ${wort}`} onTap={() => setQ(an ? "" : wort)} />;
+                })}
+              </div>
+            </div>
+          )}
           <div className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>
             <div className="inhalt" style={{ height: h }}>
               <Szene html={zeilen} h={h} />
@@ -347,7 +435,6 @@ export function Treffensuche() {
               ))}
             </div>
           </div>
-          <Feld x={R + 46} y={FY - 24} w={BR - 62} wert={q} onWert={setQ} label="Was oder wo" leer="Was oder wo …" max={40} />
         </>
       )}
     </Blatt>
@@ -436,7 +523,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
     const ruhig = server
       ? ["Dein Konto gilt auf jedem Gerät.", "Vom Passwort speichern wir nur den Abdruck."]
       : app.persistence.durable
-        ? ["Dein Konto liegt nur auf diesem Gerät.", "Es geht keine E-Mail hinaus."]
+        ? ["Vorschau: Dein Konto bleibt auf diesem Gerät.", "Die Menschen hier sind erfundene Beispiele."]
         : ["Dieses Fenster speichert nichts auf Dauer:", "Nach dem Schliessen ist das Konto wieder weg."];
     const spaeter = weglegbar ? AB.t(RE, 58, "Später", "text", { stark: true, anchor: "end" }) : "";
     const fremde = andere
@@ -495,7 +582,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
     const ich = w.users[ME];
     return (
       AB.t(R, 54, "DEIN PROFIL", "rubrik", { fill: INK3 }) +
-      AB.t(R, 88, "So sehen dich die anderen.", "kopf") +
+      AB.t(R, 88, server ? "So sehen dich die anderen." : "So zeigt dich die App.", "kopf") +
       (bildnis(ich, R + 28, PROFIL.bild, 28) || dot(R + 28, PROFIL.bild, 28, SOFT, "pb") + AB.ikon("foto", R + 28, PROFIL.bild, 22, { c: INK2, w: 1.9 })) +
       AB.t(R + 72, PROFIL.bild - 4, ich?.avatar ? "Profilbild ändern" : "Profilbild wählen", "titel") +
       AB.t(R + 72, PROFIL.bild + 15, kuerzen(bild.stand || "Ein Foto von dir. Es geht auch ohne.", "klein", BR - 72), "klein", { fill: INK3 }) +
@@ -585,6 +672,11 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
         return (
           <>
             <Szene html={html} h={596} />
+            {meldung && (
+              <p className="vorlesen" role="alert">
+                {meldung}
+              </p>
+            )}
             {bild.feld}
             {weglegbar && <Tipp x={RE - 76} y={24} w={84} label="Später: ohne Konto weiter ansehen" onTap={() => zuBlatt()} />}
             {modus === "neu" && (
@@ -645,7 +737,9 @@ export function IchBlatt() {
   const zahl = 6 + (mitApp ? 1 : 0) + (admin ? 1 : 0);
   const ZH = zahl > 6 ? 56 : 64;
   const TOP = zahl > 7 ? 96 : 152;
-  const ys = Array.from({ length: zahl }, (_, i) => (zahl > 6 ? 296 : 300) + i * ZH);
+  // Die Zeilen liegen in einer Rolle: Im niedrigen Fenster ist das Blatt kürzer, dann lässt sich die Liste schieben.
+  const REIHEN = 268, hoehe = useBlattHoehe(TOP), reihenH = zahl * ZH + 12;
+  const ys = Array.from({ length: zahl }, (_, i) => ZH / 2 + i * ZH);
   let frei = 4;
   const yNeu = admin ? ys[frei++] : 0, yApp = mitApp ? ys[frei++] : 0, yAb = ys[frei++], yWeg = ys[frei];
   const konto = s.account;
@@ -657,8 +751,6 @@ export function IchBlatt() {
   }, [sicher]);
 
   const html = useSzene(() => {
-    const zeile = (y: number, a: string, b: string, pfeil = true, strich = true) =>
-      AB.t(R, y - 4, a, "titel") + AB.t(R, y + 15, kuerzen(b, "klein", BR - 24), "klein", { fill: INK3 }) + (pfeil ? AB.ikon("weiter", RE - 6, y, 12, { w: 1.8 }) : "") + (strich ? AB.haar(R, y + ZH / 2, RE) : "");
     const ich = w.users[ME];
     return (
       AB.t(M.B / 2, 54, "Bearbeiten", "titel", { anchor: "middle" }) +
@@ -666,7 +758,14 @@ export function IchBlatt() {
       AB.t(R + 72, 106, ich?.avatar ? "Profilbild ändern" : "Profilbild wählen", "titel") +
       AB.t(R + 72, 125, kuerzen(profilbild.stand || `@${konto?.username ?? ""} · ${konto?.email ?? ""}`, "klein", BR - 72), "klein", { fill: INK3 }) +
       pille(152, "Name", "k1") +
-      pille(152 + 56, "Ein Satz", "k2") +
+      pille(152 + 56, "Ein Satz", "k2")
+    );
+  }, [profilbild.stand, konto, w.users, blobs]);
+
+  const zeilen = useSzene(() => {
+    const zeile = (y: number, a: string, b: string, pfeil = true, strich = true) =>
+      AB.t(R, y - 4, a, "titel") + AB.t(R, y + 15, kuerzen(b, "klein", BR - 24), "klein", { fill: INK3 }) + (pfeil ? AB.ikon("weiter", RE - 6, y, 12, { w: 1.8 }) : "") + (strich ? AB.haar(R, y + ZH / 2, RE) : "");
+    return (
       zeile(ys[0], "Zeigen", zeigen.stand || stand || "Fotos oder Videos wählen: als Beitrag oder Story.") +
       zeile(ys[1], "Bild oben ändern", "Das Foto über deiner Bergkette.") +
       zeile(ys[2], "Rundgang ansehen", "Noch einmal kurz durch die vier Orte.") +
@@ -678,7 +777,7 @@ export function IchBlatt() {
       // Die Bestätigung steht an einem anderen Ort als der erste Tipp: Zweimal dieselbe Stelle löscht nichts.
       (sicher === "weg" ? AB.t(RE, yWeg + 6, "Löschen", "text", { stark: true, anchor: "end" }) : "")
     );
-  }, [stand, sicher, zeigen.stand, profilbild.stand, konto, w.users, blobs, app.remote, heimWeg, admin]);
+  }, [stand, sicher, zeigen.stand, app.remote, heimWeg, admin, ZH, zahl]);
 
   const fotoGewaehlt = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -707,28 +806,33 @@ export function IchBlatt() {
         const fx = R + WORT_B, fw = BR - WORT_B - 16;
         return (
           <>
-            <Szene html={html} h={844 - TOP} />
+            <Szene html={html} h={REIHEN} />
             {zeigen.feld}
             {profilbild.feld}
             <input ref={foto} className="datei" type="file" accept="image/*" onChange={(e) => void fotoGewaehlt(e)} tabIndex={-1} aria-hidden="true" />
             <Tipp x={R} y={78} w={BR} h={64} label={w.users[ME]?.avatar ? "Profilbild ändern" : "Profilbild wählen"} onTap={profilbild.oeffne} />
             <Feld x={fx} y={154} w={fw} wert={name} onWert={setNameWert} label="Dein Name" leer="Vorname Name" max={NAME_MAX} onLos={() => setName(app, name)} onFertig={() => setName(app, name)} />
             <Feld x={fx} y={154 + 56} w={fw} wert={satz} onWert={setSatz} label="Ein Satz über dich" leer="fährt Velo, kocht gern" max={ABOUT_MAX} onLos={() => setAbout(app, satz)} onFertig={() => setAbout(app, satz)} />
-            <Tipp x={R} y={ys[0] - ZH / 2} w={BR} h={ZH} label="Zeigen: Fotos oder Videos wählen, als Beitrag oder Story" onTap={zeigen.oeffne} />
-            <Tipp x={R} y={ys[1] - ZH / 2} w={BR} h={ZH} label="Bild oben ändern" onTap={() => foto.current?.click()} />
-            <Tipp x={R} y={ys[2] - ZH / 2} w={BR} h={ZH} label="Rundgang ansehen" onTap={() => zu(() => setTourDone(app, false))} />
-            <Tipp x={R} y={ys[3] - ZH / 2} w={BR} h={ZH} label="Bildnachweise" onTap={() => zu(() => nav.open({ k: "nachweise" }))} />
-            {admin && <Tipp x={R} y={yNeu - ZH / 2} w={BR} h={ZH} label="Neu von Leuten: was zuletzt gezeigt wurde" onTap={() => zu(() => nav.open({ k: "neu" }))} />}
-            {heimWeg === "knopf" && <Tipp x={R} y={yApp - ZH / 2} w={BR} h={ZH} label="Als App behalten: inscunter zu deinen Apps legen" onTap={() => void heim.ablegen()} />}
-            <Tipp x={R} y={yAb - ZH / 2} w={BR} h={ZH} label={sicher === "ab" ? "Wirklich abmelden" : "Abmelden"} onTap={zweimal("ab", () => signOut(app))} />
-            {sicher === "weg" ? (
-              <>
-                <Tipp x={R} y={yWeg - ZH / 2} w={BR - 124} h={ZH} label="Doch nicht löschen" onTap={() => setSicher("")} />
-                <Tipp x={RE - 116} y={yWeg - ZH / 2} w={124} h={ZH} label="Konto wirklich löschen: Das lässt sich nicht zurückholen" onTap={zweimal("weg", () => deleteAccount(app))} />
-              </>
-            ) : (
-              <Tipp x={R} y={yWeg - ZH / 2} w={BR} h={ZH} label="Konto löschen" onTap={() => setSicher("weg")} />
-            )}
+            <div className="rolle" style={{ left: 0, top: REIHEN, width: M.B, height: hoehe - REIHEN }}>
+              <div className="inhalt" style={{ height: reihenH }}>
+                <Szene html={zeilen} h={reihenH} />
+                <Tipp x={R} y={ys[0] - ZH / 2} w={BR} h={ZH} label="Zeigen: Fotos oder Videos wählen, als Beitrag oder Story" onTap={zeigen.oeffne} />
+                <Tipp x={R} y={ys[1] - ZH / 2} w={BR} h={ZH} label="Bild oben ändern" onTap={() => foto.current?.click()} />
+                <Tipp x={R} y={ys[2] - ZH / 2} w={BR} h={ZH} label="Rundgang ansehen" onTap={() => zu(() => setTourDone(app, false))} />
+                <Tipp x={R} y={ys[3] - ZH / 2} w={BR} h={ZH} label="Bildnachweise" onTap={() => zu(() => nav.open({ k: "nachweise" }))} />
+                {admin && <Tipp x={R} y={yNeu - ZH / 2} w={BR} h={ZH} label="Neu von Leuten: was zuletzt gezeigt wurde" onTap={() => zu(() => nav.open({ k: "neu" }))} />}
+                {heimWeg === "knopf" && <Tipp x={R} y={yApp - ZH / 2} w={BR} h={ZH} label="Als App behalten: inscunter zu deinen Apps legen" onTap={() => void heim.ablegen()} />}
+                <Tipp x={R} y={yAb - ZH / 2} w={BR} h={ZH} label={sicher === "ab" ? "Wirklich abmelden" : "Abmelden"} onTap={zweimal("ab", () => signOut(app))} />
+                {sicher === "weg" ? (
+                  <>
+                    <Tipp x={R} y={yWeg - ZH / 2} w={BR - 124} h={ZH} label="Doch nicht löschen" onTap={() => setSicher("")} />
+                    <Tipp x={RE - 116} y={yWeg - ZH / 2} w={124} h={ZH} label="Konto wirklich löschen: Das lässt sich nicht zurückholen" onTap={zweimal("weg", () => deleteAccount(app))} />
+                  </>
+                ) : (
+                  <Tipp x={R} y={yWeg - ZH / 2} w={BR} h={ZH} label="Konto löschen" onTap={() => setSicher("weg")} />
+                )}
+              </div>
+            </div>
           </>
         );
       }}
@@ -740,7 +844,7 @@ export function IchBlatt() {
 
 export function Nachweise() {
   const nav = useNav();
-  const TOP = 120, LISTE = 74, LISTE_H = 844 - TOP - LISTE - 40, ZH = 84, KOPF = 56;
+  const TOP = 120, LISTE = 74, LISTE_H = useBlattHoehe(TOP) - LISTE - 40, ZH = 84, KOPF = 56;
   const h = KOPF + CREDITS.length * ZH + 8;
   const zeilen = useSzene(
     () =>
@@ -808,7 +912,7 @@ export function Neues() {
   useBlobs();
   const [sicher, setSicher] = useState("");
   const [weg, setWeg] = useState<string[]>([]);
-  const TOP = 120, LISTE = 74, LISTE_H = 844 - TOP - LISTE - 40, ZH = 84, KOPF = 56, MAX = 60;
+  const TOP = 120, LISTE = 74, LISTE_H = useBlattHoehe(TOP) - LISTE - 40, ZH = 84, KOPF = 56, MAX = 60;
 
   useEffect(() => {
     if (!sicher) return;

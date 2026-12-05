@@ -155,7 +155,7 @@ const AB = (() => {
     const k = gr / 24, c = o.c ?? INK, w = (o.w ?? (gr >= 24 ? M.strich.zeichen : M.strich.klein)) / k;
     const zug = (d, col, ww, op) => zieh(d, { w: ww, c: col, wackel: M.hand.zeichen, schritt: 0.6, glatt: 2, opacity: op, seed: hz('z' + name + d.length) });
     const lage = (col, ww, op) => ZEICHEN[name].map((d) => zug(d, col, ww, op)).join('');
-    let s = o.rand ? lage(DUNKEL, w + 2 / k, 0.42) : '';
+    let s = o.rand ? lage(DUNKEL, w + 2 / k, 0.55) : '';
     const fuell = name === 'herz' ? RED : c;
     if (o.voll) s += `<path d="${ZEICHEN[name][0]}" fill="${fuell}"/>` + lage(fuell, w);
     else s += lage(c, w);

@@ -40,7 +40,7 @@ export function setBlobLoader(f: (id: string) => Promise<Blob | undefined>): voi
   loader = f;
 }
 export function rememberBlob(id: string, blob: Blob): void {
-  if (!blobUrls.has(id)) blobUrls.set(id, URL.createObjectURL(blob));
+  if (!blobUrls.has(id) && blob instanceof Blob) blobUrls.set(id, URL.createObjectURL(blob));
 }
 export const blobStore = {
   subscribe(l: () => void) {
@@ -56,7 +56,8 @@ function blobUrl(id: string): string {
   if (loader && !waiting.has(id)) {
     waiting.add(id);
     void loader(id).then((b) => {
-      if (b) blobUrls.set(id, URL.createObjectURL(b));
+      // Was im Speicher steht, muss eine Datei sein: Ein beschädigter Eintrag bleibt leer, statt die App zu stören.
+      if (b instanceof Blob) blobUrls.set(id, URL.createObjectURL(b));
       version++;
       listeners.forEach((l) => l());
     });
@@ -72,7 +73,7 @@ export function setMediaUrl(f: (path: string) => string): void {
 }
 /** Eben selbst hochgeladen: Die App zeigt die Datei vom Gerät, statt sie wieder zu holen. */
 export function rememberPath(path: string, blob: Blob): void {
-  if (!pathUrls.has(path)) pathUrls.set(path, URL.createObjectURL(blob));
+  if (!pathUrls.has(path) && blob instanceof Blob) pathUrls.set(path, URL.createObjectURL(blob));
 }
 const pathUrl = (path: string): string => pathUrls.get(path) ?? fromPath(path);
 

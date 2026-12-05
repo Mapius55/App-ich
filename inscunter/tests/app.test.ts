@@ -7,6 +7,7 @@ import { addDays, atTime } from "../src/domain/time";
 import {
   addComment,
   answerAfter,
+  cancelMeetup,
   createMeetup,
   currentWorld,
   deleteReel,
@@ -23,6 +24,7 @@ import {
   toggleLike,
   togglePageShown,
   toggleSave,
+  toggleSaveMeetup,
   createContext,
   type AppContext,
 } from "../src/app/actions";
@@ -165,6 +167,18 @@ describe("Mit Konto", () => {
     expect(myUpcoming(currentWorld(app), NOW).map((x) => x.id)).toEqual([m?.id]);
     leave(app, m?.id ?? "");
     expect(currentWorld(app).meetups[m?.id ?? ""].attendeeIds).toEqual([ME]);
+  });
+  it("sagt die eigene Einladung ab: Das Treffen fällt weg, ein fremdes bleibt", () => {
+    const m = createMeetup(app, { title: "Jassrunde", start: atTime(addDays(NOW, 3), 19, 30), durationMin: 120, place: "Sternen", region: "Domat/Ems", capacity: 5, cover: FOTO })!;
+    toggleSaveMeetup(app, m.id);
+    expect(currentWorld(app).meetups[m.id]).toBeDefined();
+    expect(cancelMeetup(app, m.id)).toBe(true);
+    expect(currentWorld(app).meetups[m.id]).toBeUndefined();
+    expect(app.store.getState().savedMeetups).not.toContain(m.id);
+    expect(cancelMeetup(app, m.id)).toBe(false);
+    // Ein Treffen, zu dem jemand anderes einlädt, lässt sich nicht absagen.
+    expect(cancelMeetup(app, "m_boulder")).toBe(false);
+    expect(currentWorld(app).meetups["m_boulder"]).toBeDefined();
   });
   it("fragt nach einem Treffen einmal «Wie war’s?»", () => {
     expect(pendingAfter(currentWorld(app), stand(app), NOW)).toBeUndefined();
