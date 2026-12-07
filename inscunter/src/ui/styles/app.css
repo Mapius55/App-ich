@@ -15,6 +15,7 @@ body {
 
 .welt { position: fixed; inset: 0; overflow: hidden; background: #0B1826; }
 .welt--rahmen { background: #E3E9EE; }
+.welt--app { background: #fff; }
 .buehne { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #fff; color: #1B2A3A; }
 .welt--rahmen .buehne { border-radius: 48px; box-shadow: 0 0 0 3px #1B2A3A, 0 24px 70px rgba(11, 24, 38, .28); }
 .insel { position: absolute; left: 150px; top: 12px; width: 90px; height: 26px; border-radius: 13px; background: #0d1117; z-index: 60; pointer-events: none; }

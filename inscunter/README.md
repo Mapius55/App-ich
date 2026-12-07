@@ -65,8 +65,9 @@ Vier Orte, unten als Zeichen mit Wort: Start, Entdecken, Treffen, Ich. Im Heft s
 
 Die Bühne ist 390 Punkt breit, wie das Bezugstelefon (`messen()` in `src/ui/basis.tsx`).
 
-- Ein Telefon hochkant füllt die Breite. Ist das Fenster niedrig (Browser mit seinen Leisten, kleinere Geräte), wird die Bühne kürzer statt kleiner, bis 664 Punkt: Das Bild oben gibt Platz ab, lange Bildschirme (Einladen, Hinkommen, Bearbeiten) lassen sich schieben. Erst darunter wird verkleinert.
-- Am Computer steht die App als Telefon in der Mitte, auch dort in voller Schriftgrösse. Ein Telefon quer bekommt den Hinweis, es zu drehen.
+- Auf Telefon und Tablet ist inscunter eine App über den ganzen Bildschirm, ohne Rahmen. Die Bühne ist für ein Telefon gezeichnet, auf dem oben die Uhr und unten der Heim-Strich liegen. Belegt das Gerät dort weniger (im Browser mit seinen eigenen Leisten), fallen diese leeren Streifen weg (`env(safe-area-inset-*)`). Abgelegt auf dem Home-Bildschirm bleiben sie, wo das System sie braucht.
+- Ist der Bildschirm niedrig, wird die Bühne kürzer statt kleiner, bis 664 Punkt: Das Bild oben gibt Platz ab, lange Bildschirme (Einladen, Hinkommen, Bearbeiten) lassen sich schieben. Erst darunter wird verkleinert.
+- Nur am Computer mit Maus steht die App als Telefon in der Mitte, in voller Schriftgrösse. Ein Telefon quer bekommt den Hinweis, es zu drehen.
 - Mit Tasten: Die Tabulatortaste erreicht zuerst die vier Orte, dann den Bildschirm. Pfeil hoch und runter wechselt den Beitrag, Pfeil links und rechts das Bild, Escape schliesst ein Blatt oder geht zurück. Blätter und der Rundgang halten den Fokus bei sich.
 - Die Zurück-Taste von Telefon und Browser schliesst zuerst das Blatt, dann geht sie einen Bildschirm zurück.
 - Wer weniger Bewegung eingestellt hat, bekommt Überblendungen statt Schieben.

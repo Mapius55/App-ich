@@ -102,11 +102,13 @@ export interface Buehne {
   dy: number;
   /** Massstab: so viele Pixel ist ein Punkt. */
   k: number;
-  /** Auf breiten Fenstern steht die App in einem Telefonrahmen. */
+  /** Am Computer steht die App in einem Telefonrahmen. */
   rahmen: boolean;
+  /** So viele Punkt oben liegen ausserhalb des Bildschirms: der Streifen für die Uhr, wo das Gerät keinen braucht. */
+  kante: number;
 }
 
-const BuehneCtx = createContext<Buehne>({ H: M.H, dy: 0, k: 1, rahmen: false });
+const BuehneCtx = createContext<Buehne>({ H: M.H, dy: 0, k: 1, rahmen: false, kante: 0 });
 export const useBuehne = () => useContext(BuehneCtx);
 
 /** Bis zu dieser Breite ist das Fenster ein Telefon hochkant. */
@@ -114,27 +116,56 @@ const SCHMAL = 520;
 /** So kurz darf die Bühne werden: Darunter passt nicht mehr jeder Bildschirm. */
 export const H_MIN = 664;
 
-function messen(): Buehne & { links: number; oben: number; quer: boolean } {
+/** Was das Gerät oben und unten selbst belegt (Uhr, Kamera, Heim-Strich), in Pixeln. Im Browser meist 0. */
+let probe: HTMLDivElement | null = null;
+function systemRand(): { oben: number; unten: number } {
+  if (typeof document === "undefined") return { oben: 0, unten: 0 };
+  if (!probe) {
+    probe = document.createElement("div");
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";
+    document.body.appendChild(probe);
+  }
+  const st = getComputedStyle(probe);
+  return { oben: parseFloat(st.paddingTop) || 0, unten: parseFloat(st.paddingBottom) || 0 };
+}
+
+/** Am Computer mit Maus: Dort steht die App als Telefon. Auf Telefon und Tablet ist sie eine App über den ganzen Bildschirm. */
+const mitMaus = () => typeof matchMedia === "function" && matchMedia("(pointer: fine)").matches && !matchMedia("(pointer: coarse)").matches;
+
+type Mass = Buehne & { links: number; oben: number; quer: boolean };
+
+function messen(): Mass {
   const w = window.innerWidth, h = window.innerHeight;
-  if (w / M.B <= h / M.H) {
-    const k = w / M.B, H = Math.round(h / k);
-    return { H, dy: H - M.H, k, rahmen: false, links: 0, oben: 0, quer: false };
+  const breit = w > SCHMAL;
+  // Am Computer: das Telefon in der Mitte, in voller Schriftgrösse. Ist das Fenster niedrig, wird es kürzer.
+  if (breit && mitMaus()) {
+    const rand = h > 700 ? 14 : 0, frei = h - 2 * rand;
+    const H = frei >= M.H ? M.H : Math.max(H_MIN, Math.round(frei));
+    const k = frei / H;
+    return { H, dy: H - M.H, k, rahmen: true, kante: 0, links: (w - M.B * k) / 2, oben: rand, quer: false };
   }
-  // Ein Telefon hochkant mit niedrigem Fenster (Browser mit seinen Leisten, kleinere Geräte): Die Breite zählt.
-  // Die Bühne wird kürzer statt kleiner; erst unter der kleinsten Höhe wird sie verkleinert. Kein Rahmen, keine Insel.
-  if (w <= SCHMAL) {
-    const k1 = w / M.B, H1 = Math.round(h / k1);
-    if (H1 >= H_MIN) return { H: H1, dy: H1 - M.H, k: k1, rahmen: false, links: 0, oben: 0, quer: false };
-    const k0 = h / H_MIN;
-    return { H: H_MIN, dy: H_MIN - M.H, k: k0, rahmen: false, links: (w - M.B * k0) / 2, oben: 0, quer: false };
-  }
-  const rand = h > 700 ? 14 : 0, frei = h - 2 * rand;
-  // Auch am Computer gilt: Ist das Fenster niedrig, wird die Bühne kürzer, die Schrift bleibt so gross, wie sie gesetzt ist.
-  const H = frei >= M.H ? M.H : Math.max(H_MIN, Math.round(frei));
-  const k = frei / H;
   // Ein Telefon quer: Die App wäre ein Bild von 180 Punkt Breite. Lieber sagen, dass sie hochkant gemacht ist.
-  const quer = h < 520 && typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
-  return { H, dy: H - M.H, k, rahmen: true, links: (w - M.B * k) / 2, oben: rand, quer };
+  if (breit && h < 520) {
+    const k = h / M.H;
+    return { H: M.H, dy: 0, k, rahmen: false, kante: 0, links: (w - M.B * k) / 2, oben: 0, quer: true };
+  }
+  // Telefon und Tablet: über den ganzen Bildschirm, ohne Rahmen. Die Bühne ist im Heft für ein Telefon gezeichnet,
+  // auf dem oben die Uhr (59 Punkt) und unten der Heim-Strich (34 Punkt) liegen. Belegt das Gerät dort weniger,
+  // etwa im Browser mit seinen eigenen Leisten, fallen die leeren Streifen weg: oben bis 14 Punkt über der Rubrik,
+  // unten bis knapp unter die Worte der Leiste.
+  const k = breit ? Math.min(w / M.B, h / M.H) : w / M.B;
+  const sys = systemRand();
+  const kante = Math.max(0, Math.round(M.oben - sys.oben / k - 14));
+  const boden = Math.max(0, Math.round(M.unten - sys.unten / k - 4));
+  const H = Math.round(h / k) + kante + boden;
+  if (H >= H_MIN || breit) {
+    const Hb = Math.max(H, H_MIN);
+    return { H: Hb, dy: Hb - M.H, k, rahmen: false, kante, links: Math.max(0, (w - M.B * k) / 2), oben: -kante * k, quer: false };
+  }
+  // Sehr kleiner Bildschirm: Erst unter der kleinsten Höhe wird verkleinert.
+  const k0 = h / (H_MIN - kante - boden);
+  return { H: H_MIN, dy: H_MIN - M.H, k: k0, rahmen: false, kante, links: (w - M.B * k0) / 2, oben: -kante * k0, quer: false };
 }
 
 export function BuehneRahmen({ children }: { children: ReactNode }) {
@@ -166,10 +197,10 @@ export function BuehneRahmen({ children }: { children: ReactNode }) {
       document.removeEventListener("focusout", zurueck);
     };
   }, []);
-  const wert = useMemo(() => ({ H: b.H, dy: b.dy, k: b.k, rahmen: b.rahmen }), [b.H, b.dy, b.k, b.rahmen]);
+  const wert = useMemo(() => ({ H: b.H, dy: b.dy, k: b.k, rahmen: b.rahmen, kante: b.kante }), [b.H, b.dy, b.k, b.rahmen, b.kante]);
   return (
     <BuehneCtx.Provider value={wert}>
-      <div className={b.rahmen ? "welt welt--rahmen" : "welt"}>
+      <div className={b.rahmen ? "welt welt--rahmen" : "welt welt--app"}>
         <div className="buehne" style={{ width: M.B, height: b.H, transform: `translate(${b.links}px, ${b.oben}px) scale(${b.k})` }}>
           {children}
           {b.rahmen && <div className="insel" aria-hidden="true" />}
@@ -380,22 +411,22 @@ interface BlattProps {
 /** So weit oben darf ein Blatt höchstens beginnen: Darüber bleibt ein Streifen vom Bild, auch im niedrigen Fenster. */
 export const BLATT_OBEN = 44;
 /** Die obere Kante eines Blatts auf der Bühne. */
-export const blattOben = (top: number, dy: number) => Math.max(BLATT_OBEN, top + dy);
+export const blattOben = (top: number, dy: number, kante = 0) => Math.max(BLATT_OBEN + kante * 0.6, top + dy);
 /** So hoch ist ein Blatt wirklich. Hohe Blätter werden im niedrigen Fenster kürzer als im Heft. */
 export function useBlattHoehe(top: number): number {
-  const { H, dy } = useBuehne();
-  return H - blattOben(top, dy);
+  const { H, dy, kante } = useBuehne();
+  return H - blattOben(top, dy, kante);
 }
 
 /** Ein Blatt von unten: oben ein Griff, darüber bleibt das Bild sichtbar. Nach unten wischen schliesst es. */
 export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund = 0.38 }: BlattProps) {
-  const { H, dy } = useBuehne();
+  const { H, dy, kante } = useBuehne();
   const ruhig = useRuhig();
   const tastatur = useTastatur();
   const [phase, setPhase] = useState<"rein" | "da" | "raus">("rein");
   const [zug, setZug] = useState(0);
   const start = useRef<number | null>(null);
-  const y0 = blattOben(top, dy);
+  const y0 = blattOben(top, dy, kante);
   const h = H - y0;
   const dauer = ruhig ? M.bewegung.ruhig : M.bewegung.blatt;
   const schluss = useRef(onClose);
