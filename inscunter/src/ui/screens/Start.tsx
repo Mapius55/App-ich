@@ -40,7 +40,7 @@ function grat(cx: number, h: number): string {
   return `M${cx - HW} ${BODEN}C${cx - HW * 0.8} ${h6} ${cx - HW * 0.42} ${top} ${cx} ${top}C${cx + HW * 0.42} ${top} ${cx + HW * 0.8} ${h6} ${cx + HW} ${BODEN}`;
 }
 // Runde 11: Die Berge auf Start waren «nur Farbe mit Text». Jetzt höher, oben mit dem Foto des Treffens wie in der Woche.
-const bergHoehe = (n: number) => 162 + Math.min(n, 6) * 7;
+const bergHoehe = (n: number) => 180 + Math.min(n, 6) * 4;
 const SCHNEE = BODEN - 112;
 
 /** Der erste Berg: selbst abmachen, mit den eigenen Leuten. Er ist dunkel, wo die anderen farbig sind; auf dem Gipfel du. */

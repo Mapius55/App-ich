@@ -1,7 +1,7 @@
 // Das Zeichenwerkzeug der App. Masse, Zeichen und Bausteine kommen aus denselben
 // Dateien wie das Heft «Gestaltungsprinzipien» (siehe vite.config.ts): eine Quelle für beides.
 
-import { AB, GELAENDE, INK3, MASS, RED, WHITE, hash, setBildUrl, type Art, type FormArt, type Punkt } from "virtual:zeichnung";
+import { AB, GELAENDE, INK3, MASS, RED, WHITE, esc, hash, setBildUrl, type Art, type FormArt, type Punkt } from "virtual:zeichnung";
 import { ME, type Id, type LineForm, type Media, type Song, type User } from "../domain/types";
 import { initials } from "../domain/rules";
 import { istTonUrl } from "../data/musik";
@@ -166,7 +166,16 @@ export function farbe(id: Id | undefined): string {
 
 /** Ein Mensch als Kreis in seiner Farbe, mit seinen Anfangsbuchstaben (beim Gast ohne). */
 export function kopf(id: Id | undefined, name: string | undefined, x: number, y: number, r = 10, ohneName = false): string {
-  return AB.mensch(x, y, ohneName ? "" : initials(name ?? ""), { r, fill: farbe(id), ink: WHITE });
+  // Runde 11 (simuliert): «Braune Kreise mit zwei Buchstaben sehen aus wie 2015.» Jetzt ein Verlauf aus zwei Farben
+  // des Menschen und nur der erste Buchstabe, gross. Das eigene Rot bleibt flach.
+  if (id === ME) return AB.mensch(x, y, ohneName ? "" : initials(name ?? ""), { r, fill: farbe(id), ink: WHITE });
+  const h = hash(id ?? "?"), a = LEUTE_FARBEN[h % LEUTE_FARBEN.length], b = LEUTE_FARBEN[(h + 2) % LEUTE_FARBEN.length], gid = `kv${h % 997}`;
+  const zeichen = ohneName ? "" : (name ?? "").trim().charAt(0).toUpperCase();
+  return (
+    `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>` +
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${gid})"/>` +
+    (zeichen ? `<text x="${x}" y="${(y + r * 0.36).toFixed(1)}" font-size="${(r * 1.05).toFixed(1)}" font-weight="800" fill="${WHITE}" text-anchor="middle" font-family="Inter, sans-serif">${esc(zeichen)}</text>` : "")
+  );
 }
 
 /** Ein Mensch als Punkt: sein Profilbild, sonst die Anfangsbuchstaben in seiner Farbe. */
