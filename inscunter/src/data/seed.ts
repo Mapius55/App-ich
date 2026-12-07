@@ -31,7 +31,11 @@ export const MIT_SERVER = !!import.meta.env.VITE_SUPABASE_URL;
 /** Diese zwei Bilder stehen auch mit Server ein, wenn sonst keines da ist. */
 const IMMER = new Set(["r02", "r09"]);
 /** Was unter «Bildnachweise» steht: die Bilder der Welt, die die App gerade zeigt. */
-export const CREDITS: Credit[] = MIT_SERVER ? [...(rawBeispiel as unknown as Credit[]), ...EIGENE.filter((c) => IMMER.has(c.id))] : EIGENE;
+/** Die freien Alltagsbilder beim Einladen (Skatepark, Café, Konzert …): Sie stammen aus den Beispielbildern. */
+export const ALLTAG = new Set(["b098", "b013", "b142", "b087", "b057", "b055", "b140", "b071", "b102", "b143", "b041", "b079", "b056"]);
+export const CREDITS: Credit[] = MIT_SERVER
+  ? [...(rawBeispiel as unknown as Credit[]), ...EIGENE.filter((c) => IMMER.has(c.id))]
+  : [...EIGENE, ...(rawBeispiel as unknown as Credit[]).filter((c) => ALLTAG.has(c.id))];
 const CREDIT_BY_ID = new Map(EIGENE.map((c) => [c.id, c]));
 
 /** Foto oder Video aus den mitgelieferten Dateien. */

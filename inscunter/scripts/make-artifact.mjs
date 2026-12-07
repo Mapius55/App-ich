@@ -30,6 +30,8 @@ for (const c of credits) {
   wanted.add(c.file);
   if (c.poster) wanted.add(c.poster);
 }
+// Die freien Alltagsbilder beim Einladen (frei("b098", …)) kommen aus den Beispielbildern.
+for (const m of readFileSync(join(root, "src/ui/screens/Einladen.tsx"), "utf8").matchAll(/frei\("(b\d{3})"/g)) wanted.add(`${m[1]}.jpg`);
 
 const files = { "app.js": "app.js" };
 let bytes = 0;

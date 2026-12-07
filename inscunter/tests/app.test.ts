@@ -31,7 +31,8 @@ import {
 import { STATE_VERSION, initialState, reviveState } from "../src/app/state";
 import { createStore, stateKey } from "../src/app/store";
 import { commentsOf, myHistory, myPages, myUpcoming, peopleMet, pendingAfter, reelsOf } from "../src/app/world";
-import { CREDITS, buildSeed } from "../src/data/seed";
+import { ALLTAG, CREDITS, buildSeed } from "../src/data/seed";
+import { readFileSync } from "node:fs";
 import { createHasher } from "../src/infra/passwort";
 import { createMemoryPersistence } from "../src/infra/persistence";
 
@@ -87,6 +88,16 @@ describe("Die Beispiel-Welt", () => {
       const c = belegt.get(m.credit ?? "");
       expect(c, m.url).toBeDefined();
       expect(c?.author && c.license && c.source, m.url).toBeTruthy();
+    }
+  });
+  it("nennt auch die freien Alltagsbilder beim Einladen", () => {
+    const quelle = readFileSync(new URL("../src/ui/screens/Einladen.tsx", import.meta.url), "utf8");
+    const ids = [...quelle.matchAll(/frei\("(b\d{3})"/g)].map((m) => m[1]);
+    expect(ids.length).toBeGreaterThan(0);
+    const belegt = new Map(CREDITS.map((c) => [c.id, c]));
+    for (const id of ids) {
+      expect(ALLTAG.has(id), id).toBe(true);
+      expect(belegt.get(id)?.author, id).toBeTruthy();
     }
   });
   it("hat immer etwas vor sich: heute, morgen und in den nächsten Tagen", () => {
