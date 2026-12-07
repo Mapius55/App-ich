@@ -3,7 +3,8 @@
 // Treffen suchen, «Bearbeiten» unter «Ich», die Bildnachweise und, für wen aufräumen darf, «Neu von Leuten».
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import type { Altersgruppe, Id, Media, User } from "../../domain/types";
+import type { Altersgruppe, Id, Media, Meetup, User } from "../../domain/types";
+import { artFarbe } from "../karte";
 import { ME } from "../../domain/types";
 import { USERNAME_MAX, emailError, lastShared, lastSharedLine, meetupKinds, nameError, nextLine, nextMeetupOf, passwordError, recentPosters, searchMeetups, searchPeople, shortName, usernameError } from "../../domain/rules";
 import { fmtAgo, fmtDay, fmtWhen } from "../../domain/time";
@@ -467,6 +468,22 @@ export function WerKommt({ meetupId }: { meetupId: Id }) {
 
 // ====================== Gegend wählen (nicht gezeichnet; Bausteine wie «Wer kommt») ======================
 
+/** Runde 6 (simuliert): Die Gegenden waren eine graue Liste. Jetzt zeigt jede rechts ihre Treffen der Woche als kleine
+ *  Bergkette: ein Berg pro Treffen (höchstens acht), in der Farbe seiner Art, höher, je mehr Leute kommen. */
+const KETTE_B = 96;
+function gegendKette(ms: Meetup[], boden: number): string {
+  if (!ms.length) return AB.zieh(`M${RE - KETTE_B} ${boden}L${RE} ${boden}`, { w: 1.4, c: INK3, wackel: 0.3, schritt: 4 });
+  const n = Math.min(ms.length, 8), hw = 11, schritt = n > 1 ? Math.min(2 * hw - 4, (KETTE_B - 2 * hw) / (n - 1)) : 0;
+  const x0 = RE - hw - (n - 1) * schritt;
+  return ms
+    .slice(0, n)
+    .map((m, k) => {
+      const x = x0 + k * schritt, h = 9 + Math.min(m.attendeeIds.length, 7) * 1.8, top = boden - h;
+      return `<path d="M${x - hw} ${boden}C${x - hw * 0.7} ${boden - h * 0.6} ${x - hw * 0.4} ${top} ${x} ${top}C${x + hw * 0.4} ${top} ${x + hw * 0.7} ${boden - h * 0.6} ${x + hw} ${boden}Z" fill="${artFarbe(m).bg}"/>`;
+    })
+    .join("");
+}
+
 /** Wo du bist: Die Woche zeigt zuerst, was dort offen ist. Zu jeder Gegend steht, wie viele Treffen diese Woche anstehen. */
 export function GegendBlatt() {
   const app = useApp();
@@ -476,11 +493,14 @@ export function GegendBlatt() {
   const now = useNow();
   const TOP = 196, LISTE = 92, LISTE_H = 520;
   const kommende = useMemo(() => upcomingMeetups(w, now), [w, now]);
-  const zeilen: { name: string | null; zahl: number; orte?: string[] }[] = useMemo(
+  const zeilen: { name: string | null; zahl: number; orte?: string[]; ms: Meetup[] }[] = useMemo(
     // Wo am meisten los ist, steht oben: So muss niemand für die eigene Gegend lange schieben (Befund Runde 2).
     () => [
-      { name: null, zahl: kommende.length },
-      ...GEGENDEN.map((g, i) => ({ name: g.name, zahl: kommende.filter((m) => liegtIn(m.region, g.name)).length, i, orte: g.orte.filter((o) => o !== g.name) })).sort((a, b) => b.zahl - a.zahl || a.i - b.i),
+      { name: null, zahl: kommende.length, ms: kommende },
+      ...GEGENDEN.map((g, i) => {
+        const ms = kommende.filter((m) => liegtIn(m.region, g.name));
+        return { name: g.name, zahl: ms.length, ms, i, orte: g.orte.filter((o) => o !== g.name) };
+      }).sort((a, b) => b.zahl - a.zahl || a.i - b.i),
     ],
     [kommende],
   );
@@ -497,8 +517,8 @@ export function GegendBlatt() {
           return (
             (an ? dot(R + 6, y - 5, 6, RED, "g" + i) : "") +
             AB.t(R + 24, y, z.name ?? "Überall", "titel", { stark: an }) +
-            AB.t(RE, y, wort(z), "klein", { anchor: "end", fill: INK3 }) +
-            AB.t(R + 24, y + 19, kuerzen(orte, "klein", RE - R - 24), "klein", { fill: INK2 })
+            gegendKette(z.ms, y + 3) +
+            AB.t(R + 24, y + 19, kuerzen(`${wort(z)} · ${orte}`, "klein", RE - R - 24), "klein", { fill: INK2 })
           );
         })
         .join(""),
