@@ -15,7 +15,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 /**
  * Nur in der App, nicht in den Heften: Die Farben folgen dem Gerät (hell oder dunkel) und lassen sich während des Laufs
  * umschalten. Darum werden die festen Farben des Werkzeugs zu Variablen, die `setThema` neu setzt.
- * Hell: der Grund des Systems (Weiss) mit den Tinten des Hefts. Dunkel: der Grund des Systems (Schwarz), helle Tinten,
+ * Hell: der Grund des Systems (Weiss) mit den Tinten des Hefts. Dunkel: ein dunkles Grau (nicht ganz schwarz), helle Tinten,
  * und die Menschen als warme Lichter darin.
  */
 function thema(src: string): string {
@@ -27,7 +27,7 @@ function thema(src: string): string {
     "const INK = '#1B2A3A', INK2 = '#3D5670', INK3 = '#5D7186', RED = '#E2553F', HAIR = '#D6DFE7', WHITE = '#FFFFFF', NIGHT = '#0B1826';",
     `const THEMEN = {
   hell: { INK: '#16222F', INK2: '#3A4C60', INK3: '#4E6074', RED: '#E8452B', HAIR: '#DCE2E8', GRUND: '#FFFFFF', FLAECHE: '#FFFFFF', SOFT: '#EFF2F5', GRAU: '#8494A3', LICHT: '#F0A01C' },
-  dunkel: { INK: '#F4F6F8', INK2: '#CDD5DE', INK3: '#9DA9B6', RED: '#FF5F43', HAIR: '#2C3137', GRUND: '#000000', FLAECHE: '#1C1C1E', SOFT: '#2A2D31', GRAU: '#6F7A86', LICHT: '#FFC44D' },
+  dunkel: { INK: '#F4F6F8', INK2: '#CDD5DE', INK3: '#9DA9B6', RED: '#FF5F43', HAIR: '#383B40', GRUND: '#18191B', FLAECHE: '#25272A', SOFT: '#33363A', GRAU: '#767F8A', LICHT: '#FFC44D' },
 };
 /** Tinte auf Papier (Notizbuch): bleibt in beiden Modi dunkel. */
 const TINTE = { INK: '#1B2A3A', INK2: '#3D5670', INK3: '#4E6378' };

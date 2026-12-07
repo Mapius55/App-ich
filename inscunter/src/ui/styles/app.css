@@ -7,7 +7,7 @@
   --rahmen: #E3E9EE; --schatten: rgba(11, 24, 38, .28); --leuchten: 0;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --grund: #000000; --flaeche: #1C1C1E; --ink: #F4F6F8; --ink2: #CDD5DE; --ink3: #9DA9B6; --hair: #2C3137; --soft: #2A2D31; --rot: #FF5F43; --licht: #FFC44D; --rahmen: #111316; --schatten: rgba(0, 0, 0, .6); --leuchten: 1; }
+  :root { --grund: #18191B; --flaeche: #25272A; --ink: #F4F6F8; --ink2: #CDD5DE; --ink3: #9DA9B6; --hair: #383B40; --soft: #33363A; --rot: #FF5F43; --licht: #FFC44D; --rahmen: #0F1011; --schatten: rgba(0, 0, 0, .6); --leuchten: 1; }
 }
 
 html, body, #root { margin: 0; height: 100%; }
