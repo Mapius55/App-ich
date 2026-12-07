@@ -15,9 +15,9 @@ import { upcomingMeetups, wochenRueckblick } from "../../app/world";
 import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, hash, kuerzen, stillOf, GRUND, HAIR, yAt, kopf as farbKopf, TINTE } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, hash, kuerzen, stillOf, GRUND, HAIR, yAt, kopf as farbKopf } from "../z";
 import { artFarbe, feld, marke } from "../karte";
-import { KAPSEL_B, KAPSEL_H, Kapsel } from "./Reel";
+import { KAPSEL_B, KAPSEL_H, Kapsel, glatt } from "./Reel";
 
 /** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
 const KOPF = 96;
@@ -59,16 +59,27 @@ function abmachBerg(): string {
 function berg(
   m: Meetup,
   i: number,
-  o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; rechts: string; marke: string; dabei: boolean; gast: boolean; neu: boolean },
+  o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; frei: number; marke: string; dabei: boolean; gast: boolean; neu: boolean },
 ): string {
   const f = artFarbe(m), cx = bx(i), d = grat(cx, bergHoehe(m.attendeeIds.length));
   const sitz: ((x: number, y: number, k: number) => string)[] = o.leute.map((u, k) => (x, y) =>
     dot(x, y, 16, GRUND, `bw${m.id}${k}`) + (o.gast ? farbKopf(u?.id, undefined, x, y, 14, true) : gesicht(u, x, y, { r: 14 })),
   );
   if (o.dabei) sitz.push((x, y) => dot(x, y, 16, GRUND, `bwi${m.id}`) + dot(x, y, 14, RED, `bi${m.id}`) + AB.t(x, y + 4.5, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" }));
+  // Freie Plätze sitzen als leere, gestrichelte Kreise mit auf dem Gipfel. Der letzte zählt, was danach noch frei ist.
+  const leer = o.mehr > 0 ? 0 : Math.min(o.frei, 2, 5 - sitz.length);
+  for (let k = 0; k < leer; k++) {
+    const rest = k === leer - 1 && o.frei > leer ? `+${o.frei - leer + 1}` : "";
+    sitz.push((x, y) =>
+      dot(x, y, 16, GRUND, `bl${m.id}${k}`) +
+      `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="3.5 3.5"/>` +
+      (rest ? AB.t(x, y + 4, rest, "klein", { fill: INK2, stark: true, anchor: "middle" }) : ""),
+    );
+  }
   const c = sitz.length, xs = sitz.map((_, k) => cx + (k - (c - 1) / 2) * 25);
   const leute = sitz.map((zeichne, k) => zeichne(xs[k], yAt(d, xs[k]) - 13, k)).join("");
   const mehr = o.mehr > 0 && c ? AB.t(xs[c - 1] + 22, yAt(d, xs[c - 1]) - 8, `+${o.mehr}`, "klein", { fill: INK2, stark: true }) : "";
+  const unten = o.dabei ? "Du kommst" : o.frei === 0 ? "voll" : leer ? "" : `${o.frei} frei`;
   const mk = o.marke ? marke(0, 0, o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.4 }) : null;
   return (
     `<g class="${o.neu ? "berg berg--neu" : "berg"}" style="animation-delay:${(0.08 * i).toFixed(2)}s">` +
@@ -77,7 +88,7 @@ function berg(
     AB.t(cx, BODEN - 90, o.tag, "klein", { fill: f.fg2, stark: true, anchor: "middle" }) +
     AB.t(cx, BODEN - 58, o.zeit, "zahl", { fill: f.fg, anchor: "middle" }) +
     AB.t(cx, BODEN - 34, kuerzen(m.title, "text", 2 * HW - 40, true), "text", { fill: f.fg, stark: true, anchor: "middle" }) +
-    AB.t(cx, BODEN - 13, o.rechts, "klein", { fill: f.fg2, stark: true, anchor: "middle" }) +
+    (unten ? AB.t(cx, BODEN - 13, unten, "klein", { fill: f.fg2, stark: true, anchor: "middle" }) : "") +
     leute +
     mehr +
     "</g>"
@@ -230,7 +241,7 @@ export function Start() {
       return { gross: `${gross(fmtRelDay(wann, now))} um ${fmtTime(wann)}`, klein: mit.length ? `${mein.title} mit ${mit.slice(0, 2).join(" und ")}${mit.length > 2 ? " und weiteren" : ""}` : mein.title };
     }
     // Runde 6 (simuliert): «Wer kommt mit raus?» war stillen Leuten zu direkt. Jetzt steht da, was läuft, ohne Aufforderung.
-    return { gross: "Diese Woche draussen", klein: meine ? "Deine Spur klebt oben bei den anderen." : "Schau rein, sag zu, wenn du magst." };
+    return { gross: "Diese Woche draussen", klein: meine ? "Deine Spur steht oben am Grat bei den anderen." : "Schau rein, sag zu, wenn du magst." };
   }, [karten, meine, w.users, now, gast]);
 
   const bild = useSzene(
@@ -242,45 +253,51 @@ export function Start() {
   );
 
   const menschen = useSzene(() => {
-    // Runde 9 (simuliert): Auch an der Schnur lasen sich die Spuren als Story-Reihe («die sieht man überall»), das
-    // Notizbuch auf «Ich» war das Bild, das am meisten nach Neuem aussah. Jetzt ist jede Spur ein eingeklebter Zettel
-    // wie im Notizbuch: Papier, Foto mit Klebband, der Vorname von Hand. Gesehene werden blasser.
-    const ZT = 6, ZB = 2 * SPUR_HW + 4, ZH = FHOCH - 14, FH = ZH - 38;
-    const zettel = (k: number, key: string, innen: string, blass = false, entwurf = false) => {
-      const x = fx(k), winkel = ((hash(key) % 7) - 3) * 1.1, l = x - ZB / 2;
-      const papier = entwurf
-        ? feld(l, ZT, ZB, ZH, 5, AB.SOFT, ` stroke="${INK3}" stroke-width="1.4" stroke-dasharray="5 4"`)
-        : AB.flaeche(l + 2, ZT + 3, ZB, ZH, AB.DUNKEL, { r: 5, amp: 0.3, ecke: 0.4, opacity: 0.16, seed: "zs" + key }) + feld(l, ZT, ZB, ZH, 5, "#FFFFFF", ` stroke="#E3E4E8" stroke-width="1"`);
+    // Runde 10 (simuliert): Auch als Zettel las sich die Reihe als Story-Leiste; gewünscht war, was auf der Strecke (31)
+    // gefiel: Fotos, die an ihrer Stelle am Grat stehen. Jetzt läuft oben ein Grat quer über Start, jede Spur steht als
+    // rundes Foto an einem Stiel darauf, der Vorname darunter am Hang. Gesehene werden blasser.
+    const n = andere.length + 1, breit = Math.max(M.B, reiheB);
+    const hoeheBei = (k: number) => 92 - (hash("g" + k) % 4) * 6;
+    const P: [number, number][] = [[-10, 112]];
+    for (let k = 0; k < n; k++) {
+      if (k > 0) P.push([(fx(k - 1) + fx(k)) / 2, hoeheBei(k) + 14 + (hash("t" + k) % 3) * 3]);
+      P.push([fx(k), hoeheBei(k)]);
+    }
+    P.push([fx(n - 1) + FSCHRITT / 2, 108], [breit + 10, 116]);
+    const d = glatt(P);
+    const grund = `<path d="${d}L${breit + 10} ${FHOCH + 2}L-10 ${FHOCH + 2}Z" fill="${AB.SOFT}"/>` + AB.zieh(d, { w: 1.6, c: INK3, wackel: 0.3, schritt: 3 });
+    const R0 = 24;
+    const pin = (k: number, innen: (x: number, y: number) => string, wort: string, blass: boolean, an: boolean) => {
+      const x = fx(k), gy = hoeheBei(k), y = gy - R0 - 14;
       return (
-        `<g transform="rotate(${winkel.toFixed(1)} ${x} ${ZT + ZH / 2})"><g class="${frisch ? "spur-haengt--neu" : ""}" style="animation-delay:${(0.15 + k * 0.06).toFixed(2)}s"${blass ? ' opacity="0.55"' : ""}>` +
-        papier +
-        innen +
-        "</g></g>"
+        `<g class="${frisch ? "landet" : ""}" style="animation-delay:${(0.12 + k * 0.05).toFixed(2)}s"${blass ? ' opacity="0.5"' : ""}>` +
+        AB.strecke(x, gy, x, y + R0, { w: 1.4, c: INK3 }) +
+        dot(x, gy, 3.6, INK2, "gp" + k) +
+        innen(x, y) +
+        "</g>" +
+        AB.t(x, gy + 22, kuerzen(wort, "klein", FSCHRITT - 8, an), "klein", { anchor: "middle", fill: an ? INK : INK3, stark: an })
       );
     };
-    const foto = (x: number, src: string, seed: string) =>
-      AB.bild(src, x - ZB / 2 + 5, ZT + 6, ZB - 10, FH, { r: 2, amp: 0, ecke: 0, seed }) + AB.band(x, ZT + 5, 30, 10, (hash(seed) % 9) - 4, "zb" + seed);
-    const name = (x: number, wort: string, an: boolean) => AB.hand(x - ZB / 2 + 7, ZT + ZH - 12, kuerzen(wort, "klein", ZB - 12), { size: 16, rot: -2, fill: an ? TINTE.INK : TINTE.INK3 });
-    const du = (() => {
-      const x = fx(0);
-      const eigenes = meine ? stillOf(meine.stories[meine.stories.length - 1]?.media) : "";
-      return eigenes
-        ? zettel(0, "du", foto(x, eigenes, "spdu") + name(x, "Du", true))
-        : zettel(0, "du", dot(x, ZT + 6 + FH / 2, 16, RED, "du-p") + AB.ikon("plus", x, ZT + 6 + FH / 2, 16, { c: WHITE, w: 2.4 }) + AB.hand(x - ZB / 2 + 7, ZT + ZH - 12, "Du", { size: 16, rot: -2, fill: INK2 }), false, true);
-    })();
+    const foto = (src: string, seed: string) => (x: number, y: number) =>
+      dot(x, y, R0 + 2.5, GRUND, "gw" + seed) + AB.bild(src, x - R0, y - R0, 2 * R0, 2 * R0, { r: R0, amp: 0.5, ecke: 0.5 }) + AB.ring(x, y, R0, { w: 2.2, c: INK2, seed: "gr" + seed });
+    const eigenes = meine ? stillOf(meine.stories[meine.stories.length - 1]?.media) : "";
+    const du = eigenes
+      ? pin(0, foto(eigenes, "du"), "Du", false, true)
+      : pin(0, (x, y) => dot(x, y, R0 + 2, GRUND, "gdw") + `<circle cx="${x}" cy="${y}" r="${R0}" fill="none" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="4 4"/>` + dot(x, y, 14, RED, "du-p") + AB.ikon("plus", x, y, 14, { c: WHITE, w: 2.4 }), "Du", false, false);
     return (
+      grund +
       du +
       andere
         .map((r, k) => {
-          const u = w.users[r.authorId], x = fx(k + 1);
+          const u = w.users[r.authorId];
           const st = r.stories[firstUnseen(r, gesehenBeimStart)] ?? r.stories[r.stories.length - 1];
           const src = stillOf(st?.media) || stillOf(u?.avatar) || stillOf(u?.photo);
-          const innen = src ? foto(x, src, `sp${r.authorId}`) : `<rect x="${x - ZB / 2 + 5}" y="${ZT + 6}" width="${ZB - 10}" height="${FH}" rx="2" fill="${AB.SOFT}"/>`;
-          return zettel(k + 1, r.authorId, innen + name(x, u ? u.name.trim().split(/\s+/)[0] : "", !r.seen), r.seen);
+          const innen = src ? foto(src, r.authorId) : (x: number, y: number) => dot(x, y, R0, AB.SOFT, "gl" + r.authorId) + AB.ring(x, y, R0, { w: 2.2, c: INK2, seed: "gr" + r.authorId });
+          return pin(k + 1, innen, u ? u.name.trim().split(/\s+/)[0] : "", r.seen, !r.seen);
         })
         .join("")
     );
-  }, [andere, meine, gast, w.users, blobs, frisch, gesehenBeimStart]);
+  }, [andere, meine, gast, w.users, blobs, frisch, gesehenBeimStart, reiheB]);
 
   const rueckblick = useMemo(() => {
     if (!woche) return "";
@@ -319,7 +336,7 @@ export function Start() {
             zeit: kuerzen(gast ? tag : fmtTime(wann), "zahl", 2 * HW - 30),
             leute: andere.slice(0, 3).map((id) => w.users[id]),
             mehr: Math.max(0, andere.length - 3),
-            rechts: dabei ? "Du kommst" : frei === 0 ? "voll" : `${frei} frei`,
+            frei,
             marke: marken[0] ?? "",
             dabei,
             gast,
