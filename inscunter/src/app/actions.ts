@@ -494,7 +494,7 @@ export interface StoryDraft {
 }
 
 export const SONG_TITLE_MAX = 40;
-const cleanSong = (s: Song | undefined): Song | undefined => (s && (s.id || s.blob || s.path) ? { ...s, title: s.title.trim().replace(/\s+/g, " ").slice(0, SONG_TITLE_MAX) || "Eigener Ton" } : undefined);
+const cleanSong = (s: Song | undefined): Song | undefined => (s && (s.id || s.blob || s.path || s.url || s.link) ? { ...s, title: s.title.trim().replace(/\s+/g, " ").slice(0, SONG_TITLE_MAX) || "Eigener Ton" } : undefined);
 
 const OHNE_KONTO = "Dafür braucht es ein Konto.";
 

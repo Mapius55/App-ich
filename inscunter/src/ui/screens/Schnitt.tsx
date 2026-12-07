@@ -9,6 +9,7 @@ import { LOOKS } from "../../domain/looks";
 import { CAPTION_MAX, PARTS_PER_SLIDE, STROKES_PER_SLIDE, WORD_MAX, canAddPart, canDraw, clampCaption, clampWord, thinStroke } from "../../domain/rules";
 import { fmtClock } from "../../domain/time";
 import { LIEDER } from "../../data/lieder";
+import { DIENST_NAME, lizenzName, liedLink, liedVonLink, sucheMusik, type Fund } from "../../data/musik";
 import { SONG_TITLE_MAX, postReel, postStory, storeBlob } from "../../app/actions";
 import { isAudio } from "../../infra/media";
 import { Blatt, Feld, Heim, NACH_ZURUECK, ORT, Szene, Tipp, Zurueck, useApp, useBuehne, useNav, useRuhig, useSzene, type ZeigeArt } from "../basis";
@@ -179,44 +180,127 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
 // ====================== Das Blatt «Lied» ======================
 
 const TON_MB = 10;
-const LY = 104, LZ = 56;
+const FY = 72, FH = 44, LY = FY + FH + 34, LZ = 52;
+/** So viele Treffer stehen auf einmal da */
+const PRO_SEITE = 7;
 
-/** Ein Lied wählen: eines der sechs, die zur App gehören, eine eigene Tondatei, oder keines. Ein Tipp wählt und spielt es an. */
+type Reihe = { key: string; titel: string; rechts: string; an: boolean; label?: string };
+
+/** Ein Lied wählen: eines der sechs, die zur App gehören, freie Musik aus der Suche, ein Link zu Spotify oder SoundCloud,
+ * eine eigene Tondatei, oder keines. Ein Tipp wählt und spielt es an (ein Link spielt nicht). */
 function Lieder({ lied, onLied, onClose }: { lied: Song | undefined; onLied: (s: Song | undefined) => void; onClose: () => void }) {
   const app = useApp();
   const datei = useRef<HTMLInputElement>(null);
   const [hinweis, setHinweis] = useState("");
+  const [frage, setFrage] = useState("");
+  const [funde, setFunde] = useState<Fund[]>([]);
+  const [mehr, setMehr] = useState(false);
+  const [ab, setAb] = useState(0);
+  const [stand, setStand] = useState<"" | "sucht" | "leer" | "fehler">("");
+  const [verlinkt, setVerlinkt] = useState<Song | null>(null);
+  const seite = useRef(1);
   // Schliesst das Blatt, ist Ruhe.
   useEffect(() => () => probe(null), []);
-  const eigen = lied && !lied.id ? lied : undefined;
-  const reihen = useMemo(
-    () => [
-      { key: "ohne", titel: "Ohne Lied", rechts: "Ein Video behält seinen Ton.", an: !lied },
-      ...LIEDER.map((l) => ({ key: l.id, titel: l.title, rechts: `${l.art} · ${fmtClock(l.sek)}`, an: lied?.id === l.id })),
-      { key: "eigen", titel: eigen ? kuerzen(eigen.title, "titel", 190) : "Eigene Tondatei", rechts: eigen ? "von deinem Gerät" : "wählen", an: !!eigen },
-    ],
-    [lied, eigen],
-  );
+
+  // Suchen, sobald man kurz nicht tippt. Ein Link zu Spotify oder SoundCloud wird erkannt, nicht gesucht.
+  useEffect(() => {
+    const q = frage.trim();
+    setAb(0);
+    seite.current = 1;
+    if (!q) {
+      setFunde([]);
+      setStand("");
+      setVerlinkt(null);
+      return;
+    }
+    let weg = false;
+    const t = setTimeout(async () => {
+      if (liedLink(q)) {
+        setFunde([]);
+        setStand("sucht");
+        const s = await liedVonLink(q);
+        if (weg) return;
+        setVerlinkt(s);
+        setStand("");
+        return;
+      }
+      setVerlinkt(null);
+      setStand("sucht");
+      try {
+        const r = await sucheMusik(q, 1);
+        if (weg) return;
+        setFunde(r.funde);
+        setMehr(r.mehr);
+        setStand(r.funde.length ? "" : "leer");
+      } catch {
+        if (!weg) setStand("fehler");
+      }
+    }, 400);
+    return () => {
+      weg = true;
+      clearTimeout(t);
+    };
+  }, [frage]);
+
+  const eigen = lied && lied.blob ? lied : lied?.path ? lied : undefined;
+  const sucht = !!frage.trim();
+  const gezeigt = funde.slice(ab, ab + PRO_SEITE);
+  const weiter = ab + PRO_SEITE < funde.length || mehr;
+  const reihen: Reihe[] = useMemo(() => {
+    if (verlinkt?.dienst) {
+      return [{ key: "link", titel: kuerzen(verlinkt.title, "titel", 200), rechts: `Link zu ${DIENST_NAME[verlinkt.dienst]}`, an: lied?.link === verlinkt.link, label: `${verlinkt.title}, als Link zu ${DIENST_NAME[verlinkt.dienst]} wählen` }];
+    }
+    if (sucht) {
+      const r: Reihe[] = gezeigt.map((f, i) => ({
+        key: `f${i}`,
+        titel: kuerzen(f.song.title, "titel", 190),
+        rechts: kuerzen(`${f.song.von} · ${f.sek ? fmtClock(f.sek) : ""}`, "klein", 120),
+        an: lied?.url === f.song.url,
+        label: `${f.song.title} von ${f.song.von}, ${lizenzName(f.song.lizenz)}. Wählen und anhören`,
+      }));
+      if (weiter && gezeigt.length) r.push({ key: "weiter", titel: "Weitere Lieder", rechts: "", an: false });
+      return r;
+    }
+    const r: Reihe[] = [{ key: "ohne", titel: "Ohne Lied", rechts: "Ein Video behält seinen Ton.", an: !lied }];
+    // Was aus der Suche oder als Link gewählt ist, bleibt sichtbar.
+    if (lied && (lied.url || lied.link)) r.push({ key: "gewaehlt", titel: kuerzen(lied.title, "titel", 190), rechts: lied.link && lied.dienst ? DIENST_NAME[lied.dienst] : kuerzen(lied.von ?? "", "klein", 110), an: true });
+    r.push(...LIEDER.map((l) => ({ key: l.id, titel: l.title, rechts: `${l.art} · ${fmtClock(l.sek)}`, an: lied?.id === l.id })));
+    r.push({ key: "eigen", titel: eigen ? kuerzen(eigen.title, "titel", 190) : "Eigene Tondatei", rechts: eigen ? "von deinem Gerät" : "wählen", an: !!eigen, label: eigen ? undefined : "Eigene Tondatei vom Gerät wählen" });
+    return r;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lied, eigen, sucht, verlinkt, funde, ab, mehr]);
+
+  const unten =
+    hinweis ||
+    (verlinkt
+      ? "Spotify und SoundCloud erlauben keine Lieder unter Bildern. Man sieht den Namen und hört es dort."
+      : stand === "sucht"
+        ? "Sucht …"
+        : stand === "leer"
+          ? "Nichts gefunden. Versuch ein anderes Wort, zum Beispiel Gitarre oder ruhig."
+          : stand === "fehler"
+            ? "Die Suche geht gerade nicht. Prüf das Netz und versuch es gleich nochmal."
+            : sucht
+              ? "Freie Musik (Creative Commons). Wer sie gemacht hat und die Lizenz stehen beim Lied."
+              : "Such freie Musik oder füg einen Link ein.");
   const html = useSzene(
     () =>
       AB.t(R, 54, "LIED", "rubrik", { fill: INK3 }) +
       AB.t(RE, 56, "Fertig", "text", { stark: true, anchor: "end" }) +
+      AB.flaeche(R, FY, BR, FH, AB.SOFT, { r: FH / 2, amp: 0.5 }) +
+      AB.ikon("lupe", R + 24, FY + FH / 2, 18, { c: INK2 }) +
       reihen
         .map((r, i) => {
           const y = LY + i * LZ;
-          return (
-            (r.an ? dot(R + 10, y, 9, INK, "lw" + i) + AB.ikon("haken", R + 10, y, 11, { c: WHITE, w: 2 }) : AB.ring(R + 10, y, 9, { seed: "lw" + i })) +
-            AB.t(R + 34, y + 5, r.titel, "titel") +
-            AB.t(RE, y + 5, r.rechts, "klein", { fill: INK3, anchor: "end" }) +
-            (i < reihen.length - 1 ? AB.haar(R + 34, y + LZ / 2, RE) : "")
-          );
+          const mark = r.key === "weiter" ? AB.ikon("weiter", R + 10, y, 11, { c: INK, w: 1.8 }) : r.an ? dot(R + 10, y, 9, INK, "lw" + i) + AB.ikon("haken", R + 10, y, 11, { c: WHITE, w: 2 }) : AB.ring(R + 10, y, 9, { seed: "lw" + i });
+          return mark + AB.t(R + 34, y + 5, r.titel, "titel", r.key === "weiter" ? { stark: true } : {}) + AB.t(RE, y + 5, r.rechts, "klein", { fill: INK3, anchor: "end" }) + (i < reihen.length - 1 ? AB.haar(R + 34, y + LZ / 2, RE) : "");
         })
         .join("") +
-      umbruch(hinweis || "Die sechs Lieder gehören zur App. Eine eigene Tondatei nur, wenn du sie zeigen darfst.", "klein", BR, !!hinweis)
-        .slice(0, 2)
-        .map((z, i) => AB.t(R, LY + reihen.length * LZ + 8 + i * 18, z, "klein", hinweis ? { stark: true } : { fill: INK3 }))
+      umbruch(unten, "klein", BR, !!hinweis)
+        .slice(0, 3)
+        .map((z, i) => AB.t(R, LY + reihen.length * LZ + 4 + i * 18, z, "klein", hinweis ? { stark: true } : { fill: INK3 }))
         .join(""),
-    [reihen, hinweis],
+    [reihen, unten, hinweis],
   );
   const waehle = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
@@ -231,11 +315,40 @@ function Lieder({ lied, onLied, onClose }: { lied: Song | undefined; onLied: (s:
     onLied(s);
     probe(tonOf(s));
   };
+  const naechste = async () => {
+    const neuAb = ab + PRO_SEITE;
+    if (neuAb < funde.length) return setAb(neuAb);
+    if (!mehr) return;
+    setStand("sucht");
+    try {
+      seite.current += 1;
+      const r = await sucheMusik(frage.trim(), seite.current);
+      setFunde((alt) => [...alt, ...r.funde]);
+      setMehr(r.mehr);
+      setAb(neuAb);
+      setStand("");
+    } catch {
+      setStand("fehler");
+    }
+  };
   const tipp = (key: string) => {
     setHinweis("");
     if (key === "ohne") {
       onLied(undefined);
       return probe(null);
+    }
+    if (key === "weiter") return void naechste();
+    if (key === "gewaehlt") return probe(tonOf(lied) || null);
+    if (key === "link") {
+      if (!verlinkt) return;
+      onLied(verlinkt);
+      return probe(null);
+    }
+    if (key.startsWith("f")) {
+      const f = gezeigt[Number(key.slice(1))];
+      if (!f) return;
+      onLied(f.song);
+      return probe(tonOf(f.song));
     }
     if (key === "eigen") {
       // Schon gewählt: noch einmal anspielen. Sonst vom Gerät holen.
@@ -248,17 +361,19 @@ function Lieder({ lied, onLied, onClose }: { lied: Song | undefined; onLied: (s:
     onLied(s);
     probe(tonOf(s));
   };
+  const eigenI = reihen.findIndex((r) => r.key === "eigen");
   return (
-    <Blatt top={218} onClose={onClose} label="Lied wählen" grund={0.45}>
+    <Blatt top={190} onClose={onClose} label="Lied wählen" grund={0.45} mitTastatur>
       {(zu) => (
         <>
-          <Szene html={html} h={594} />
+          <Szene html={html} h={640} />
+          <Feld x={R + 46} y={FY} w={BR - 62} h={FH} wert={frage} onWert={setFrage} label="Lied suchen oder Link von Spotify oder SoundCloud einfügen" leer="Suchen oder Link einfügen" max={300} onFertig={() => (document.activeElement as HTMLElement | null)?.blur()} />
           <input ref={datei} className="datei" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" onChange={(e) => void waehle(e)} tabIndex={-1} aria-hidden="true" />
           <Tipp x={RE - 76} y={56 - 30} w={84} label="Fertig" onTap={() => zu()} />
           {reihen.map((r, i) => (
-            <Tipp key={r.key} x={R - 8} y={LY + i * LZ - LZ / 2} w={BR + 16} h={LZ} label={r.key === "eigen" && !eigen ? "Eigene Tondatei vom Gerät wählen" : `${r.titel}. ${r.rechts}`} an={r.an} onTap={() => tipp(r.key)} />
+            <Tipp key={`${r.key}${ab}`} x={R - 8} y={LY + i * LZ - LZ / 2} w={BR + 16} h={LZ} label={r.label ?? `${r.titel}. ${r.rechts}`} an={r.an} onTap={() => tipp(r.key)} />
           ))}
-          {eigen && <Tipp x={RE - 120} y={LY + (reihen.length - 1) * LZ - LZ / 2} w={128} h={LZ} label="Andere Tondatei wählen" onTap={() => datei.current?.click()} />}
+          {eigen && eigenI >= 0 && <Tipp x={RE - 120} y={LY + eigenI * LZ - LZ / 2} w={128} h={LZ} label="Andere Tondatei wählen" onTap={() => datei.current?.click()} />}
         </>
       )}
     </Blatt>

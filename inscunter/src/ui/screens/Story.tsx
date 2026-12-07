@@ -8,10 +8,11 @@ import { ME } from "../../domain/types";
 import { STORY_HOURS, firstUnseen, isUpcoming, shortName, storyRows } from "../../domain/rules";
 import { HOUR, fmtAgo, fmtDay } from "../../domain/time";
 import { deleteStory, seeStory } from "../../app/actions";
-import { Heim, ORT, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
+import { Heim, ORT, Szene, Tipp, Verweis, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
 import { Bild, beschreibung } from "../bild";
 import { Vorlagen } from "../teile";
 import { ton, useLied, useTon } from "../ton";
+import { liedZeile, spieltTon } from "../../data/musik";
 import { AB, BR, M, R, RE, WHITE, breite, gesicht, kuerzen, tonOf } from "../z";
 
 /** So lange steht ein Foto. Ein Video läuft so lange, wie es ist, höchstens aber so lange. */
@@ -56,8 +57,10 @@ export function StoryAnsicht({ authorId, aktiv }: { authorId: Id; aktiv: boolean
   const sw = n > 0 ? (BR - (n - 1) * LUECKE) / n : BR;
   const steht = halt || sicher || !aktiv;
   const laut = useTon();
-  const hatTon = !!story && (!!story.song || story.media.kind === "video");
-  const lied = story?.song ? kuerzen(story.song.title, "klein", 190) : "";
+  const hatTon = !!story && (spieltTon(story.song) || story.media.kind === "video");
+  const lied = story?.song ? kuerzen(liedZeile(story.song), "klein", 240) : "";
+  /** Freie Musik und verlinkte Lieder führen zu ihrer Quelle */
+  const liedZiel = story?.song?.link ?? story?.song?.quelle;
   // Tragen mehrere Stories dasselbe Lied, läuft es von einer zur nächsten weiter.
   useLied(tonOf(story?.song), !steht);
 
@@ -185,7 +188,7 @@ export function StoryAnsicht({ authorId, aktiv }: { authorId: Id; aktiv: boolean
   return (
     <div className="ansicht ansicht--nacht">
       <h1 className="vorlesen">{`Spur von ${name}, ${wann}. ${i + 1} von ${n}. ${beschreibung(story.media)}`}</h1>
-      <Bild key={story.id + neu} m={story.media} spielt={!steht} ton={!story.song} onVideo={setVideo} />
+      <Bild key={story.id + neu} m={story.media} spielt={!steht} ton={!spieltTon(story.song)} onVideo={setVideo} />
       <Vorlagen key={`v${story.id}${neu}`} parts={story.parts ?? LEER} aktiv={aktiv} video={story.media.kind === "video" ? video : undefined} />
       <Szene html={fest} h={H} />
       <div ref={striche}>
@@ -197,6 +200,7 @@ export function StoryAnsicht({ authorId, aktiv }: { authorId: Id; aktiv: boolean
       <Tipp x={280} y={mitteY} w={110} h={mitteH} label="Nächste Spur" onTap={() => geh(1)} className="tipp--durch" />
       <Tipp x={R - 8} y={KOPF_Y - 28} w={Math.min(250, 62 + breite(name, "titel"))} label={eigen ? "Zu deinem Steckbrief" : `Steckbrief von ${name}`} onTap={zumMenschen} />
       {hatTon && <Tipp cx={TON_X} cy={KOPF_Y} w={44} label={`${story.song ? `Lied: ${story.song.title}. ` : ""}${laut ? "Ton ausschalten" : "Ton einschalten"}`} an={laut} onTap={() => ton.setze(!laut)} />}
+      {liedZiel && lied && <Verweis x={R + 40} y={KOPF_Y + 4} w={Math.min(breite(`Lied: ${lied}`, "klein"), (hatTon ? TON_X : RE - 12) - 24 - R - 46) + 12} h={34} href={liedZiel} label={`Lied: ${story?.song ? liedZeile(story.song) : ""}. Bei der Quelle öffnen`} />}
       <Tipp cx={RE - 12} cy={KOPF_Y} w={48} label="Schliessen" onTap={() => nav.pop()} />
       {offen && <Tipp x={R - 8} y={M.hauptOhneY + dy - 30} w={BR + 16} h={60} label={`${offen.title}, ${fmtDay(new Date(offen.start))}. Treffen ansehen`} onTap={() => nav.zeigeTreffen(offen.id)} />}
       {!offen && eigen && (

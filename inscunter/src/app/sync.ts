@@ -7,6 +7,7 @@ import type { Comment, Id, LineForm, Media, Meetup, Part, Reel, Song, Story, Tra
 import { ME } from "../domain/types";
 import { isLook } from "../domain/looks";
 import { INK_COUNT, cleanParts } from "../domain/rules";
+import { istLiedLink, istQuelle, istTonUrl } from "../data/musik";
 import type { AppContext } from "./actions";
 import { RemoteError, type RemoteCode, type Snapshot } from "./ports";
 import type { UserState } from "./state";
@@ -172,14 +173,23 @@ export function songFrom(v: unknown): Song | undefined {
   const title = str(s.title, 40).trim();
   if (typeof s.id === "string" && LIED.test(s.id)) return { id: s.id, title: title || "Lied" };
   if (typeof s.path === "string" && PATH.test(s.path)) return { path: s.path, title: title || "Eigener Ton" };
+  if (istTonUrl(s.url) && typeof s.lizenz === "string" && LIZENZ_RE.test(s.lizenz)) {
+    return { url: s.url, title: title || "Lied", von: str(s.von, 40).trim() || "unbekannt", lizenz: s.lizenz, quelle: istQuelle(s.quelle) ? s.quelle : undefined };
+  }
+  if (istLiedLink(s.link) && (s.dienst === "spotify" || s.dienst === "soundcloud")) return { link: s.link, dienst: s.dienst, title: title || "Lied" };
   return undefined;
 }
 
-/** Ein Lied für den Server: nur die Kennung oder der Ort, nie etwas vom Gerät. */
+const LIZENZ_RE = /^(cc0|pdm|by|by-sa)( [0-9.]{1,4})?$/;
+
+/** Ein Lied für den Server: nur die Kennung, der Ort oder die geprüfte Adresse, nie etwas vom Gerät. */
 export function songRow(s: Song | undefined): Record<string, unknown> | null {
   if (!s) return null;
   if (s.id) return { id: s.id, title: s.title };
-  return s.path ? { path: s.path, title: s.title } : null;
+  if (s.path) return { path: s.path, title: s.title };
+  if (s.url && istTonUrl(s.url)) return { url: s.url, title: s.title, von: s.von ?? "", lizenz: s.lizenz ?? "", ...(s.quelle && istQuelle(s.quelle) ? { quelle: s.quelle } : {}) };
+  if (s.link && istLiedLink(s.link)) return { link: s.link, dienst: s.dienst, title: s.title };
+  return null;
 }
 
 /** Ein Bild für den Server: nur der Ort, nie etwas vom Gerät. */

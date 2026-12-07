@@ -32,6 +32,16 @@ export interface Song {
   blob?: string;
   /** Ort im gemeinsamen Speicher: «Kennung/Datei» */
   path?: string;
+  /** Freie Musik: die Tondatei bei der Quelle (siehe data/musik.ts) */
+  url?: string;
+  /** Urheber und Lizenz freier Musik, zum Beispiel «by-sa 3.0» */
+  von?: string;
+  lizenz?: string;
+  /** Wo das Lied steht, für den Nachweis */
+  quelle?: string;
+  /** Ein Lied bei Spotify oder SoundCloud: nur verlinkt, nie gespielt */
+  link?: string;
+  dienst?: "spotify" | "soundcloud";
 }
 
 export interface User {

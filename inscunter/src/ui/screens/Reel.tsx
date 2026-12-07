@@ -8,10 +8,11 @@ import { ME } from "../../domain/types";
 import { initials, nextLine, nextMeetupOf, shortName } from "../../domain/rules";
 import { fmtKm, fmtTrackTime } from "../../domain/time";
 import { toggleLike, toggleSave } from "../../app/actions";
-import { ORT, Szene, Tipp, useApp, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
+import { ORT, Szene, Tipp, Verweis, useApp, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
 import { Bild } from "../bild";
 import { Vorlagen } from "../teile";
 import { ton, useLied, useTon } from "../ton";
+import { liedZeile, spieltTon } from "../../data/musik";
 import { AB, BR, M, NIGHT, R, RE, WHITE, bildnis, breite, dot, kuerzen, stillOf, tonOf } from "../z";
 
 const GR = M.zeichen.gross;
@@ -116,8 +117,10 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
   const herz = s.liked.includes(reel.id);
   const gemerkt = s.saved.includes(reel.id);
   const laut = useTon();
-  const lied = reel.song ? kuerzen(reel.song.title, "klein", 200) : "";
-  const hatTon = !!reel.song || reel.slides[akt]?.kind === "video";
+  const lied = reel.song ? kuerzen(liedZeile(reel.song), "klein", 200) : "";
+  const hatTon = spieltTon(reel.song) || reel.slides[akt]?.kind === "video";
+  /** Freie Musik und verlinkte Lieder führen zu ihrer Quelle: Dort steht, wer sie gemacht hat. */
+  const liedZiel = reel.song?.link ?? reel.song?.quelle;
   // Ein Lied läuft über alle Bilder des Reels und hält mit dem Video an.
   useLied(tonOf(reel.song), aktiv && !halt);
 
@@ -127,7 +130,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
       AB.ikon("lupe", RE - M.zeichen.mittel / 2, M.rubrikY, M.zeichen.mittel, { c: WHITE, rand: true }) +
       // Am eigenen Beitrag: drei Punkte, dahinter «Entfernen».
       (eigen ? PUNKTE(MEHR_X, M.rubrikY) : "") +
-      (hatTon ? AB.ikon(laut ? "ton" : "stumm", R + M.zeichen.mittel / 2, M.rubrikY, M.zeichen.mittel, { c: WHITE, rand: true }) + (lied ? AB.t(R + M.zeichen.mittel + 10, M.rubrikY + 5, lied, "klein", { fill: WHITE }) : "") : "") +
+      (hatTon || lied ? AB.ikon(hatTon ? (laut ? "ton" : "stumm") : "note", R + M.zeichen.mittel / 2, M.rubrikY, M.zeichen.mittel, { c: WHITE, rand: true }) + (lied ? AB.t(R + M.zeichen.mittel + 10, M.rubrikY + 5, lied, "klein", { fill: WHITE }) : "") : "") +
       // Auf der Strecke steht statt des Satzes, woher die Linie kommt.
       (aufStrecke
         ? AB.t(R, M.satzY - 11 + dy, eigen ? "Aus deiner Uhr." : `Aus der Uhr von ${vorname}.`, "klein", { fill: WHITE }) +
@@ -175,7 +178,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
         <div className="bilder" ref={bilder} onScroll={(e) => setAkt(Math.round(e.currentTarget.scrollLeft / M.B))} onClick={tipp}>
           {reel.slides.map((m, i) => (
             <div className="bild" key={i}>
-              <Bild m={m} spielt={aktiv && akt === i && !halt} ton={!reel.song} onVideo={(v) => setVideos((alt) => (alt[i] === v ? alt : { ...alt, [i]: v }))} />
+              <Bild m={m} spielt={aktiv && akt === i && !halt} ton={!spieltTon(reel.song)} onVideo={(v) => setVideos((alt) => (alt[i] === v ? alt : { ...alt, [i]: v }))} />
               {/* Der Schleier gehört zum Bild; was die Person darauf gesetzt hat, steht darüber und bleibt so hell wie beim Bearbeiten. */}
               <Szene html={schleier} h={H} />
               <Vorlagen parts={reel.parts?.[i] ?? LEER} aktiv={aktiv && akt === i} video={m.kind === "video" ? videos[i] : undefined} />
@@ -191,7 +194,8 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
 
       <Tipp x={RE - M.zeichen.mittel / 2 - M.tipp / 2} y={M.oben} label="Leute finden" onTap={() => nav.open({ k: "suche" })} />
       {eigen && <Tipp cx={MEHR_X} cy={M.rubrikY} label="Mehr zu deinem Einblick: entfernen" onTap={() => nav.open({ k: "beitrag", reelId: reel.id })} />}
-      {hatTon && <Tipp x={R + M.zeichen.mittel / 2 - M.tipp / 2} y={M.oben} w={lied ? M.tipp + 4 + breite(lied, "klein") : M.tipp} label={`${reel.song ? `Lied: ${reel.song.title}. ` : ""}${laut ? "Ton ausschalten" : "Ton einschalten"}`} an={laut} onTap={() => ton.setze(!laut)} />}
+      {liedZiel && <Verweis x={R + M.zeichen.mittel + 6} y={M.oben} w={breite(lied, "klein") + 8} href={liedZiel} label={`Lied: ${reel.song ? liedZeile(reel.song) : ""}. Bei der Quelle öffnen`} />}
+      {hatTon && <Tipp x={R + M.zeichen.mittel / 2 - M.tipp / 2} y={M.oben} w={lied && !liedZiel ? M.tipp + 4 + breite(lied, "klein") : M.tipp} label={`${reel.song ? `Lied: ${reel.song.title}. ` : ""}${laut ? "Ton ausschalten" : "Ton einschalten"}`} an={laut} onTap={() => ton.setze(!laut)} />}
       <Tipp cx={M.spalte.x} cy={sy(0)} label="Herz" an={herz} onTap={() => nav.tun(() => toggleLike(app, reel.id))} />
       <Tipp cx={M.spalte.x} cy={sy(1)} label={geschrieben ? "Zurufe lesen und schreiben" : "Zuruf schreiben"} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
       <Tipp cx={M.spalte.x} cy={sy(2)} label="Merken" an={gemerkt} onTap={() => nav.tun(() => toggleSave(app, reel.id))} />

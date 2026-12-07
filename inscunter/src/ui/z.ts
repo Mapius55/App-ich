@@ -4,6 +4,7 @@
 import { AB, GELAENDE, MASS, setBildUrl, type Art, type FormArt, type Punkt } from "virtual:zeichnung";
 import type { LineForm, Media, Song, User } from "../domain/types";
 import { initials } from "../domain/rules";
+import { istTonUrl } from "../data/musik";
 
 export { AB, MASS };
 export { INK, INK2, INK3, RED, HAIR, WHITE, NIGHT, blob, dot, esc, f1, yAt, sample, rng, hash } from "virtual:zeichnung";
@@ -97,6 +98,9 @@ export function tonOf(s: Song | undefined): string {
   if (!s) return "";
   if (s.blob) return blobUrl(s.blob);
   if (s.path) return pathUrl(s.path);
+  // Freie Musik spielt von ihrer Quelle; ein Link zu Spotify oder SoundCloud hat hier keinen Ton.
+  if (s.url) return istTonUrl(s.url) ? s.url : "";
+  if (s.link) return "";
   return s.id && /^l[0-9]{2}$/.test(s.id) ? `lied/${s.id}.mp3` : "";
 }
 
