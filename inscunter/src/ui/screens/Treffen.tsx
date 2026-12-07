@@ -362,7 +362,7 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       (absagen ? AB.t(RE, 592 + dy, absageWort, "text", { stark: true, anchor: "end" }) : "") +
       AB.t(R, 628 + dy, fmtWhen(wann), "zahl") +
       AB.t(R, 654 + dy, kuerzen(gast ? `${m.region} · ${kommenZahl(m)}` : m.place, "text", BR, true), "text", { stark: true }) +
-      AB.t(R, 674 + dy, gast ? "Den genauen Treffpunkt und die Namen siehst du mit Konto." : sicher ? "Das Treffen fällt dann für alle weg." : kuerzen(m.facts || (meins && kommt ? `Du lädst ein. ${placesLine(m)}.` : ""), "klein", BR), "klein", { fill: sicher ? INK : INK3, stark: sicher }) +
+      AB.t(R, 674 + dy, gast ? kuerzen("Treffpunkt und Namen siehst du mit Konto.", "klein", BR) : sicher ? "Das Treffen fällt dann für alle weg." : kuerzen(m.facts || (meins && kommt ? `Du lädst ein. ${placesLine(m)}.` : ""), "klein", BR), "klein", { fill: sicher ? INK : INK3, stark: sicher }) +
       haupt +
       // Wer zugesagt hat, ist in der Runde: die Sprechblase daneben führt in ihr Gespräch.
       (inRunde ? AB.ikon("blase", RE - 68, y, 24) : "") +
@@ -428,8 +428,8 @@ export function fahrplanLink(von: string, nach: string, an: Date): string {
 }
 /** Was die Zeile «Aufs Telefon» sagt: Titel und eine Zeile darunter. */
 const RUF: Record<RufeLage, [string, string]> = {
-  an: ["Ist an", "Eine Stunde vorher, und wenn dir jemand schreibt."],
-  aus: ["Einschalten", "Eine Stunde vorher, und wenn dir jemand schreibt."],
+  an: ["Ist an", "Eine Stunde vorher und bei Nachrichten."],
+  aus: ["Einschalten", "Eine Stunde vorher und bei Nachrichten."],
   abgelehnt: ["Im Browser blockiert", "Erlaube Mitteilungen in den Einstellungen."],
   homescreen: ["Erst auf den Home-Bildschirm", "Teilen, dann «Zum Home-Bildschirm». Dann geht es."],
   "geht-nicht": ["Geht hier nicht", "Der Kalender unten erinnert dich trotzdem."],
@@ -542,7 +542,7 @@ export function Hinkommen({ id, neu }: { id: Id; neu?: boolean }) {
       (frisch ? `<g class="zieht-ab">${AB.strecke(X, 292 + o, X, ende + o, { w: M.strich.zeichen, wackel: 0.7, spitz: [false, false] })}</g>` : AB.strecke(X, 292 + o, X, ende + o, { w: M.strich.zeichen, wackel: 0.7, spitz: [false, false] })) +
       dot(X, 292 + o, 7, RED, "hk") +
       AB.t(116, 297 + o, eigenerHalt ? kuerzen(`ab ${s.stop}`, "text", RE - 116 - 40, true) : "Von dir aus", "text", { stark: true }) +
-      AB.t(116, 316 + o, "Die Verbindung zeigt der Fahrplan unten.", "klein", { fill: INK2 }) +
+      AB.t(116, 316 + o, kuerzen("Die Verbindung zeigt der Fahrplan unten.", "klein", RE - 116), "klein", { fill: INK2 }) +
       (fahrt ? kommtNach(frisch, 0.1, stop(364 + o, `bis ${fmtTime(ankunft)}`, `an ${fahrt.to}`, `zum Beispiel mit ${fahrt.line} · dann etwa ${fahrt.wait} Min. bis zum Treffpunkt`)) : "") +
       kommtNach(frisch, 0.2, stop(ende + o, fmtTime(beginn), m.place.split(",")[0], namen.length ? `mit ${namen.join(" und ")}` : "") +
         andere.map((x, i) => farbKopf(x, w.users[x]?.name, RE - 8 - (andere.length - 1 - i) * 22, ende - 4 + o, 8)).join("")) +
