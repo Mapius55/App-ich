@@ -17,7 +17,7 @@ import { prepareImage } from "../../infra/media";
 import { Blatt, Feld, ORT, type MeldeArt, Szene, Tipp, Verweis, useApp, useAppState, useBlattHoehe, useBlobs, useNav, useNow, useSzene, useWorld } from "../basis";
 import { HEIM_SATZ, heim, useHeim } from "../heim";
 import { MOMENT, aufnehmen, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch, wartetSatz, GRUND, TINTE } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch, wartetSatz, GRUND, TINTE, HAIR } from "../z";
 
 
 // ====================== Kommentare ======================
@@ -652,6 +652,39 @@ const ALTER_WAHL: { g: Altersgruppe; wort: string }[] = [
 ];
 const ALTER_FEHLT = "Wähl, wie alt du bist. Die App ist ab 14.";
 
+/** Die Kette über dem Konto: vier kleine Berge auf einer Linie, einer pro Angabe. Fehlt eine, liegt dort nur die Linie. */
+const KETTE_Y = 50, KETTE_X = [0, 1, 2, 3].map((i) => R + 30 + (i * (BR - 120)) / 3);
+function startKette(gipfel: boolean[], steigt: number[]): string {
+  const linie = AB.zieh(`M${R} ${KETTE_Y}L${RE - 80} ${KETTE_Y}`, { w: 1.6, c: HAIR, wackel: 0.4, schritt: 4 });
+  const berge = gipfel
+    .map((da, i) => {
+      if (!da) return "";
+      const x = KETTE_X[i], h = 9 + i * 3, hw = 24, top = KETTE_Y - h;
+      const d = `M${x - hw} ${KETTE_Y}C${x - hw * 0.7} ${KETTE_Y - h * 0.6} ${x - hw * 0.4} ${top} ${x} ${top}C${x + hw * 0.4} ${top} ${x + hw * 0.7} ${KETTE_Y - h * 0.6} ${x + hw} ${KETTE_Y}Z`;
+      const du = i === 3 && gipfel.every(Boolean) ? dot(x, top - 8, 8, GRUND, "kdu-w") + dot(x, top - 8, 6.5, RED, "kdu") : "";
+      return `<g${steigt.includes(i) ? ' class="berg--neu"' : ""}><path d="${d}" fill="${INK}"/>${du}</g>`;
+    })
+    .join("");
+  return linie + berge;
+}
+/** Welche Gipfel eben aufgestiegen sind; nach gut einer halben Sekunde ist keiner mehr «neu». */
+function useNeueGipfel(key: string): number[] {
+  const vorher = useRef(key);
+  const [neu, setNeu] = useState<number[]>([]);
+  useEffect(() => {
+    const v = vorher.current;
+    vorher.current = key;
+    const dazu = [...key].map((c, i) => (c === "1" && v[i] !== "1" ? i : -1)).filter((i) => i >= 0);
+    if (dazu.length) setNeu(dazu);
+  }, [key]);
+  useEffect(() => {
+    if (!neu.length) return;
+    const t = setTimeout(() => setNeu([]), 700);
+    return () => clearTimeout(t);
+  }, [neu]);
+  return neu;
+}
+
 /**
  * Das Blatt lässt sich nicht wegwischen (Entscheidung 15, Weg C). Was auf ihm steht, ist im Heft nicht gezeichnet:
  * ein Konto mit E-Mail-Adresse, Benutzername und Passwort, danach das Profil mit Bild.
@@ -701,6 +734,11 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
           ? usernameError(benutzer)
           : nameError(name);
   const gut = !fehlt && !laeuft;
+  // Runde 6 (simuliert): «kein graues Formular, sondern schon die eigene Bergkette anfangen zu zeichnen». Jedes Feld,
+  // das stimmt, lässt oben einen Gipfel aufsteigen. Stimmt alles, steht der rote Punkt «du» auf dem letzten.
+  const gipfel = modus === "neu" ? [!emailError(email), !usernameError(benutzer), !passwordError(pw), !!alt] : [];
+  const gipfelKey = gipfel.map(Number).join("");
+  const steigt = useNeueGipfel(gipfelKey);
   const felder = modus === "rein" ? 2 : modus === "name" ? 1 : 3;
   const AY = FELD_Y[2] + FELD_H + 34;
   const KY = FELD_Y[felder - 1] + FELD_H + 16 + (modus === "neu" ? 52 : 0), HY = KY + 80, LY = HY + 58;
@@ -727,7 +765,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
       .join("");
     if (modus === "neu") {
       return (
-        AB.t(R, 54, "Konto erstellen", "rubrik", { fill: INK3 }) +
+        startKette(gipfel, steigt) +
         spaeter +
         AB.t(R, 88, "Damit du mitkommen kannst.", "kopf") +
         AB.t(R, 116, "Mit einem Konto gibst du Herzen, schreibst", "text", { fill: INK2 }) +
@@ -788,7 +826,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
       knopfBreit(PROFIL.knopf, "Fertig", gut) +
       (meldung ? hinweis(PROFIL.hinweis, meldung, true) : hinweis(PROFIL.hinweis, [`Gezeigt wird «${shortName(name) || "Vorname N."}»`, `und dein Benutzername @${s.account?.username ?? ""}.`], false))
     );
-  }, [modus, offen, laeuft, gut, meldung, weglegbar, KY, HY, LY, FY, fb, wechsel, name, s.account, w.users, blobs, bild.stand, app.persistence.durable, server, andere.map((f) => f.art).join(), alt, AY]);
+  }, [modus, offen, laeuft, gut, meldung, weglegbar, KY, HY, LY, FY, fb, wechsel, name, s.account, w.users, blobs, bild.stand, app.persistence.durable, server, andere.map((f) => f.art).join(), alt, AY, gipfelKey, steigt]);
 
   return (
     <Blatt
