@@ -194,7 +194,8 @@ export function Ich() {
               `<g transform="rotate(${rot} ${x + VB / 2} ${y + 29})">` +
               AB.flaeche(x - 4, y - 3, VB + 8, 66, AB.DUNKEL, { r: 2, amp: 0.3, opacity: 0.16, seed: "vs" + m.id }) +
               feld(x - 5, y - 5, VB + 10, 68, 2, "#FFFFFF") +
-              AB.bild(stillOf(m.cover), x, y, VB, 58, { r: 1, amp: 0, ecke: 0, seed: "vb" + m.id, ueber: AB.hauch(y + 22, y + 58, 0, 0.7) + AB.t(x + 8, y + 51, kuerzen(`${wann} · ${m.title}`, "klein", VB - 14, true), "klein", { fill: WHITE, stark: true }) }) +
+              // Runde 16 (simuliert): «abgeschnittene Titel». Zeit und Titel stehen auf zwei Zeilen, der Titel ganz vorne.
+              AB.bild(stillOf(m.cover), x, y, VB, 58, { r: 1, amp: 0, ecke: 0, seed: "vb" + m.id, ueber: AB.hauch(y + 4, y + 58, 0, 0.78) + AB.t(x + 8, y + 33, wann, "klein", { fill: WHITE }) + AB.t(x + 8, y + 51, kuerzen(m.title, "klein", VB - 14, true), "klein", { fill: WHITE, stark: true }) }) +
               "</g>" +
               AB.band(x + VB / 2, y - 4, 34, 12, rot * 2, "vb" + m.id)
             );

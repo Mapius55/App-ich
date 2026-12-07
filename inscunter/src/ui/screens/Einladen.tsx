@@ -28,8 +28,11 @@ const FREI: Record<string, { m: Media; wer: string }[]> = {
   Kreativ: [frei("b079", "Gartentisch"), frei("b056", "Plattenspieler")],
   Treffen: [frei("b087", "Lichtergasse"), frei("b140", "Café")],
 };
-/** Zum Antippen, solange noch nichts dasteht: ein Wort genügt für den Anfang. Im Winter Schlitteln statt Baden. */
-const ANFAENGE = ["Gamen", "Biken", "Kochen", "Baden", "Basketball", "Tanzen", "Fotos", "Schlitteln"];
+/** Zum Antippen, solange noch nichts dasteht: ein Wort genügt für den Anfang. Je nach Jahreszeit andere Wörter:
+ *  Runde 16 (simuliert): «Baden im Dezember?», «Skaten, Snowboarden, Unihockey fehlen». November bis März ist Winter. */
+const ANF_WINTER = ["Gamen", "Unihockey", "Kochen", "Snowboarden", "Skaten", "Tanzen", "Fotos", "Schlitteln"];
+const ANF_SOMMER = ["Gamen", "Biken", "Kochen", "Baden", "Basketball", "Tanzen", "Fotos", "Jassen"];
+const anfaengeFuer = (d: Date) => (d.getMonth() >= 10 || d.getMonth() <= 2 ? ANF_WINTER : ANF_SOMMER);
 /** Die Wörter stehen in zwei Reihen zu vier. */
 const ANF_PRO = 4, ANF_ZEILE = 74;
 
@@ -41,6 +44,7 @@ export function Einladen() {
   const w = useWorld();
   const nav = useNav();
   const now = useNow();
+  const ANFAENGE = anfaengeFuer(now);
   const { H, dy } = useBuehne();
   const blobs = useBlobs();
   const [satz, setSatz] = useState("");
