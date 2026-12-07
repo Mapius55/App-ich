@@ -18,7 +18,7 @@ import { prepareImage } from "../../infra/media";
 import { Blatt, Feld, ORT, type MeldeArt, Szene, Tipp, Verweis, useApp, useAppState, useBlattHoehe, useBlobs, useNav, useNow, useSzene, useWorld } from "../basis";
 import { HEIM_SATZ, heim, useHeim } from "../heim";
 import { MOMENT, aufnehmen, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch, wartetSatz, GRUND, TINTE, LEUTE_FARBEN, hash } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch, wartetSatz, GRUND, TINTE, nameFarben } from "../z";
 
 
 // ====================== Kommentare ======================
@@ -756,10 +756,6 @@ const ALTER_FEHLT = "Wähl, wie alt du bist. Die App ist ab 14.";
  * Stimmt alles, sitzt «du» auf dem Gipfel; vorher wartet dort ein leerer Kreis.
  */
 /** Zwei Farben aus einem Namen: Jeder Name gibt einen eigenen Verlauf (Konto-Berg, Alter-Hügel). */
-function nameFarben(name: string): [string, string] {
-  const hn = hash(name.trim().toLowerCase() || "inscunter");
-  return [LEUTE_FARBEN[hn % LEUTE_FARBEN.length], LEUTE_FARBEN[(hn + 1 + ((hn >> 4) % (LEUTE_FARBEN.length - 1))) % LEUTE_FARBEN.length]];
-}
 // Runde 14 (simuliert): «oben klein und halb versteckt». Der Berg ist höher und füllt sich schon beim Tippen des Namens.
 const KB = { cx: M.B / 2, boden: 170, hw: 122, hoch: 124 };
 export const KONTO_BERG_H = 116;

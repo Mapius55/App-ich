@@ -179,11 +179,12 @@ function Zeigen({ als, bilder, lied, onLiedWahl, onClose, onZeigen, onVerwerfen,
   const hinweis = fehler || (beitrag ? "Wer einen Einblick zeigt, den findet die Suche." : bilder > 1 ? `Jedes der ${bilder} Bilder wird eine eigene Spur.` : "Ohne Satz: Was du sagen willst, steht im Bild.");
   const html = useSzene(
     () =>
-      // Einblick oder Spur: zwei Hälften in einer Glas-Kapsel, die gewählte ist weiss.
-      glasFlaeche(R, 32, BR, 44) +
-      glasFlaeche(beitrag ? R + 3 : mitte + 1, 35, BR / 2 - 4, 38, true) +
-      AB.t((R + mitte) / 2, 59, "Einblick", "text", { stark: true, anchor: "middle", fill: beitrag ? "#121316" : WHITE }) +
-      AB.t((mitte + RE) / 2, 59, "Spur", "text", { stark: true, anchor: "middle", fill: beitrag ? WHITE : "#121316" }) +
+      // Runde 18 (simuliert): «Einblick | Spur ist einfach Beitrag und Story als Schalter». Jetzt bleibt, was man zeigt;
+      // wer will, schaltet nur «Nur 24 Stunden» ein. Ein leiser Schalter statt zwei gleich grosser Hälften.
+      AB.t(R, 50, "Nur 24 Stunden", "text", { stark: true, fill: WHITE }) +
+      AB.t(R, 69, beitrag ? "Aus: Es bleibt auf deinem Profil." : "An: Danach ist es weg.", "klein", { fill: W70 }) +
+      AB.flaeche(RE - 52, 38, 52, 32, beitrag ? "rgba(255,255,255,.2)" : "#34C759", { r: 16, amp: 0, ecke: 0, seed: "sch" }) +
+      `<circle cx="${beitrag ? RE - 36 : RE - 16}" cy="54" r="13" fill="${WHITE}"/>` +
       (beitrag
         ? // Der Satz steht weiss und gross auf dem Glas, wie später auf dem Bild. Ist er voll, steht es da.
           AB.strecke(R, SATZ_Y + 44, RE, SATZ_Y + 44, { w: 1.2, c: "rgba(255,255,255,.34)", wackel: 0 }) +
@@ -224,8 +225,7 @@ function Zeigen({ als, bilder, lied, onLiedWahl, onClose, onZeigen, onVerwerfen,
             <Szene html={html} h={392} />
             <input ref={gpx} className="datei" type="file" onChange={(e) => void streckeGewaehlt(e)} tabIndex={-1} aria-hidden="true" />
             <p className="vorlesen" role="status">{laeuft !== null ? `Lädt hoch. ${laeuft}` : fehler}</p>
-            {frei && <Tipp x={R} y={26} w={BR / 2} h={56} label="Als Einblick zeigen: Er bleibt" an={beitrag} onTap={() => setArt("beitrag")} />}
-            {frei && <Tipp x={mitte} y={26} w={BR / 2} h={56} label="Als Spur zeigen: 24 Stunden zu sehen" an={!beitrag} onTap={() => setArt("story")} />}
+            {frei && <Tipp x={R} y={26} w={BR} h={56} label="Nur 24 Stunden zeigen, als Spur" an={!beitrag} onTap={() => setArt(beitrag ? "story" : "beitrag")} />}
             {beitrag && frei && <Feld x={R} y={SATZ_Y} w={BR - 52} h={40} wert={satz} onWert={(v) => setSatz(clampCaption(v))} label={`Ein Satz zum Einblick, höchstens ${CAPTION_MAX} Zeichen${satz.length >= CAPTION_MAX ? ". Der Satz ist voll." : ""}`} leer="Ein Satz dazu …" art="feld--titel feld--glas" max={CAPTION_MAX} onFertig={() => void los()} />}
             {beitrag && !frei && <Szene html={AB.t(R, SATZ_Y + 26, kuerzen(satz, "titel", BR - 52), "titel", { fill: WHITE })} h={392} />}
             {frei && <Tipp x={R} y={CHIP_Y - 4} w={CHIP_B} h={CHIP_H + 8} label={lied ? `Lied: ${lied.title}. Ändern` : "Lied dazu wählen"} onTap={onLiedWahl} />}

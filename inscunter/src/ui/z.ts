@@ -280,3 +280,9 @@ export function stempel(cx: number, cy: number, r: number, rot: number): string 
     "</g>"
   );
 }
+
+/** Zwei Farben aus einem Namen: dieselben im Konto, auf dem ersten Blatt und überall, wo der Name Farbe bekommt. */
+export function nameFarben(name: string): [string, string] {
+  const hn = hash(name.trim().toLowerCase() || "inscunter");
+  return [LEUTE_FARBEN[hn % LEUTE_FARBEN.length], LEUTE_FARBEN[(hn + 1 + ((hn >> 4) % (LEUTE_FARBEN.length - 1))) % LEUTE_FARBEN.length]];
+}

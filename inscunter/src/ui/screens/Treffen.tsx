@@ -82,7 +82,9 @@ const kommenZahl = (m: Meetup) => {
 // Was weiter weg ist, steht kleiner und im Dunst, wie Berge in der Ferne. Eine Idee ist ein gestrichelter Berg.
 // Oben die Woche im Kleinen: je Tag eine winzige Kette, ein Tipp springt hin.
 
-const WK = { oben: 222, hw: 104, fhw: 84, ihw: 96, lhw: 80, ueber: 18, luecke: 40, band: 128, fband: 116 };
+// Runde 18 (simuliert): «spitz wie Zipfelmützen», «schmal wie Grabsteine». Die Berge sind breiter, mit weicheren Flanken,
+// und schieben sich weiter ineinander wie eine Kette.
+const WK = { oben: 222, hw: 122, fhw: 96, ihw: 106, lhw: 90, ueber: 38, luecke: 40, band: 128, fband: 116 };
 type Gipfel =
   | { art: "treffen"; m: Meetup; weg: boolean; cx: number; hw: number; h: number }
   | { art: "idee"; i: Idea; cx: number; hw: number; h: number }
@@ -91,8 +93,8 @@ type WTag = { d: Date; nah: (Meetup | Idea)[]; weg: Meetup[] };
 
 /** Der Grat eines Bergs der Woche: eine Kuppe wie auf Start, unten steil, oben breit. */
 function wgrat(cx: number, hw: number, boden: number, h: number): string {
-  const top = boden - h, h6 = boden - h * 0.62;
-  return `M${cx - hw} ${boden}C${cx - hw * 0.8} ${h6} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${h6} ${cx + hw} ${boden}`;
+  const top = boden - h, h6 = boden - h * 0.5;
+  return `M${cx - hw} ${boden}C${cx - hw * 0.74} ${h6} ${cx - hw * 0.6} ${top} ${cx} ${top}C${cx + hw * 0.6} ${top} ${cx + hw * 0.74} ${h6} ${cx + hw} ${boden}`;
 }
 /** Ein freier Platz auf dem Gipfel: ein leerer, gestrichelter Kreis. */
 const freierPlatz = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${GRUND}" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="3.2 3"/>`;
@@ -155,15 +157,15 @@ export function Woche() {
       let wegX: number | null = null;
       const setze = (g: Gipfel) => (gipfel.push(g), (x = g.cx + g.hw - WK.ueber));
       for (const z of t.nah) {
-        if (istTreffen(z)) setze({ art: "treffen", m: z, weg: false, cx: x + WK.hw, hw: WK.hw, h: HOCH(382 + Math.min(z.attendeeIds.length, 6) * 4.6) });
-        else setze({ art: "idee", i: z, cx: x + WK.ihw, hw: WK.ihw, h: HOCH(352 + Math.min(z.joined.length, 4) * 8) });
+        if (istTreffen(z)) setze({ art: "treffen", m: z, weg: false, cx: x + WK.hw, hw: WK.hw, h: HOCH(318 + Math.min(z.attendeeIds.length, 6) * 6) });
+        else setze({ art: "idee", i: z, cx: x + WK.ihw, hw: WK.ihw, h: HOCH(296 + Math.min(z.joined.length, 4) * 8) });
       }
       if (t.weg.length) {
         if (gipfel.length) x += 22;
         wegX = x;
-        for (const m of t.weg) setze({ art: "treffen", m, weg: true, cx: x + WK.fhw, hw: WK.fhw, h: HOCH(310 + Math.min(m.attendeeIds.length, 6) * 6) });
+        for (const m of t.weg) setze({ art: "treffen", m, weg: true, cx: x + WK.fhw, hw: WK.fhw, h: HOCH(262 + Math.min(m.attendeeIds.length, 6) * 6) });
       }
-      if (!gipfel.length) setze({ art: "leer", cx: x + WK.lhw, hw: WK.lhw, h: HOCH(290) });
+      if (!gipfel.length) setze({ art: "leer", cx: x + WK.lhw, hw: WK.lhw, h: HOCH(250) });
       const x1 = x + WK.ueber;
       x = x1 + WK.luecke;
       return { d: t.d, x0, x1, gipfel, wegX, nah: t.nah.length, weg: t.weg.length };
@@ -312,7 +314,8 @@ export function Woche() {
                   `<path d="${schneegrenze(g.cx, g.hw, BODEN, sy)}" fill="${f.bg}"/>` +
                   "</g>" +
                   reihe(kreise, r - 1) +
-                  (nk ? marke(g.cx - nk.b / 2, sy - 40, neuWort, { bg: "#FFFFFF", fg: "#0B0C0E", opacity: 0.94 }).svg : "") +
+                  // Runde 18 (simuliert): «"4 sind auch neu" nach oben zu den Köpfen». Die Marke steht gleich unter dem Gipfel.
+                  (nk ? marke(g.cx - nk.b / 2, top + 40, neuWort, { bg: "#FFFFFF", fg: "#0B0C0E", opacity: 0.94 }).svg : "") +
                   (g.weg
                     ? ((zl: string[]) =>
                         AB.t(g.cx, BODEN - 62 - (zl.length - 1) * 16, zeit, "titel", { fill: f.fg, anchor: "middle" }) +
