@@ -7,7 +7,7 @@ import { guestMayDismiss, guestMustSignIn } from "../domain/rules";
 import { pendingAfter } from "../app/world";
 import { BuehneRahmen, Leiste, NavCtx, ORT, Szene, useApp, useAppState, useNotice, useNow, useSzene, useWorld, type Nav, type Sheet, type View, type ZeigeArt } from "./basis";
 import { AB, BR, INK, M, R, WHITE, umbruch } from "./z";
-import { Anmelden, EigenerBeitrag, IchBlatt, Kommentare, Nachweise, Suche, Treffensuche, Neues, WerKommt } from "./screens/Blaetter";
+import { Anmelden, EigenerBeitrag, GegendBlatt, IchBlatt, Kommentare, MeldenBlatt, Nachweise, Suche, Treffensuche, Neues, WerKommt } from "./screens/Blaetter";
 import { Gespraech, Gespraeche } from "./screens/Chat";
 import { Album } from "./screens/Album";
 import { Einladen } from "./screens/Einladen";
@@ -352,6 +352,7 @@ function Innen() {
       {sheet?.k === "kommentare" && <Kommentare reelId={sheet.reelId} />}
       {sheet?.k === "suche" && <Suche />}
       {sheet?.k === "treffensuche" && <Treffensuche />}
+      {sheet?.k === "gegend" && <GegendBlatt />}
       {sheet?.k === "ich" && <IchBlatt />}
       {sheet?.k === "nachweise" && <Nachweise />}
       {sheet?.k === "neu" && <Neues />}
@@ -360,6 +361,7 @@ function Innen() {
       {sheet?.k === "gespraeche" && <Gespraeche />}
       {sheet?.k === "gespraech" && <Gespraech key={sheet.key} schluessel={sheet.key} />}
       {sheet?.k === "album" && <Album meetupId={sheet.meetupId} />}
+      {sheet?.k === "melden" && <MeldenBlatt art={sheet.art} sache={sheet.sache} wen={sheet.wen} was={sheet.was} />}
       {sheet?.k === "anmelden" && (
         <Anmelden
           onFertig={nachAnmeldung}

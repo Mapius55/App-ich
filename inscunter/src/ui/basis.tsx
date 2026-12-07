@@ -280,6 +280,8 @@ export type Sheet =
   | { k: "kommentare"; reelId: Id }
   | { k: "suche" }
   | { k: "treffensuche" }
+  /** Wo du bist: welche Gegend die Woche zuerst zeigt. */
+  | { k: "gegend" }
   /** `frei`: Das Blatt lässt sich weglegen, weil das Fenster des Gastes noch läuft. */
   | { k: "anmelden"; frei?: boolean }
   | { k: "ich" }
@@ -292,7 +294,11 @@ export type Sheet =
   /** Nachrichten: alle Gespräche, und eines davon («t:<Treffen>» oder «d:<Mensch>»). */
   | { k: "gespraeche" }
   | { k: "gespraech"; key: string }
-  | { k: "album"; meetupId: Id };
+  | { k: "album"; meetupId: Id }
+  /** Etwas dem Team melden. `was` steht im Titel («Einblick von Mia»), `wen` ist der Mensch dahinter. */
+  | { k: "melden"; art: MeldeArt; sache: string; wen?: Id; was: string };
+
+export type MeldeArt = "profil" | "einblick" | "zuruf" | "treffen";
 
 
 /** Was aus den gewählten Bildern wird: ein Beitrag, der bleibt, oder eine Story für 24 Stunden. */

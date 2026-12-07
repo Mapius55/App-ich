@@ -39,7 +39,10 @@ function zeichnung(): Plugin {
         readFileSync(quelle("prinzip/b-bilder.js"), "utf8"),
       ]
         .join("\n")
-        .replace(/window\.BRAND/g, "BRAND");
+        .replace(/window\.BRAND/g, "BRAND")
+        // Nur in der App, nicht in den Heften: Die kleine graue Schrift ist einen Punkt grösser und dunkler
+        // (Befund aus dem simulierten Test: «kleine graue Schrift»). Kontrast auf Weiss rund 6:1 statt 5:1.
+        .replace("INK3 = '#5D7186'", "INK3 = '#4E6378'") + "\nMASS.schrift.klein = 14; MASS.zeile.klein = 19;";
       return `import * as BRAND from ${JSON.stringify(join(root, "src/ui/brand.ts"))};
 let bildUrl = (name) => "media/" + name + ".jpg";
 export function setBildUrl(f) { bildUrl = f; }

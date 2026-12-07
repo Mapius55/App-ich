@@ -101,7 +101,7 @@ export interface Conversation {
 /** bereit: Der Chat-Schlüssel ist auf dem Gerät. neu_anmelden: Er liegt verschlüsselt auf dem Server, dafür braucht es das Passwort. */
 export type ChatStatus = "bereit" | "neu_anmelden";
 
-export type Table = "profiles" | "reels" | "stories" | "comments" | "meetups" | "attendance" | "likes" | "saves" | "follows" | "ideen" | "ideen_dabei" | "album" | "bestaetigt" | "sperren";
+export type Table = "profiles" | "reels" | "stories" | "comments" | "meetups" | "attendance" | "likes" | "saves" | "follows" | "ideen" | "ideen_dabei" | "album" | "bestaetigt" | "sperren" | "meldungen";
 export type Provider = "google" | "apple";
 
 export interface Remote {

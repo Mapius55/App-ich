@@ -74,7 +74,10 @@ export function Profil({ userId }: { userId: Id }) {
   const ry = next ? 702 : 534;
   const zeilen = Math.ceil(d.reels.length / 3);
   const SPERR_Y = ry + 12 + Math.max(1, zeilen) * 104 + 40;
-  const h = Math.max(H, SPERR_Y + 96);
+  // Melden geht mit Konto bei jedem anderen Menschen, auch bei Beispielen. Es steht unter «Sperren».
+  const melden = !gast && !!app.remote && userId !== ME;
+  const MELD_Y = vertrauen ? SPERR_Y + 64 : SPERR_Y;
+  const h = Math.max(H, (melden ? MELD_Y : SPERR_Y) + 96);
   // Keine Zahl über Menschen (Regel 9): nur, dass andere es bestätigt haben.
   const bestaetigt = vertrauen && vertrauen.confirmed > 0 ? "Von anderen als dabei bestätigt" : "";
   const blickWort = folgt ? "Im Blick" : "Im Blick behalten";
@@ -113,8 +116,14 @@ export function Profil({ userId }: { userId: Id }) {
         AB.t(R, SPERR_Y, vertrauen.blocked ? "Gesperrt" : sicher ? "Wirklich sperren?" : "Sperren", "text", { stark: true, fill: INK }) +
         AB.t(R, SPERR_Y + 19, vertrauen.blocked ? "Tippen hebt es auf." : sicher ? "Noch einmal tippen. Ihr könnt euch dann nicht mehr schreiben." : "Wer gesperrt ist, kann dir nicht schreiben.", "klein", { fill: INK3 });
     }
+    if (melden) {
+      s2 +=
+        (vertrauen ? "" : AB.haar(R, MELD_Y - 28, RE)) +
+        AB.t(R, MELD_Y, "Melden", "text", { stark: true, fill: INK }) +
+        AB.t(R, MELD_Y + 19, "Nur das Team sieht es. Niemand erfährt, von wem.", "klein", { fill: INK3 });
+    }
     return s2;
-  }, [u, d, next, dabei, frei, folgt, gast, ry, blobs, schreiben, bestaetigt, vertrauen, sicher, SPERR_Y]);
+  }, [u, d, next, dabei, frei, folgt, gast, ry, blobs, schreiben, bestaetigt, vertrauen, sicher, SPERR_Y, melden, MELD_Y]);
 
   if (!u) {
     return (
@@ -159,6 +168,7 @@ export function Profil({ userId }: { userId: Id }) {
             />
           )}
           {vertrauen && <Tipp x={R - 8} y={SPERR_Y - 24} w={BR + 16} h={52} label={vertrauen.blocked ? `${name} ist gesperrt. Aufheben` : sicher ? `Wirklich ${name} sperren? Ihr könnt euch dann nicht mehr schreiben` : `${name} sperren`} onTap={() => void sperren()} />}
+          {melden && <Tipp x={R - 8} y={MELD_Y - 24} w={BR + 16} h={52} label={`${name} dem Team melden`} onTap={() => nav.open({ k: "melden", art: "profil", sache: userId, wen: userId, was: name })} />}
           {d.reels.map((r, i) => (
             <Tipp key={r.id} x={k3x(i % 3)} y={ry + 12 + Math.floor(i / 3) * 104} w={K3} h={96} label={`Einblick: ${r.caption}`} onTap={() => nav.zeigeReel(r.id)} />
           ))}

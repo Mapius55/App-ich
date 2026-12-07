@@ -71,11 +71,15 @@ export function Ich() {
     // Mit Profilbild rückt der Name daneben.
     const ich = w.users[ME], portrait = bildnis(ich, R + 24, 462 + ab, 24), nx = portrait ? R + 60 : R;
     // Unter dem Namen: der eigene Satz. Ohne Satz steht da, was die Linie auf dem Bild bedeutet.
-    const linie = d.taeler.length ? "Ein Tal heisst verpasst. Nur du siehst es." : d.gipfel ? "Jedes Treffen ein Gipfel." : "Hier wächst deine Bergkette.";
+    const linie = d.taeler.length ? "Ein Tal heisst verpasst. Nur du siehst es." : d.gipfel ? "Jedes Treffen ein Gipfel." : "Jedes Treffen wird ein Gipfel.";
     const zweite = [s.account ? `@${s.account.username}` : "", s.me.about?.trim() || linie].filter(Boolean).join(" · ");
     const an = REITER.findIndex((r) => r.k === reiter);
     return (
-      AB.kopfbild(foto, 420 + ab, AB.hauch(0, 120, 0.4, 0) + AB.hauch(290 + ab, 424 + ab, 0, 0.55) + (d.gipfel ? AB.kette(386 + ab, { seed: 7, n: d.gipfel, taeler: d.taeler, lichter: grenze(d.lichter * 4, 6, 34) }) : "")) +
+      AB.kopfbild(foto, 420 + ab, AB.hauch(0, 120, 0.4, 0) + AB.hauch(290 + ab, 424 + ab, 0, 0.55) + (d.gipfel
+          ? AB.kette(386 + ab, { seed: 7, n: d.gipfel, taeler: d.taeler, lichter: grenze(d.lichter * 4, 6, 34) })
+          : // Noch kein Treffen: Die Bergkette steht gestrichelt da, als Umriss dessen, was kommt.
+            `<g opacity="0.7" stroke-dasharray="5 6">${AB.kette(386 + ab, { seed: 7, n: 3, taeler: [], lichter: 0 })}</g>` +
+            AB.t(M.B / 2, 300 + ab, "Dein erstes Treffen wird hier ein Gipfel.", "klein", { fill: WHITE, anchor: "middle", stark: true }))) +
       portrait +
       AB.t(nx, 462 + ab, kuerzen(shortName(s.me.name) || "Du", "kopf", RE - nx - 110), "kopf") +
       AB.t(nx, 482 + ab, kuerzen(zweite, "klein", RE - nx), "klein", { fill: INK3 }) +

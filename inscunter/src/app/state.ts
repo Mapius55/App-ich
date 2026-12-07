@@ -48,6 +48,8 @@ export interface UserState {
   stop: string;
   /** Der Rundgang nach dem Erstellen des Kontos ist gesehen oder übersprungen. */
   tourDone: boolean;
+  /** Welche Gegend die Woche zeigt (siehe domain/gegend.ts). null: noch nicht gewählt, dann alle. Auch ein Gast wählt sie. */
+  gegend: string | null;
 }
 
 /** Der Einstieg, solange niemand einen eigenen genannt hat. Eine Annahme: Die App sagt das auch so. */
@@ -72,6 +74,7 @@ export function initialState(): UserState {
     answers: {},
     stop: DEFAULT_STOP,
     tourDone: false,
+    gegend: null,
   };
 }
 

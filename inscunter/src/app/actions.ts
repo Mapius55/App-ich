@@ -180,7 +180,7 @@ async function enter(app: AppContext, remote: Remote, user: RemoteUser): Promise
   const neu = !isState(loaded) || loaded.account?.id !== user.id;
   // Wer sein Profil schon hat, kennt die App: Der Rundgang ist für neue Konten.
   const kennt = !!snap?.mine?.profile && typeof snap.mine.profile.name === "string" && snap.mine.profile.name !== "";
-  await app.store.use(key, forUser(loaded, user, { ...initialState(), stop: guest.stop, seenStories: guest.seenStories, tourDone: neu && kennt }));
+  await app.store.use(key, forUser(loaded, user, { ...initialState(), stop: guest.stop, seenStories: guest.seenStories, gegend: guest.gegend, tourDone: neu && kennt }));
   if (snap) applySnapshot(app, snap);
   app.known = true;
   await app.store.flush();
@@ -244,7 +244,7 @@ export async function register(app: AppContext, d: { email: string; username: st
   await save(app.persistence, ACCOUNTS_KEY, app.accounts);
   // Was ein Gast schon eingestellt hat, kommt mit.
   const guest = app.store.getState();
-  await app.store.use(stateKey(acc.id), forAccount(undefined, acc, { ...initialState(), stop: guest.stop, seenStories: guest.seenStories }));
+  await app.store.use(stateKey(acc.id), forAccount(undefined, acc, { ...initialState(), stop: guest.stop, seenStories: guest.seenStories, gegend: guest.gegend }));
   await app.store.flush();
   await save(app.persistence, SESSION_KEY, acc.id);
   return { ok: true };
@@ -741,6 +741,17 @@ export function createMeetup(app: AppContext, d: MeetupDraft): Meetup | null {
 /** «Wie war’s?» Die Antwort gehört zu einem vergangenen Treffen. */
 export function answerAfter(app: AppContext, meetupId: Id, answer: "gern" | "nichts"): void {
   withAccount(app, (s) => ({ ...s, answers: { ...s.answers, [meetupId]: answer } }));
+}
+
+/** Die Gegend für die Woche. Mit Konto steht sie auch im Profil, wenn dort noch keine steht. */
+export function setGegend(app: AppContext, gegend: string | null): void {
+  const s = app.store.getState();
+  if (s.gegend === gegend) return;
+  app.store.update((st) => ({ ...st, gegend }));
+  if (gegend && s.account && !s.me.region && app.remote) {
+    app.store.update((st) => ({ ...st, me: { ...st.me, region: gegend } }));
+    void send(app, () => app.remote!.updateProfile({ region: gegend }));
+  }
 }
 
 export function setStop(app: AppContext, stop: string): void {

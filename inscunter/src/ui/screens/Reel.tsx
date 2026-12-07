@@ -112,6 +112,8 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
   const pfeilX = R + 52 + breite(weiter, "klein") + 10;
   const satz = kuerzen(reel.caption, "text", BR);
   const eigen = reel.authorId === ME;
+  // Mit Konto lässt sich ein fremder Einblick melden: hinter denselben drei Punkten.
+  const punkte = eigen || (s.account && !!app.remote);
   const vorname = author?.name.trim().split(/\s+/)[0] ?? "";
   const geschrieben = w.comments.some((c) => c.reelId === reel.id);
   const herz = s.liked.includes(reel.id);
@@ -128,8 +130,8 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
   const fest = useSzene(
     () =>
       AB.ikon("lupe", RE - M.zeichen.mittel / 2, M.rubrikY, M.zeichen.mittel, { c: WHITE, rand: true }) +
-      // Am eigenen Beitrag: drei Punkte, dahinter «Entfernen».
-      (eigen ? PUNKTE(MEHR_X, M.rubrikY) : "") +
+      // Drei Punkte: am eigenen Beitrag «Entfernen», an fremden «Melden».
+      (punkte ? PUNKTE(MEHR_X, M.rubrikY) : "") +
       (hatTon || lied ? AB.ikon(hatTon ? (laut ? "ton" : "stumm") : "note", R + M.zeichen.mittel / 2, M.rubrikY, M.zeichen.mittel, { c: WHITE, rand: true }) + (lied ? AB.t(R + M.zeichen.mittel + 10, M.rubrikY + 5, lied, "klein", { fill: WHITE }) : "") : "") +
       // Auf der Strecke steht statt des Satzes, woher die Linie kommt.
       (aufStrecke
@@ -139,7 +141,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
       AB.autor({ y: M.autorY + dy, ini, name, weiter, pfeilX }) +
       bildnis(author, R + 20, M.autorY + dy, 20) +
       (n > 1 ? AB.weg(n, akt, { y: M.autorY + dy }) : ""),
-    [satz, ini, name, weiter, pfeilX, n, akt, dy, aufStrecke, eigen, vorname, author, blobs, hatTon, laut, lied],
+    [satz, ini, name, weiter, pfeilX, n, akt, dy, aufStrecke, eigen, punkte, vorname, author, blobs, hatTon, laut, lied],
   );
 
   const geh = (i: number) => bilder.current?.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * M.B, behavior: ruhig ? "auto" : "smooth" });
@@ -194,6 +196,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
 
       <Tipp x={RE - M.zeichen.mittel / 2 - M.tipp / 2} y={M.oben} label="Leute finden" onTap={() => nav.open({ k: "suche" })} />
       {eigen && <Tipp cx={MEHR_X} cy={M.rubrikY} label="Mehr zu deinem Einblick: entfernen" onTap={() => nav.open({ k: "beitrag", reelId: reel.id })} />}
+      {punkte && !eigen && <Tipp cx={MEHR_X} cy={M.rubrikY} label={`Mehr: Einblick von ${name} melden`} onTap={() => nav.open({ k: "melden", art: "einblick", sache: reel.id, wen: reel.authorId, was: `Einblick von ${name}` })} />}
       {liedZiel && <Verweis x={R + M.zeichen.mittel + 6} y={M.oben} w={breite(lied, "klein") + 8} href={liedZiel} label={`Lied: ${reel.song ? liedZeile(reel.song) : ""}. Bei der Quelle öffnen`} />}
       {hatTon && <Tipp x={R + M.zeichen.mittel / 2 - M.tipp / 2} y={M.oben} w={lied && !liedZiel ? M.tipp + 4 + breite(lied, "klein") : M.tipp} label={`${reel.song ? `Lied: ${reel.song.title}. ` : ""}${laut ? "Ton ausschalten" : "Ton einschalten"}`} an={laut} onTap={() => ton.setze(!laut)} />}
       <Tipp cx={M.spalte.x} cy={sy(0)} label="Herz" an={herz} onTap={() => nav.tun(() => toggleLike(app, reel.id))} />
