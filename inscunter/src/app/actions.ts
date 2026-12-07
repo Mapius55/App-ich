@@ -728,6 +728,8 @@ export interface MeetupDraft {
   cover: Media;
   /** Nur für die eigene Altersgruppe */
   fuer?: Altersgruppe;
+  /** Nur für deine Leute (mit Link) */
+  privat?: boolean;
 }
 
 export function createMeetup(app: AppContext, d: MeetupDraft): Meetup | null {
@@ -736,8 +738,10 @@ export function createMeetup(app: AppContext, d: MeetupDraft): Meetup | null {
   if (!title || !s.account) return null;
   // Nur die eigene Gruppe: So verlangt es auch der Server.
   const fuer = d.fuer && d.fuer === s.alter ? d.fuer : undefined;
+  // Ein privates Treffen hat eine lange Kennung: Der Link ist der Schlüssel, niemand soll ihn erraten (der Server verlangt es).
+  const privat = !!d.privat;
   const m: Meetup = {
-    id: newId("m"),
+    id: privat ? `m_${typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`}` : newId("m"),
     title,
     short: title.split(" ")[0].slice(0, 40),
     group: "Deine Einladung",
@@ -752,6 +756,7 @@ export function createMeetup(app: AppContext, d: MeetupDraft): Meetup | null {
     cover: d.cover,
     form: "g",
     fuer,
+    privat: privat || undefined,
   };
   app.store.update((st) => ({ ...st, meetups: [...st.meetups, m] }));
   const remote = app.remote;
@@ -759,7 +764,7 @@ export function createMeetup(app: AppContext, d: MeetupDraft): Meetup | null {
     void send(app, async () => {
       const cover = await toServer(app, remote, m.cover);
       // Die Runde heisst für die anderen nach dem, was man vorhat: «Deine Einladung» gilt nur für mich.
-      await remote.insert("meetups", { id: m.id, title: m.title, short: m.short, runde: "", start: m.start, duration_min: m.durationMin, place: m.place, region: m.region, capacity: m.capacity, cover: mediaRow(cover), form: m.form, fuer: m.fuer ?? "alle" });
+      await remote.insert("meetups", { id: m.id, title: m.title, short: m.short, runde: "", start: m.start, duration_min: m.durationMin, place: m.place, region: m.region, capacity: m.capacity, cover: mediaRow(cover), form: m.form, fuer: m.fuer ?? "alle", privat });
       if (cover !== m.cover) app.store.update((s) => ({ ...s, meetups: s.meetups.map((x) => (x.id === m.id ? { ...x, cover } : x)) }));
     });
   }

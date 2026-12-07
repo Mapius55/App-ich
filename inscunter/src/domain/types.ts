@@ -98,6 +98,8 @@ export interface Meetup {
   sample?: boolean;
   /** Nur für eine Altersgruppe. Ohne Angabe: für alle ab 14. */
   fuer?: Altersgruppe;
+  /** Nur für deine Leute: sichtbar für wer einlädt, wer zusagt und wer den Link hat. Nie in der Woche anderer. */
+  privat?: boolean;
 }
 
 /** Die Strecke am Schluss eines Reels: eine Linie ohne Karte, mit drei Zahlen. */

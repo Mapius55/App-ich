@@ -343,6 +343,7 @@ export function splitSnapshot(roh: Snapshot): { world: World; mine: Mine | null 
       way: way ? { line: str(way.line, 40), from: str(way.from, 60), to: str(way.to, 60), wait: num(way.wait) } : undefined,
       sample: raw.sample === true,
       fuer: raw.fuer === "u18" || raw.fuer === "ab18" ? raw.fuer : undefined,
+      privat: raw.privat === true ? true : undefined,
     };
   };
 

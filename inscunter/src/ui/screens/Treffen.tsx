@@ -3,6 +3,7 @@
 
 import { kalenderEintrag } from "../../domain/kalender";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import type { AppContext } from "../../app/actions";
 import type { Id, LineForm, Meetup, Page } from "../../domain/types";
 import { ME } from "../../domain/types";
 import { FUER_WORT, fuerSatz, isUpcoming, placesLeft, placesLine } from "../../domain/rules";
@@ -47,6 +48,24 @@ function inZeit(start: Date, now: Date): string {
 
 /** Der Link zu einem Treffen: die Adresse der App mit «#treffen-<Kennung>». */
 export const einladungslink = (id: Id): string => `${location.origin}${location.pathname}#treffen-${id}`;
+
+/** Den Link eines Treffens weitergeben: über das Teilen des Geräts, sonst in die Zwischenablage.
+ *  Ein Treffen «Nur deine Leute» lebt von diesem Link: Ohne ihn sieht es niemand. */
+export async function treffenTeilen(app: AppContext, m: Meetup): Promise<void> {
+  const url = einladungslink(m.id);
+  const text = m.privat ? `${m.title}, ${fmtWhen(new Date(m.start))}. Kommst du?` : `${m.title}, ${fmtWhen(new Date(m.start))}, ${m.region}. Kommst du mit?`;
+  try {
+    if (typeof navigator.share === "function") return await navigator.share({ title: m.title, text, url });
+  } catch (e) {
+    if ((e as Error)?.name === "AbortError") return;
+  }
+  try {
+    await navigator.clipboard.writeText(`${text} ${url}`);
+    app.notice.say(m.privat ? "Link kopiert. Schick ihn in euren Chat." : "Link kopiert. Wer ihn öffnet, sieht dieses Treffen.");
+  } catch {
+    app.notice.say(`Der Link: ${url}`);
+  }
+}
 export const LINK_MUSTER = /^#treffen-([A-Za-z0-9_~-]{3,60})$/;
 
 /** «3 kommen schon»: wie viele zugesagt haben, ohne Namen. */
@@ -204,13 +223,14 @@ export function Woche() {
               const frei = placesLeft(m);
               // Weiter weg steht der Ort zuerst: Er ist das, was zählt.
               // Fehlt die Gegend (eigene Einladung ohne Ort in der Liste), steht der Treffpunkt da.
-              const ort = gast || z.weg ? m.region || (gast ? "" : m.place) : m.place || m.region;
-              const wo = `${m.sample ? "Beispiel · " : ""}${m.fuer ? FUER_WORT[m.fuer] + " · " : ""}${ort}`;
+              // Runde 3: Die zweite Zeile war zu lang und klein. Die Altersgruppe steht jetzt in der Zeitkachel, vom Ort nur der erste Teil.
+              const ort = gast || z.weg ? m.region || (gast ? "" : m.place.split(",")[0]) : m.place.split(",")[0] || m.region;
+              const wo = `${m.sample ? "Beispiel · " : ""}${ort}`;
               const zweite = zeigtJetzt ? `${inZeit(wann, now)} · ${wo}` : wo;
               const tb = RE - 8 - 56 - 12 - tx;
               return (
                 feld(R, y - 36, BR, 72, 22, AB.SOFT) +
-                zeitKachel(m, R + 8, y - 28, fmtTime(wann)) +
+                zeitKachel(m, R + 8, y - 28, fmtTime(wann), m.privat ? "Link" : m.fuer ? FUER_WORT[m.fuer] : "") +
                 AB.t(tx, y - 3, kuerzen(m.title, "text", tb, true), "text", { stark: true }) +
                 AB.t(tx, y + 16, zweite ? `${kuerzen(zweite, "klein", tb - breite(` · ${frei} frei`, "klein"))} · ${frei} frei` : `${frei} frei`, "klein", { fill: zeigtJetzt ? INK : INK2 }) +
                 AB.bild(stillOf(m.cover), RE - 8 - 56, y - 28, 56, 56, { r: 14 }) +
@@ -323,32 +343,22 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
   const absageWort = sicher ? "Wirklich absagen" : "Absagen";
   // Den Link weitergeben: Wer ihn öffnet, landet bei diesem Treffen, auch ohne Konto (dann ohne genauen Ort).
   const teilbar = !!m && !!app.remote && !m.sample && kommt;
-  const teilen = async () => {
-    if (!m) return;
-    const url = einladungslink(m.id);
-    const text = `${m.title}, ${fmtWhen(new Date(m.start))}, ${m.region}. Kommst du mit?`;
-    try {
-      if (typeof navigator.share === "function") return await navigator.share({ title: m.title, text, url });
-    } catch (e) {
-      if ((e as Error)?.name === "AbortError") return;
-    }
-    try {
-      await navigator.clipboard.writeText(`${text} ${url}`);
-      app.notice.say("Link kopiert. Wer ihn öffnet, sieht dieses Treffen.");
-    } catch {
-      app.notice.say(`Der Link: ${url}`);
-    }
-  };
+  const teilen = () => (m ? treffenTeilen(app, m) : Promise.resolve());
   const absageB = Math.ceil(breite(absageWort, "text", true));
   // Ein fremdes Treffen lässt sich melden: drei Punkte oben, neben dem Teilen.
   const meldbar = !!m && !gast && !!app.remote && !meins;
   const PX = teilbar ? RE - 52 : RE - 12;
+  // Bei «Nur deine Leute» steht das Teilen gross auf dem Foto: Der Link ist der einzige Weg hinein.
+  const linkPille = teilbar && !!m?.privat;
+  const LINK_B = Math.ceil(breite("Link teilen", "klein", true)) + 50;
 
   const html = useSzene(() => {
     if (!m) return AB.t(R + NACH_ZURUECK, M.rubrikY, "Treffen", "rubrik", { fill: INK3 }) + AB.t(R, 112, "Dieses Treffen gibt es nicht mehr.", "titel");
     const g = lage(m.form), base = 500 + dy, d = AB.linie(formOf(m.form), g.x0, g.x1, base, g.hh), wann = new Date(m.start);
     const andere = m.attendeeIds.filter((x) => x !== ME).slice(0, 6);
     const y = M.hauptY + dy;
+    const art = marke(R, 524 + dy, m.group.split(" · ")[0] || artFarbe(m).name, { bg: artFarbe(m).bg, fg: artFarbe(m).fg });
+    const artMarke = art.svg, artMarkeB = art.b;
     const haupt = !kommt
       ? album
         ? knopf(y, "Album", dabei ? "Leg deine Fotos dazu." : "Fotos von denen, die dabei waren.", { zeichen: "foto", breit: NEBEN_ZEICHEN })
@@ -363,7 +373,10 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
     return (
       AB.kopfbild(stillOf(m.cover), 556 + dy, AB.dach() + AB.hauch(396 + dy, 560 + dy, 0, 0.3)) +
       // Die Art in ihrer Farbe, unten auf dem Foto: dieselbe Farbe wie die Karte auf Start und in der Woche.
-      marke(R, 524 + dy, m.group.split(" · ")[0] || artFarbe(m).name, { bg: artFarbe(m).bg, fg: artFarbe(m).fg }).svg +
+      artMarke +
+      // «Nur deine Leute»: Wer es sieht, hat den Link. Gleich daneben lässt er sich weitergeben.
+      (m.privat ? marke(R + artMarkeB + 6, 524 + dy, "Nur deine Leute", { bg: WHITE, fg: INK }).svg : "") +
+      (linkPille ? feld(RE - LINK_B, 518 + dy, LINK_B, 34, 17, WHITE) + AB.ikon("hinaus", RE - LINK_B + 20, 535 + dy, 16, { c: INK }) + AB.t(RE - LINK_B + 34, 540 + dy, "Link teilen", "klein", { fill: INK, stark: true }) : "") +
       AB.t(R + NACH_ZURUECK, M.rubrikY, kuerzen(`${m.sample ? "Beispiel · " : ""}${m.fuer ? FUER_WORT[m.fuer] + " · " : ""}${m.group}`, "rubrik", BR - 40 - NACH_ZURUECK), "rubrik", { fill: WHITE }) +
       (teilbar ? AB.ikon("hinaus", RE - 10, M.rubrikY - 4, 20, { c: WHITE }) : "") +
       (meldbar ? [-7, 0, 7].map((d, i) => dot(PX + d, M.rubrikY - 4, 2.4, WHITE, `tp${i}`)).join("") : "") +
@@ -377,13 +390,13 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       (gast || sicher
         ? AB.t(R, 674 + dy, gast ? kuerzen("Treffpunkt und Namen siehst du mit Konto.", "klein", BR) : "Das Treffen fällt dann für alle weg.", "klein", { fill: sicher ? INK : INK3, stark: sicher })
         : // Was man wissen muss, steht ganz da: höchstens zwei Zeilen, erst die zweite wird gekürzt.
-          zweiZeilen(m.facts || (meins && kommt ? `Du lädst ein. ${placesLine(m)}.` : "")).map((z, i) => AB.t(R, 674 + i * 17 + dy, z, "klein", { fill: INK3 })).join("")) +
+          zweiZeilen(m.facts || (meins && kommt ? (m.privat ? "Du lädst ein. Nur wer den Link hat, sieht es." : `Du lädst ein. ${placesLine(m)}.`) : "")).map((z, i) => AB.t(R, 674 + i * 17 + dy, z, "klein", { fill: INK3 })).join("")) +
       haupt +
       // Wer zugesagt hat, ist in der Runde: die Sprechblase daneben führt in ihr Gespräch.
       (inRunde ? AB.ikon("blase", RE - 68, y, 24) : "") +
       AB.ikon("merken", RE - 12, y, 24, { voll: gemerkt })
     );
-  }, [m, gast, dabei, kommt, voll, fremd, s.alter, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde, teilbar, album, frisch, meldbar, PX]);
+  }, [m, gast, dabei, kommt, voll, fremd, s.alter, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde, teilbar, album, frisch, meldbar, PX, linkPille, LINK_B]);
 
   const mit = () => {
     const r = join(app, id);
@@ -429,6 +442,7 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       {inRunde && <Tipp cx={RE - 68} cy={M.hauptY + dy} label="Gespräch der Runde" onTap={() => nav.open({ k: "gespraech", key: `t:${id}` })} />}
       {album && <Tipp x={R - 8} y={M.hauptY + dy - 28} w={BR - 100} label={dabei ? "Album. Leg deine Fotos dazu." : "Album ansehen"} onTap={() => nav.open({ k: "album", meetupId: id })} />}
       {teilbar && <Tipp cx={RE - 10} cy={M.rubrikY - 4} label="Einladungslink teilen" onTap={() => void teilen()} />}
+      {linkPille && <Tipp x={RE - LINK_B - 4} y={513 + dy} w={LINK_B + 8} h={44} label="Link teilen: Nur wer ihn hat, sieht dieses Treffen." onTap={() => void teilen()} />}
       {meldbar && m && <Tipp cx={PX} cy={M.rubrikY - 4} label="Mehr: Treffen melden" onTap={() => nav.open({ k: "melden", art: "treffen", sache: m.id, wen: m.hostId, was: "Treffen" })} />}
     </div>
   );
@@ -575,7 +589,7 @@ export function Hinkommen({ id, neu }: { id: Id; neu?: boolean }) {
         andere.map((x, i) => farbKopf(x, w.users[x]?.name, RE - 8 - (andere.length - 1 - i) * 22, ende - 4 + o, 8)).join("")) +
       feld(R - 12, 574 + K + o, BR + 24, 72, 20, AB.SOFT) +
       AB.t(R, 594 + K + o, "Deine Haltestelle", "klein", { fill: INK2 }) +
-      (aendert ? "" : AB.t(R, 614 + K + o, eigenerHalt ? kuerzen(s.stop, "text", BR - 80, true) : "Noch keiner", "text", { stark: true, fill: eigenerHalt ? INK : INK3 })) +
+      (aendert ? "" : AB.t(R, 614 + K + o, eigenerHalt ? kuerzen(s.stop, "text", BR - 80, true) : "Noch keine", "text", { stark: true, fill: eigenerHalt ? INK : INK3 })) +
       AB.t(RE, 614 + K + o, aendert ? "Fertig" : eigenerHalt ? "Ändern" : "Setzen", "text", { stark: true, anchor: "end" }) +
       AB.t(R, 633 + K + o, eigenerHalt ? "Nur die App kennt ihn." : "Deine Haltestelle. Dann sucht der Fahrplan ab dort.", "klein", { fill: INK2 }) +
       feld(R - 12, 662 + K + o, BR + 24, 80, 20, AB.SOFT) +

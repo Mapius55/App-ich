@@ -84,7 +84,7 @@ export function Profil({ userId }: { userId: Id }) {
   // Melden geht mit Konto bei jedem anderen Menschen, auch bei Beispielen. Es steht unter «Sperren».
   const melden = !gast && !!app.remote && userId !== ME;
   const MELD_Y = vertrauen ? SPERR_Y + 64 : SPERR_Y;
-  const h = Math.max(H, (melden ? MELD_Y : SPERR_Y) + 96);
+  const h = Math.max(H, (melden ? MELD_Y : SPERR_Y) + 150);
   // Keine Zahl über Menschen (Regel 9): nur, dass andere es bestätigt haben.
   const bestaetigt = vertrauen && vertrauen.confirmed > 0 ? "Von anderen als dabei bestätigt" : "";
   // «Dranbleiben»: Du siehst die Treffen dieses Menschen zuerst. Kein Wort der üblichen Feed-Apps.

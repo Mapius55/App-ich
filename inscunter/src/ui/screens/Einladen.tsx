@@ -12,6 +12,7 @@ import { Feld, Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useN
 import { MOMENT, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, K3, M, R, RE, WHITE, breite, dot, k3x, kuerzen, stillOf, knopf, wartetSatz } from "../z";
 import { GRUEN, feld } from "../karte";
+import { treffenTeilen } from "./Treffen";
 
 /** Passt kein Foto zum Ort, nimmt die App freie Landschaften statt Privatem aus fremden Einblicken.
  *  Sie heissen nach dem, was man sieht, nicht nach ihrem Ort: Sonst meint man, das Treffen sei dort (Befund Runde 1). */
@@ -50,7 +51,9 @@ export function Einladen() {
   const [fragen, setFragen] = useState(false);
   // Nur für die eigene Altersgruppe. Wer 14 bis 17 ist, lädt zuerst nur Gleichaltrige ein; ausschalten geht.
   const [nurGruppe, setNurGruppe] = useState(s.alter === "u18");
-  const mitGruppe = !!s.alter && !fragen;
+  // «Nur deine Leute» ist der Anfang: Das Treffen sieht nur, wer den Link bekommt. Neue Leute kommen dazu, wenn man es öffnet.
+  const [privat, setPrivat] = useState(true);
+  const mitGruppe = !!s.alter && !fragen && !privat;
   const [laeuft, setLaeuft] = useState(false);
   // Ist der Bogen geschoben, trennt ein Haar ihn von der Rubrik: Sonst stösst eine halbe Zeile an das Wort «Einladen».
   const [gerollt, setGerollt] = useState(false);
@@ -104,9 +107,10 @@ export function Einladen() {
 
   // Der Bogen liegt in einer Rolle zwischen der Rubrik und dem Knopf: Im niedrigen Fenster lässt er sich schieben,
   // der Knopf «Einladen» bleibt unten stehen. Alle Höhen in der Rolle: wie im Heft, weniger OBEN.
-  const FRAGE = 750;
-  const GRUPPE = kannFragen ? FRAGE + 62 : 750;
-  const OBEN = 84, BOGEN = (kannFragen ? 812 : 724) + (s.alter ? 62 : 0) - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
+  const PRIVAT = 750;
+  const FRAGE = PRIVAT + 62;
+  const GRUPPE = kannFragen ? FRAGE + 62 : FRAGE;
+  const OBEN = 84, BOGEN = 724 + 62 * (1 + (kannFragen ? 1 : 0) + (s.alter ? 1 : 0)) - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
 
   const html = useSzene(
     () =>
@@ -116,10 +120,10 @@ export function Einladen() {
       knopf(
         M.hauptOhneY + dy,
         laeuft ? "Einen Moment …" : fragen ? "Fragen, wer will" : "Einladen",
-        !fertig ? (sonst ? "Zuerst: wie viele können mit?" : !gut.was ? "Zuerst: was macht ihr?" : !gut.wann ? "Zuerst: wann?" : "Zuerst: wo trefft ihr euch?") : fragen ? `Ab ${IDEE_AB} Leuten wird es ein Treffen.` : "Dann steht dein Treffen unter «Treffen».",
+        !fertig ? (sonst ? "Zuerst: wie viele können mit?" : !gut.was ? "Zuerst: was macht ihr?" : !gut.wann ? "Zuerst: wann?" : "Zuerst: wo trefft ihr euch?") : fragen ? `Ab ${IDEE_AB} Leuten wird es ein Treffen.` : privat ? "Danach schickst du den Link in euren Chat." : "Dann steht dein Treffen unter «Treffen».",
         { fill: fertig && !laeuft ? INK : AB.GRAU, wartet: laeuft },
       ),
-    [fertig, dy, gerollt, fragen, laeuft, sonst, gut.was, gut.wann],
+    [fertig, dy, gerollt, fragen, laeuft, sonst, gut.was, gut.wann, privat],
   );
 
   const bogen = useSzene(() => {
@@ -148,6 +152,10 @@ export function Einladen() {
       (gewaehlt ? AB.rahmen(k3x(fotos.indexOf(gewaehlt)) + 1.2, 513.2 + o, K3 - 2.4, 125.6, { r: 11, w: M.strich.zeichen, seed: `s${k3x(fotos.indexOf(gewaehlt))},512,${K3},128` }) : "") +
       (auswahl.stand === MOMENT ? wartetSatz(R, 694 + o, MOMENT, "klein", { fill: INK }) : AB.t(R, 694 + o, auswahl.stand || (gewaehlt?.art === "eigen" ? "Dein Foto. Alle sehen es bei der Einladung." : vomOrt ? "Foto vom Ort, nicht von diesem Treffen." : "Ein freies Bild, es zeigt nicht deinen Ort."), "klein", { stark: true })) +
       AB.t(R, 712 + o, gewaehlt?.art === "eigen" ? "Tipp nochmals darauf für ein anderes." : vomOrt ? "Mit Namen, und nur, wenn es erlaubt wurde." : "Lieber ein eigenes? Tipp auf «Eigenes Foto».", "klein", { fill: INK3 }) +
+      feld(R - 12, PRIVAT - 28 + o, BR + 24, 58, 18, AB.SOFT) +
+      AB.t(R, PRIVAT + o, "Nur deine Leute", "titel", { fill: fragen ? INK3 : INK }) +
+      AB.t(R, PRIVAT + 19 + o, fragen ? "Eine Idee sehen alle in der Gegend." : privat ? "Nur wer deinen Link hat, sieht es." : "Auch andere in deiner Gegend sehen es.", "klein", { fill: INK3 }) +
+      (fragen ? "" : privat ? ok(PRIVAT + 4 + o) : AB.ring(RE - 10, PRIVAT + 4 + o, 9)) +
       (kannFragen
         ? feld(R - 12, FRAGE - 28 + o, BR + 24, 58, 18, AB.SOFT) +
           AB.t(R, FRAGE + o, "Erst fragen, wer auch will", "titel") +
@@ -161,7 +169,7 @@ export function Einladen() {
           (mitGruppe ? (nurGruppe ? ok(GRUPPE + 4 + o) : AB.ring(RE - 10, GRUPPE + 4 + o, 9)) : "")
         : "")
     );
-  }, [gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, gewaehlt, vonAndern, auswahl.stand, o, blobs, fragen, kannFragen, s.alter, nurGruppe, mitGruppe, GRUPPE]);
+  }, [gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, gewaehlt, vonAndern, auswahl.stand, o, blobs, fragen, kannFragen, s.alter, nurGruppe, mitGruppe, GRUPPE, FRAGE, privat]);
 
   const los = () => {
     if (!fertig) {
@@ -201,8 +209,11 @@ export function Einladen() {
       capacity: zahl + 1,
       cover: titelbild,
       fuer: mitGruppe && nurGruppe ? s.alter : undefined,
+      privat,
     });
     if (!m) return;
+    // Gleich teilen, noch im selben Tipp: Sonst lässt das Gerät das Teilen nicht zu.
+    if (privat && app.remote) void treffenTeilen(app, m);
     // Ohne Server sieht die Einladung niemand sonst: Das sagt die App gleich, nicht erst in den Bildnachweisen.
     if (!app.remote) app.notice.say("Vorschau: Deine Einladung bleibt auf diesem Gerät.");
     nav.replace({ k: "treffen", id: m.id, neu: true });
@@ -238,7 +249,8 @@ export function Einladen() {
           />
           )}
           {mitGruppe && <Tipp x={R - 8} y={GRUPPE - 22 + o} w={BR + 16} h={52} an={nurGruppe} label={s.alter === "u18" ? "Nur für 14- bis 17-Jährige. Erwachsene sehen weder Ort noch Namen." : "Nur für Erwachsene. Wer unter 18 ist, sieht es nicht."} onTap={() => setNurGruppe(!nurGruppe)} />}
-          {kannFragen && <Tipp x={R - 8} y={FRAGE - 22 + o} w={BR + 16} h={52} an={fragen} label={`Erst fragen, wer auch will. Ab ${IDEE_AB} Leuten wird es ein Treffen.`} onTap={() => setFragen(!fragen)} />}
+          <Tipp x={R - 8} y={PRIVAT - 22 + o} w={BR + 16} h={52} an={privat && !fragen} label="Nur deine Leute: Nur wer deinen Link hat, sieht das Treffen." onTap={() => { setPrivat(!privat || fragen); setFragen(false); }} />
+          {kannFragen && <Tipp x={R - 8} y={FRAGE - 22 + o} w={BR + 16} h={52} an={fragen} label={`Erst fragen, wer auch will. Ab ${IDEE_AB} Leuten wird es ein Treffen.`} onTap={() => { if (!fragen) setPrivat(false); setFragen(!fragen); }} />}
           {fotos.map((f, i) => (
             <Tipp
               key={i}

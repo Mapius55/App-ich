@@ -14,7 +14,7 @@ import { upcomingMeetups, wochenRueckblick } from "../../app/world";
 import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, bildnis, breite, dot, gesicht, kuerzen, stillOf, GRUND } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, bildnis, breite, dot, gesicht, kuerzen, stillOf, GRUND, HAIR, umbruch } from "../z";
 import { feld, hochKarte } from "../karte";
 import { BLASE, HERZ, MERKEN, Zeichen } from "./Reel";
 
@@ -33,6 +33,21 @@ const NAME_Y = HB + 49;
  */
 const TREFFEN_Y = HB + 100, KY = TREFFEN_Y + 18, KW = 184, KH = 256, KG = 12, KARTEN = 8;
 const kx = (i: number) => R + i * (KW + KG);
+
+/** Die erste Karte in «Bald»: selbst abmachen, mit den eigenen Leuten. Sie ist dunkel, wo die anderen farbig sind. */
+function abmachKarte(x: number, y: number): string {
+  const satz = umbruch("Ein Satz, dann ein Link in euren Chat.", "klein", KW - 32);
+  return (
+    feld(x, y, KW, KH, 26, INK) +
+    dot(x + 42, y + 40, 26, RED, "abm") +
+    AB.ikon("plus", x + 42, y + 40, 22, { c: WHITE, w: 2.6 }) +
+    AB.t(x + 16, y + 102, "Mit deinen", "titel", { fill: GRUND }) +
+    AB.t(x + 16, y + 125, "Leuten abmachen", "titel", { fill: GRUND }) +
+    satz.slice(0, 2).map((z, i) => AB.t(x + 16, y + 152 + i * 18, z, "klein", { fill: HAIR })).join("") +
+    feld(x + 16, y + KH - 52, KW - 32, 36, 18, GRUND) +
+    AB.t(x + KW / 2, y + KH - 29, "Abmachen", "klein", { fill: INK, stark: true, anchor: "middle" })
+  );
+}
 /** Ein Beitrag: das Bild, der Satz, wer es war und was als Nächstes kommt. Dieselbe Reihenfolge wie auf dem Reel. */
 const IH = 420, AY = IH + 66, PH = IH + 136;
 export const PLUS_X = RE - 12 - 56;
@@ -58,6 +73,8 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
   const next = useMemo(() => nextMeetupOf(reel.authorId, Object.values(w.meetups), now), [reel.authorId, w.meetups, now]);
   const n = reel.slides.length;
   const name = author ? shortName(author.name) : "";
+  // Runde 3: Auf Start fehlte «Beispiel», in der Umschau stand es. Jetzt steht es an beiden Orten.
+  const nameZeile = author?.sample ? `${name} · Beispiel` : name;
   const herz = s.liked.includes(reel.id), gemerkt = s.saved.includes(reel.id);
   const geschrieben = w.comments.some((c) => c.reelId === reel.id);
   const weiter = next ? kuerzen(nextLine(next), "klein", BR - 48 - 20) : "";
@@ -74,12 +91,12 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
       AB.t(R, IH + 28, kuerzen(reel.caption, "text", BR), "text") +
       // Wer es war und was als Nächstes kommt: wie auf dem Reel, der Kreis führt zum Menschen, die Zeile zum Treffen.
       gesicht(author, R + 18, AY, { r: 18, fill: AB.SOFT, ink: INK }) +
-      AB.t(R + 48, AY + (weiter || wo ? -4 : 6), kuerzen(name, "titel", BR - 48 - (weiter ? breite(wann, "klein") + 12 : 0)), "titel") +
+      AB.t(R + 48, AY + (weiter || wo ? -4 : 6), kuerzen(nameZeile, "titel", BR - 48 - (weiter ? breite(wann, "klein") + 12 : 0)), "titel") +
       (weiter
         ? AB.t(RE, AY - 4, wann, "klein", { fill: INK3, anchor: "end" }) + AB.t(R + 48, AY + 15, weiter, "klein", { fill: INK2 }) + AB.ikon("weiter", R + 48 + breite(weiter, "klein") + 9, AY + 10.5, 12, { w: 1.8, c: INK2 })
         : AB.t(R + 48, AY + 15, kuerzen([wann, wo].filter(Boolean).join(" · "), "klein", BR - 48), "klein", { fill: INK3 }))
     );
-  }, [author, name, reel, akt, n, weiter, now, blobs]);
+  }, [author, name, nameZeile, reel, akt, n, weiter, now, blobs]);
 
   if (!author) return null;
   const zumMenschen = () => (author.id === ME ? nav.go(ORT.ich) : nav.push({ k: "profil", userId: author.id }));
@@ -156,8 +173,9 @@ export function Start() {
   const alleDa = useEndlos(w.reels, unten && zahl >= w.reels.length - 3);
   const titelbild = stillOf(titel ? titel.story?.media : meine?.stories[0]?.media) || stillOf(reels[0]?.slides[0]) || stillOf(karten[0]?.cover);
 
-  const treffenEnde = karten.length ? KY + KH : TREFFEN_Y + 44;
-  const reiheK = kx(karten.length) - KG + R;
+  // Die erste Karte ist immer «Mit deinen Leuten»: Wer niemanden kennt in der App, macht mit seinen eigenen Leuten ab.
+  const treffenEnde = KY + KH;
+  const reiheK = kx(karten.length + 1) - KG + R;
   // Sonntags: die Woche in einer Karte. Nur wer bei einem Treffen war, sieht sie.
   const woche = useMemo(() => (gast ? null : wochenRueckblick(w, now)), [gast, w, now]);
   const RB_Y = treffenEnde + 58, RB_H = 112;
@@ -174,7 +192,8 @@ export function Start() {
     const von = titel?.story ? `${shortName(w.users[titel.reihe.authorId]?.name ?? "")} · ${seit(titel.story.at, now)}` : "";
     // Ein Gast weiss noch nicht, wofür die App ist (Befund Runde 1: «Foto-App oder Laden?»). Oben steht es in einem Satz.
     // Runde 2: «Zusammen raus» war zu ungenau. Jetzt steht da, was man hier tut und für wen.
-    if (gast) return { gross: "Echte Leute treffen", klein: "Kleine Runden in deiner Gegend, ab 14." };
+    // Runde 3: «ab 14» liess 18- und 19-Jährige an eine Schüler-App denken. Die Altersgruppen sagen es besser.
+    if (gast) return { gross: "Raus mit deinen Leuten", klein: "Per Link abmachen. Nur ihr seht es." };
     if (neu > 0) return { gross: `${zahlwort(neu)} neue ${neu === 1 ? "Spur" : "Spuren"}`, klein: von };
     if (alle.length > 0) return { gross: "Alles gesehen", klein: von };
     return { gross: "Noch still heute", klein: meine ? "Zu sehen ist nur deine Spur." : "Zeig, was bei dir los ist." };
@@ -242,11 +261,13 @@ export function Start() {
   // Die Karten der nächsten Treffen. Ein Gast sieht den Tag, nicht die Uhrzeit.
   const bald = useSzene(
     () =>
+      abmachKarte(kx(0), 0) +
       karten
-        .map((m, i) => {
+        .map((m, j) => {
+          const i = j + 1;
           const wann = new Date(m.start), dabei = m.attendeeIds.includes(ME), frei = placesLeft(m);
           const tag = dayDiff(wann, now) > 6 ? fmtDay(wann) : gross(fmtRelDay(wann, now));
-          const marken = [m.sample ? "Beispiel" : "", m.fuer ? FUER_WORT[m.fuer] : ""].filter(Boolean);
+          const marken = [m.sample ? "Beispiel" : "", m.privat ? "Nur ihr" : "", m.fuer ? FUER_WORT[m.fuer] : ""].filter(Boolean);
           return hochKarte(m, kx(i), 0, KW, KH, {
             tag: kuerzen(gast ? m.region : [tag, m.region].filter(Boolean).join(" · "), "klein", KW - 32, true),
             zeit: kuerzen(gast ? tag : fmtTime(wann), "zahl", KW - 32),
@@ -264,7 +285,6 @@ export function Start() {
     return (
       AB.t(R, TREFFEN_Y, "Bald", "kopf") +
       (karten.length ? AB.t(RE, TREFFEN_Y, "Alle", "text", { fill: RED, stark: true, anchor: "end" }) : "") +
-      (karten.length === 0 ? AB.t(R, TREFFEN_Y + 32, "Gerade steht nichts an.", "text", { fill: INK3 }) : "") +
       rueckblick +
       AB.t(R, beitraegeY, "Einblicke", "kopf") +
       (reels.length === 0 ? AB.t(R, erster + 20, "Noch hat niemand etwas gezeigt.", "text", { fill: INK3 }) : AB.t(M.B / 2, ende + 12, alleDa && reels.length >= w.reels.length ? "Das ist alles." : "Mehr kommt …", "klein", { fill: INK3, anchor: "middle" }))
@@ -319,14 +339,15 @@ export function Start() {
           </div>
 
           {karten.length > 0 && <Tipp x={RE - 64} y={TREFFEN_Y - 34} w={72} h={48} label="Alle Treffen ansehen" onTap={() => nav.go(ORT.treffen)} />}
-          {karten.length > 0 && (
+          {(
             <div className="quer" style={{ left: 0, top: KY, width: M.B, height: KH }} role="group" aria-label="Bald: die nächsten Treffen, zur Seite wischen">
               <div className="inhalt" style={{ width: Math.max(M.B, reiheK) }}>
                 <Szene html={bald} h={KH} w={Math.max(M.B, reiheK)} />
+                <Tipp x={kx(0)} y={0} w={KW} h={KH} label="Mit deinen Leuten abmachen: ein Satz, dann ein Link in euren Chat. Nur ihr seht das Treffen." onTap={() => nav.tun(() => nav.push({ k: "einladen" }))} />
                 {karten.map((m, i) => (
                   <Tipp
                     key={m.id}
-                    x={kx(i)}
+                    x={kx(i + 1)}
                     y={0}
                     w={KW}
                     h={KH}

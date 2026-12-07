@@ -463,26 +463,29 @@ export function GegendBlatt() {
   const now = useNow();
   const TOP = 196, LISTE = 92, LISTE_H = 520;
   const kommende = useMemo(() => upcomingMeetups(w, now), [w, now]);
-  const zeilen: { name: string | null; zahl: number }[] = useMemo(
+  const zeilen: { name: string | null; zahl: number; orte?: string[] }[] = useMemo(
     // Wo am meisten los ist, steht oben: So muss niemand für die eigene Gegend lange schieben (Befund Runde 2).
     () => [
       { name: null, zahl: kommende.length },
-      ...GEGENDEN.map((g, i) => ({ name: g.name, zahl: kommende.filter((m) => liegtIn(m.region, g.name)).length, i })).sort((a, b) => b.zahl - a.zahl || a.i - b.i),
+      ...GEGENDEN.map((g, i) => ({ name: g.name, zahl: kommende.filter((m) => liegtIn(m.region, g.name)).length, i, orte: g.orte.filter((o) => o !== g.name) })).sort((a, b) => b.zahl - a.zahl || a.i - b.i),
     ],
     [kommende],
   );
-  const h = Math.max(LISTE_H, zeilen.length * 56 + 16);
+  // Runde 3: Wer in Wattwil oder Disentis wohnt, fand seinen Ort nicht. Unter jeder Gegend stehen die Orte, die dazugehören.
+  const ZH = 66;
+  const h = Math.max(LISTE_H, zeilen.length * ZH + 16);
   const wort = (z: { name: string | null; zahl: number }) => (z.zahl === 0 ? "noch nichts" : z.zahl === 1 ? "1 Treffen" : `${z.zahl} Treffen`);
   const liste = useSzene(
     () =>
       zeilen
         .map((z, i) => {
-          const y = 34 + i * 56, an = s.gegend === z.name;
+          const y = 34 + i * ZH, an = s.gegend === z.name;
+          const orte = z.orte ? `mit ${z.orte.slice(0, 5).join(", ")}${z.orte.length > 5 ? " …" : ""}` : "Alle Treffen der Deutschschweiz";
           return (
             (an ? dot(R + 6, y - 5, 6, RED, "g" + i) : "") +
             AB.t(R + 24, y, z.name ?? "Überall", "titel", { stark: an }) +
             AB.t(RE, y, wort(z), "klein", { anchor: "end", fill: INK3 }) +
-            (i < zeilen.length - 1 ? AB.haar(R + 24, y + 22, RE) : "")
+            AB.t(R + 24, y + 19, kuerzen(orte, "klein", RE - R - 24), "klein", { fill: INK2 })
           );
         })
         .join(""),
@@ -503,7 +506,7 @@ export function GegendBlatt() {
             <div className="inhalt" style={{ height: h }}>
               <Szene html={liste} h={h} />
               {zeilen.map((z, i) => (
-                <Tipp key={z.name ?? "alle"} x={R} y={6 + i * 56} w={BR} h={56} an={s.gegend === z.name} label={`${z.name ?? "Überall"}: ${wort(z)} diese Woche`} onTap={() => zu(() => setGegend(app, z.name))} />
+                <Tipp key={z.name ?? "alle"} x={R} y={6 + i * ZH} w={BR} h={ZH} an={s.gegend === z.name} label={`${z.name ?? "Überall"}: ${wort(z)} diese Woche${z.orte ? `, mit ${z.orte.slice(0, 5).join(", ")}` : ""}`} onTap={() => zu(() => setGegend(app, z.name))} />
               ))}
             </div>
           </div>

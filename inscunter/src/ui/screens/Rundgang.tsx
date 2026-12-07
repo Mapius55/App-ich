@@ -21,7 +21,7 @@ interface Schritt {
 }
 
 const SCHRITTE: Schritt[] = [
-  { ort: ORT.start, zeichen: "haus", titel: "Start", zeilen: ["Was heute los ist: Spuren, die nächsten", "Treffen und Einblicke aus deiner Gegend."] },
+  { ort: ORT.start, zeichen: "haus", titel: "Start", zeilen: ["Die erste Karte: mit deinen Leuten", "abmachen. Ein Link, nur ihr seht es."] },
   { ort: ORT.entdecken, zeichen: "spiel", titel: "Umschau", zeilen: ["Ein Einblick füllt den ganzen Bildschirm.", "Nach oben wischen bringt den nächsten."] },
   { ort: ORT.treffen, zeichen: "berg", titel: "Treffen", zeilen: ["Deine Woche. Sag zu, wo du mitkommst,", "oder lade selbst ein: Ein Satz genügt."] },
   { ort: ORT.ich, zeichen: "kreis", titel: "Ich", zeilen: ["Jedes Treffen wird ein Gipfel in deiner", "Bergkette. Hier liegt auch dein Notizbuch."] },
