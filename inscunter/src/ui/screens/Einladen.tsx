@@ -1,7 +1,7 @@
 // Einladen in eigenen Worten (AB_einladen): ein Satz, daraus werden Was, Wann und Wo.
 // Jede Zeile lässt sich berichtigen. Nur die Zahl der Plätze fragt die App nach.
 
-import { useMemo, useRef, useState } from "react";
+import { type CSSProperties, useMemo, useRef, useState } from "react";
 import type { Media } from "../../domain/types";
 import { SEATS_MAX, guessInvite, parseWhen, regionOf, shortName, whenLine } from "../../domain/rules";
 import { MONTHS, MONTHS_SHORT, atTime, addDays } from "../../domain/time";
@@ -10,8 +10,8 @@ import { IDEE_AB, ideenOf } from "../../app/ideen";
 import { ME } from "../../domain/types";
 import { Feld, Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { MOMENT, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, K3, M, R, RE, WHITE, breite, dot, k3x, kuerzen, stillOf, knopf, wartetSatz } from "../z";
-import { GRUEN, feld } from "../karte";
+import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, breite, dot, k3x, kuerzen, stillOf, knopf, wartetSatz, yAt } from "../z";
+import { GRUEN, artFarbe, feld } from "../karte";
 import { treffenTeilen } from "./Treffen";
 
 /** Passt kein Foto zum Ort, nimmt die App freie Landschaften statt Privatem aus fremden Einblicken.
@@ -110,7 +110,17 @@ export function Einladen() {
   const PRIVAT = 750;
   const FRAGE = PRIVAT + 62;
   const GRUPPE = kannFragen ? FRAGE + 62 : FRAGE;
-  const OBEN = 84, BOGEN = 724 + 62 * (1 + (kannFragen ? 1 : 0) + (s.alter ? 1 : 0)) - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
+  // Runde 6 (simuliert): «Was, Wann, Wo als drei graue Zeilen mit ‹fehlt noch› wirkt wie ein Formular.» Unter dem Satz
+  // entsteht jetzt live ein Berg wie auf «Start», und seine drei Zeilen sind selbst die Felder zum Ändern. Er steht,
+  // wo vorher die drei Zeilen waren; V ist, was er mehr braucht.
+  const V = 24;
+  const BODEN = 392, BHW = 132, BHOCH = 150, BTOP = BODEN - BHOCH, BCX = M.B / 2;
+  const bergPfad = (dy: number) => {
+    const b = BODEN + dy, t = BTOP + dy, h6 = b - BHOCH * 0.62;
+    return `M${BCX - BHW} ${b}C${BCX - BHW * 0.8} ${h6} ${BCX - BHW * 0.42} ${t} ${BCX} ${t}C${BCX + BHW * 0.42} ${t} ${BCX + BHW * 0.8} ${h6} ${BCX + BHW} ${b}`;
+  };
+  const bergF = gut.was ? artFarbe({ group: "", title: wasWert, short: "" }) : null;
+  const OBEN = 84, BOGEN = 724 + V + 62 * (1 + (kannFragen ? 1 : 0) + (s.alter ? 1 : 0)) - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
 
   const html = useSzene(
     () =>
@@ -129,14 +139,29 @@ export function Einladen() {
   const bogen = useSzene(() => {
     // Was, Wann, Wo: je eine Karte. Was stimmt, bekommt einen grünen Haken (Befund Dezember 2026: Striche wirkten wie ein Amtsformular).
     const ok = (y: number) => dot(RE - 10, y, 12, GRUEN, `ok${y}`) + AB.ikon("haken", RE - 10, y, 14, { c: WHITE, w: 2.4 });
-    const z = (y: number, a: string, da: boolean) => feld(R - 12, y - 23, BR + 24, 46, 16, AB.SOFT) + AB.t(R, y + 5, a, "klein", { fill: INK2, stark: true }) + (da ? ok(y) : AB.ring(RE - 10, y, 8, { w: M.strich.klein, c: AB.GRAU }));
+    // Der Berg: farbig, sobald klar ist, was ihr macht. Was fehlt, steht als Frage darin (die Felder liegen darüber).
+    // Auf dem Gipfel du, daneben ein leerer Kreis für jeden freien Platz.
+    const d = bergPfad(o);
+    const top = BTOP + o, boden = BODEN + o, cx = BCX;
+    const plaetzeN = gut.zahl && !fragen ? Math.min(zahl, 8) : 0;
+    const sitz = (k: number) => cx + (k % 2 ? 1 : -1) * 24 * (Math.floor(k / 2) + 1);
+    const etwas = gut.was || gut.wann || gut.wo;
+    const berg =
+      (bergF ? `<path d="${d}Z" fill="${bergF.bg}"/>` : `<path d="${d}" fill="${AB.SOFT}" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="6 6"/>`) +
+      AB.haar(R, boden, BR) +
+      Array.from({ length: plaetzeN }, (_, k) => {
+        const x = sitz(k), y = yAt(d, x) - 11;
+        return dot(x, y, 11, GRUND, `pl${k}`) + `<circle cx="${x}" cy="${y}" r="8.5" fill="none" stroke="${INK2}" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+      }).join("") +
+      dot(cx, top - 12, 14, GRUND, "vdu-w") +
+      dot(cx, top - 12, 12, RED, "vdu") +
+      AB.t(cx, top - 8, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" }) +
+      AB.t(cx, boden + 24, etwas ? "Stimmt etwas nicht? Tipp im Berg darauf." : "Der Berg füllt sich, während du schreibst.", "klein", { fill: INK3, anchor: "middle" });
     return (
       AB.flaeche(R, 88 + o, BR, 112, AB.SOFT) +
       AB.ikon("mikro", RE - 22, 181 + o, 18) +
-      AB.t(R, 232 + o, "Daraus gemacht · stimmt es?", "titel") +
-      z(264 + o, "Was", gut.was) +
-      z(320 + o, "Wann", gut.wann) +
-      z(376 + o, "Wo", gut.wo) +
+      berg +
+      `<g transform="translate(0 ${V})">` +
       AB.t(R, 438 + o, "Wie viele können mit?", "titel", { fill: fragen ? INK3 : INK }) +
       AB.t(R, 457 + o, fragen ? "Bei einer Idee zählt die App selbst." : zurZahl, "klein", { fill: INK3 }) +
       (fragen ? "" : gut.zahl ? ok(442 + o) : AB.ring(RE - 10, 442 + o, 9)) +
@@ -167,9 +192,13 @@ export function Einladen() {
           AB.t(R, GRUPPE + o, s.alter === "u18" ? "Nur 14 bis 17" : "Nur ab 18", "titel", { fill: mitGruppe ? INK : INK3 }) +
           AB.t(R, GRUPPE + 19 + o, !mitGruppe ? "Eine Idee ist für alle ab 14." : s.alter === "u18" ? "Erwachsene sehen weder Ort noch Namen." : "Wer unter 18 ist, sieht es nicht.", "klein", { fill: INK3 }) +
           (mitGruppe ? (nurGruppe ? ok(GRUPPE + 4 + o) : AB.ring(RE - 10, GRUPPE + 4 + o, 9)) : "")
-        : "")
+        : "") +
+      "</g>"
     );
-  }, [gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, gewaehlt, vonAndern, auswahl.stand, o, blobs, fragen, kannFragen, s.alter, nurGruppe, mitGruppe, GRUPPE, FRAGE, privat]);
+  }, [V, bergF, zahl, gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, gewaehlt, vonAndern, auswahl.stand, o, blobs, fragen, kannFragen, s.alter, nurGruppe, mitGruppe, GRUPPE, FRAGE, privat]);
+
+  // Auf dem farbigen Berg schreiben die Felder in seiner Schrift; ohne Farbe in der Tinte der App.
+  const bergStil = { textAlign: "center", ...(bergF ? { color: bergF.fg, "--ph": bergF.fg2 } : {}) } as CSSProperties;
 
   const los = () => {
     if (!fertig) {
@@ -229,13 +258,13 @@ export function Einladen() {
           <Szene html={bogen} h={Math.max(BOGEN, BOGEN_H)} />
           <textarea ref={text} className="feld" style={{ left: R + 16, top: 107 + o, width: BR - 32, height: 80, lineHeight: "20px" }} value={satz} onChange={(e) => setSatz(e.target.value)} placeholder={BEISPIEL} aria-label="Dein Satz: was, wann und wo" maxLength={240} />
           <Tipp cx={RE - 22} cy={181 + o} w={44} h={44} label="Diktieren: Das Mikrofon deiner Tastatur schreibt in dieses Feld." onTap={() => text.current?.focus()} />
-          <Feld x={88} y={264 + o - 18} w={RE - 88 - 28} h={36} wert={wasWert} onWert={setWas} label="Was" leer="fehlt noch" art="feld--stark" max={60} />
-          <Feld x={88} y={320 + o - 18} w={RE - 88 - 28} h={36} wert={wannWert} onWert={setWann} label="Wann" leer="Tag und Zeit fehlen noch" art="feld--stark" max={40} />
-          <Feld x={88} y={376 + o - 18} w={RE - 88 - 28} h={36} wert={woWert} onWert={setWo} label="Wo" leer="fehlt noch" art="feld--stark" max={80} />
+          <Feld x={BCX - 84} y={BODEN - 100 + o} w={168} h={36} wert={wannWert} onWert={setWann} label="Wann" leer="Wann?" art="feld--titel feld--berg" max={40} stil={bergStil} />
+          <Feld x={BCX - 104} y={BODEN - 68 + o} w={208} h={30} wert={wasWert} onWert={setWas} label="Was" leer="Was macht ihr?" art="feld--stark feld--berg" max={60} stil={bergStil} />
+          <Feld x={BCX - 116} y={BODEN - 40 + o} w={232} h={28} wert={woWert} onWert={setWo} label="Wo" leer="Wo?" art="feld--klein feld--berg" max={80} stil={bergStil} />
           {!fragen && (
           <Feld
             x={RE - 84}
-            y={442 + o - 20}
+            y={442 + V + o - 20}
             w={56}
             h={40}
             wert={plaetzeWert}
@@ -248,14 +277,14 @@ export function Einladen() {
             stil={{ textAlign: "right" }}
           />
           )}
-          {mitGruppe && <Tipp x={R - 8} y={GRUPPE - 22 + o} w={BR + 16} h={52} an={nurGruppe} label={s.alter === "u18" ? "Nur für 14- bis 17-Jährige. Erwachsene sehen weder Ort noch Namen." : "Nur für Erwachsene. Wer unter 18 ist, sieht es nicht."} onTap={() => setNurGruppe(!nurGruppe)} />}
-          <Tipp x={R - 8} y={PRIVAT - 22 + o} w={BR + 16} h={52} an={privat && !fragen} label="Nur deine Leute: Nur wer deinen Link hat, sieht das Treffen." onTap={() => { setPrivat(!privat || fragen); setFragen(false); }} />
-          {kannFragen && <Tipp x={R - 8} y={FRAGE - 22 + o} w={BR + 16} h={52} an={fragen} label={`Erst fragen, wer auch will. Ab ${IDEE_AB} Leuten wird es ein Treffen.`} onTap={() => { if (!fragen) setPrivat(false); setFragen(!fragen); }} />}
+          {mitGruppe && <Tipp x={R - 8} y={GRUPPE + V - 22 + o} w={BR + 16} h={52} an={nurGruppe} label={s.alter === "u18" ? "Nur für 14- bis 17-Jährige. Erwachsene sehen weder Ort noch Namen." : "Nur für Erwachsene. Wer unter 18 ist, sieht es nicht."} onTap={() => setNurGruppe(!nurGruppe)} />}
+          <Tipp x={R - 8} y={PRIVAT + V - 22 + o} w={BR + 16} h={52} an={privat && !fragen} label="Nur deine Leute: Nur wer deinen Link hat, sieht das Treffen." onTap={() => { setPrivat(!privat || fragen); setFragen(false); }} />
+          {kannFragen && <Tipp x={R - 8} y={FRAGE + V - 22 + o} w={BR + 16} h={52} an={fragen} label={`Erst fragen, wer auch will. Ab ${IDEE_AB} Leuten wird es ein Treffen.`} onTap={() => { if (!fragen) setPrivat(false); setFragen(!fragen); }} />}
           {fotos.map((f, i) => (
             <Tipp
               key={i}
               x={k3x(i)}
-              y={512 + o}
+              y={512 + V + o}
               w={K3}
               h={128}
               an={f === gewaehlt}

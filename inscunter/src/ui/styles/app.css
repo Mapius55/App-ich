@@ -83,6 +83,10 @@ body {
 .feld::placeholder { color: var(--ink3); opacity: 1; }
 .feld--stark { font-weight: 700; }
 .feld--titel { font: 700 18px/23px Inter, sans-serif; letter-spacing: -.3px; }
+.feld--klein { font: 700 13px/18px Inter, sans-serif; }
+/* Die Felder im Berg auf «Einladen»: Die Farbe kommt vom Berg, der Platzhalter ist seine zweite Farbe. */
+.feld--berg::placeholder { color: var(--ph, var(--ink3)); }
+.feld.feld--berg:not(.feld--hand):not(.feld--wort):focus-visible { background: linear-gradient(currentColor, currentColor) no-repeat 50% calc(50% + 12px) / 60% 1.5px; }
 .feld--hand { font-family: 'Nothing You Could Do', cursive; color: #1B2A3A; }
 .feld--weiss { color: #fff; }
 .feld--weiss::placeholder { color: rgba(255, 255, 255, .7); }
