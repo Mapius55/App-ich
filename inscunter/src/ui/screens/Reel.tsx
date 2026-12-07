@@ -66,7 +66,7 @@ function Strecke({ reel, aktiv }: { reel: Reel; aktiv: boolean }) {
     const maske = `sp-${reel.id}`;
     return (
       AB.decke(0, 0, M.B, H) +
-      AB.rubrik("DIE STRECKE", { fill: WHITE }) +
+      AB.rubrik("Die Strecke", { fill: WHITE }) +
       zahl(R, fmtKm(t.km), "Strecke") +
       zahl(R + BR / 3, `${t.up} m`, "hinauf") +
       zahl(R + (2 * BR) / 3, fmtTrackTime(t.minutes), "unterwegs") +
@@ -130,6 +130,8 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
   const fest = useSzene(
     () =>
       AB.ikon("lupe", RE - M.zeichen.mittel / 2, M.rubrikY, M.zeichen.mittel, { c: WHITE, rand: true }) +
+      // Wo bin ich? Der Ort steht oben in der Mitte, weil unten nur Zeichen stehen (Befund Runde 1). Ein Lied hat dort Vorrang.
+      (lied ? "" : AB.t(M.B / 2, M.rubrikY + 5, "Umschau", "rubrik", { anchor: "middle", fill: WHITE })) +
       // Drei Punkte: am eigenen Beitrag «Entfernen», an fremden «Melden».
       (punkte ? PUNKTE(MEHR_X, M.rubrikY) : "") +
       (hatTon || lied ? AB.ikon(hatTon ? (laut ? "ton" : "stumm") : "note", R + M.zeichen.mittel / 2, M.rubrikY, M.zeichen.mittel, { c: WHITE, rand: true }) + (lied ? AB.t(R + M.zeichen.mittel + 10, M.rubrikY + 5, lied, "klein", { fill: WHITE }) : "") : "") +

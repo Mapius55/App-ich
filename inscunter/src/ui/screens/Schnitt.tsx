@@ -119,7 +119,7 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
   const mitte = M.B / 2;
   const html = useSzene(
     () =>
-      AB.t(R, 54, "ZEIGEN", "rubrik", { fill: INK3 }) +
+      AB.t(R, 54, "Zeigen", "rubrik", { fill: INK3 }) +
       AB.t((R + mitte) / 2, 96, "Einblick", "text", beitrag ? { stark: true, anchor: "middle" } : { fill: INK3, anchor: "middle" }) +
       AB.t((mitte + RE) / 2, 96, "Spur", "text", beitrag ? { fill: INK3, anchor: "middle" } : { stark: true, anchor: "middle" }) +
       AB.haar(R, 110, RE) +
@@ -285,7 +285,7 @@ function Lieder({ lied, onLied, onClose }: { lied: Song | undefined; onLied: (s:
               : "Such freie Musik oder füg einen Link ein.");
   const html = useSzene(
     () =>
-      AB.t(R, 54, "LIED", "rubrik", { fill: INK3 }) +
+      AB.t(R, 54, "Lied", "rubrik", { fill: INK3 }) +
       AB.t(RE, 56, "Fertig", "text", { stark: true, anchor: "end" }) +
       AB.flaeche(R, FY, BR, FH, AB.SOFT, { r: FH / 2, amp: 0.5 }) +
       AB.ikon("lupe", R + 24, FY + FH / 2, 18, { c: INK2 }) +
@@ -714,7 +714,7 @@ export function Schnitt() {
         AB.t(RE, ZY - 12, fmtClock(dauer), "klein", { fill: WHITE, anchor: "end" });
     }
     return (
-      AB.t(R + NACH_ZURUECK, M.rubrikY, `ZEIGEN · ${istVideo ? "VIDEO" : "FOTO"}${slides.length > 1 ? ` ${bild + 1} VON ${slides.length}` : ""}`, "rubrik", { fill: WHITE }) +
+      AB.t(R + NACH_ZURUECK, M.rubrikY, `Zeigen · ${istVideo ? "Video" : "Foto"}${slides.length > 1 ? ` ${bild + 1} von ${slides.length}` : ""}`, "rubrik", { fill: WHITE }) +
       AB.t(RE, M.rubrikY + 2, "Fertig", "text", { stark: true, anchor: "end", fill: WHITE }) +
       oben +
       zeitstrich +
@@ -728,7 +728,7 @@ export function Schnitt() {
   if (!slide) {
     return (
       <div className="ansicht ansicht--nacht">
-        <Szene html={AB.rubrik("ZEIGEN", { fill: WHITE }) + AB.t(R, 112, "Kein Bild gewählt.", "titel", { fill: WHITE }) + AB.t(RE, M.rubrikY + 2, "Zurück", "text", { stark: true, anchor: "end", fill: WHITE })} h={H} />
+        <Szene html={AB.rubrik("Zeigen", { fill: WHITE }) + AB.t(R, 112, "Kein Bild gewählt.", "titel", { fill: WHITE }) + AB.t(RE, M.rubrikY + 2, "Zurück", "text", { stark: true, anchor: "end", fill: WHITE })} h={H} />
         <Tipp x={RE - 76} y={M.rubrikY - 30} w={84} label="Zurück" onTap={() => nav.pop()} />
       </div>
     );

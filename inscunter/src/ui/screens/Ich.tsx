@@ -105,7 +105,7 @@ export function Ich() {
       // Ohne Konto gibt es kein Buch. Mit Konto liegt es bereit: Das erste Blatt beginnt, wer es aufschlägt.
       if (!s.account) return AB.t(R, 600 + ab, "Noch kein Blatt.", "titel") + AB.t(R, 620 + ab, "Nach deinem ersten Treffen liegt hier eines.", "klein", { fill: INK3 });
       return (
-        AB.t(R, 574 + ab, "NOCH LEER", "rubrik", { fill: INK3 }) +
+        AB.t(R, 574 + ab, "Noch leer", "rubrik", { fill: INK3 }) +
         AB.t(R, 600 + ab, "Dein Notizbuch", "titel") +
         AB.t(R, 620 + ab, kuerzen(vorschlaege.length ? "Ein Treffen füllt das erste Blatt:" : "Ein Blatt je Treffen, und freie dazu.", "klein", breit), "klein", { fill: INK3 }) +
         vorschlaege
@@ -114,7 +114,7 @@ export function Ich() {
             AB.t(vx(i) + 8, 683 + ab, kuerzen(`${fmtDay(new Date(m.start)).split(" ")[0]} ${fmtTime(new Date(m.start))}`, "rubrik", VB - 12), "rubrik", { fill: WHITE, ls: 0.4 }),
           )
           .join("") +
-        knopf(M.hauptY + dy, "Aufschlagen", "Das erste Blatt beginnen.") +
+        knopf(M.hauptY + dy, "Aufschlagen", "Das erste Blatt beginnen.", { breit: breit - 48 }) +
         AB.buchZu(RE - BUCH_KLEIN, 552 + dy, BUCH_KLEIN, buchArt(0))
       );
     }
@@ -122,10 +122,10 @@ export function Ich() {
     const namen = m ? m.attendeeIds.filter((x) => x !== ME).map((x) => vorname(w.users[x]?.name ?? "")).filter(Boolean) : [];
     const wann = m ? fmtDay(new Date(m.start)) : letzte.at ? fmtDay(new Date(letzte.at)) : "";
     return (
-      AB.t(R, 574 + ab, d.pages.length > 1 ? `ZULETZT · ${d.pages.length} BLÄTTER` : "ZULETZT", "rubrik", { fill: INK3 }) +
+      AB.t(R, 574 + ab, d.pages.length > 1 ? `Zuletzt · ${d.pages.length} Blätter` : "Zuletzt", "rubrik", { fill: INK3 }) +
       AB.t(R, 600 + ab, kuerzen(letzte.title, "titel", breit), "titel") +
       AB.t(R, 620 + ab, kuerzen(`${wann}${namen.length ? ` · mit ${namen.join(", ")}` : ""}`, "klein", breit), "klein", { fill: INK3 }) +
-      knopf(M.hauptY + dy, "Aufschlagen", "Nur du siehst hinein.") +
+      knopf(M.hauptY + dy, "Aufschlagen", "Nur du siehst hinein.", { breit: breit - 48 }) +
       AB.buchZu(RE - BUCH_KLEIN, 552 + dy, BUCH_KLEIN, buchArt(d.pages.length))
     );
   }, [letzte, d.pages.length, w, dy, ab, s.account, vorschlaege, VB]);

@@ -26,7 +26,7 @@ function thema(src: string): string {
   muss(
     "const INK = '#1B2A3A', INK2 = '#3D5670', INK3 = '#5D7186', RED = '#E2553F', HAIR = '#D6DFE7', WHITE = '#FFFFFF', NIGHT = '#0B1826';",
     `const THEMEN = {
-  hell: { INK: '#16222F', INK2: '#3A4C60', INK3: '#4E6074', RED: '#E8452B', HAIR: '#DCE2E8', GRUND: '#FFFFFF', FLAECHE: '#FFFFFF', SOFT: '#EFF2F5', GRAU: '#8494A3', LICHT: '#F0A01C' },
+  hell: { INK: '#121316', INK2: '#3B3E44', INK3: '#5B6069', RED: '#E8452B', HAIR: '#E3E4E8', GRUND: '#FFFFFF', FLAECHE: '#FFFFFF', SOFT: '#F0F1F4', GRAU: '#8A8F98', LICHT: '#F0A01C' },
   dunkel: { INK: '#F4F6F8', INK2: '#CDD5DE', INK3: '#9DA9B6', RED: '#FF5F43', HAIR: '#383B40', GRUND: '#18191B', FLAECHE: '#25272A', SOFT: '#33363A', GRAU: '#767F8A', LICHT: '#FFC44D' },
 };
 /** Tinte auf Papier (Notizbuch): bleibt in beiden Modi dunkel. */
@@ -45,16 +45,29 @@ setThema(typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: 
   // Auf einer Tintenfläche steht Grund-Farbe: hell auf dunkel, dunkel auf hell.
   muss("ikon(o.zeichen ?? 'weiter', M.rand + 16.5, y, 18, { c: WHITE, w: 2.4 })", "ikon(o.zeichen ?? 'weiter', M.rand + 16.5, y, 18, { c: GRUND, w: 2.4 })");
   // Ein Mensch als weisser Punkt (meist auf einem Foto): die Buchstaben bleiben dunkel.
-  muss("weight: 650, fill: o.ink ?? INK, anchor: 'middle' })", "weight: 650, fill: o.ink ?? TINTE.INK, anchor: 'middle' })");
+  muss("weight: 650, fill: o.ink ?? INK, anchor: 'middle' })", "weight: 800, fill: o.ink ?? TINTE.INK, anchor: 'middle' })");
   // Von Hand geschrieben wird nur auf Papier.
   muss('fill="${o.fill ?? INK}"${o.anchor', 'fill="${o.fill ?? TINTE.INK}"${o.anchor');
   muss('height="${M.H - L.oben}" fill="#fff"/>', 'height="${M.H - L.oben}" fill="${GRUND}"/>');
   // Schrift: kräftiger und grösser, wo sie führt (Titel, Kopf, Zahl). Die kleine Schrift einen Punkt grösser (Befund «kleine graue Schrift»).
   muss(
     "const ART = { rubrik: { weight: 650, ls: 1.3 }, klein: {}, text: {}, titel: { weight: 650, ls: -0.2 }, kopf: { weight: 650, ls: -0.4 }, zahl: { weight: 650, ls: -0.8 } };",
-    "const ART = { rubrik: { weight: 700, ls: 1.2 }, klein: {}, text: {}, titel: { weight: 700, ls: -0.3 }, kopf: { weight: 800, ls: -0.7 }, zahl: { weight: 800, ls: -1.1 } };",
+    "const ART = { rubrik: { weight: 800, ls: -0.1 }, klein: {}, text: {}, titel: { weight: 700, ls: -0.3 }, kopf: { weight: 800, ls: -0.7 }, zahl: { weight: 800, ls: -1.1 } };",
   );
-  src += "\nMASS.schrift.klein = 14; MASS.zeile.klein = 19; MASS.schrift.titel = 18; MASS.zeile.titel = 23; MASS.schrift.kopf = 26; MASS.zeile.kopf = 31; MASS.schrift.zahl = 32; MASS.zeile.zahl = 37; MASS.gewicht.stark = 700;";
+  src += "\nMASS.schrift.klein = 14; MASS.zeile.klein = 19; MASS.schrift.titel = 18; MASS.zeile.titel = 23; MASS.schrift.kopf = 26; MASS.zeile.kopf = 31; MASS.schrift.zahl = 32; MASS.zeile.zahl = 37; MASS.gewicht.stark = 700; MASS.schrift.rubrik = 14; MASS.zeile.rubrik = 17;";
+  // Junger, heutiger Look (Befund: «wirkt wie von einem 60-Jährigen»): Formen sind klar und geometrisch, nicht von Hand gezittert.
+  // Punkte sind runde Kreise, Striche gleich dick, Bildkanten glatt. Die Linie des Tages (das Gelände) behält ihren Zug.
+  muss("const rot = r() * Math.PI, ov = 1.05 + r() * 0.04; const k = 22; const pts = [];", "const rot = r() * Math.PI, ov = 1; const k = 40; const pts = [];");
+  muss("const nz = smoothNoise(r, 0.045);", "const nz = smoothNoise(r, 0);");
+  muss("taper: o.spitz ?? [false, false], taperLen: o.spitzLen ?? 12, wobble: o.wackel ?? M.hand.strich,", "taper: [false, false], taperLen: o.spitzLen ?? 12, wobble: 0,");
+  muss("ek = o.ecke ?? M.hand.ecke;", "ek = 0;");
+  muss("nz = smoothNoise(rr, o.amp ?? M.hand.schnitt);", "nz = smoothNoise(rr, 0);");
+  // Zeichen auf einem Foto stehen in einem kleinen Glas-Kreis (abgedunkelt, feiner Rand), statt mit einem Schatten zu kleben.
+  muss(
+    "let s = o.rand ? lage(DUNKEL, w + 2 / k, 0.55) : '';",
+    "let s = o.rand ? (o.c === WHITE ? '<circle cx=\"12\" cy=\"12\" r=\"17\" fill=\"#0B0C0E\" fill-opacity=\"0.36\"/><circle cx=\"12\" cy=\"12\" r=\"16.6\" fill=\"none\" stroke=\"#FFFFFF\" stroke-opacity=\"0.24\" stroke-width=\"' + (0.9 / k).toFixed(2) + '\"/>' : lage(DUNKEL, w + 2 / k, 0.55)) : '';",
+  );
+  src += "\nMASS.radius.bild = 16; MASS.radius.blatt = 28;";
   // Im Dunkeln leuchten die Punkte: Rot bist du, das warme Licht sind die anderen. Ein weicher Hof aus drei Kreisen, ohne Filter.
   src += `
 const _punkt = dot;

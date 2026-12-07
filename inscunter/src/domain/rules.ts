@@ -25,7 +25,7 @@ export function initials(name: string): string {
 export function followersLine(n: number): string {
   if (n < 10) return "";
   const step = n < 100 ? 10 : n < 1000 ? 100 : 1000;
-  return `rund ${Math.round(n / step) * step} folgen`;
+  return `rund ${Math.round(n / step) * step} bleiben dran`;
 }
 
 // ---------- Gast und Anmeldung (Entscheidung 15, Weg C) ----------

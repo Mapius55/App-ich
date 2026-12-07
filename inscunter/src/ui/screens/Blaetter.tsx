@@ -116,7 +116,7 @@ export function Kommentare({ reelId }: { reelId: Id }) {
     () =>
       lage.rows
         .filter((r) => r.loopY)
-        .map((r) => AB.flaeche(80, r.loopY + 80, 34, 20, "#fff", { r: 10, amp: 0.3, ecke: 0.4, opacity: 0.94 }) + AB.t(97, r.loopY + 94, "CLIP", "rubrik", { anchor: "middle", ls: 0.4, fill: TINTE.INK }))
+        .map((r) => AB.flaeche(80, r.loopY + 80, 34, 20, "#fff", { r: 10, amp: 0.3, ecke: 0.4, opacity: 0.94 }) + AB.t(97, r.loopY + 94, "Clip", "rubrik", { anchor: "middle", size: 12, fill: TINTE.INK }))
         .join(""),
     [lage],
   );
@@ -128,7 +128,7 @@ export function Kommentare({ reelId }: { reelId: Id }) {
       AB.haar(0, 410, M.B) +
       AB.flaeche(R, FY - 24, 290, 48, AB.SOFT, { r: 24, amp: 0.5 }) +
       AB.rahmen(258, FY - 12, 44, 24, { r: 12, amp: 0.3, ecke: 0.4 }) +
-      AB.t(280, FY + 4, "CLIP", "rubrik", { anchor: "middle", ls: 0.4 }) +
+      AB.t(280, FY + 4, "Clip", "rubrik", { anchor: "middle", size: 12 }) +
       // Ohne Text ist «Senden» grau: Es gibt noch nichts zu senden.
       dot(RE - 20, FY, 20, text.trim() ? INK : AB.GRAU, "senden") +
       AB.ikon("hoch", RE - 20, FY, 18, { c: GRUND, w: 2.4 }),
@@ -299,7 +299,7 @@ export function Suche() {
     const alle = Object.values(w.users);
     const treffer = searchPeople(q, ich, alle, w.reels, Object.values(w.meetups));
     if (q.trim() !== "") return { leute: treffer, rubrik: "" };
-    return treffer.length > 0 ? { leute: treffer, rubrik: "AUS DEINEN RUNDEN" } : { leute: recentPosters(ich, alle, w.reels), rubrik: "ZULETZT ETWAS GEZEIGT" };
+    return treffer.length > 0 ? { leute: treffer, rubrik: "Aus deinen Runden" } : { leute: recentPosters(ich, alle, w.reels), rubrik: "Zuletzt etwas gezeigt" };
   }, [q, ich, w]);
   const zweite = (u: User): string => {
     const alle = Object.values(w.meetups);
@@ -702,7 +702,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
       .join("");
     if (modus === "neu") {
       return (
-        AB.t(R, 54, "KONTO ERSTELLEN", "rubrik", { fill: INK3 }) +
+        AB.t(R, 54, "Konto erstellen", "rubrik", { fill: INK3 }) +
         spaeter +
         AB.t(R, 88, "Damit du mitkommen kannst.", "kopf") +
         AB.t(R, 116, "Mit einem Konto gibst du Herzen, schreibst", "text", { fill: INK2 }) +
@@ -721,7 +721,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
     }
     if (modus === "rein") {
       return (
-        AB.t(R, 54, "ANMELDEN", "rubrik", { fill: INK3 }) +
+        AB.t(R, 54, "Anmelden", "rubrik", { fill: INK3 }) +
         spaeter +
         AB.t(R, 88, "Willkommen zurück.", "kopf") +
         AB.t(R, 116, server ? "Mit deiner E-Mail-Adresse" : "Mit E-Mail-Adresse oder Benutzername", "text", { fill: INK2 }) +
@@ -739,7 +739,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
     }
     if (modus === "name") {
       return (
-        AB.t(R, 54, "FAST FERTIG", "rubrik", { fill: INK3 }) +
+        AB.t(R, 54, "Fast fertig", "rubrik", { fill: INK3 }) +
         AB.t(R, 88, "Wie heisst du hier?", "kopf") +
         AB.t(R, 116, "Dein Benutzername steht bei allem,", "text", { fill: INK2 }) +
         AB.t(R, 136, "was du zeigst. So findet man dich.", "text", { fill: INK2 }) +
@@ -751,7 +751,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
     }
     const ich = w.users[ME];
     return (
-      AB.t(R, 54, "DEIN STECKBRIEF", "rubrik", { fill: INK3 }) +
+      AB.t(R, 54, "Dein Steckbrief", "rubrik", { fill: INK3 }) +
       AB.t(R, 88, server ? "So sehen dich die anderen." : "So zeigt dich die App.", "kopf") +
       (bildnis(ich, R + 28, PROFIL.bild, 28) || dot(R + 28, PROFIL.bild, 28, AB.SOFT, "pb") + AB.ikon("foto", R + 28, PROFIL.bild, 22, { c: INK2, w: 1.9 })) +
       AB.t(R + 72, PROFIL.bild - 4, ich?.avatar ? "Profilbild ändern" : "Profilbild wählen", "titel") +

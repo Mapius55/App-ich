@@ -21,8 +21,8 @@ import { loadOlderReels } from "../app/sync";
 import type { AppContext } from "../app/actions";
 import type { UserState } from "../app/state";
 import { buildWorld } from "../app/world";
-import { AB, HAIR, INK, INK3, M, WHITE, blobStore, GRUND, FLAECHE, setThema } from "./z";
-import { WORT_HUB, besuch, useMitWort } from "./orte";
+import { AB, HAIR, INK, INK3, M, WHITE, blobStore, FLAECHE, setThema } from "./z";
+import { besuch } from "./orte";
 
 // ---------- App, Zustand, Welt ----------
 
@@ -640,32 +640,31 @@ export const ORTE: { zeichen: "haus" | "spiel" | "berg" | "kreis"; name: string 
   { zeichen: "kreis", name: "Ich" },
 ];
 
-/** Vier Zeichen, fünf gleiche Lücken. Wo du bist, ist der Strich dicker. Das Wort darunter steht, bis man die Orte kennt. */
+/** Die Leiste schwebt als Glas-Kapsel über dem Inhalt (heutige Bedienschicht, Apple: «Differentiate controls from content»).
+ *  Vier Zeichen ohne Wort. Wo du bist, liegt eine Fläche hinter dem Zeichen und der Strich ist dicker. */
+export const KAPSEL = { b: 4 * 62 + 20, h: 62, schritt: 62 };
+export const kapselX = (i: number) => M.B / 2 + (i - 1.5) * KAPSEL.schritt;
 export function Leiste({ dunkel, ruht }: { dunkel: boolean; ruht?: boolean }) {
   const { H, dy, rahmen } = useBuehne();
   const nav = useNav();
-  const mitWort = useMitWort();
   const L = LEISTE;
   useEffect(() => besuch(nav.tab), [nav.tab]);
+  const cy = L.y + dy - 4, oben = cy - KAPSEL.h / 2, links = (M.B - KAPSEL.b) / 2;
   const html = useSzene(() => {
-    const on = dunkel ? WHITE : INK, off = dunkel ? "#C9CED3" : AB.GRAU, wortAus = dunkel ? "#DDE1E5" : INK3;
-    const grund = dunkel ? "" : `<rect x="0" y="${L.oben + dy}" width="${M.B}" height="${H - L.oben - dy}" fill="${GRUND}"/>` + AB.haar(0, L.oben + dy, M.B);
-    const y = L.y + dy - (mitWort ? WORT_HUB : 0);
+    const on = dunkel ? WHITE : INK, off = dunkel ? "#D9DCE0" : INK3;
+    const x = kapselX(nav.tab);
     return (
-      grund +
-      ORTE.map(
-        (o, i) =>
-          AB.ikon(o.zeichen, L.xs[i], y, L.feld, { c: i === nav.tab ? on : off, w: i === nav.tab ? M.strich.laut : M.strich.leise }) +
-          (mitWort ? AB.t(L.xs[i], y + 25, o.name, "rubrik", { anchor: "middle", ls: 0.1, weight: i === nav.tab ? M.gewicht.stark : M.gewicht.normal, fill: i === nav.tab ? on : wortAus }) : ""),
-      ).join("") +
+      `<rect x="${x - 27}" y="${cy - 22}" width="54" height="44" rx="22" fill="${on}" fill-opacity="${dunkel ? 0.2 : 0.08}"/>` +
+      ORTE.map((o, i) => AB.ikon(o.zeichen, kapselX(i), cy, L.feld, { c: i === nav.tab ? on : off, w: i === nav.tab ? M.strich.laut : M.strich.leise })).join("") +
       (rahmen ? AB.heim(on) : "")
     );
-  }, [dunkel, nav.tab, H, dy, rahmen, mitWort]);
+  }, [dunkel, nav.tab, H, dy, rahmen]);
   return (
     <nav className="leiste" aria-label="Orte" inert={ruht}>
+      <div className={`leiste-glas${dunkel ? " leiste-glas--foto" : ""}`} style={{ left: links, top: oben, width: KAPSEL.b, height: KAPSEL.h }} />
       <Szene html={html} h={H} />
       {ORTE.map((o, i) => (
-        <Tipp key={o.name} cx={L.xs[i]} y={L.oben + dy} w={L.luecke + L.feld} h={M.H - L.oben} label={o.name} an={i === nav.tab} onTap={() => nav.go(i)} />
+        <Tipp key={o.name} cx={kapselX(i)} y={oben} w={KAPSEL.schritt} h={KAPSEL.h} label={o.name} an={i === nav.tab} onTap={() => nav.go(i)} />
       ))}
     </nav>
   );

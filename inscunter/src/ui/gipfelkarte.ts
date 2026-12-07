@@ -20,7 +20,7 @@ export function gipfelSvg(g: Gipfel): string {
   const treffen = g.gipfel === 1 ? "1 Treffen" : `${g.gipfel} Treffen`;
   const innen =
     `<rect width="${B}" height="${H}" fill="${NIGHT}"/>` +
-    AB.t(R, 54, "INSCUNTER · GIPFELKARTE", "rubrik", { fill: LEISE }) +
+    AB.t(R, 54, "inscunter · Gipfelkarte", "rubrik", { fill: LEISE }) +
     AB.t(R, 128, kuerzen(g.name || "Du", "kopf", RE - R), "kopf", { fill: WHITE }) +
     AB.t(R, 156, `${treffen} · ${leute}`, "text", { fill: WHITE }) +
     (g.seit ? AB.t(R, 178, `Seit ${g.seit}`, "klein", { fill: LEISE }) : "") +

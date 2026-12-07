@@ -1,8 +1,8 @@
 // Das Zeichenwerkzeug der App. Masse, Zeichen und Bausteine kommen aus denselben
 // Dateien wie das Heft «Gestaltungsprinzipien» (siehe vite.config.ts): eine Quelle für beides.
 
-import { AB, GELAENDE, INK3, MASS, RED, WHITE, setBildUrl, type Art, type FormArt, type Punkt } from "virtual:zeichnung";
-import type { LineForm, Media, Song, User } from "../domain/types";
+import { AB, GELAENDE, INK3, MASS, RED, WHITE, hash, setBildUrl, type Art, type FormArt, type Punkt } from "virtual:zeichnung";
+import { ME, type Id, type LineForm, type Media, type Song, type User } from "../domain/types";
 import { initials } from "../domain/rules";
 import { istTonUrl } from "../data/musik";
 
@@ -112,15 +112,29 @@ export function bildnis(u: User | undefined, x: number, y: number, r: number): s
   return src ? AB.bild(src, x - r, y - r, 2 * r, 2 * r, { r, amp: 0.4, ecke: 0.6, seed: `bn${r}` }) : "";
 }
 
-/** Ein Mensch als Punkt: sein Profilbild, sonst die Anfangsbuchstaben. */
+/** Jeder Mensch hat sein eigenes Licht: eine Farbe, die immer zu ihm gehört. Rot bleibt dir.
+ *  Alle sechs tragen weisse Buchstaben mit mindestens 4.5 : 1. */
+export const LEUTE_FARBEN = ["#6741D9", "#1971C2", "#0B7285", "#2B8A3E", "#9C36B5", "#9C6500"];
+export function farbe(id: Id | undefined): string {
+  if (!id) return LEUTE_FARBEN[0];
+  if (id === ME) return RED;
+  return LEUTE_FARBEN[hash(id) % LEUTE_FARBEN.length];
+}
+
+/** Ein Mensch als Kreis in seiner Farbe, mit seinen Anfangsbuchstaben (beim Gast ohne). */
+export function kopf(id: Id | undefined, name: string | undefined, x: number, y: number, r = 10, ohneName = false): string {
+  return AB.mensch(x, y, ohneName ? "" : initials(name ?? ""), { r, fill: farbe(id), ink: WHITE });
+}
+
+/** Ein Mensch als Punkt: sein Profilbild, sonst die Anfangsbuchstaben in seiner Farbe. */
 export function gesicht(u: User | undefined, x: number, y: number, o: { r?: number; fill?: string; ink?: string } = {}): string {
-  return bildnis(u, x, y, o.r ?? 10) || AB.mensch(x, y, u ? initials(u.name) : "?", o);
+  return bildnis(u, x, y, o.r ?? 10) || (u ? kopf(u.id, u.name, x, y, o.r ?? 10) : AB.mensch(x, y, "?", o));
 }
 
 // ---------- Schrift messen ----------
 
-const GEWICHT: Record<Art, number> = { rubrik: 700, klein: 400, text: 400, titel: 700, kopf: 800, zahl: 800 };
-const SPERRUNG: Record<Art, number> = { rubrik: 1.2, klein: 0, text: 0, titel: -0.3, kopf: -0.7, zahl: -1.1 };
+const GEWICHT: Record<Art, number> = { rubrik: 800, klein: 400, text: 400, titel: 700, kopf: 800, zahl: 800 };
+const SPERRUNG: Record<Art, number> = { rubrik: -0.1, klein: 0, text: 0, titel: -0.3, kopf: -0.7, zahl: -1.1 };
 let mess: CanvasRenderingContext2D | null = null;
 
 /** Breite einer Zeile in Punkt, in der Schrift der App. */
@@ -170,7 +184,18 @@ export function knopf(y: number, label: string, sub?: string, o: Parameters<type
   if (o.wartet)
     // Während es läuft: statt des Pfeils ein Ring, darin steigt der Punkt. Kein Knopf, der nach Tippen aussieht.
     return AB.ring(R + 16, y, 15, { c: AB.GRAU }) + wartet(R + 3, y + 6) + AB.t(R + 48, y + (sub ? -3 : 6), kuerzen(label, "titel", breit, true), "titel") + (sub ? AB.t(R + 48, y + 15, kuerzen(sub, "klein", breit), "klein", { fill: INK3 }) : "");
-  return AB.knopf(y, kuerzen(label, "titel", breit, true), sub ? kuerzen(sub, "klein", breit) : sub, o);
+  // Der Hauptschritt liegt auf einer weichen Karte: Man sieht ihm an, dass man ihn tippen kann (Apple: prominenter Stil für den wahrscheinlichsten Schritt).
+  const ende = Math.min(RE + 8, R + 48 + breit + 8);
+  return AB.flaeche(R - 8, y - 30, ende - (R - 8), 60, AB.SOFT, { r: 22 }) + AB.knopf(y, kuerzen(label, "titel", breit, true), sub ? kuerzen(sub, "klein", breit) : sub, o);
+}
+
+/** Der eine hervorgehobene Schritt eines Bildschirms: eine volle Kapsel in Rot (Rot heisst: du tust es). */
+export function kapsel(x: number, y: number, b: number, wort: string, rechts = ""): string {
+  return (
+    AB.flaeche(x, y - 26, b, 52, RED, { r: 26 }) +
+    AB.t(x + 22, y + 6, wort, "titel", { fill: WHITE }) +
+    (rechts ? AB.t(x + b - 20, y + 5, kuerzen(rechts, "klein", b - 44 - breite(wort, "titel", true)), "klein", { fill: WHITE, anchor: "end", stark: true }) : "")
+  );
 }
 
 /**

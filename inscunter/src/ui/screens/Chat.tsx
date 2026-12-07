@@ -9,7 +9,7 @@ import { fmtAgo } from "../../domain/time";
 import { chatOf, MAX_TEXT, type ChatState } from "../../app/chat";
 import type { ChatMessage, Conversation } from "../../app/ports";
 import { Blatt, Feld, Szene, Tipp, useApp, useAppState, useBlattHoehe, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK2, INK3, M, R, RE, breite, dot, gesicht, kuerzen, umbruch, wartetSatz, GRUND } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, breite, dot, gesicht, kuerzen, umbruch, wartetSatz, GRUND, farbe, WHITE } from "../z";
 
 const TOP = 92;
 const ZH = 72;
@@ -61,7 +61,7 @@ export function Gespraeche() {
         const wer = !l ? "" : l.from === ich ? "Du: " : g.kind === "treffen" ? `${vorname(w.users[l.from]?.name ?? "")}: ` : "";
         const zeile = !l ? "Noch nichts geschrieben." : l.text === null ? UNLESBAR : wer + l.text.replace(/\s+/g, " ");
         const ungelesen = g.unread > 0;
-        const kreis = g.kind === "direkt" ? gesicht(w.users[g.partner ?? ""], R + 22, y, { r: 22, fill: AB.SOFT, ink: INK }) : AB.mensch(R + 22, y, titel.slice(0, 1).toUpperCase(), { r: 22, fill: AB.SOFT, ink: INK });
+        const kreis = g.kind === "direkt" ? gesicht(w.users[g.partner ?? ""], R + 22, y, { r: 22, fill: AB.SOFT, ink: INK }) : AB.mensch(R + 22, y, titel.slice(0, 1).toUpperCase(), { r: 22, fill: farbe(titel), ink: WHITE });
         return (
           kreis +
           AB.t(R + 58, y - 4, kuerzen(titel, "titel", BR - 120), "titel") +

@@ -55,9 +55,9 @@ describe("Namen", () => {
   });
   it("nennt Folgende nur gerundet und erst ab zehn (Regel 9)", () => {
     expect(followersLine(9)).toBe("");
-    expect(followersLine(47)).toBe("rund 50 folgen");
-    expect(followersLine(240)).toBe("rund 200 folgen");
-    expect(followersLine(1620)).toBe("rund 2000 folgen");
+    expect(followersLine(47)).toBe("rund 50 bleiben dran");
+    expect(followersLine(240)).toBe("rund 200 bleiben dran");
+    expect(followersLine(1620)).toBe("rund 2000 bleiben dran");
   });
 });
 

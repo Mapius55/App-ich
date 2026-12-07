@@ -3,7 +3,7 @@
 
 :root {
   color-scheme: light dark;
-  --grund: #FFFFFF; --flaeche: #FFFFFF; --ink: #16222F; --ink2: #3A4C60; --ink3: #4E6074; --hair: #DCE2E8; --soft: #EFF2F5; --rot: #E8452B; --licht: #F0A01C;
+  --grund: #FFFFFF; --flaeche: #FFFFFF; --ink: #121316; --ink2: #3B3E44; --ink3: #5B6069; --hair: #E3E4E8; --soft: #F0F1F4; --rot: #E8452B; --licht: #F0A01C;
   --rahmen: #E3E9EE; --schatten: rgba(11, 24, 38, .28); --leuchten: 0;
 }
 @media (prefers-color-scheme: dark) {
@@ -62,6 +62,13 @@ body {
 /* Leiste */
 .leiste { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
 .leiste .tipp { pointer-events: auto; }
+/* Die Leiste als schwebende Glas-Kapsel: verwischt, was darunter liegt, mit feinem Rand und weichem Schatten. */
+.leiste-glas { position: absolute; border-radius: 31px; background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); border: 1px solid rgba(255, 255, 255, .7); box-shadow: 0 10px 30px rgba(10, 12, 16, .14), 0 1px 0 rgba(10, 12, 16, .04); }
+.leiste-glas--foto { background: rgba(18, 19, 22, .38); border-color: rgba(255, 255, 255, .18); box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+@media (prefers-color-scheme: dark) { .leiste-glas { background: rgba(44, 46, 50, .7); border-color: rgba(255, 255, 255, .1); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); } }
+/* Weniger Durchsicht und mehr Kontrast, wenn das Gerät es so will. */
+@media (prefers-reduced-transparency: reduce) { .leiste-glas { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--flaeche); } .leiste-glas--foto { background: #1E1F22; } }
+@media (prefers-contrast: more) { .leiste-glas { border-color: var(--ink); } }
 .fest { z-index: 21; }
 
 /* Blatt von unten */

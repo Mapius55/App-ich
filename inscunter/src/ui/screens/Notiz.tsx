@@ -53,9 +53,9 @@ function zettelHtml(it: Extract<PageItem, { kind: "zettel" }>): string {
     `<g transform="rotate(${rot} ${x + ZETTEL_B / 2} ${y + h / 2})">` +
     AB.flaeche(x + 1.5, y + 2.5, ZETTEL_B, h, AB.DUNKEL, { r: 1, opacity: 0.14, seed: "zs" + it.id }) +
     AB.flaeche(x, y, ZETTEL_B, h, "#FBF8F1", { r: 1, amp: 0.7, ecke: 1.2, seed: "zt" + it.id }) +
-    lines.slice(0, -1).map((l, i) => AB.t(x + 11, y + 20 + i * 16, l, "rubrik", { fill: INK2, ls: 0.6 })).join("") +
+    lines.slice(0, -1).map((l, i) => AB.t(x + 11, y + 20 + i * 16, l, "rubrik", { fill: INK2, ls: 0.6, size: 11, weight: 700 })).join("") +
     (n > 1 ? AB.strecke(x + 11, y + 12 + (n - 1) * 16, x + 83, y + 12 + (n - 1) * 16, { w: 0.9, c: INK3, wackel: 0.3 }) : "") +
-    AB.t(x + 11, y + 20 + (n - 1) * 16 + (n > 1 ? 8 : 0), lines[n - 1] ?? "", "rubrik", { fill: INK, ls: 0.6 }) +
+    AB.t(x + 11, y + 20 + (n - 1) * 16 + (n > 1 ? 8 : 0), lines[n - 1] ?? "", "rubrik", { fill: INK, ls: 0.6, size: 11, weight: 700 }) +
     `</g>` +
     AB.band(x + 45, y, 44, 15, -4, "z" + it.id)
   );
@@ -96,7 +96,7 @@ function Seite({ page, stelle, anzahl, zu, nachbar, neu, weg }: SeiteProps) {
   const [sicher, setSicher] = useState(false);
   /** Ein freies Blatt gehört zu keinem Treffen: Es bleibt bei dir und lässt sich entfernen. */
   const frei = !page.meetupId;
-  const rubrik = `NOTIZBUCH · ${stelle + 1} VON ${anzahl}`;
+  const rubrik = `Notizbuch · ${stelle + 1} von ${anzahl}`;
   const pfeilX = R + breite(rubrik, "rubrik") + 26;
   const datei = useRef<HTMLInputElement>(null);
   const ebene = useRef<HTMLDivElement>(null);

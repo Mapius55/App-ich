@@ -159,17 +159,19 @@ export function Start() {
   const ende = erster + reels.length * PH;
   const h = Math.max(H, ende + 40 + (M.H - M.leiste.oben) + 24);
   // Ein Gast liest zuerst, wie die App heisst. Wer ein Konto hat, weiss es: Dort steht «Heute».
-  const heute = `${gast ? "inscunter" : "Heute"} · ${WEEKDAYS[weekdayIndex(now)]} ${now.getDate()}. ${MONTHS_SHORT[now.getMonth()]}`.toUpperCase();
+  const heute = `${gast ? "inscunter" : "Heute"} · ${WEEKDAYS[weekdayIndex(now)]} ${now.getDate()}. ${MONTHS_SHORT[now.getMonth()]}`;
 
   // Was oben gross steht: wie viel es heute Neues zu sehen gibt. Die Zahl sagt etwas über die Sache (Regel 9).
   const lage = useMemo(() => {
     const alle = andere.flatMap((r) => r.stories);
     const neu = alle.filter((x) => !s.seenStories.includes(x.id)).length;
     const von = titel?.story ? `${shortName(w.users[titel.reihe.authorId]?.name ?? "")} · ${seit(titel.story.at, now)}` : "";
+    // Ein Gast weiss noch nicht, wofür die App ist (Befund Runde 1: «Foto-App oder Laden?»). Oben steht es in einem Satz.
+    if (gast) return { gross: "Zusammen raus", klein: "Echte Treffen in deiner Gegend. Schau dich um." };
     if (neu > 0) return { gross: `${zahlwort(neu)} neue ${neu === 1 ? "Spur" : "Spuren"}`, klein: von };
     if (alle.length > 0) return { gross: "Alles gesehen", klein: von };
     return { gross: "Noch still heute", klein: meine ? "Zu sehen ist nur deine Spur." : "Zeig, was bei dir los ist." };
-  }, [andere, titel, meine, s.seenStories, w.users, now]);
+  }, [andere, titel, meine, s.seenStories, w.users, now, gast]);
 
   const bild = useSzene(() => {
     const f1 = titelbild ? WHITE : INK, f2 = titelbild ? WHITE : INK3;
@@ -221,7 +223,7 @@ export function Start() {
     const namen = woche.neu.map((id) => (w.users[id]?.name ?? "").trim().split(/\s+/)[0]).filter(Boolean);
     const neu = namen.length === 0 ? "Lauter bekannte Gesichter." : namen.length <= 2 ? `Neu dabei: ${namen.join(" und ")}` : `Neu dabei: ${namen.slice(0, 2).join(", ")} und ${namen.length - 2} weitere`;
     return (
-      AB.t(R, RB_Y, "DEINE WOCHE", "rubrik", { fill: INK3 }) +
+      AB.t(R, RB_Y, "Deine Woche", "rubrik", { fill: INK3 }) +
       gesichter +
       AB.t(tx, y - 3, kuerzen(`${n === 1 ? "1 Treffen" : `${n} Treffen`} · ${l === 1 ? "1 Mensch" : `${l} Menschen`}`, "text", RE - tx - 20, true), "text", { stark: true }) +
       AB.t(tx, y + 16, kuerzen(neu, "klein", RE - tx - 20), "klein", { fill: INK2 }) +
@@ -247,13 +249,13 @@ export function Start() {
       })
       .join("");
     return (
-      AB.t(R, TREFFEN_Y, "NÄCHSTE TREFFEN", "rubrik", { fill: INK3 }) +
+      AB.t(R, TREFFEN_Y, "Nächste Treffen", "rubrik", { fill: INK3 }) +
       // Die Linie des Tages: Sie verbindet, was nacheinander kommt. Die Punkte liegen darauf.
       (karten.length > 1 ? AB.strecke(LX, ZY0, LX, ZY0 + (karten.length - 1) * ZH, { w: M.strich.klein, c: INK, spitz: [false, false] }) : "") +
       zeilen +
       (karten.length === 0 ? AB.t(R, TREFFEN_Y + 32, "Gerade steht nichts an.", "text", { fill: INK3 }) : "") +
       rueckblick +
-      AB.t(R, beitraegeY, "EINBLICKE", "rubrik", { fill: INK3 }) +
+      AB.t(R, beitraegeY, "Einblicke", "rubrik", { fill: INK3 }) +
       (reels.length === 0 ? AB.t(R, erster + 20, "Noch hat niemand etwas gezeigt.", "text", { fill: INK3 }) : AB.t(M.B / 2, ende + 12, alleDa && reels.length >= w.reels.length ? "Das ist alles." : "Mehr kommt …", "klein", { fill: INK3, anchor: "middle" }))
     );
   }, [karten, gast, now, reels.length, beitraegeY, erster, ende, alleDa, w.reels.length, rueckblick, blobs]);

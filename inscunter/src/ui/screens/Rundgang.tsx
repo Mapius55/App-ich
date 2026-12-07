@@ -5,11 +5,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { setTourDone } from "../../app/actions";
-import { LEISTE, ORT, Szene, Tipp, useApp, useBuehne, useNav, useRuhig, useSzene } from "../basis";
+import { LEISTE, ORT, Szene, Tipp, kapselX, useApp, useBuehne, useNav, useRuhig, useSzene } from "../basis";
 import { AB, INK, INK2, INK3, M, R, RE, WHITE, dot, type ZeichenName, knopf, FLAECHE } from "../z";
 import { heim, useHeim, type HeimWeg } from "../heim";
 import { PLUS_X } from "./Start";
-import { WORT_HUB, useMitWort } from "../orte";
 
 interface Schritt {
   ort: number;
@@ -46,7 +45,6 @@ export function Rundgang() {
   const ruhig = useRuhig();
   const [i, setI] = useState(0);
   const [teil, setTeil] = useState(0);
-  const mitWort = useMitWort();
   const weg = useHeim();
   // Der Weg steht beim ersten Schritt fest: Die Zahl der Punkte ändert sich unterwegs nicht mehr, nur der Satz.
   const [mitApp] = useState(weg !== "app");
@@ -101,14 +99,14 @@ export function Rundgang() {
   }, []);
 
   const html = useSzene(() => {
-    const zx = sch.oben ? PLUS_X : LEISTE.xs[sch.ort], zy = sch.oben ? M.rubrikY : LEISTE.y + dy - (mitWort ? WORT_HUB : 0);
+    const zx = sch.oben ? PLUS_X : kapselX(sch.ort), zy = sch.oben ? M.rubrikY : LEISTE.y + dy - 4;
     const y = KARTE_Y + dy;
     return (
       `<rect x="0" y="0" width="${M.B}" height="${H}" fill="${AB.DUNKEL}" opacity=".62"/>` +
       // Das Zeichen, um das es geht, steht hell über dem Dunkel.
       (sch.zeichen ? AB.ikon(sch.zeichen, zx, zy, M.zeichen.mittel, { c: WHITE, w: M.strich.laut }) + AB.vKreis(zx, zy, 25, { breit: 1, teil, seed: `rg${i}` }) : "") +
       AB.flaeche(12, y, M.B - 24, KARTE_H, FLAECHE, { r: M.radius.blatt, amp: 0.8, ecke: 0.6, seed: "rundgang" }) +
-      AB.t(R + 8, y + 36, "RUNDGANG", "rubrik", { fill: INK3 }) +
+      AB.t(R + 8, y + 36, "Rundgang", "rubrik", { fill: INK3 }) +
       // Wo bin ich: gefüllt heisst gesehen, leer heisst kommt noch.
       schritte.map((_, k) => {
         const x = RE - 12 - (schritte.length - 1 - k) * 14;
@@ -120,7 +118,7 @@ export function Rundgang() {
       `<g transform="translate(8 0)">${knopf(y + 164, ablegen ? "Ablegen" : letzter ? "Los" : "Weiter", undefined, { zeichen: letzter ? "haken" : "weiter" })}</g>` +
       (ablegen ? AB.t(RE - 8, y + 170, "Später", "text", { fill: INK3, anchor: "end" }) : letzter ? "" : AB.t(RE - 8, y + 170, "Überspringen", "text", { fill: INK3, anchor: "end" }))
     );
-  }, [sch, schritte, i, teil, letzter, ablegen, H, dy, mitWort]);
+  }, [sch, schritte, i, teil, letzter, ablegen, H, dy]);
 
   return (
     <div className="rundgang" ref={karte} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Rundgang, Schritt ${i + 1} von ${schritte.length}: ${sch.titel}`}>

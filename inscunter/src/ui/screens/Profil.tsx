@@ -9,7 +9,7 @@ import { join, toggleFollow } from "../../app/actions";
 import { loadProfile } from "../../app/sync";
 import { pastMeetups, peopleMet, reelsOf } from "../../app/world";
 import { Szene, Tipp, Zurueck, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK3, K3, M, R, RE, RED, WHITE, breite, dot, grenze, hash, k3x, kuerzen, stillOf, GRUND } from "../z";
+import { AB, BR, INK, INK3, K3, M, R, RE, RED, WHITE, breite, dot, grenze, hash, k3x, kuerzen, stillOf, GRUND, HAIR, umbruch, kapsel } from "../z";
 
 export function Profil({ userId }: { userId: Id }) {
   const app = useApp();
@@ -72,7 +72,11 @@ export function Profil({ userId }: { userId: Id }) {
   const frei = next ? placesLeft(next) : 0;
   // Ohne Treffen rücken die Reels nach oben.
   // Name gross über die ganze Breite, darunter die Zeile, dann die beiden Knöpfe: Alles darunter rückt um OY nach unten.
-  const OY = 58, BY = (bestaetigtDa: boolean) => (bestaetigtDa ? 532 : 516);
+  // Die Zeile unter dem Namen darf zwei Zeilen haben (Befund: «hört mit ru… auf»). Eine zweite Zeile schiebt alles um 19 nach unten.
+  const zeile = u ? [u.sample ? "Beispiel" : "", u.region, u.about, followersLine(u.followers)].filter(Boolean).join(" · ") : "";
+  const zeilenTeile = umbruch(zeile, "klein", BR).slice(0, 2);
+  const ZZ = 19 * Math.max(0, zeilenTeile.length - 1);
+  const OY = 58 + ZZ, BY = (bestaetigtDa: boolean) => (bestaetigtDa ? 532 : 516) + ZZ;
   const ry = (next ? 702 : 534) + OY;
   const zeilen = Math.ceil(d.reels.length / 3);
   const SPERR_Y = ry + 12 + Math.max(1, zeilen) * 104 + 40;
@@ -82,36 +86,44 @@ export function Profil({ userId }: { userId: Id }) {
   const h = Math.max(H, (melden ? MELD_Y : SPERR_Y) + 96);
   // Keine Zahl über Menschen (Regel 9): nur, dass andere es bestätigt haben.
   const bestaetigt = vertrauen && vertrauen.confirmed > 0 ? "Von anderen als dabei bestätigt" : "";
-  const blickWort = folgt ? "Im Blick" : "Im Blick behalten";
-  const blickB = Math.ceil(breite(blickWort, "text", true)) + 36, schreibB = Math.ceil(breite("Schreiben", "text", true)) + 36;
+  // «Dranbleiben»: Du siehst die Treffen dieses Menschen zuerst. Kein Wort der üblichen Feed-Apps.
+  const blickWort = folgt ? "Du bleibst dran" : "Dranbleiben";
+  // Bei einem Beispiel sieht der Knopf schon vor dem Tippen anders aus: Es gibt dort niemanden zum Schreiben.
+  const schreibWort = u?.sample ? "Nur Beispiel" : "Schreiben";
+  const blickB = Math.ceil(breite(blickWort, "text", true)) + 36, schreibB = Math.ceil(breite(schreibWort, "text", true)) + 36;
   const by = BY(!!bestaetigt), schreibX = R + blickB + 8;
 
   const html = useSzene(() => {
-    if (!u) return AB.t(R + 26, M.rubrikY, "STECKBRIEF", "rubrik", { fill: INK3 }) + AB.t(R, 112, "Diesen Steckbrief gibt es nicht.", "titel");
+    if (!u) return AB.t(R + 26, M.rubrikY, "Steckbrief", "rubrik", { fill: INK3 }) + AB.t(R, 112, "Diesen Steckbrief gibt es nicht.", "titel");
     // Ein erfundener Mensch der Beispiel-Welt ist als solcher zu erkennen.
-    const zeile = [u.sample ? "Beispiel" : "", u.region, u.about, followersLine(u.followers)].filter(Boolean).join(" · ");
     // Die Bestätigungen stehen unter dem Namen, mit einem Haken: Das ist das Zeichen, dass jemand wirklich kommt.
     let s2 =
       // Ohne eigenes Titelbild steht das neueste Bild aus den Einblicken oben: Der Kopf ist nie leer.
       AB.kopfbild(stillOf(u.photo) || stillOf(d.reels[0]?.slides[0]), 430, AB.hauch(0, 120, 0.4, 0) + AB.hauch(300, 434, 0, 0.55) + AB.kette(392, { seed: 1 + (hash(u.id) % 97), n: grenze(d.gipfel + 5, 5, 10), lichter: grenze(d.lichter * 5 + 4, 8, 38) })) +
       AB.t(R, 472, kuerzen(shortName(u.name), "kopf", BR), "kopf") +
-      AB.t(R, 496, kuerzen(zeile, "klein", BR), "klein", { fill: INK3 }) +
-      (bestaetigt ? AB.ikon("haken", R + 7, 512, 14) + AB.t(R + 20, 517, bestaetigt, "klein", { stark: true }) : "") +
+      zeilenTeile.map((z, i) => AB.t(R, 496 + i * 19, i === 1 ? kuerzen(z, "klein", BR) : z, "klein", { fill: INK3 })).join("") +
+      (bestaetigt ? AB.ikon("haken", R + 7, 512 + ZZ, 14) + AB.t(R + 20, 517 + ZZ, bestaetigt, "klein", { stark: true }) : "") +
       (folgt ? AB.rahmen(R, by, blickB, 40, { r: 20, amp: 0.4, ecke: 0.5 }) : AB.flaeche(R, by, blickB, 40, INK, { r: 20, amp: 0.4, ecke: 0.5 })) +
       AB.t(R + blickB / 2, by + 26, blickWort, "text", { stark: true, anchor: "middle", fill: folgt ? INK : GRUND }) +
-      (schreiben ? AB.flaeche(schreibX, by, schreibB, 40, AB.SOFT, { r: 20, amp: 0.4, ecke: 0.5 }) + AB.t(schreibX + schreibB / 2, by + 26, "Schreiben", "text", { stark: true, anchor: "middle" }) : "");
+      (schreiben
+        ? u.sample
+          ? AB.rahmen(schreibX, by, schreibB, 40, { r: 20, amp: 0.4, ecke: 0.5, c: HAIR }) + AB.t(schreibX + schreibB / 2, by + 26, schreibWort, "text", { stark: true, anchor: "middle", fill: INK3 })
+          : AB.flaeche(schreibX, by, schreibB, 40, AB.SOFT, { r: 20, amp: 0.4, ecke: 0.5 }) + AB.t(schreibX + schreibB / 2, by + 26, schreibWort, "text", { stark: true, anchor: "middle" })
+        : "");
     if (next) {
       const wann = new Date(next.start);
       s2 +=
-        AB.t(R, 534 + OY, "NÄCHSTES OFFENES TREFFEN", "rubrik", { fill: INK3 }) +
+        AB.t(R, 534 + OY, "Nächstes offenes Treffen", "rubrik", { fill: INK3 }) +
         AB.bild(stillOf(next.cover), R, 546 + OY, BR, 84, { ueber: AB.decke(R - 4, 542 + OY, BR + 8, 92) }) +
         AB.t(R + 16, 586 + OY, gast ? fmtDay(wann) : fmtWhen(wann), "titel", { fill: WHITE }) +
         AB.t(R + 16, 606 + OY, kuerzen(next.title, "klein", BR - 32), "klein", { fill: WHITE }) +
-        (dabei || frei > 0 ? dot(R + 12, 658 + OY, 12, RED, "pf") : AB.ring(R + 12, 658 + OY, 11, { c: AB.GRAU })) +
-        AB.t(R + 36, 664 + OY, dabei ? "Du kommst mit" : frei > 0 ? "Ich komm mit" : "Voll", "titel", { fill: dabei || frei > 0 ? INK : INK3 }) +
-        AB.t(RE, 663 + OY, `${frei} von ${next.capacity} frei`, "klein", { fill: INK3, anchor: "end" });
+        (!dabei && frei > 0
+          ? kapsel(R, 658 + OY, BR, "Ich komm mit", `${frei} von ${next.capacity} frei`)
+          : (dabei ? dot(R + 12, 658 + OY, 12, RED, "pf") : AB.ring(R + 12, 658 + OY, 11, { c: AB.GRAU })) +
+            AB.t(R + 36, 664 + OY, dabei ? "Du kommst mit" : "Voll", "titel", { fill: dabei ? INK : INK3 }) +
+            AB.t(RE, 663 + OY, `${frei} von ${next.capacity} frei`, "klein", { fill: INK3, anchor: "end" }));
     }
-    s2 += AB.t(R, ry, "EINBLICKE", "rubrik", { fill: INK3 });
+    s2 += AB.t(R, ry, "Einblicke", "rubrik", { fill: INK3 });
     s2 += d.reels.length === 0 ? AB.t(R, ry + 34, "Noch kein Einblick.", "text", { fill: INK3 }) : d.reels.map((r, i) => AB.bild(stillOf(r.slides[0]), k3x(i % 3), ry + 12 + Math.floor(i / 3) * 104, K3, 96)).join("");
     if (vertrauen) {
       s2 +=
@@ -143,14 +155,14 @@ export function Profil({ userId }: { userId: Id }) {
         <div className="inhalt" style={{ height: h }}>
           <h1 className="vorlesen">{`${name}. ${[u.sample ? "Beispiel-Profil" : "", u.region, u.about, followersLine(u.followers), bestaetigt].filter(Boolean).join(", ")}`}</h1>
           <Szene html={html} h={h} />
-          <Tipp x={R - 4} y={by - 8} w={blickB + 8} h={56} label={folgt ? `${name} ist im Blick. Nicht mehr im Blick behalten` : `${name} im Blick behalten`} an={folgt} onTap={() => nav.tun(() => toggleFollow(app, userId))} />
+          <Tipp x={R - 4} y={by - 8} w={blickB + 8} h={56} label={folgt ? `Du bleibst bei ${name} dran. Nicht mehr dranbleiben` : `Bei ${name} dranbleiben: Du siehst die Treffen zuerst`} an={folgt} onTap={() => nav.tun(() => toggleFollow(app, userId))} />
           {schreiben && (
             <Tipp
               x={schreibX - 4}
               y={by - 8}
               w={schreibB + 4}
               h={56}
-              label={`${name} schreiben`}
+              label={u.sample ? `${name} ist nur ein Beispiel: Schreiben geht nicht` : `${name} schreiben`}
               onTap={() =>
                 nav.tun(() => (u.sample ? app.notice.say(`${name} ist ein Beispiel. Schreib einem echten Menschen.`) : nav.open({ k: "gespraech", key: `d:${userId}` })))
               }
