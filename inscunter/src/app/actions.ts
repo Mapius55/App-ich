@@ -6,7 +6,7 @@
 // Leichtes (Herz, Merken, Folgen, Kommentar, Zusage, Profil) zeigt die App sofort und schickt es nach.
 // Ein Beitrag oder eine Story wartet, bis die Dateien oben sind.
 
-import type { Comment, Id, Media, Meetup, Page, PageItem, Part, Reel, Song, Story, Track, World } from "../domain/types";
+import type { Altersgruppe, Comment, Id, Media, Meetup, Page, PageItem, Part, Reel, Song, Story, Track, World } from "../domain/types";
 import { ME } from "../domain/types";
 import { SLIDES_MAX, clampCaption, cleanEmail, cleanParts, cleanUsername, emailError, passwordError, placesLeft, usernameError } from "../domain/rules";
 import { MONTHS } from "../domain/time";
@@ -214,7 +214,7 @@ export async function loginWith(app: AppContext, provider: Provider): Promise<Ac
   }
 }
 
-export async function register(app: AppContext, d: { email: string; username: string; password: string }): Promise<AccountResult> {
+export async function register(app: AppContext, d: { email: string; username: string; password: string; alter?: Altersgruppe }): Promise<AccountResult> {
   const email = cleanEmail(d.email), username = cleanUsername(d.username);
   const e1 = emailError(email);
   if (e1) return no("email", e1);
@@ -232,7 +232,10 @@ export async function register(app: AppContext, d: { email: string; username: st
       await remote.insert("profiles", { id: user.id, username }).catch((e: unknown) => {
         if (!(e instanceof RemoteError) || e.code !== "vergeben") throw e;
       });
+      // Die Altersgruppe gilt ab jetzt: Der Server prüft sie bei jeder Zusage.
+      if (d.alter) await remote.insert("alter_angabe", { gruppe: d.alter });
       await enter(app, remote, user);
+      if (d.alter) app.store.update((s) => (s.alter ? s : { ...s, alter: d.alter }));
       return { ok: true };
     } catch (e) {
       const code = e instanceof RemoteError ? e.code : "unbekannt";
@@ -246,7 +249,7 @@ export async function register(app: AppContext, d: { email: string; username: st
   await save(app.persistence, ACCOUNTS_KEY, app.accounts);
   // Was ein Gast schon eingestellt hat, kommt mit.
   const guest = app.store.getState();
-  await app.store.use(stateKey(acc.id), forAccount(undefined, acc, { ...initialState(), stop: guest.stop, seenStories: guest.seenStories, gegend: guest.gegend }));
+  await app.store.use(stateKey(acc.id), forAccount(undefined, acc, { ...initialState(), stop: guest.stop, seenStories: guest.seenStories, gegend: guest.gegend, alter: d.alter }));
   await app.store.flush();
   await save(app.persistence, SESSION_KEY, acc.id);
   return { ok: true };
@@ -670,7 +673,15 @@ export function removeAsAdmin(app: AppContext, table: "reels" | "stories" | "com
 
 // ---------- Treffen ----------
 
-export type JoinResult = "dabei" | "voll" | "gast";
+export type JoinResult = "dabei" | "voll" | "gast" | "alter";
+
+/** Die eigene Altersgruppe angeben. Einmal: Danach bleibt sie. */
+export function setAlter(app: AppContext, gruppe: Altersgruppe): void {
+  const s = app.store.getState();
+  if (!s.account || s.alter) return;
+  app.store.update((st) => ({ ...st, alter: gruppe }));
+  void send(app, () => app.remote!.insert("alter_angabe", { gruppe }));
+}
 
 export function join(app: AppContext, meetupId: Id): JoinResult {
   const s = app.store.getState();
@@ -678,6 +689,7 @@ export function join(app: AppContext, meetupId: Id): JoinResult {
   const m = currentWorld(app).meetups[meetupId];
   if (!m) return "voll";
   if (m.attendeeIds.includes(ME)) return "dabei";
+  if (m.fuer && m.fuer !== s.alter) return "alter";
   if (placesLeft(m) === 0) return "voll";
   app.store.update((st) =>
     st.meetups.some((x) => x.id === meetupId)
@@ -714,11 +726,16 @@ export interface MeetupDraft {
   region: string;
   capacity: number;
   cover: Media;
+  /** Nur für die eigene Altersgruppe */
+  fuer?: Altersgruppe;
 }
 
 export function createMeetup(app: AppContext, d: MeetupDraft): Meetup | null {
   const title = d.title.trim().slice(0, 60);
-  if (!title || !app.store.getState().account) return null;
+  const s = app.store.getState();
+  if (!title || !s.account) return null;
+  // Nur die eigene Gruppe: So verlangt es auch der Server.
+  const fuer = d.fuer && d.fuer === s.alter ? d.fuer : undefined;
   const m: Meetup = {
     id: newId("m"),
     title,
@@ -734,14 +751,15 @@ export function createMeetup(app: AppContext, d: MeetupDraft): Meetup | null {
     attendeeIds: [ME],
     cover: d.cover,
     form: "g",
+    fuer,
   };
-  app.store.update((s) => ({ ...s, meetups: [...s.meetups, m] }));
+  app.store.update((st) => ({ ...st, meetups: [...st.meetups, m] }));
   const remote = app.remote;
   if (remote) {
     void send(app, async () => {
       const cover = await toServer(app, remote, m.cover);
       // Die Runde heisst für die anderen nach dem, was man vorhat: «Deine Einladung» gilt nur für mich.
-      await remote.insert("meetups", { id: m.id, title: m.title, short: m.short, runde: "", start: m.start, duration_min: m.durationMin, place: m.place, region: m.region, capacity: m.capacity, cover: mediaRow(cover), form: m.form });
+      await remote.insert("meetups", { id: m.id, title: m.title, short: m.short, runde: "", start: m.start, duration_min: m.durationMin, place: m.place, region: m.region, capacity: m.capacity, cover: mediaRow(cover), form: m.form, fuer: m.fuer ?? "alle" });
       if (cover !== m.cover) app.store.update((s) => ({ ...s, meetups: s.meetups.map((x) => (x.id === m.id ? { ...x, cover } : x)) }));
     });
   }

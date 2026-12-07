@@ -3,7 +3,7 @@
 // Die App zeigt sofort, was man tut, schickt es dem Server und richtet sich nach ihm, wenn er anders antwortet.
 // Auf dem Gerät bleiben: das Notizbuch, «Wie war’s?», was schon angesehen ist, der Rundgang.
 
-import type { Comment, Id, LineForm, Media, Meetup, Part, Reel, Song, Story, Track, User, World } from "../domain/types";
+import type { Altersgruppe, Comment, Id, LineForm, Media, Meetup, Part, Reel, Song, Story, Track, User, World } from "../domain/types";
 import { ME } from "../domain/types";
 import { isLook } from "../domain/looks";
 import { INK_COUNT, cleanParts } from "../domain/rules";
@@ -260,6 +260,7 @@ export interface Mine {
   following: Id[];
   joined: Id[];
   admin: boolean;
+  alter?: Altersgruppe;
   /** Es gibt das Konto, aber noch kein Profil (zum Beispiel nach der ersten Anmeldung mit einem fremden Konto). */
   ohneProfil: boolean;
 }
@@ -341,6 +342,7 @@ export function splitSnapshot(roh: Snapshot): { world: World; mine: Mine | null 
       after: opt(raw.after, 60),
       way: way ? { line: str(way.line, 40), from: str(way.from, 60), to: str(way.to, 60), wait: num(way.wait) } : undefined,
       sample: raw.sample === true,
+      fuer: raw.fuer === "u18" || raw.fuer === "ab18" ? raw.fuer : undefined,
     };
   };
 
@@ -385,6 +387,7 @@ export function splitSnapshot(roh: Snapshot): { world: World; mine: Mine | null 
     following: snap.mine.follows.filter((x) => typeof x === "string"),
     joined: alleTreffen.filter((m) => m.hostId !== ME && m.attendeeIds.includes(ME)).map((m) => m.id),
     admin: snap.mine.admin === true,
+    alter: snap.mine.alter === "u18" || snap.mine.alter === "ab18" ? snap.mine.alter : undefined,
     ohneProfil: !p,
   };
   return { world, mine };
@@ -408,6 +411,7 @@ export function mergeMine(s: UserState, mine: Mine): UserState {
     savedMeetups: mine.savedMeetups,
     following: mine.following,
     joined: mine.joined,
+    alter: mine.alter ?? s.alter,
   };
   return gleich(next, s) ? s : next;
 }
@@ -424,6 +428,7 @@ const SATZ: Record<RemoteCode, string> = {
   voll: "Der letzte Platz ist gerade weggegangen.",
   vorbei: "Das Treffen ist schon vorbei.",
   zu_viel: "Das war viel in kurzer Zeit. Versuch es später noch einmal.",
+  alter: "Dieses Treffen ist für eine andere Altersgruppe.",
   gross: "Diese Datei ist zu gross. Bis 50 MB geht es.",
   format: "Dieses Format geht hier nicht. JPG, PNG, MP4 und MOV gehen.",
   unbekannt: "Das hat nicht geklappt. Versuch es noch einmal.",

@@ -5,7 +5,7 @@ import { kalenderEintrag } from "../../domain/kalender";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { Id, LineForm, Meetup, Page } from "../../domain/types";
 import { ME } from "../../domain/types";
-import { isUpcoming, placesLeft, placesLine } from "../../domain/rules";
+import { FUER_WORT, fuerSatz, isUpcoming, placesLeft, placesLine } from "../../domain/rules";
 import { MIN, WEEKDAYS, addDays, dayKey, fmtDay, fmtRelDay, fmtStamp, fmtTime, fmtWhen, startOfDay, weekdayIndex } from "../../domain/time";
 import { answerAfter, cancelMeetup, join, leave, setStop, toggleSaveMeetup } from "../../app/actions";
 import { rufeAus, rufeEin, rufeStand } from "../../app/rufe";
@@ -200,7 +200,9 @@ export function Woche() {
               const m = z.m, wann = new Date(m.start), leute = m.attendeeIds.slice(0, 3);
               const frei = placesLeft(m);
               // Weiter weg steht der Ort zuerst: Er ist das, was zählt.
-              const wo = `${m.sample ? "Beispiel · " : ""}${gast || z.weg ? m.region : m.place}`;
+              // Fehlt die Gegend (eigene Einladung ohne Ort in der Liste), steht der Treffpunkt da.
+              const ort = gast || z.weg ? m.region || (gast ? "" : m.place) : m.place || m.region;
+              const wo = `${m.sample ? "Beispiel · " : ""}${m.fuer ? FUER_WORT[m.fuer] + " · " : ""}${ort}`;
               const zweite = zeigtJetzt ? `${inZeit(wann, now)} · ${wo}` : wo;
               return (
                 AB.bild(stillOf(m.cover), R, y - 28, 56, 56) +
@@ -298,6 +300,8 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
   const dabei = !!m && m.attendeeIds.includes(ME);
   const kommt = !!m && isUpcoming(m, now);
   const voll = !!m && placesLeft(m) === 0;
+  // Ein Treffen für eine andere Altersgruppe: sichtbar nur, wenn man schon dabei ist oder als Gast. Zusagen geht nicht.
+  const fremd = !!m && !!m.fuer && !gast && m.fuer !== s.alter;
   const gemerkt = s.savedMeetups.includes(id);
   // Wer zugesagt hat, kann absagen. Wer einlädt, sagt das ganze Treffen ab: mit einer Rückfrage, weil es für alle wegfällt.
   const meins = !!m && m.hostId === ME;
@@ -347,12 +351,14 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
         : AB.t(R, y + 6, "Das Treffen ist vorbei.", "titel", { fill: INK3 })
       : dabei
         ? knopf(y, "Hinkommen", m.sample ? "Beispiel, nicht echt." : "Du bist dabei.", { breit: NEBEN_ZEICHEN })
+        : fremd && m.fuer
+          ? AB.ring(R + 16, y, 14.8, { c: AB.GRAU }) + AB.t(R + 48, y - 3, `Nur ${FUER_WORT[m.fuer]}`, "titel", { fill: INK3 }) + AB.t(R + 48, y + 15, kuerzen(fuerSatz(m.fuer, s.alter), "klein", BR - 48), "klein", { fill: INK3 })
         : voll
           ? AB.ring(R + 16, y, 14.8, { c: AB.GRAU }) + AB.t(R + 48, y - 3, "Voll", "titel", { fill: INK3 }) + AB.t(R + 48, y + 15, "Kein Platz mehr frei.", "klein", { fill: INK3 })
           : kapsel(R, y, RE - 44 - R, "Ich komm mit", m.sample ? "Beispiel" : `${placesLeft(m)} frei`);
     return (
       AB.kopfbild(stillOf(m.cover), 556 + dy, AB.dach() + AB.hauch(396 + dy, 560 + dy, 0, 0.3)) +
-      AB.t(R + NACH_ZURUECK, M.rubrikY, kuerzen(`${m.sample ? "Beispiel · " : ""}${m.group}`, "rubrik", BR - 40 - NACH_ZURUECK), "rubrik", { fill: WHITE }) +
+      AB.t(R + NACH_ZURUECK, M.rubrikY, kuerzen(`${m.sample ? "Beispiel · " : ""}${m.fuer ? FUER_WORT[m.fuer] + " · " : ""}${m.group}`, "rubrik", BR - 40 - NACH_ZURUECK), "rubrik", { fill: WHITE }) +
       (teilbar ? AB.ikon("hinaus", RE - 10, M.rubrikY - 4, 20, { c: WHITE }) : "") +
       (meldbar ? [-7, 0, 7].map((d, i) => dot(PX + d, M.rubrikY - 4, 2.4, WHITE, `tp${i}`)).join("") : "") +
       (frisch ? `<g class="zieht">${AB.zug(d)}</g>` : AB.zug(d)) +
@@ -371,10 +377,12 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       (inRunde ? AB.ikon("blase", RE - 68, y, 24) : "") +
       AB.ikon("merken", RE - 12, y, 24, { voll: gemerkt })
     );
-  }, [m, gast, dabei, kommt, voll, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde, teilbar, album, frisch, meldbar, PX]);
+  }, [m, gast, dabei, kommt, voll, fremd, s.alter, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde, teilbar, album, frisch, meldbar, PX]);
 
   const mit = () => {
-    if (join(app, id) === "dabei") nav.push({ k: "hinkommen", id, neu: true });
+    const r = join(app, id);
+    if (r === "dabei") nav.push({ k: "hinkommen", id, neu: true });
+    else if (r === "alter" && m?.fuer) app.notice.say(fuerSatz(m.fuer, s.alter));
   };
   // Die Menschen auf der Linie sind eine Tippfläche: Sie öffnet «Wer kommt» mit Namen.
   const andereZahl = m ? Math.min(6, m.attendeeIds.filter((x) => x !== ME).length) : 0;
@@ -388,7 +396,7 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       <Szene html={html} h={H} />
       <Zurueck hell={!!m} />
       {m && kommt && (dabei || !voll) && (
-        <Tipp x={R - 4} y={M.hauptY + dy - 28} w={RE - 44 - R + 8} label={dabei ? "Hinkommen. Du bist dabei." : `Ich komm mit. ${placesLine(m)}`} onTap={() => (dabei ? nav.push({ k: "hinkommen", id }) : nav.tun(mit))} />
+        <Tipp x={R - 4} y={M.hauptY + dy - 28} w={RE - 44 - R + 8} label={dabei ? "Hinkommen. Du bist dabei." : fremd && m.fuer ? `Nur ${FUER_WORT[m.fuer]}. ${fuerSatz(m.fuer, s.alter)}` : `Ich komm mit. ${placesLine(m)}`} onTap={() => (dabei ? nav.push({ k: "hinkommen", id }) : nav.tun(mit))} />
       )}
       {absagen && (
         <Tipp
@@ -397,7 +405,11 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
           w={absageB + 20}
           label={meins ? (sicher ? "Wirklich absagen: Das Treffen fällt für alle weg" : "Dein Treffen absagen") : "Absagen: Du kommst doch nicht"}
           onTap={() => {
-            if (!meins) return leave(app, id);
+            if (!meins) {
+              leave(app, id);
+              // Runde 2: Viele fürchteten das Tal schon beim Absagen. Es kommt nur, wer zusagt und ohne Absage fehlt.
+              return app.notice.say("Abgesagt. Vorher absagen hinterlässt kein Tal.");
+            }
             if (!sicher) return setSicher(true);
             if (cancelMeetup(app, id)) {
               app.notice.say("Dein Treffen ist abgesagt.");
@@ -556,7 +568,7 @@ export function Hinkommen({ id, neu }: { id: Id; neu?: boolean }) {
       kommtNach(frisch, 0.2, stop(ende + o, fmtTime(beginn), m.place.split(",")[0], namen.length ? `mit ${namen.join(" und ")}` : "") +
         andere.map((x, i) => farbKopf(x, w.users[x]?.name, RE - 8 - (andere.length - 1 - i) * 22, ende - 4 + o, 8)).join("")) +
       AB.haar(R, 566 + K + o, RE) +
-      AB.t(R, 594 + K + o, "Dein Einstieg", "klein", { fill: INK2 }) +
+      AB.t(R, 594 + K + o, "Deine Haltestelle", "klein", { fill: INK2 }) +
       (aendert ? "" : AB.t(R, 614 + K + o, eigenerHalt ? kuerzen(s.stop, "text", BR - 80, true) : "Noch keiner", "text", { stark: true, fill: eigenerHalt ? INK : INK3 })) +
       AB.t(RE, 614 + K + o, aendert ? "Fertig" : eigenerHalt ? "Ändern" : "Setzen", "text", { stark: true, anchor: "end" }) +
       AB.t(R, 633 + K + o, eigenerHalt ? "Nur die App kennt ihn." : "Deine Haltestelle. Dann sucht der Fahrplan ab dort.", "klein", { fill: INK2 }) +
@@ -597,12 +609,12 @@ export function Hinkommen({ id, neu }: { id: Id; neu?: boolean }) {
         <div className="rolle" style={{ left: 0, top: WEG, width: M.B, height: WEG_H }}>
           <div className="inhalt" style={{ height: wegH }}>
             <Szene html={weg} h={wegH} />
-            {aendert && <Feld x={R} y={596 + K - WEG} w={BR - 80} h={26} wert={halt} onWert={setHalt} label="Dein Einstieg" art="feld--stark" max={60} onFertig={fertig} fokus />}
+            {aendert && <Feld x={R} y={596 + K - WEG} w={BR - 80} h={26} wert={halt} onWert={setHalt} label="Deine Haltestelle" art="feld--stark" max={60} onFertig={fertig} fokus />}
             <Tipp
               x={RE - 76}
               y={580 + K - WEG}
               w={84}
-              label={aendert ? "Fertig" : "Einstieg ändern"}
+              label={aendert ? "Fertig" : "Haltestelle ändern"}
               onTap={() => {
                 if (aendert) return fertig();
                 setHalt(eigenerHalt ? s.stop : "");

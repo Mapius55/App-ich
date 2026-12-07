@@ -8,7 +8,7 @@ import { MONTHS, MONTHS_SHORT, atTime, addDays } from "../../domain/time";
 import { createMeetup } from "../../app/actions";
 import { IDEE_AB, ideenOf } from "../../app/ideen";
 import { ME } from "../../domain/types";
-import { Feld, Heim, Szene, Tipp, useApp, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
+import { Feld, Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { MOMENT, useAuswahl } from "../bild";
 import { AB, BR, INK, INK3, K3, M, R, RE, breite, k3x, kuerzen, stillOf, knopf, wartetSatz } from "../z";
 
@@ -24,6 +24,7 @@ const BEISPIEL = "Zum Beispiel: Freitag um 17 Uhr Pingpong beim Schulhaus, danac
 
 export function Einladen() {
   const app = useApp();
+  const s = useAppState();
   const w = useWorld();
   const nav = useNav();
   const now = useNow();
@@ -46,6 +47,9 @@ export function Einladen() {
   // «Wer will auch?»: Erst eine Idee. Ab drei Leuten macht der Server ein Treffen daraus. Nur mit Server: Sonst fragt niemand.
   const kannFragen = !!app.remote;
   const [fragen, setFragen] = useState(false);
+  // Nur für die eigene Altersgruppe. Wer 14 bis 17 ist, lädt zuerst nur Gleichaltrige ein; ausschalten geht.
+  const [nurGruppe, setNurGruppe] = useState(s.alter === "u18");
+  const mitGruppe = !!s.alter && !fragen;
   const [laeuft, setLaeuft] = useState(false);
   // Ist der Bogen geschoben, trennt ein Haar ihn von der Rubrik: Sonst stösst eine halbe Zeile an das Wort «Einladen».
   const [gerollt, setGerollt] = useState(false);
@@ -100,7 +104,8 @@ export function Einladen() {
   // Der Bogen liegt in einer Rolle zwischen der Rubrik und dem Knopf: Im niedrigen Fenster lässt er sich schieben,
   // der Knopf «Einladen» bleibt unten stehen. Alle Höhen in der Rolle: wie im Heft, weniger OBEN.
   const FRAGE = 750;
-  const OBEN = 84, BOGEN = (kannFragen ? 812 : 724) - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
+  const GRUPPE = kannFragen ? FRAGE + 62 : 750;
+  const OBEN = 84, BOGEN = (kannFragen ? 812 : 724) + (s.alter ? 62 : 0) - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
 
   const html = useSzene(
     () =>
@@ -145,9 +150,15 @@ export function Einladen() {
           AB.t(R, FRAGE + o, "Erst fragen, wer auch will", "titel") +
           AB.t(R, FRAGE + 19 + o, `Eine Idee in der Woche. Ab ${IDEE_AB} Leuten ein Treffen.`, "klein", { fill: INK3 }) +
           (fragen ? AB.ikon("haken", RE - 9, FRAGE + 4 + o, 18) : AB.ring(RE - 10, FRAGE + 4 + o, 9))
+        : "") +
+      (s.alter
+        ? AB.haar(R, GRUPPE - 22 + o, RE) +
+          AB.t(R, GRUPPE + o, s.alter === "u18" ? "Nur 14 bis 17" : "Nur ab 18", "titel", { fill: mitGruppe ? INK : INK3 }) +
+          AB.t(R, GRUPPE + 19 + o, !mitGruppe ? "Eine Idee ist für alle ab 14." : s.alter === "u18" ? "Erwachsene sehen weder Ort noch Namen." : "Wer unter 18 ist, sieht es nicht.", "klein", { fill: INK3 }) +
+          (mitGruppe ? (nurGruppe ? AB.ikon("haken", RE - 9, GRUPPE + 4 + o, 18) : AB.ring(RE - 10, GRUPPE + 4 + o, 9)) : "")
         : "")
     );
-  }, [gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, gewaehlt, vonAndern, auswahl.stand, o, blobs, fragen, kannFragen]);
+  }, [gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, gewaehlt, vonAndern, auswahl.stand, o, blobs, fragen, kannFragen, s.alter, nurGruppe, mitGruppe, GRUPPE]);
 
   const los = () => {
     if (!fertig) {
@@ -186,6 +197,7 @@ export function Einladen() {
       region: regionOf(ort, w.users[ME]?.region ?? ""),
       capacity: zahl + 1,
       cover: titelbild,
+      fuer: mitGruppe && nurGruppe ? s.alter : undefined,
     });
     if (!m) return;
     // Ohne Server sieht die Einladung niemand sonst: Das sagt die App gleich, nicht erst in den Bildnachweisen.
@@ -222,6 +234,7 @@ export function Einladen() {
             stil={{ textAlign: "right" }}
           />
           )}
+          {mitGruppe && <Tipp x={R - 8} y={GRUPPE - 22 + o} w={BR + 16} h={52} an={nurGruppe} label={s.alter === "u18" ? "Nur für 14- bis 17-Jährige. Erwachsene sehen weder Ort noch Namen." : "Nur für Erwachsene. Wer unter 18 ist, sieht es nicht."} onTap={() => setNurGruppe(!nurGruppe)} />}
           {kannFragen && <Tipp x={R - 8} y={FRAGE - 22 + o} w={BR + 16} h={52} an={fragen} label={`Erst fragen, wer auch will. Ab ${IDEE_AB} Leuten wird es ein Treffen.`} onTap={() => setFragen(!fragen)} />}
           {fotos.map((f, i) => (
             <Tipp

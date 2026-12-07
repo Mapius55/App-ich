@@ -3,12 +3,12 @@
 // Treffen suchen, «Bearbeiten» unter «Ich», die Bildnachweise und, für wen aufräumen darf, «Neu von Leuten».
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import type { Id, Media, User } from "../../domain/types";
+import type { Altersgruppe, Id, Media, User } from "../../domain/types";
 import { ME } from "../../domain/types";
 import { USERNAME_MAX, emailError, lastShared, lastSharedLine, meetupKinds, nameError, nextLine, nextMeetupOf, passwordError, recentPosters, searchMeetups, searchPeople, shortName, usernameError } from "../../domain/rules";
 import { fmtAgo, fmtDay, fmtWhen } from "../../domain/time";
 import { GEGENDEN, liegtIn } from "../../domain/gegend";
-import { ABOUT_MAX, NAME_MAX, addComment, setGegend, chooseUsername, deleteAccount, deleteReel, login, loginWith, providers, register, removeAsAdmin, setAbout, setAvatar, setName, setPhoto, setTourDone, signOut } from "../../app/actions";
+import { ABOUT_MAX, NAME_MAX, addComment, setGegend, chooseUsername, deleteAccount, deleteReel, login, loginWith, providers, register, removeAsAdmin, setAbout, setAlter, setAvatar, setName, setPhoto, setTourDone, signOut } from "../../app/actions";
 import type { Provider } from "../../app/ports";
 import { commentsOf, upcomingMeetups } from "../../app/world";
 import { findPeople } from "../../app/sync";
@@ -122,7 +122,7 @@ export function Kommentare({ reelId }: { reelId: Id }) {
   );
   const fest = useSzene(
     () =>
-      AB.t(M.B / 2, 54, "Zurufe", "titel", { anchor: "middle" }) +
+      AB.t(M.B / 2, 54, "Antworten", "titel", { anchor: "middle" }) +
       // Was ein Zuruf ist, steht einmal oben: kurz antworten, mit Text oder einem Clip.
       AB.t(M.B / 2, 76, "Kurz antworten: Text oder ein Clip von 2 Sekunden.", "klein", { fill: INK3, anchor: "middle" }) +
       AB.haar(0, 410, M.B) +
@@ -150,7 +150,7 @@ export function Kommentare({ reelId }: { reelId: Id }) {
   };
 
   return (
-    <Blatt top={TOP} onClose={nav.close} label="Zurufe" mitTastatur>
+    <Blatt top={TOP} onClose={nav.close} label="Antworten" mitTastatur>
       {(zu) => (
         <>
           <Szene html={fest} h={516} />
@@ -174,7 +174,7 @@ export function Kommentare({ reelId }: { reelId: Id }) {
             </div>
           </div>
           {hinweis && <p className="zeile" style={{ left: R, top: 386, width: BR }}>{hinweis}</p>}
-          <Feld x={R + 20} y={FY - 24} w={206} wert={text} onWert={setText} label="Zuruf" leer="Schreib etwas …" max={280} onFertig={senden} />
+          <Feld x={R + 20} y={FY - 24} w={206} wert={text} onWert={setText} label="Deine Antwort" leer="Schreib etwas …" max={280} onFertig={senden} />
           <input ref={datei} className="datei" type="file" accept="video/*" onChange={schleife} tabIndex={-1} aria-hidden="true" />
           <Tipp cx={280} cy={FY} label="Clip: eigenes kurzes Video anhängen, zwei Sekunden, ohne Ton" onTap={() => datei.current?.click()} />
           <Tipp cx={RE - 20} cy={FY} label={text.trim() ? "Senden" : "Senden: zuerst etwas schreiben"} onTap={senden} />
@@ -200,7 +200,7 @@ export function EigenerBeitrag({ reelId }: { reelId: Id }) {
     () =>
       AB.t(M.B / 2, 54, "Dein Einblick", "titel", { anchor: "middle" }) +
       AB.t(R, 106, sicher ? "Wirklich entfernen" : "Entfernen", "titel") +
-      AB.t(R, 125, sicher ? "Tippe noch einmal. Das lässt sich nicht zurückholen." : "Er verschwindet für alle, mit Herzen und Zurufen.", "klein", { fill: INK3 }) +
+      AB.t(R, 125, sicher ? "Tippe noch einmal. Das lässt sich nicht zurückholen." : "Er verschwindet für alle, mit Herzen und Antworten.", "klein", { fill: INK3 }) +
       AB.haar(R, 144, RE) +
       AB.t(R, 178, "Behalten", "titel"),
     [sicher],
@@ -464,7 +464,11 @@ export function GegendBlatt() {
   const TOP = 196, LISTE = 92, LISTE_H = 520;
   const kommende = useMemo(() => upcomingMeetups(w, now), [w, now]);
   const zeilen: { name: string | null; zahl: number }[] = useMemo(
-    () => [{ name: null, zahl: kommende.length }, ...GEGENDEN.map((g) => ({ name: g.name, zahl: kommende.filter((m) => liegtIn(m.region, g.name)).length }))],
+    // Wo am meisten los ist, steht oben: So muss niemand für die eigene Gegend lange schieben (Befund Runde 2).
+    () => [
+      { name: null, zahl: kommende.length },
+      ...GEGENDEN.map((g, i) => ({ name: g.name, zahl: kommende.filter((m) => liegtIn(m.region, g.name)).length, i })).sort((a, b) => b.zahl - a.zahl || a.i - b.i),
+    ],
     [kommende],
   );
   const h = Math.max(LISTE_H, zeilen.length * 56 + 16);
@@ -626,7 +630,11 @@ const FREMD: { art: Provider; wort: string }[] = [
   { art: "apple", wort: "Apple" },
 ];
 const FREMD_H = 48;
-const ALTER_FEHLT = "Hak an, dass du 14 oder älter bist.";
+const ALTER_WAHL: { g: Altersgruppe; wort: string }[] = [
+  { g: "u18", wort: "14 bis 17" },
+  { g: "ab18", wort: "18 oder älter" },
+];
+const ALTER_FEHLT = "Wähl, wie alt du bist. Die App ist ab 14.";
 
 /**
  * Das Blatt lässt sich nicht wegwischen (Entscheidung 15, Weg C). Was auf ihm steht, ist im Heft nicht gezeichnet:
@@ -645,8 +653,9 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
   const [benutzer, setBenutzer] = useState("");
   const [wer, setWer] = useState("");
   const [pw, setPw] = useState("");
-  // Mindestalter 14 (Annahme, rechtlich prüfen): Wer ein Konto erstellt, bestätigt es mit einem Haken.
-  const [alt, setAlt] = useState(false);
+  // Mindestalter 14 (Annahme, rechtlich prüfen). Wer ein Konto erstellt, wählt seine Gruppe:
+  // 14 bis 17 und Erwachsene können Treffen nur für sich machen.
+  const [alt, setAlt] = useState<Altersgruppe | null>(null);
   const [name, setNameWert] = useState(s.me.name);
   const [satz, setSatz] = useState(s.me.about ?? "");
   const [offen, setOffen] = useState(false);
@@ -689,7 +698,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
   const html = useSzene(() => {
     const auge = AB.t(RE - 20, FELD_Y[modus === "neu" ? 2 : 1] + 31, offen ? "Verbergen" : "Zeigen", "klein", { stark: true, anchor: "end" });
     const ruhig = server
-      ? ["Dein Konto gilt auf jedem Gerät.", "Vom Passwort speichern wir nur den Abdruck."]
+      ? ["Dein Konto gilt auf jedem Gerät.", "Dein Passwort speichern wir nie lesbar."]
       : app.persistence.durable
         ? ["Vorschau: Dein Konto bleibt auf diesem Gerät.", "Die Menschen hier sind erfundene Beispiele."]
         : ["Dieses Fenster speichert nichts auf Dauer:", "Nach dem Schliessen ist das Konto wieder weg."];
@@ -711,8 +720,10 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
         pille(FELD_Y[1], "Benutzername", "k2") +
         pille(FELD_Y[2], "Passwort", "k3") +
         auge +
-        (alt ? dot(R + 12, AY - 5, 12, INK, "alt") + AB.ikon("haken", R + 12, AY - 5, 14, { c: GRUND }) : AB.ring(R + 12, AY - 5, 11, { c: INK2, seed: "alt" })) +
-        AB.t(R + 36, AY, "Ich bin 14 oder älter.", "text", { stark: true }) +
+        ALTER_WAHL.map((a, i) => {
+          const x = R + i * (BR / 2);
+          return (alt === a.g ? dot(x + 12, AY - 5, 12, INK, "alt" + i) + AB.ikon("haken", x + 12, AY - 5, 14, { c: GRUND }) : AB.ring(x + 12, AY - 5, 11, { c: INK2, seed: "alt" + i })) + AB.t(x + 36, AY, a.wort, "text", { stark: true });
+        }).join("") +
         knopfBreit(KY, "Konto erstellen", gut, laeuft) +
         (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ruhig, false)) +
         AB.t(M.B / 2, LY, wechsel, "text", { stark: true, anchor: "middle" }) +
@@ -814,7 +825,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
             return zu(onFertig);
           }
           setLaeuft(true);
-          const r = modus === "neu" ? await register(app, { email, username: benutzer, password: pw }) : modus === "name" ? await chooseUsername(app, benutzer) : await login(app, wer, pw);
+          const r = modus === "neu" ? await register(app, { email, username: benutzer, password: pw, alter: alt ?? undefined }) : modus === "name" ? await chooseUsername(app, benutzer) : await login(app, wer, pw);
           setLaeuft(false);
           if (!r.ok) return setAntwort(r.error);
           weiter(modus !== "rein");
@@ -855,7 +866,9 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
                 <Feld x={fx} y={FELD_Y[0] + 2} w={fw} wert={email} onWert={tippt(setEmail)} label="E-Mail-Adresse" leer="du@beispiel.ch" typ="email" auto="email" tastatur="email" max={120} onFertig={() => void los()} />
                 {benutzerFeld(FELD_Y[1])}
                 {pwFeld(FELD_Y[2], true)}
-                <Tipp x={R - 8} y={AY - 33} w={BR + 16} h={56} label="Ich bin 14 oder älter" an={alt} onTap={() => { setAntwort(""); setAlt((a) => !a); }} />
+                {ALTER_WAHL.map((a, i) => (
+                  <Tipp key={a.g} x={R - 8 + i * (BR / 2)} y={AY - 33} w={BR / 2 + 8} h={56} label={`Ich bin ${a.wort}`} an={alt === a.g} onTap={() => { setAntwort(""); setAlt(a.g); }} />
+                ))}
               </>
             )}
             {modus === "rein" && (
@@ -906,13 +919,17 @@ export function IchBlatt() {
   const mitApp = heimWeg !== "app";
   // Wer aufräumen darf, hat eine Zeile mehr: was Leute zuletzt gezeigt haben.
   const admin = app.sync.admin;
-  const zahl = 6 + (mitApp ? 1 : 0) + (admin ? 1 : 0);
+  // Wer das Alter noch nicht angegeben hat (ältere Konten, Google, Apple), tut es hier. Einmal.
+  const ohneAlter = !!s.account && !s.alter;
+  const zahl = 6 + (mitApp ? 1 : 0) + (admin ? 1 : 0) + (ohneAlter ? 1 : 0);
   const ZH = zahl > 6 ? 56 : 64;
   const TOP = zahl > 7 ? 96 : 152;
   // Die Zeilen liegen in einer Rolle: Im niedrigen Fenster ist das Blatt kürzer, dann lässt sich die Liste schieben.
   const REIHEN = 268, hoehe = useBlattHoehe(TOP), reihenH = zahl * ZH + 12;
   const ys = Array.from({ length: zahl }, (_, i) => ZH / 2 + i * ZH);
-  let frei = 4;
+  let frei = 0;
+  const yAlter = ohneAlter ? ys[frei++] : 0;
+  const yZeigen = ys[frei++], yBild = ys[frei++], yRund = ys[frei++], yNach = ys[frei++];
   const yNeu = admin ? ys[frei++] : 0, yApp = mitApp ? ys[frei++] : 0, yAb = ys[frei++], yWeg = ys[frei];
   const konto = s.account;
 
@@ -938,10 +955,14 @@ export function IchBlatt() {
     const zeile = (y: number, a: string, b: string, pfeil = true, strich = true) =>
       AB.t(R, y - 4, a, "titel") + AB.t(R, y + 15, kuerzen(b, "klein", BR - 24), "klein", { fill: INK3 }) + (pfeil ? AB.ikon("weiter", RE - 6, y, 12, { w: 1.8 }) : "") + (strich ? AB.haar(R, y + ZH / 2, RE) : "");
     return (
-      zeile(ys[0], "Zeigen", zeigen.stand || stand || "Fotos oder Videos wählen: als Einblick oder Spur.") +
-      zeile(ys[1], "Bild oben ändern", "Das Foto über deiner Bergkette.") +
-      zeile(ys[2], "Rundgang ansehen", "Noch einmal kurz durch die vier Orte.") +
-      zeile(ys[3], "Bildnachweise", "Woher die Fotos der Beispielwelt sind.") +
+      (ohneAlter
+        ? AB.t(R, yAlter - 4, "Wie alt bist du?", "titel") + AB.t(R, yAlter + 15, "Für Treffen unter Gleichaltrigen.", "klein", { fill: INK3 }) +
+          AB.t(RE - 84, yAlter + 5, "14–17", "text", { stark: true, anchor: "end" }) + AB.t(RE - 6, yAlter + 5, "18+", "text", { stark: true, anchor: "end" }) + AB.haar(R, yAlter + ZH / 2, RE)
+        : "") +
+      zeile(yZeigen, "Zeigen", zeigen.stand || stand || "Fotos oder Videos wählen: als Einblick oder Spur.") +
+      zeile(yBild, "Bild oben ändern", "Das Foto über deiner Bergkette.") +
+      zeile(yRund, "Rundgang ansehen", "Noch einmal kurz durch die vier Orte.") +
+      zeile(yNach, "Bildnachweise", "Woher die Fotos der Beispielwelt sind.") +
       (admin ? zeile(yNeu, "Neu von Leuten", "Was zuletzt gezeigt wurde. Du darfst aufräumen.") : "") +
       (heimWeg !== "app" ? zeile(yApp, "Als App behalten", HEIM_SATZ[heimWeg], heimWeg === "knopf") : "") +
       zeile(yAb, sicher === "ab" ? "Wirklich abmelden?" : "Abmelden", sicher === "ab" ? "Tippe noch einmal." : app.remote ? "Dein Konto bleibt. Du kannst dich wieder anmelden." : "Dein Konto bleibt auf diesem Gerät.", false) +
@@ -949,7 +970,7 @@ export function IchBlatt() {
       // Die Bestätigung steht an einem anderen Ort als der erste Tipp: Zweimal dieselbe Stelle löscht nichts.
       (sicher === "weg" ? AB.t(RE, yWeg + 6, "Löschen", "text", { stark: true, anchor: "end" }) : "")
     );
-  }, [stand, sicher, zeigen.stand, app.remote, heimWeg, admin, ZH, zahl]);
+  }, [stand, sicher, zeigen.stand, app.remote, heimWeg, admin, ZH, zahl, ohneAlter]);
 
   const fotoGewaehlt = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -988,10 +1009,16 @@ export function IchBlatt() {
             <div className="rolle" style={{ left: 0, top: REIHEN, width: M.B, height: hoehe - REIHEN }}>
               <div className="inhalt" style={{ height: reihenH }}>
                 <Szene html={zeilen} h={reihenH} />
-                <Tipp x={R} y={ys[0] - ZH / 2} w={BR} h={ZH} label="Zeigen: Fotos oder Videos wählen, als Einblick oder Spur" onTap={zeigen.oeffne} />
-                <Tipp x={R} y={ys[1] - ZH / 2} w={BR} h={ZH} label="Bild oben ändern" onTap={() => foto.current?.click()} />
-                <Tipp x={R} y={ys[2] - ZH / 2} w={BR} h={ZH} label="Rundgang ansehen" onTap={() => zu(() => setTourDone(app, false))} />
-                <Tipp x={R} y={ys[3] - ZH / 2} w={BR} h={ZH} label="Bildnachweise" onTap={() => zu(() => nav.open({ k: "nachweise" }))} />
+                {ohneAlter && (
+                  <>
+                    <Tipp x={RE - 140} y={yAlter - ZH / 2} w={68} h={ZH} label="Ich bin 14 bis 17" onTap={() => setAlter(app, "u18")} />
+                    <Tipp x={RE - 64} y={yAlter - ZH / 2} w={64} h={ZH} label="Ich bin 18 oder älter" onTap={() => setAlter(app, "ab18")} />
+                  </>
+                )}
+                <Tipp x={R} y={yZeigen - ZH / 2} w={BR} h={ZH} label="Zeigen: Fotos oder Videos wählen, als Einblick oder Spur" onTap={zeigen.oeffne} />
+                <Tipp x={R} y={yBild - ZH / 2} w={BR} h={ZH} label="Bild oben ändern" onTap={() => foto.current?.click()} />
+                <Tipp x={R} y={yRund - ZH / 2} w={BR} h={ZH} label="Rundgang ansehen" onTap={() => zu(() => setTourDone(app, false))} />
+                <Tipp x={R} y={yNach - ZH / 2} w={BR} h={ZH} label="Bildnachweise" onTap={() => zu(() => nav.open({ k: "nachweise" }))} />
                 {admin && <Tipp x={R} y={yNeu - ZH / 2} w={BR} h={ZH} label="Neu von Leuten: was zuletzt gezeigt wurde" onTap={() => zu(() => nav.open({ k: "neu" }))} />}
                 {heimWeg === "knopf" && <Tipp x={R} y={yApp - ZH / 2} w={BR} h={ZH} label="Als App behalten: inscunter zu deinen Apps legen" onTap={() => void heim.ablegen()} />}
                 <Tipp x={R} y={yAb - ZH / 2} w={BR} h={ZH} label={sicher === "ab" ? "Wirklich abmelden" : "Abmelden"} onTap={zweimal("ab", () => signOut(app))} />
@@ -1098,7 +1125,7 @@ export function Neues() {
     const alle: Neu[] = [
       ...w.reels.filter((r) => echt(r.authorId)).map((r): Neu => ({ key: `r${r.id}`, table: "reels", id: r.id, wer: r.authorId, art: r.slides.length > 1 ? `Einblick, ${r.slides.length} Bilder` : "Einblick", text: r.caption || (r.song ? `Lied: ${r.song.title}` : "Ohne Satz"), at: r.takenAt, bild: r.slides[0], auf: () => nav.zeigeReel(r.id) })),
       ...w.stories.filter((x) => echt(x.authorId)).map((x): Neu => ({ key: `s${x.id}`, table: "stories", id: x.id, wer: x.authorId, art: "Spur", text: x.song ? `Lied: ${x.song.title}` : "24 Stunden zu sehen", at: x.at, bild: x.media, auf: () => nav.zeigeStory(x.authorId) })),
-      ...w.comments.filter((c) => echt(c.fromId)).map((c): Neu => ({ key: `c${c.id}`, table: "comments", id: c.id, wer: c.fromId, art: "Zuruf", text: c.text, at: c.at, bild: reelBild.get(c.reelId), auf: () => nav.zeigeReel(c.reelId) })),
+      ...w.comments.filter((c) => echt(c.fromId)).map((c): Neu => ({ key: `c${c.id}`, table: "comments", id: c.id, wer: c.fromId, art: "Antwort", text: c.text, at: c.at, bild: reelBild.get(c.reelId), auf: () => nav.zeigeReel(c.reelId) })),
       ...Object.values(w.meetups).filter((m) => !m.sample && echt(m.hostId)).map((m): Neu => ({ key: `m${m.id}`, table: "meetups", id: m.id, wer: m.hostId, art: "Treffen", text: `${m.title} · ${fmtDay(new Date(m.start))}`, at: m.start, bild: m.cover, auf: () => nav.zeigeTreffen(m.id) })),
     ];
     // Ein Treffen steht mit seinem Beginn in der Liste: Liegt er vorn, gilt «jetzt».

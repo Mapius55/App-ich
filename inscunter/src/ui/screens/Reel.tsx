@@ -107,6 +107,8 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
   const n = reel.slides.length + (reel.track ? 1 : 0);
   const aufStrecke = !!reel.track && akt === n - 1;
   const name = author ? shortName(author.name) : "";
+  // Erfundene Menschen sind beim Namen als Beispiel erkennbar, nicht erst im Steckbrief (Befund Runde 2).
+  const nameZeile = author?.sample ? `${name} · Beispiel` : name;
   const ini = author ? initials(author.name) : "?";
   const weiter = next ? kuerzen(nextLine(next), "klein", 230) : "";
   const pfeilX = R + 52 + breite(weiter, "klein") + 10;
@@ -140,10 +142,10 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
         ? AB.t(R, M.satzY - 11 + dy, eigen ? "Aus deiner Uhr." : `Aus der Uhr von ${vorname}.`, "klein", { fill: WHITE }) +
           AB.t(R, M.satzY + 7 + dy, eigen ? "Anfang und Ende schneidest du selbst." : "Anfang und Ende sind weggeschnitten.", "klein", { fill: WHITE })
         : AB.t(R, M.satzY + dy, satz, "text", { fill: WHITE })) +
-      AB.autor({ y: M.autorY + dy, ini, name, weiter, pfeilX }) +
+      AB.autor({ y: M.autorY + dy, ini, name: nameZeile, weiter, pfeilX }) +
       bildnis(author, R + 20, M.autorY + dy, 20) +
       (n > 1 ? AB.weg(n, akt, { y: M.autorY + dy }) : ""),
-    [satz, ini, name, weiter, pfeilX, n, akt, dy, aufStrecke, eigen, punkte, vorname, author, blobs, hatTon, laut, lied],
+    [satz, ini, nameZeile, weiter, pfeilX, n, akt, dy, aufStrecke, eigen, punkte, vorname, author, blobs, hatTon, laut, lied],
   );
 
   const geh = (i: number) => bilder.current?.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * M.B, behavior: ruhig ? "auto" : "smooth" });
@@ -202,7 +204,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
       {liedZiel && <Verweis x={R + M.zeichen.mittel + 6} y={M.oben} w={breite(lied, "klein") + 8} href={liedZiel} label={`Lied: ${reel.song ? liedZeile(reel.song) : ""}. Bei der Quelle öffnen`} />}
       {hatTon && <Tipp x={R + M.zeichen.mittel / 2 - M.tipp / 2} y={M.oben} w={lied && !liedZiel ? M.tipp + 4 + breite(lied, "klein") : M.tipp} label={`${reel.song ? `Lied: ${reel.song.title}. ` : ""}${laut ? "Ton ausschalten" : "Ton einschalten"}`} an={laut} onTap={() => ton.setze(!laut)} />}
       <Tipp cx={M.spalte.x} cy={sy(0)} label="Herz" an={herz} onTap={() => nav.tun(() => toggleLike(app, reel.id))} />
-      <Tipp cx={M.spalte.x} cy={sy(1)} label={geschrieben ? "Zurufe lesen und schreiben" : "Zuruf schreiben"} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
+      <Tipp cx={M.spalte.x} cy={sy(1)} label={geschrieben ? "Antworten lesen und schreiben" : "Antworten"} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
       <Tipp cx={M.spalte.x} cy={sy(2)} label="Merken" an={gemerkt} onTap={() => nav.tun(() => toggleSave(app, reel.id))} />
       <Tipp cx={R + 20} cy={M.autorY + dy} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
       <Tipp

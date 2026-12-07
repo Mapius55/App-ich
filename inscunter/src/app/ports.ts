@@ -39,6 +39,7 @@ export type RemoteCode =
   | "voll" // kein Platz mehr frei
   | "vorbei" // das Treffen ist vorbei oder weg
   | "zu_viel" // zu viel in kurzer Zeit
+  | "alter" // das Treffen ist für eine andere Altersgruppe
   | "gross" // die Datei ist zu gross
   | "format" // diese Art Datei nimmt der Speicher nicht
   | "unbekannt";
@@ -75,6 +76,7 @@ export interface Snapshot {
     saved_meetups: string[];
     follows: string[];
     admin: boolean;
+    alter?: string | null;
   } | null;
 }
 
@@ -101,7 +103,7 @@ export interface Conversation {
 /** bereit: Der Chat-Schlüssel ist auf dem Gerät. neu_anmelden: Er liegt verschlüsselt auf dem Server, dafür braucht es das Passwort. */
 export type ChatStatus = "bereit" | "neu_anmelden";
 
-export type Table = "profiles" | "reels" | "stories" | "comments" | "meetups" | "attendance" | "likes" | "saves" | "follows" | "ideen" | "ideen_dabei" | "album" | "bestaetigt" | "sperren" | "meldungen" | "rufe_abos";
+export type Table = "profiles" | "reels" | "stories" | "comments" | "meetups" | "attendance" | "likes" | "saves" | "follows" | "ideen" | "ideen_dabei" | "album" | "bestaetigt" | "sperren" | "meldungen" | "rufe_abos" | "alter_angabe";
 
 /** Rufe aufs Telefon (Web Push). «homescreen»: Auf dem iPhone geht es erst, wenn die App auf dem Home-Bildschirm liegt. */
 export type RufeLage = "an" | "aus" | "abgelehnt" | "homescreen" | "geht-nicht";

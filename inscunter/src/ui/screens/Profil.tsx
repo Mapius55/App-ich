@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Id } from "../../domain/types";
 import { ME } from "../../domain/types";
-import { followersLine, nextMeetupOf, placesLeft, shortName } from "../../domain/rules";
+import { followersLine, fuerSatz, nextMeetupOf, placesLeft, shortName } from "../../domain/rules";
 import { fmtDay, fmtWhen } from "../../domain/time";
 import { join, toggleFollow } from "../../app/actions";
 import { loadProfile } from "../../app/sync";
@@ -177,7 +177,9 @@ export function Profil({ userId }: { userId: Id }) {
               label={dabei ? "Du kommst mit. Zum Weg dorthin" : "Ich komm mit"}
               onTap={() =>
                 nav.tun(() => {
-                  if (join(app, next.id) === "dabei") nav.zeigeTreffen(next.id, true);
+                  const r = join(app, next.id);
+                  if (r === "dabei") nav.zeigeTreffen(next.id, true);
+                  else if (r === "alter" && next.fuer) app.notice.say(fuerSatz(next.fuer, s.alter));
                 })
               }
             />

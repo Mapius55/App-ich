@@ -1,7 +1,7 @@
 // Die Regeln der App als reine Funktionen. Jede steht so im Heft «Gestaltungsprinzipien»
 // oder im UX-Handbuch; die Nummer der Entscheidung steht dabei.
 
-import type { Id, Meetup, Part, Reel, Story, User } from "./types";
+import type { Altersgruppe, Id, Meetup, Part, Reel, Story, User } from "./types";
 import { fmtDate, fmtDay } from "./time";
 
 // ---------- Namen ----------
@@ -29,6 +29,14 @@ export function followersLine(n: number): string {
 }
 
 // ---------- Gast und Anmeldung (Entscheidung 15, Weg C) ----------
+
+/** Wie die Altersgruppe eines Treffens dasteht: kurz, in der Rubrik und in Listen. */
+export const FUER_WORT: Record<Altersgruppe, string> = { u18: "14–17", ab18: "ab 18" };
+/** Warum man bei einem Treffen nicht zusagen kann. Ohne eigene Angabe: wo man sie macht. */
+export function fuerSatz(fuer: Altersgruppe, eigene?: Altersgruppe): string {
+  if (!eigene) return "Gib zuerst an, wie alt du bist: unter Ich, Bearbeiten.";
+  return fuer === "u18" ? "Dieses Treffen ist nur für 14- bis 17-Jährige." : "Dieses Treffen ist nur für Erwachsene.";
+}
 
 export const GUEST_MIN_SECONDS = 20;
 export const GUEST_MAX_SECONDS = 60;

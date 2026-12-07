@@ -62,6 +62,9 @@ export interface User {
   sample?: boolean;
 }
 
+/** Selbst angegebene Altersgruppe: 14 bis 17 oder 18 und älter. */
+export type Altersgruppe = "u18" | "ab18";
+
 /** Die Form der Linie über dem Bild: Berg, Welle, Dach, Hügel oder echtes Gelände. */
 export type LineForm = "g" | "w" | "d" | "h" | "ski";
 
@@ -93,6 +96,8 @@ export interface Meetup {
   way?: { line: string; from: string; to: string; wait: number };
   /** Ein Treffen der Beispiel-Welt: Es findet nicht statt. */
   sample?: boolean;
+  /** Nur für eine Altersgruppe. Ohne Angabe: für alle ab 14. */
+  fuer?: Altersgruppe;
 }
 
 /** Die Strecke am Schluss eines Reels: eine Linie ohne Karte, mit drei Zahlen. */

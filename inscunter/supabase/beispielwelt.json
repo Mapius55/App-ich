@@ -1106,7 +1106,8 @@
     "valon.gashi",
     "jonas.keller",
     "nevio.kaufmann"
-   ]
+   ],
+   "fuer": "ab18"
   },
   {
    "id": "bw-t-basket-zh",
@@ -1205,7 +1206,8 @@
     "leon.baumann",
     "selin.arslan",
     "noel.brunner"
-   ]
+   ],
+   "fuer": "u18"
   },
   {
    "id": "bw-t-pingpong",
@@ -1229,7 +1231,8 @@
     "leon.baumann",
     "rahel.ammann",
     "noel.brunner"
-   ]
+   ],
+   "fuer": "u18"
   },
   {
    "id": "bw-t-flohmarkt",
@@ -1481,7 +1484,8 @@
     "ben.loetscher",
     "luana.kaelin",
     "ayla.koch"
-   ]
+   ],
+   "fuer": "u18"
   },
   {
    "id": "bw-t-snowboard-sg",
@@ -1850,7 +1854,8 @@
    "way": null,
    "dabei": [
     "mael.gerber"
-   ]
+   ],
+   "fuer": "u18"
   },
   {
    "id": "bw-t-zugersee",
@@ -1982,6 +1987,381 @@
    "way": null,
    "dabei": [
     "mauro.arnold"
+   ]
+  },
+  {
+   "id": "bw-t-brettspiele-zh",
+   "host": "jonas.keller",
+   "title": "Brettspiele am Donnerstagabend",
+   "short": "Spiele",
+   "runde": "Spiele · Donnerstagabend",
+   "wochentag": 4,
+   "uhr": "19:00",
+   "vor_wochen": 0,
+   "dauer_min": 150,
+   "place": "Jugendtreff beim Limmatplatz, Zürich",
+   "region": "Zürich",
+   "facts": "2,5 Stunden · Spiele sind da · allein kommen ist normal",
+   "capacity": 8,
+   "cover": "b038",
+   "form": "d",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "thurka.siva",
+    "fabio.rossi",
+    "alina.berisha"
+   ]
+  },
+  {
+   "id": "bw-t-fifa-sg",
+   "host": "valon.gashi",
+   "title": "FIFA-Turnier mit Pizza",
+   "short": "Gamen",
+   "runde": "Gamen · Freitagabend",
+   "wochentag": 5,
+   "uhr": "19:00",
+   "vor_wochen": 0,
+   "dauer_min": 180,
+   "place": "Jugendhaus, St. Gallen",
+   "region": "St. Gallen",
+   "facts": "3 Stunden · Konsole ist da · Pizza teilen wir, etwa 6 Franken",
+   "capacity": 10,
+   "cover": "b142",
+   "form": "d",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "aga.kowalska",
+    "sina.roth"
+   ],
+   "fuer": "u18"
+  },
+  {
+   "id": "bw-t-singen-chur",
+   "host": "flavia.casutt",
+   "title": "Offenes Singen im Jugendhaus",
+   "short": "Singen",
+   "runde": "Musik · Donnerstagabend",
+   "wochentag": 4,
+   "uhr": "19:30",
+   "vor_wochen": 0,
+   "dauer_min": 90,
+   "place": "Saal im Jugendhaus, Chur",
+   "region": "Chur",
+   "facts": "90 Minuten · niemand singt allein vor · gratis",
+   "capacity": 12,
+   "cover": "b055",
+   "form": "d",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "curdin.luzi",
+    "chiara.zala",
+    "besa.krasniqi"
+   ],
+   "fuer": "u18"
+  },
+  {
+   "id": "bw-t-zeichnen-zh",
+   "host": "thurka.siva",
+   "title": "Zeichnen im Museumscafé",
+   "short": "Zeichnen",
+   "runde": "Zeichnen · Sonntagnachmittag",
+   "wochentag": 7,
+   "uhr": "14:00",
+   "vor_wochen": 0,
+   "dauer_min": 120,
+   "place": "Café im Landesmuseum, Zürich",
+   "region": "Zürich",
+   "facts": "2 Stunden · Papier und Stifte bring ich mit · ein Getränk kostet",
+   "capacity": 8,
+   "cover": "b130",
+   "form": "d",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "mirjam.caflisch",
+    "jonas.keller"
+   ]
+  },
+  {
+   "id": "bw-t-hallenbad-bern",
+   "host": "tamara.bieri",
+   "title": "Schwimmen im Hallenbad",
+   "short": "Schwimmen",
+   "runde": "Wasser · Sonntagnachmittag",
+   "wochentag": 7,
+   "uhr": "16:00",
+   "vor_wochen": 0,
+   "dauer_min": 90,
+   "place": "Hallenbad Weyermannshaus, Bern",
+   "region": "Bern",
+   "facts": "90 Minuten · jedes Tempo · Eintritt etwa 4 Franken",
+   "capacity": 10,
+   "cover": "b105",
+   "form": "w",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "mia.schaerer",
+    "selam.tesfay"
+   ]
+  },
+  {
+   "id": "bw-t-velos-wil",
+   "host": "jan.fehr",
+   "title": "Werkstattabend: Velos flicken",
+   "short": "Werkstatt",
+   "runde": "Werkstatt · Donnerstagabend",
+   "wochentag": 4,
+   "uhr": "19:00",
+   "vor_wochen": 0,
+   "dauer_min": 120,
+   "place": "Offene Werkstatt beim Bahnhof, Wil",
+   "region": "Wil",
+   "facts": "2 Stunden · Werkzeug ist da · bring dein Velo mit",
+   "capacity": 6,
+   "cover": "b013",
+   "form": "d",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "dominik.egli"
+   ]
+  },
+  {
+   "id": "bw-t-mondschein-langnau",
+   "host": "tim.oberli",
+   "title": "Schlitteln bei Mondschein",
+   "short": "Schnee",
+   "runde": "Schnee · Freitagabend",
+   "wochentag": 5,
+   "uhr": "19:30",
+   "vor_wochen": 0,
+   "dauer_min": 120,
+   "place": "Talstation, Langnau i.E.",
+   "region": "Langnau i.E.",
+   "facts": "2 Stunden · Schlitten kann man mieten · Stirnlampe",
+   "capacity": 10,
+   "cover": "b033",
+   "form": "h",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "luana.kaelin",
+    "mara.stalder"
+   ]
+  },
+  {
+   "id": "bw-t-stall-entlebuch",
+   "host": "luana.kaelin",
+   "title": "Stallabend mit Fondue",
+   "short": "Fondue",
+   "runde": "Essen · Samstagabend",
+   "wochentag": 6,
+   "uhr": "18:00",
+   "vor_wochen": 0,
+   "dauer_min": 150,
+   "place": "Hof Gfellen, Entlebuch",
+   "region": "Entlebuch",
+   "facts": "2,5 Stunden · Fondue etwa 8 Franken · warme Schuhe",
+   "capacity": 8,
+   "cover": "b148",
+   "form": "h",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "tim.oberli",
+    "elia.huber"
+   ]
+  },
+  {
+   "id": "bw-t-jam-wattwil",
+   "host": "dominik.egli",
+   "title": "Jam im Jugendhaus",
+   "short": "Jam",
+   "runde": "Musik · Freitagabend",
+   "wochentag": 5,
+   "uhr": "19:30",
+   "vor_wochen": 0,
+   "dauer_min": 120,
+   "place": "Jugendhaus, Wattwil",
+   "region": "Wattwil",
+   "facts": "2 Stunden · Gitarre, Bass und Schlagzeug sind da · gratis",
+   "capacity": 8,
+   "cover": "b059",
+   "form": "d",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "matteo.graf",
+    "jan.fehr"
+   ],
+   "fuer": "u18"
+  },
+  {
+   "id": "bw-t-lernen-sg",
+   "host": "sina.roth",
+   "title": "Lernen vor der Prüfung",
+   "short": "Lernen",
+   "runde": "Lernen · Dienstagabend",
+   "wochentag": 2,
+   "uhr": "18:30",
+   "vor_wochen": 0,
+   "dauer_min": 120,
+   "place": "Stadtbibliothek Katharinen, St. Gallen",
+   "region": "St. Gallen",
+   "facts": "2 Stunden · jede Stufe · danach Pizza, wer will",
+   "capacity": 6,
+   "cover": "b095",
+   "form": "d",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "valon.gashi"
+   ],
+   "fuer": "u18"
+  },
+  {
+   "id": "bw-t-anime-chur",
+   "host": "mirjam.caflisch",
+   "title": "Anime schauen und zeichnen",
+   "short": "Anime",
+   "runde": "Anime · Mittwochabend",
+   "wochentag": 3,
+   "uhr": "19:00",
+   "vor_wochen": 0,
+   "dauer_min": 150,
+   "place": "Jugendhaus, Chur",
+   "region": "Chur",
+   "facts": "2,5 Stunden · eine Folge schauen, dann zeichnen · gratis",
+   "capacity": 10,
+   "cover": "b009",
+   "form": "d",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "flavia.casutt",
+    "luca.crameri",
+    "ana.fernandes"
+   ],
+   "fuer": "u18"
+  },
+  {
+   "id": "bw-t-latte-zh",
+   "host": "fabio.rossi",
+   "title": "Latte Art nach Feierabend",
+   "short": "Kaffee",
+   "runde": "Kaffee · Mittwochabend",
+   "wochentag": 3,
+   "uhr": "19:00",
+   "vor_wochen": 0,
+   "dauer_min": 90,
+   "place": "Rösterei im Kreis 5, Zürich",
+   "region": "Zürich",
+   "facts": "90 Minuten · Milch und Kaffee sind da · 10 Franken",
+   "capacity": 6,
+   "cover": "b071",
+   "form": "d",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "milan.petrovic",
+    "jelena.jovanovic"
+   ],
+   "fuer": "ab18"
+  },
+  {
+   "id": "bw-t-freeride-disentis",
+   "host": "martina.deplazes",
+   "title": "Freeride mit LVS-Übung",
+   "short": "Freeride",
+   "runde": "Schnee · Samstagmorgen",
+   "wochentag": 6,
+   "uhr": "08:30",
+   "vor_wochen": 0,
+   "dauer_min": 300,
+   "place": "Talstation, Disentis",
+   "region": "Disentis",
+   "facts": "5 Stunden · LVS, Schaufel und Sonde nötig · nur bei guter Lage",
+   "capacity": 5,
+   "cover": "b039",
+   "form": "g",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "andri.tschuor",
+    "tiago.dasilva"
+   ],
+   "fuer": "ab18"
+  },
+  {
+   "id": "bw-t-pumptrack-winti",
+   "host": "leon.baumann",
+   "title": "Pumptrack am Samstag",
+   "short": "Pumptrack",
+   "runde": "Velo · Samstagnachmittag",
+   "wochentag": 6,
+   "uhr": "13:00",
+   "vor_wochen": 0,
+   "dauer_min": 120,
+   "place": "Pumptrack Grüze, Winterthur",
+   "region": "Winterthur",
+   "facts": "2 Stunden · Velo oder Trotti · Helm mitnehmen",
+   "capacity": 12,
+   "cover": "b014",
+   "form": "h",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "rahel.ammann",
+    "noel.brunner"
+   ]
+  },
+  {
+   "id": "bw-t-gitarre-thusis",
+   "host": "curdin.luzi",
+   "title": "Gitarrenrunde am Feuer",
+   "short": "Gitarre",
+   "runde": "Musik · Freitagabend",
+   "wochentag": 5,
+   "uhr": "20:00",
+   "vor_wochen": 0,
+   "dauer_min": 120,
+   "place": "Feuerstelle beim Schwimmbad, Thusis",
+   "region": "Thusis",
+   "facts": "2 Stunden · jede Stufe · Holz bringen wir mit",
+   "capacity": 8,
+   "cover": "b116",
+   "form": "h",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "gion.cathomas",
+    "sandro.mani"
+   ]
+  },
+  {
+   "id": "bw-t-buecher-baden",
+   "host": "lina.wieland",
+   "title": "Bücher tauschen bei Tee",
+   "short": "Bücher",
+   "runde": "Lesen · Sonntagnachmittag",
+   "wochentag": 7,
+   "uhr": "15:00",
+   "vor_wochen": 0,
+   "dauer_min": 90,
+   "place": "Stadtbibliothek, Baden",
+   "region": "Baden",
+   "facts": "90 Minuten · bring ein Buch, nimm eins mit · gratis",
+   "capacity": 10,
+   "cover": "b126",
+   "form": "d",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "yannick.wenger"
    ]
   }
  ],

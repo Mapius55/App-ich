@@ -17,6 +17,8 @@ export function buildWorld(seed: World, s: UserState): World {
   const joined = new Set(s.joined);
   const meetups: Record<Id, Meetup> = {};
   for (const m of Object.values(seed.meetups)) {
+    // Treffen einer anderen Altersgruppe zeigt die App nicht. Ein Gast sieht alle, aber ohne Treffpunkt.
+    if (s.account && m.fuer && m.fuer !== s.alter && !joined.has(m.id) && !m.attendeeIds.includes(ME)) continue;
     // Ein Gast hat keine Geschichte: Die Beispiel-Runden gehören erst zu einem Konto.
     const base = s.account ? m : { ...m, attendeeIds: m.attendeeIds.filter((id) => id !== ME), missedIds: [] };
     meetups[m.id] = joined.has(m.id) ? joinMeetup(base, ME) : base;

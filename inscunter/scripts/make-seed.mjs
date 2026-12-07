@@ -214,9 +214,9 @@ on conflict (id) do update set username = excluded.username, name = excluded.nam
 -- wochen > 0: der letzte solche Wochentag, der vorbei ist, und von dort so viele Wochen zurück, minus eine.
 
 create temp table bw_treffen (id text primary key, host uuid, title text, short text, runde text, wtag integer, uhr time, wochen integer, dauer integer,
-  place text, region text, facts text, capacity integer, cover jsonb, form text, after text, way jsonb, start timestamptz, weekly boolean) on commit drop;
-insert into bw_treffen (id, host, title, short, runde, wtag, uhr, wochen, dauer, place, region, facts, capacity, cover, form, after, way) values
-${zeilen([...treffen.values()], (t) => [q(t.id), q(t.host), q(t.title), q(t.short), q(t.runde), n(t.wochentag), q(t.uhr), n(t.vor_wochen), n(t.dauer_min), q(t.place), q(t.region), q(t.facts), n(t.capacity), j(t.cover), q(t.form), q(t.after), j(t.way)])};
+  place text, region text, facts text, capacity integer, cover jsonb, form text, after text, way jsonb, fuer text, start timestamptz, weekly boolean) on commit drop;
+insert into bw_treffen (id, host, title, short, runde, wtag, uhr, wochen, dauer, place, region, facts, capacity, cover, form, after, way, fuer) values
+${zeilen([...treffen.values()], (t) => [q(t.id), q(t.host), q(t.title), q(t.short), q(t.runde), n(t.wochentag), q(t.uhr), n(t.vor_wochen), n(t.dauer_min), q(t.place), q(t.region), q(t.facts), n(t.capacity), j(t.cover), q(t.form), q(t.after), j(t.way), q(t.fuer ?? "alle")])};
 
 update bw_treffen t set weekly = (t.wochen = 0), start = (
   select (case
@@ -243,11 +243,11 @@ update public.meetups m set weekly = false
 where m.sample and m.weekly and m.id like '%~%' and m.start <= now()
   and exists (select 1 from bw_treffen t where t.id = split_part(m.id, '~', 1));
 
-insert into public.meetups (id, host, title, short, runde, start, duration_min, place, region, facts, capacity, cover, form, after, way, sample, weekly)
-select id, host, title, short, runde, start, dauer, place, region, facts, capacity, cover, form, after, way, true, weekly from bw_treffen
+insert into public.meetups (id, host, title, short, runde, start, duration_min, place, region, facts, capacity, cover, form, after, way, fuer, sample, weekly)
+select id, host, title, short, runde, start, dauer, place, region, facts, capacity, cover, form, after, way, fuer, true, weekly from bw_treffen
 on conflict (id) do update set host = excluded.host, title = excluded.title, short = excluded.short, runde = excluded.runde, start = excluded.start,
   duration_min = excluded.duration_min, place = excluded.place, region = excluded.region, facts = excluded.facts, capacity = excluded.capacity,
-  cover = excluded.cover, form = excluded.form, after = excluded.after, way = excluded.way, weekly = excluded.weekly
+  cover = excluded.cover, form = excluded.form, after = excluded.after, way = excluded.way, fuer = excluded.fuer, weekly = excluded.weekly
   where public.meetups.sample;
 
 -- Zusagen: Wer einlädt, steht zuerst (nr 0).

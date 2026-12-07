@@ -2,7 +2,7 @@
 // Dieser Teil wird auf dem Gerät gespeichert, je Konto getrennt. Mit einem Server ist er für alles,
 // was andere sehen, nur die Abschrift: Die Wahrheit liegt dort (siehe `sync.ts`).
 
-import type { Comment, Id, Media, Meetup, Page, Reel, Story } from "../domain/types";
+import type { Altersgruppe, Comment, Id, Media, Meetup, Page, Reel, Story } from "../domain/types";
 
 export const STATE_VERSION = 3;
 
@@ -10,6 +10,8 @@ export interface UserState {
   version: number;
   /** null heisst Gast: schauen ja, Herz, Kommentar, Zusage und «Ich» nein. Das Passwort steht nie hier. */
   account: { id: Id; email: string; username: string } | null;
+  /** Die eigene Altersgruppe, einmal angegeben. Treffen einer anderen Gruppe zeigt die App nicht. */
+  alter?: Altersgruppe;
   me: {
     name: string;
     /** Das Bild oben über der Bergkette */

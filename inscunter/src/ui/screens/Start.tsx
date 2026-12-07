@@ -97,7 +97,7 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
       <Tipp x={R} y={0} w={BR - 56} h={IH} label={`Einblick von ${name} gross ansehen: ${reel.caption}`} onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" />
       <Tipp x={RE - 56} y={0} w={56} h={IH - 174} label="Einblick gross ansehen" onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" stumm />
       <Tipp cx={xs} cy={ys[0]} label={`Herz für den Einblick von ${name}`} an={herz} onTap={() => nav.tun(() => toggleLike(app, reel.id))} />
-      <Tipp cx={xs} cy={ys[1]} label={`${geschrieben ? "Zurufe lesen und schreiben" : "Zuruf schreiben"} zum Einblick von ${name}`} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
+      <Tipp cx={xs} cy={ys[1]} label={`${geschrieben ? "Antworten lesen und schreiben" : "Antworten"} zum Einblick von ${name}`} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
       <Tipp cx={xs} cy={ys[2]} label={`Einblick von ${name} merken`} an={gemerkt} onTap={() => nav.tun(() => toggleSave(app, reel.id))} />
       <Tipp cx={R + 18} cy={AY} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
       {next ? (
@@ -167,7 +167,8 @@ export function Start() {
     const neu = alle.filter((x) => !s.seenStories.includes(x.id)).length;
     const von = titel?.story ? `${shortName(w.users[titel.reihe.authorId]?.name ?? "")} · ${seit(titel.story.at, now)}` : "";
     // Ein Gast weiss noch nicht, wofür die App ist (Befund Runde 1: «Foto-App oder Laden?»). Oben steht es in einem Satz.
-    if (gast) return { gross: "Zusammen raus", klein: "Echte Treffen in deiner Gegend. Schau dich um." };
+    // Runde 2: «Zusammen raus» war zu ungenau. Jetzt steht da, was man hier tut und für wen.
+    if (gast) return { gross: "Echte Leute treffen", klein: "Kleine Runden in deiner Gegend, ab 14." };
     if (neu > 0) return { gross: `${zahlwort(neu)} neue ${neu === 1 ? "Spur" : "Spuren"}`, klein: von };
     if (alle.length > 0) return { gross: "Alles gesehen", klein: von };
     return { gross: "Noch still heute", klein: meine ? "Zu sehen ist nur deine Spur." : "Zeig, was bei dir los ist." };
@@ -178,7 +179,7 @@ export function Start() {
     return (
       (titelbild ? AB.kopfbild(titelbild, HB, AB.dach({ voll: 142, aus: 236 })) : AB.haar(0, HB, M.B)) +
       AB.rubrik(heute, { fill: f2 }) +
-      AB.t(R, 112, lage.gross, "zahl", { fill: f1 }) +
+      AB.t(R, 112, kuerzen(lage.gross, "zahl", BR), "zahl", { fill: f1 }) +
       AB.t(R, 134, kuerzen(lage.klein, "klein", BR), "klein", { fill: f2 })
     );
   }, [titelbild, heute, lage, blobs]);
