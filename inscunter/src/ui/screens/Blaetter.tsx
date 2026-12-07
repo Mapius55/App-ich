@@ -484,6 +484,54 @@ function gegendKette(ms: Meetup[], boden: number): string {
     .join("");
 }
 
+/** Runde 8 (simuliert): «Bei 05 statt einer langen Liste eine Schweizerkarte.» Oben im Blatt steht jede Gegend als
+ *  kleine Bergkette ungefähr dort, wo sie liegt (von Hand gesetzt, nicht massstabsgetreu). Ein Berg pro Treffen der
+ *  Woche, in der Farbe seiner Art, höher, je mehr Leute kommen. Ohne Treffen: ein gestrichelter Hügel. */
+const KARTE_H = 312;
+const KARTE: Record<string, { x: number; y: number; kurz: string }> = {
+  Basel: { x: 70, y: 54, kurz: "Basel" },
+  "Thurgau und Schaffhausen": { x: 296, y: 54, kurz: "Thurgau · SH" },
+  Aargau: { x: 140, y: 112, kurz: "Aargau" },
+  Winterthur: { x: 250, y: 112, kurz: "Winterthur" },
+  "Biel und Solothurn": { x: 64, y: 170, kurz: "Biel · Solothurn" },
+  Zürich: { x: 192, y: 170, kurz: "Zürich" },
+  "St. Gallen": { x: 318, y: 170, kurz: "St. Gallen" },
+  Bern: { x: 52, y: 228, kurz: "Bern" },
+  Luzern: { x: 142, y: 228, kurz: "Luzern" },
+  "Zug und Schwyz": { x: 236, y: 228, kurz: "Zug · Schwyz" },
+  Glarus: { x: 332, y: 228, kurz: "Glarus" },
+  Thun: { x: 84, y: 286, kurz: "Thun" },
+  "Uri und Wallis": { x: 196, y: 286, kurz: "Uri · Wallis" },
+  Graubünden: { x: 312, y: 286, kurz: "Graubünden" },
+};
+function gegendKarte(zeilen: { name: string | null; ms: Meetup[] }[], gewaehlt: string | null): string {
+  return zeilen
+    .map((z, zi) => {
+      const k = z.name ? KARTE[z.name] : undefined;
+      if (!k) return "";
+      const an = gewaehlt === z.name, x = k.x, boden = k.y;
+      const n = Math.min(z.ms.length, 6), hw = 14, schritt = n > 1 ? 11 : 0, x0 = x - ((n - 1) * schritt) / 2;
+      const berge = n
+        ? z.ms
+            .slice(0, n)
+            .map((m, j) => {
+              const cx = x0 + j * schritt, h = 17 + Math.min(m.attendeeIds.length, 7) * 2.8, top = boden - h;
+              return `<path d="M${cx - hw} ${boden}C${cx - hw * 0.7} ${boden - h * 0.6} ${cx - hw * 0.4} ${top} ${cx} ${top}C${cx + hw * 0.4} ${top} ${cx + hw * 0.7} ${boden - h * 0.6} ${cx + hw} ${boden}Z" fill="${artFarbe(m).bg}" stroke="${GRUND}" stroke-width="1.2"/>`;
+            })
+            .join("")
+        : `<path d="M${x - 14} ${boden}C${x - 9} ${boden - 8} ${x - 5} ${boden - 12} ${x} ${boden - 12}C${x + 5} ${boden - 12} ${x + 9} ${boden - 8} ${x + 14} ${boden}" fill="none" stroke="${INK3}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+      const hoechst = n ? Math.max(...z.ms.slice(0, n).map((m) => 17 + Math.min(m.attendeeIds.length, 7) * 2.8)) : 12;
+      const wort = `${k.kurz}${z.ms.length ? ` ${z.ms.length}` : ""}`;
+      return (
+        `<path d="M${x - 34} ${boden}H${x + 34}" stroke="${INK3}" stroke-width="1" opacity="0.5"/>` +
+        berge +
+        (an ? dot(x, boden - hoechst - 10, 6, RED, "kg" + zi) : "") +
+        AB.t(Math.min(Math.max(x, R + 44), RE - 44), boden + 15, wort, "klein", { anchor: "middle", stark: an || z.ms.length > 0, fill: an ? INK : z.ms.length ? INK2 : INK3 })
+      );
+    })
+    .join("");
+}
+
 /** Wo du bist: Die Woche zeigt zuerst, was dort offen ist. Zu jeder Gegend steht, wie viele Treffen diese Woche anstehen. */
 export function GegendBlatt() {
   const app = useApp();
@@ -491,7 +539,7 @@ export function GegendBlatt() {
   const w = useWorld();
   const nav = useNav();
   const now = useNow();
-  const TOP = 196, LISTE = 92, LISTE_H = 520;
+  const TOP = 96, LISTE = 92, LISTE_H = 620;
   const kommende = useMemo(() => upcomingMeetups(w, now), [w, now]);
   const zeilen: { name: string | null; zahl: number; orte?: string[]; ms: Meetup[] }[] = useMemo(
     // Wo am meisten los ist, steht oben: So muss niemand für die eigene Gegend lange schieben (Befund Runde 2).
@@ -506,13 +554,13 @@ export function GegendBlatt() {
   );
   // Runde 3: Wer in Wattwil oder Disentis wohnt, fand seinen Ort nicht. Unter jeder Gegend stehen die Orte, die dazugehören.
   const ZH = 66;
-  const h = Math.max(LISTE_H, zeilen.length * ZH + 16);
+  const h = Math.max(LISTE_H, KARTE_H + zeilen.length * ZH + 16);
   const wort = (z: { name: string | null; zahl: number }) => (z.zahl === 0 ? "noch nichts" : z.zahl === 1 ? "1 Treffen" : `${z.zahl} Treffen`);
   const liste = useSzene(
     () =>
       zeilen
         .map((z, i) => {
-          const y = 34 + i * ZH, an = s.gegend === z.name;
+          const y = KARTE_H + 34 + i * ZH, an = s.gegend === z.name;
           const orte = z.orte ? `mit ${z.orte.slice(0, 5).join(", ")}${z.orte.length > 5 ? " …" : ""}` : "Alle Treffen der Deutschschweiz";
           return (
             (an ? dot(R + 6, y - 5, 6, RED, "g" + i) : "") +
@@ -521,7 +569,9 @@ export function GegendBlatt() {
             AB.t(R + 24, y + 19, kuerzen(`${wort(z)} · ${orte}`, "klein", RE - R - 24), "klein", { fill: INK2 })
           );
         })
-        .join(""),
+        .join("") +
+      gegendKarte(zeilen, s.gegend ?? null) +
+      AB.haar(R, KARTE_H + 4, BR, INK3),
     [zeilen, s.gegend],
   );
   const fest = useSzene(
@@ -538,8 +588,12 @@ export function GegendBlatt() {
           <div className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>
             <div className="inhalt" style={{ height: h }}>
               <Szene html={liste} h={h} />
+              {zeilen.map((z) => {
+                const k = z.name ? KARTE[z.name] : undefined;
+                return k ? <Tipp key={"karte" + z.name} x={k.x - 40} y={k.y - 40} w={80} h={58} an={s.gegend === z.name} label={`Auf der Karte: ${z.name}, ${wort(z)} diese Woche`} onTap={() => zu(() => setGegend(app, z.name))} /> : null;
+              })}
               {zeilen.map((z, i) => (
-                <Tipp key={z.name ?? "alle"} x={R} y={6 + i * ZH} w={BR} h={ZH} an={s.gegend === z.name} label={`${z.name ?? "Überall"}: ${wort(z)} diese Woche${z.orte ? `, mit ${z.orte.slice(0, 5).join(", ")}` : ""}`} onTap={() => zu(() => setGegend(app, z.name))} />
+                <Tipp key={z.name ?? "alle"} x={R} y={KARTE_H + 6 + i * ZH} w={BR} h={ZH} an={s.gegend === z.name} label={`${z.name ?? "Überall"}: ${wort(z)} diese Woche${z.orte ? `, mit ${z.orte.slice(0, 5).join(", ")}` : ""}`} onTap={() => zu(() => setGegend(app, z.name))} />
               ))}
             </div>
           </div>
