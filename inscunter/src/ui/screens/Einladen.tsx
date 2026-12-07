@@ -11,7 +11,7 @@ import { ME } from "../../domain/types";
 import { Feld, Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { MOMENT, useAuswahl } from "../bild";
 import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, breite, dot, k3x, kuerzen, stillOf, knopf, wartetSatz, yAt } from "../z";
-import { GRUEN, artFarbe, feld } from "../karte";
+import { GRUEN, artFarbe } from "../karte";
 import { treffenTeilen } from "./Treffen";
 
 /** Passt kein Foto zum Ort, nimmt die App freie Bilder statt Privatem aus fremden Einblicken.
@@ -122,8 +122,20 @@ export function Einladen() {
   // der Knopf «Einladen» bleibt unten stehen. Alle Höhen in der Rolle: wie im Heft, weniger OBEN.
   // Runde 11 (simuliert): «Zu viel auf einmal, wie ein Formular.» Zahl und Bild kommen erst, wenn etwas dasteht.
   const PRIVAT = offen ? 750 : 566 + ANF_ZEILE;
-  const FRAGE = PRIVAT + 62;
-  const GRUPPE = kannFragen ? FRAGE + 62 : FRAGE;
+  const WAHL_Y = PRIVAT + 8;
+  const wahl: { k: "ihr" | "fragen" | "alter"; wort: string; zeichen: string; an: boolean; aus: boolean; label: string; tun: () => void }[] = [
+    { k: "ihr", wort: "Nur ihr", zeichen: "", an: privat && !fragen, aus: fragen, label: "Nur deine Leute: Nur wer deinen Link hat, sieht das Treffen.", tun: () => { setPrivat(!privat || fragen); setFragen(false); } },
+    ...(kannFragen ? [{ k: "fragen" as const, wort: "Erst fragen", zeichen: "?", an: fragen, aus: false, label: `Erst fragen, wer auch will. Ab ${IDEE_AB} Leuten wird es ein Treffen.`, tun: () => { if (!fragen) setPrivat(false); setFragen(!fragen); } }] : []),
+    ...(s.alter ? [{ k: "alter" as const, wort: s.alter === "u18" ? "Nur 14–17" : "Nur 18+", zeichen: s.alter === "u18" ? "14–17" : "18+", an: mitGruppe && nurGruppe, aus: !mitGruppe, label: s.alter === "u18" ? "Nur für 14- bis 17-Jährige. Erwachsene sehen weder Ort noch Namen." : "Nur für Erwachsene. Wer unter 18 ist, sieht es nicht.", tun: () => { if (mitGruppe) setNurGruppe(!nurGruppe); } }] : []),
+  ];
+  const wahlX = (i: number) => R + (BR * (i + 0.5)) / wahl.length;
+  const wahlSatz = fragen
+    ? `Eine Idee für alle. Ab ${IDEE_AB} Leuten ein Treffen.`
+    : privat
+      ? "Nur wer deinen Link hat, sieht es."
+      : mitGruppe && nurGruppe
+        ? s.alter === "u18" ? "Nur 14- bis 17-Jährige in der Gegend sehen es." : "Nur Erwachsene in der Gegend sehen es."
+        : "Auch andere in deiner Gegend sehen es.";
   // Runde 6 (simuliert): «Was, Wann, Wo als drei graue Zeilen mit ‹fehlt noch› wirkt wie ein Formular.» Unter dem Satz
   // entsteht jetzt live ein Berg wie auf «Start», und seine drei Zeilen sind selbst die Felder zum Ändern. Er steht,
   // wo vorher die drei Zeilen waren; V ist, was er mehr braucht.
@@ -134,7 +146,7 @@ export function Einladen() {
     return `M${BCX - BHW} ${b}C${BCX - BHW * 0.8} ${h6} ${BCX - BHW * 0.42} ${t} ${BCX} ${t}C${BCX + BHW * 0.42} ${t} ${BCX + BHW * 0.8} ${h6} ${BCX + BHW} ${b}`;
   };
   const bergF = gut.was ? artFarbe({ group: "", title: wasWert, short: "" }) : null;
-  const OBEN = 84, BOGEN = (offen ? 724 : 540 + ANF_ZEILE) + V + 62 * (1 + (kannFragen ? 1 : 0) + (s.alter ? 1 : 0)) - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
+  const OBEN = 84, BOGEN = (offen ? 724 : 540 + ANF_ZEILE) + V + 124 - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
 
   const html = useSzene(
     () =>
@@ -212,25 +224,33 @@ export function Einladen() {
       (gewaehlt ? AB.rahmen(k3x(fotos.indexOf(gewaehlt)) + 1.2, 513.2 + o, K3 - 2.4, 125.6, { r: 11, w: M.strich.zeichen, seed: `s${k3x(fotos.indexOf(gewaehlt))},512,${K3},128` }) : "") +
       (auswahl.stand === MOMENT ? wartetSatz(R, 694 + o, MOMENT, "klein", { fill: INK }) : AB.t(R, 694 + o, auswahl.stand || (gewaehlt?.art === "eigen" ? "Dein Foto. Alle sehen es bei der Einladung." : vomOrt ? "Foto vom Ort, nicht von diesem Treffen." : "Ein freies Bild, es zeigt nicht deinen Ort."), "klein", { stark: true })) +
       AB.t(R, 712 + o, gewaehlt?.art === "eigen" ? "Tipp nochmals darauf für ein anderes." : vomOrt ? "Mit Namen, und nur, wenn es erlaubt wurde." : "Lieber ein eigenes? Tipp auf «Eigenes Foto».", "klein", { fill: INK3 })) +
-      feld(R - 12, PRIVAT - 28 + o, BR + 24, 58, 18, AB.SOFT) +
-      AB.t(R, PRIVAT + o, "Nur deine Leute", "titel", { fill: fragen ? INK3 : INK }) +
-      AB.t(R, PRIVAT + 19 + o, fragen ? "Eine Idee sehen alle in der Gegend." : privat ? "Nur wer deinen Link hat, sieht es." : "Auch andere in deiner Gegend sehen es.", "klein", { fill: INK3 }) +
-      (fragen ? "" : privat ? ok(PRIVAT + 4 + o) : AB.ring(RE - 10, PRIVAT + 4 + o, 9)) +
-      (kannFragen
-        ? feld(R - 12, FRAGE - 28 + o, BR + 24, 58, 18, AB.SOFT) +
-          AB.t(R, FRAGE + o, "Erst fragen, wer auch will", "titel") +
-          AB.t(R, FRAGE + 19 + o, `Eine Idee in der Woche. Ab ${IDEE_AB} Leuten ein Treffen.`, "klein", { fill: INK3 }) +
-          (fragen ? ok(FRAGE + 4 + o) : AB.ring(RE - 10, FRAGE + 4 + o, 9))
-        : "") +
-      (s.alter
-        ? feld(R - 12, GRUPPE - 28 + o, BR + 24, 58, 18, AB.SOFT) +
-          AB.t(R, GRUPPE + o, s.alter === "u18" ? "Nur 14 bis 17" : "Nur ab 18", "titel", { fill: mitGruppe ? INK : INK3 }) +
-          AB.t(R, GRUPPE + 19 + o, !mitGruppe ? "Eine Idee ist für alle ab 14." : s.alter === "u18" ? "Erwachsene sehen weder Ort noch Namen." : "Wer unter 18 ist, sieht es nicht.", "klein", { fill: INK3 }) +
-          (mitGruppe ? (nurGruppe ? ok(GRUPPE + 4 + o) : AB.ring(RE - 10, GRUPPE + 4 + o, 9)) : "")
-        : "") +
+      // Runde 13 bis 15 (simuliert): «Die grauen Kästen unten wirken wie ein Formular, lieber Zeichen.» Jetzt eine Reihe runder
+      // Zeichen; gewählt ist dunkel mit Haken. Darunter ein einziger Satz, was die Wahl heisst.
+      wahl
+        .map((z, i) => {
+          const x = wahlX(i), y = WAHL_Y + o, an = z.an, aus = z.aus;
+          const kreis = an ? dot(x, y, 30, INK, `wk${i}`) : `<circle cx="${x}" cy="${y}" r="29" fill="${AB.SOFT}" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="5 5"/>`;
+          const c = an ? GRUND : INK2;
+          const zeichen =
+            z.k === "ihr"
+              ? [[-8, 4], [8, 4], [0, -8]].map(([dx, dy], j) => dot(x + dx, y + dy, 6, c, `wi${j}`)).join("")
+              : z.k === "fragen"
+                ? AB.t(x, y + 10, "?", "zahl", { fill: c, anchor: "middle" })
+                : AB.t(x, y + 5, z.zeichen, "text", { fill: c, anchor: "middle", stark: true });
+          return (
+            `<g${aus ? ' opacity="0.38"' : ""}>` +
+            kreis +
+            zeichen +
+            (an ? dot(x + 23, y - 22, 11, GRUND, `wo${i}`) + dot(x + 23, y - 22, 9, GRUEN, `wg${i}`) + AB.ikon("haken", x + 23, y - 22, 11, { c: WHITE, w: 2.4 }) : "") +
+            AB.t(x, y + 50, z.wort, "klein", { anchor: "middle", stark: true, fill: an ? INK : INK2 }) +
+            "</g>"
+          );
+        })
+        .join("") +
+      AB.t(M.B / 2, WAHL_Y + 76 + o, wahlSatz, "klein", { anchor: "middle", fill: INK3 }) +
       "</g>"
     );
-  }, [offen, anfaenge, V, bergF, zahl, gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, gewaehlt, vonAndern, auswahl.stand, o, blobs, fragen, kannFragen, s.alter, nurGruppe, mitGruppe, GRUPPE, FRAGE, privat]);
+  }, [offen, anfaenge, V, bergF, zahl, gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, gewaehlt, vonAndern, auswahl.stand, o, blobs, fragen, kannFragen, s.alter, nurGruppe, mitGruppe, privat, WAHL_Y, wahlSatz]);
 
   // Auf dem farbigen Berg schreiben die Felder in seiner Schrift; ohne Farbe in der Tinte der App.
   const bergStil = { textAlign: "center", ...(bergF ? { color: bergF.fg, "--ph": bergF.fg2 } : {}) } as CSSProperties;
@@ -312,9 +332,9 @@ export function Einladen() {
             stil={{ textAlign: "right" }}
           />
           )}
-          {mitGruppe && <Tipp x={R - 8} y={GRUPPE + V - 22 + o} w={BR + 16} h={52} an={nurGruppe} label={s.alter === "u18" ? "Nur für 14- bis 17-Jährige. Erwachsene sehen weder Ort noch Namen." : "Nur für Erwachsene. Wer unter 18 ist, sieht es nicht."} onTap={() => setNurGruppe(!nurGruppe)} />}
-          <Tipp x={R - 8} y={PRIVAT + V - 22 + o} w={BR + 16} h={52} an={privat && !fragen} label="Nur deine Leute: Nur wer deinen Link hat, sieht das Treffen." onTap={() => { setPrivat(!privat || fragen); setFragen(false); }} />
-          {kannFragen && <Tipp x={R - 8} y={FRAGE + V - 22 + o} w={BR + 16} h={52} an={fragen} label={`Erst fragen, wer auch will. Ab ${IDEE_AB} Leuten wird es ein Treffen.`} onTap={() => { if (!fragen) setPrivat(false); setFragen(!fragen); }} />}
+          {wahl.map((z, i) => (
+            <Tipp key={z.k} x={wahlX(i) - BR / wahl.length / 2} y={WAHL_Y + V + o - 36} w={BR / wahl.length} h={100} an={z.an} label={z.label} onTap={z.tun} />
+          ))}
           {!offen &&
             ANFAENGE.map((wort, i) => (
               <Tipp key={wort} x={anfX(i) - ANF_B / 2} y={anfY(i) + V + o - 42} w={ANF_B} h={ANF_ZEILE} label={`Mit «${wort}» anfangen`} onTap={() => anfangen(wort)} />

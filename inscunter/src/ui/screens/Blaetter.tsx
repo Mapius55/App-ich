@@ -881,9 +881,15 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
           ? AB.t(R, 88 + KONTO_BERG_H, "Wer bist du hier?", "kopf") +
             AB.t(R, 116 + KONTO_BERG_H, "Das sehen die anderen, wenn du mitkommst.", "text", { fill: INK2 }) +
             pille(FY_(0), "Benutzername", "k2") +
+            // Runde 15 (simuliert): «Kreise zum Ankreuzen wie in der Schule». Das Alter wählt man jetzt auf zwei Hügeln.
             ALTER_WAHL.map((a, i) => {
-              const x = R + i * (BR / 2);
-              return (alt === a.g ? dot(x + 12, AY - 5, 12, INK, "alt" + i) + AB.ikon("haken", x + 12, AY - 5, 14, { c: GRUND }) : AB.ring(x + 12, AY - 5, 11, { c: INK2, seed: "alt" + i })) + AB.t(x + 36, AY, a.wort, "text", { stark: true });
+              const cx = R + (i + 0.5) * (BR / 2), hw = BR / 4 - 6, b = AY + 16, h = 50, top = b - h, h6 = b - h * 0.62, an = alt === a.g;
+              const d = `M${cx - hw} ${b}C${cx - hw * 0.8} ${h6} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${h6} ${cx + hw} ${b}`;
+              return (
+                (an ? `<path d="${d}Z" fill="${INK}"/>` : `<path d="${d}Z" fill="${AB.SOFT}"/><path d="${d}" fill="none" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="5 5"/>`) +
+                AB.t(cx, b - 12, a.wort, "text", { stark: true, anchor: "middle", fill: an ? GRUND : INK }) +
+                (an ? dot(cx, top - 2, 11, GRUND, "altw" + i) + dot(cx, top - 2, 9, RED, "alt" + i) : "")
+              );
             }).join("") +
             knopfBreit(KY, "Weiter", gut, laeuft) +
             (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ["Danach noch E-Mail und Passwort,", "damit du wieder reinkommst."], false))
@@ -1043,7 +1049,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
               <>
                 {benutzerFeld(FY_(0))}
                 {ALTER_WAHL.map((a, i) => (
-                  <Tipp key={a.g} x={R - 8 + i * (BR / 2)} y={AY - 33} w={BR / 2 + 8} h={56} label={`Ich bin ${a.wort}`} an={alt === a.g} onTap={() => { setAntwort(""); setAlt(a.g); }} />
+                  <Tipp key={a.g} x={R + i * (BR / 2)} y={AY - 40} w={BR / 2} h={60} label={`Ich bin ${a.wort}`} an={alt === a.g} onTap={() => { setAntwort(""); setAlt(a.g); }} />
                 ))}
               </>
             )}
