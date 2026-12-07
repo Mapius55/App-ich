@@ -457,6 +457,8 @@ interface BlattProps {
   mitTastatur?: boolean;
   /** So dunkel wird das Bild dahinter. */
   grund?: number;
+  /** Ein Blatt aus Glas: Was darunter liegt (ein Foto), bleibt verschwommen sichtbar. Schrift darauf ist weiss. */
+  glas?: boolean;
 }
 
 /** So weit oben darf ein Blatt höchstens beginnen: Darüber bleibt ein Streifen vom Bild, auch im niedrigen Fenster. */
@@ -470,7 +472,7 @@ export function useBlattHoehe(top: number): number {
 }
 
 /** Ein Blatt von unten: oben ein Griff, darüber bleibt das Bild sichtbar. Nach unten wischen schliesst es. */
-export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund = 0.38 }: BlattProps) {
+export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund = 0.38, glas }: BlattProps) {
   const { H, dy, kante } = useBuehne();
   const ruhig = useRuhig();
   const tastatur = useTastatur();
@@ -525,8 +527,9 @@ export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund 
 
   const flaeche = useSzene(
     () => // Der Griff steht nur da, wenn sich das Blatt auch wegziehen lässt.
-      AB.flaeche(-4, 0, M.B + 8, h + 60, FLAECHE, { r: M.radius.blatt, amp: 1, ecke: 0.6, seed: `blatt${top}` }) + (fest ? "" : AB.strecke(177, 14, 213, 14, { w: 4, c: HAIR, wackel: 0.2 })),
-    [h, top, fest],
+      (glas ? "" : AB.flaeche(-4, 0, M.B + 8, h + 60, FLAECHE, { r: M.radius.blatt, amp: 1, ecke: 0.6, seed: `blatt${top}` })) +
+      (fest ? "" : AB.strecke(177, 14, 213, 14, { w: 4, c: glas ? "rgba(255,255,255,.55)" : HAIR, wackel: 0.2 })),
+    [h, top, fest, glas],
   );
 
   const down = (e: RPointerEvent) => {
@@ -553,6 +556,7 @@ export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund 
     <div className="blatt-ebene" role="dialog" aria-modal="true" aria-label={label}>
       <div className="blatt-grund" style={{ background: `rgba(8,16,26,${grund})`, opacity: phase === "da" ? 1 : 0, transition: `opacity ${dauer}s linear` }} onClick={fest ? undefined : () => zu()} />
       <div className="blatt" style={stil} ref={blatt} tabIndex={-1}>
+        {glas && <div className="blatt-glas" style={{ height: h + 60 }} />}
         <Szene html={flaeche} h={h + 60} className="blatt-flaeche" />
         <div className="blatt-griff" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
         {children(zu)}

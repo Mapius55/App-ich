@@ -8,7 +8,7 @@ import type { Media, Part, Song, Track } from "../../domain/types";
 import { GPX_MAX_BYTES, gpxZuStrecke } from "../../domain/strecke";
 import { LOOKS } from "../../domain/looks";
 import { CAPTION_MAX, PARTS_PER_SLIDE, STROKES_PER_SLIDE, WORD_MAX, canAddPart, canDraw, clampCaption, clampWord, thinStroke } from "../../domain/rules";
-import { fmtClock, fmtKm, fmtTrackTime } from "../../domain/time";
+import { fmtClock, fmtKm } from "../../domain/time";
 import { LIEDER } from "../../data/lieder";
 import { DIENST_NAME, lizenzName, liedLink, liedVonLink, sucheMusik, type Fund } from "../../data/musik";
 import { SONG_TITLE_MAX, postReel, postStory, storeBlob } from "../../app/actions";
@@ -17,7 +17,7 @@ import { Blatt, Feld, Heim, NACH_ZURUECK, ORT, Szene, Tipp, Zurueck, useApp, use
 import { Bild, faerben } from "../bild";
 import { FARBEN, Vorlagen, teilHtml, useBildMass, wortX } from "../teile";
 import { probe, useLied } from "../ton";
-import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, grenze, kuerzen, rememberBlob, tonOf, umbruch, type ZeichenName, knopf, wartetSatz, GRUND } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, grenze, kuerzen, rememberBlob, tonOf, umbruch, type ZeichenName, wartetSatz, GRUND } from "../z";
 
 type Art = Part["kind"];
 /** Was gesetzt wird und zu den drei Teilen zählt. Striche mit dem Stift zählen für sich. */
@@ -108,12 +108,18 @@ interface Griff {
 /** Was beim Zeigen herauskommt: wohin es danach geht, oder ein Satz, warum es nicht ging. */
 type Gezeigt = { danach: () => void } | { fehler: string };
 
-/** Wo im Blatt der Knopf «Zeigen» steht. Darüber hat beim Einblick die Strecke Platz. */
-const ZEIGEN_Y = 372;
-/** Die Zeile «Strecke dazu» im Blatt. */
-const STRECKE_Y = 240, STRECKE_H = 52;
+/** Das Blatt «Zeigen» ist aus Glas: Das Foto bleibt dahinter gross zu sehen (Befund Runde 7: «sieht aus wie ein Formular,
+ *  ich will sehen, wie es aussieht, und das Lied»). Oben die Wahl Einblick oder Spur, dann der Satz, Lied und Strecke als
+ *  zwei Kapseln, unten der rote Schritt. Alles in Weiss auf dem Glas. */
+const ZEIGEN_OBEN = 448;
+/** Wo im Blatt der Knopf «Zeigen» steht. */
+const ZEIGEN_Y = 300;
+/** Die zwei Kapseln «Lied» und «Strecke». */
+const CHIP_Y = 162, CHIP_H = 48, CHIP_B = (BR - 8) / 2;
+const SATZ_Y = 96;
+const W70 = "rgba(255,255,255,.78)";
 
-function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt; bilder: number; onClose: () => void; onZeigen: (art: ZeigeArt, satz: string, melde: (stand: string) => void, strecke?: Track) => Promise<Gezeigt>; onVerwerfen: () => void }) {
+function Zeigen({ als, bilder, lied, onLiedWahl, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt; bilder: number; lied: Song | undefined; onLiedWahl: () => void; onClose: () => void; onZeigen: (art: ZeigeArt, satz: string, melde: (stand: string) => void, strecke?: Track) => Promise<Gezeigt>; onVerwerfen: () => void }) {
   const [art, setArt] = useState<ZeigeArt>(als);
   const [satz, setSatz] = useState("");
   // Eine Strecke aus Strava, Komoot oder der Uhr (GPX). Sie steht am Schluss des Einblicks: nur die Linie, ohne Karte.
@@ -142,53 +148,56 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
     setFehler("");
     setStrecke(r);
   };
-  const streckeZeile = (): string => {
-    const y = STRECKE_Y, mitte = y + STRECKE_H / 2;
-    const linie = AB.spur(R + 16, y + 9, 22, STRECKE_H - 18, strecke ? { punkte: strecke.points, amp: 0.2, schritt: 3 } : { amp: 0.2, schritt: 3 });
+  const glasFlaeche = (x: number, y: number, b: number, h: number, an = false) => AB.flaeche(x, y, b, h, an ? WHITE : "rgba(255,255,255,.14)", { r: h / 2, amp: 0, ecke: 0, seed: "gz" + x + y });
+  /** Eine Kapsel: Zeichen links, eine Zeile, darunter leise, was sie tut. Rechts bleibt Platz für ein Kreuz. */
+  const chip = (x: number, zeichen: string, titel: string, unter: string, kreuz = false) =>
+    glasFlaeche(x, CHIP_Y, CHIP_B, CHIP_H) +
+    zeichen +
+    AB.t(x + 44, CHIP_Y + 21, kuerzen(titel, "text", CHIP_B - 56 - (kreuz ? 22 : 0), true), "text", { stark: true, fill: WHITE }) +
+    AB.t(x + 44, CHIP_Y + 38, kuerzen(unter, "klein", CHIP_B - 56 - (kreuz ? 22 : 0)), "klein", { fill: W70 });
+  const liedChip = () => chip(R, AB.ikon("note", R + 22, CHIP_Y + CHIP_H / 2, 20, { c: WHITE, w: M.strich.zeichen }), lied ? lied.title : "Lied dazu", lied ? "Ändern" : "Läuft mit");
+  const streckeChip = () => {
+    const x = R + CHIP_B + 8;
+    const linie = AB.spur(x + 12, CHIP_Y + 12, 22, CHIP_H - 24, strecke ? { punkte: strecke.points, amp: 0.2, schritt: 3 } : { amp: 0.2, schritt: 3 });
     return (
-      AB.flaeche(R, y, BR, STRECKE_H, AB.SOFT, { r: STRECKE_H / 2, amp: 0.5, seed: "g5" }) +
-      AB.zieh(linie.d, { w: 2, c: strecke ? INK : INK3, wackel: 0.2 }) +
-      (strecke
-        ? AB.t(R + 52, mitte - 3, kuerzen([fmtKm(strecke.km), `${strecke.up} m hinauf`, strecke.minutes > 0 ? fmtTrackTime(strecke.minutes) : ""].filter(Boolean).join(" · "), "text", BR - 52 - 70, true), "text", { stark: true }) +
-          AB.t(R + 52, mitte + 15, "Am Schluss, ohne Karte und Ort.", "klein", { fill: INK3 }) +
-          AB.t(RE - 18, mitte + 5, "Weg", "text", { stark: true, anchor: "end" })
-        : AB.t(R + 52, mitte - 3, "Strecke dazu", "text", { stark: true }) + AB.t(R + 52, mitte + 15, "GPX aus Strava, Komoot oder der Uhr", "klein", { fill: INK3 }))
+      chip(x, AB.zieh(linie.d, { w: 2, c: WHITE, wackel: 0.2 }), strecke ? fmtKm(strecke.km) : "Strecke dazu", strecke ? (strecke.up > 0 ? `${strecke.up} m hinauf` : "Am Schluss") : "GPX aus Strava", !!strecke) +
+      (strecke ? AB.ikon("zu", x + CHIP_B - 20, CHIP_Y + CHIP_H / 2, 14, { c: WHITE, w: 2 }) : "")
     );
   };
-  const hinweisY = beitrag ? 318 : 250;
+  const verwerfenWort = sicher ? "Wirklich verwerfen?" : "Verwerfen";
+  const knopfB = BR - breite(verwerfenWort, "text", true) - 16;
+  const hinweis = fehler || (beitrag ? "Wer einen Einblick zeigt, den findet die Suche." : bilder > 1 ? `Jedes der ${bilder} Bilder wird eine eigene Spur.` : "Ohne Satz: Was du sagen willst, steht im Bild.");
   const html = useSzene(
     () =>
-      AB.t(R, 54, "Zeigen", "rubrik", { fill: INK3 }) +
-      AB.t((R + mitte) / 2, 96, "Einblick", "text", beitrag ? { stark: true, anchor: "middle" } : { fill: INK3, anchor: "middle" }) +
-      AB.t((mitte + RE) / 2, 96, "Spur", "text", beitrag ? { fill: INK3, anchor: "middle" } : { stark: true, anchor: "middle" }) +
-      AB.haar(R, 110, RE) +
-      (beitrag ? AB.strecke(R, 110, mitte, 110, { w: 2.4, wackel: 0.4 }) : AB.strecke(mitte, 110, RE, 110, { w: 2.4, wackel: 0.4 })) +
+      // Einblick oder Spur: zwei Hälften in einer Glas-Kapsel, die gewählte ist weiss.
+      glasFlaeche(R, 32, BR, 44) +
+      glasFlaeche(beitrag ? R + 3 : mitte + 1, 35, BR / 2 - 4, 38, true) +
+      AB.t((R + mitte) / 2, 59, "Einblick", "text", { stark: true, anchor: "middle", fill: beitrag ? "#121316" : WHITE }) +
+      AB.t((mitte + RE) / 2, 59, "Spur", "text", { stark: true, anchor: "middle", fill: beitrag ? WHITE : "#121316" }) +
       (beitrag
-        ? AB.t(R, 150, "Ein Satz dazu.", "titel") +
-          // Ist der Satz voll, steht es da: Sonst hört das Feld stumm auf zu schreiben.
-          AB.t(RE, 150, satz.length >= CAPTION_MAX ? `Voll: ${CAPTION_MAX} Zeichen` : satz.length >= CAPTION_MAX - 10 ? `Noch ${CAPTION_MAX - satz.length}` : "", "klein", satz.length >= CAPTION_MAX ? { stark: true, anchor: "end" } : { fill: INK3, anchor: "end" }) +
-          AB.flaeche(R, 166, BR, 56, AB.SOFT, { r: 28, amp: 0.5, seed: "g4" }) +
-          streckeZeile()
-        : AB.t(R, 150, "24 Stunden zu sehen.", "titel") +
-          AB.t(R, 176, "Deine Spur steht oben auf «Start», im Kreis", "text", { fill: INK2 }) +
-          AB.t(R, 196, "mit deinem Bild. Danach ist sie weg.", "text", { fill: INK2 })) +
-      // Zwei Zeilen über dem Knopf: der Hinweis, oder warum es eben nicht ging. Der Entwurf bleibt dann, wie er ist.
-      (fehler
-        ? umbruch(fehler, "klein", BR, true)
-            .slice(0, 2)
-            .map((z, i) => AB.t(R, hinweisY + i * 18, z, "klein", { stark: true }))
-            .join("")
-        : beitrag
-          ? AB.t(R, hinweisY, "Wer einen Einblick zeigt, den findet die Suche.", "klein", { fill: INK3 })
-          : AB.t(R, 250, bilder > 1 ? `Jedes der ${bilder} Bilder wird eine eigene Spur.` : "Ohne Satz: Was du sagen willst, steht im Bild.", "klein", { fill: INK3 })) +
+        ? // Der Satz steht weiss und gross auf dem Glas, wie später auf dem Bild. Ist er voll, steht es da.
+          AB.strecke(R, SATZ_Y + 44, RE, SATZ_Y + 44, { w: 1.2, c: "rgba(255,255,255,.34)", wackel: 0 }) +
+          AB.t(RE, SATZ_Y + 26, satz.length >= CAPTION_MAX ? "Voll" : satz.length >= CAPTION_MAX - 10 ? `Noch ${CAPTION_MAX - satz.length}` : "", "klein", { stark: true, anchor: "end", fill: W70 }) +
+          liedChip() +
+          streckeChip()
+        : AB.t(R, SATZ_Y + 18, "24 Stunden zu sehen.", "titel", { fill: WHITE }) +
+          AB.t(R, SATZ_Y + 42, "Oben auf «Start», im Kreis mit deinem Bild.", "klein", { fill: W70 }) +
+          liedChip()) +
+      // Eine Zeile über dem Knopf: der Hinweis, oder warum es eben nicht ging. Der Entwurf bleibt dann, wie er ist.
+      umbruch(hinweis, "klein", BR, !!fehler)
+        .slice(0, 2)
+        .map((z, i) => AB.t(R, 236 + i * 18, z, "klein", fehler ? { stark: true, fill: WHITE } : { fill: W70 }))
+        .join("") +
       (laeuft !== null
-        ? knopf(ZEIGEN_Y, "Lädt hoch …", laeuft || "Einen Moment.", { wartet: true })
-        : knopf(ZEIGEN_Y, fehler ? "Noch einmal" : "Zeigen", beitrag ? (gut ? "Auf «Start» und «Umschau»." : "Zuerst fehlt der Satz.") : "Oben auf «Start».", { fill: gut ? INK : AB.GRAU, breit: RE - breite(sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", true) - 16 - (R + 48) }) +
-          AB.t(RE, ZEIGEN_Y + 5, sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", { stark: true, anchor: "end", fill: INK })),
-    [satz.length, gut, sicher, beitrag, bilder, mitte, laeuft, fehler, strecke, hinweisY],
+        ? glasFlaeche(R, ZEIGEN_Y - 26, BR, 52) + AB.t(R + 22, ZEIGEN_Y + 6, kuerzen(laeuft ? `Lädt hoch … ${laeuft}` : "Lädt hoch …", "titel", BR - 44, true), "titel", { fill: WHITE })
+        : (gut
+            ? AB.flaeche(R, ZEIGEN_Y - 26, knopfB, 52, "#E8452B", { r: 26, amp: 0, ecke: 0 }) + AB.t(R + 22, ZEIGEN_Y + 6, fehler ? "Noch einmal" : "Zeigen", "titel", { fill: WHITE }) + AB.ikon("weiter", R + knopfB - 24, ZEIGEN_Y, 16, { c: WHITE, w: 2.4 })
+            : glasFlaeche(R, ZEIGEN_Y - 26, knopfB, 52) + AB.t(R + 22, ZEIGEN_Y + 6, "Zuerst ein Satz", "titel", { fill: W70 })) +
+          AB.t(RE, ZEIGEN_Y + 5, verwerfenWort, "text", { stark: true, anchor: "end", fill: WHITE })),
+    [satz.length, gut, sicher, beitrag, bilder, mitte, laeuft, fehler, strecke, lied, hinweis, knopfB, verwerfenWort],
   );
   return (
-    <Blatt top={346} onClose={onClose} label="Zeigen" mitTastatur grund={0.45} fest={laeuft !== null}>
+    <Blatt top={ZEIGEN_OBEN} onClose={onClose} label="Zeigen" mitTastatur grund={0.08} fest={laeuft !== null} glas>
       {(zu) => {
         const los = async () => {
           if (!gut) return;
@@ -202,26 +211,27 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
         const frei = laeuft === null;
         return (
           <>
-            <Szene html={html} h={498} />
+            <Szene html={html} h={392} />
             <input ref={gpx} className="datei" type="file" onChange={(e) => void streckeGewaehlt(e)} tabIndex={-1} aria-hidden="true" />
             <p className="vorlesen" role="status">{laeuft !== null ? `Lädt hoch. ${laeuft}` : fehler}</p>
-            {frei && <Tipp x={R} y={62} w={BR / 2} h={56} label="Als Einblick zeigen: Er bleibt" an={beitrag} onTap={() => setArt("beitrag")} />}
-            {frei && <Tipp x={mitte} y={62} w={BR / 2} h={56} label="Als Spur zeigen: 24 Stunden zu sehen" an={!beitrag} onTap={() => setArt("story")} />}
-            {beitrag && frei && <Feld x={R + 24} y={170} w={BR - 48} wert={satz} onWert={(v) => setSatz(clampCaption(v))} label={`Ein Satz zum Einblick, höchstens ${CAPTION_MAX} Zeichen${satz.length >= CAPTION_MAX ? ". Der Satz ist voll." : ""}`} leer="Zum Beispiel: Kaffee um zehn, oben." max={CAPTION_MAX} onFertig={() => void los()} />}
-            {beitrag && !frei && <Szene html={AB.t(R + 24, 199, kuerzen(satz, "text", BR - 48), "text")} h={498} />}
+            {frei && <Tipp x={R} y={26} w={BR / 2} h={56} label="Als Einblick zeigen: Er bleibt" an={beitrag} onTap={() => setArt("beitrag")} />}
+            {frei && <Tipp x={mitte} y={26} w={BR / 2} h={56} label="Als Spur zeigen: 24 Stunden zu sehen" an={!beitrag} onTap={() => setArt("story")} />}
+            {beitrag && frei && <Feld x={R} y={SATZ_Y} w={BR - 52} h={40} wert={satz} onWert={(v) => setSatz(clampCaption(v))} label={`Ein Satz zum Einblick, höchstens ${CAPTION_MAX} Zeichen${satz.length >= CAPTION_MAX ? ". Der Satz ist voll." : ""}`} leer="Ein Satz dazu …" art="feld--titel feld--glas" max={CAPTION_MAX} onFertig={() => void los()} />}
+            {beitrag && !frei && <Szene html={AB.t(R, SATZ_Y + 26, kuerzen(satz, "titel", BR - 52), "titel", { fill: WHITE })} h={392} />}
+            {frei && <Tipp x={R} y={CHIP_Y - 4} w={CHIP_B} h={CHIP_H + 8} label={lied ? `Lied: ${lied.title}. Ändern` : "Lied dazu wählen"} onTap={onLiedWahl} />}
             {beitrag && frei && (
               <Tipp
-                x={R}
-                y={STRECKE_Y}
-                w={strecke ? BR - 76 : BR}
-                h={STRECKE_H}
+                x={R + CHIP_B + 8}
+                y={CHIP_Y - 4}
+                w={strecke ? CHIP_B - 40 : CHIP_B}
+                h={CHIP_H + 8}
                 label={strecke ? `Strecke: ${fmtKm(strecke.km)}, ${strecke.up} Meter hinauf. Andere GPX-Datei wählen` : "Strecke dazu: eine GPX-Datei wählen, etwa aus Strava (Aktivität, GPX exportieren)"}
                 onTap={() => gpx.current?.click()}
               />
             )}
-            {beitrag && frei && strecke && <Tipp x={RE - 76} y={STRECKE_Y} w={76} h={STRECKE_H} label="Strecke wieder weg" onTap={() => setStrecke(null)} />}
-            {frei && <Tipp x={R - 8} y={ZEIGEN_Y - 28} w={200} label={fehler ? "Noch einmal zeigen" : "Zeigen"} onTap={() => void los()} />}
-            {frei && <Tipp x={RE - 150} y={ZEIGEN_Y - 28} w={158} label={sicher ? "Wirklich verwerfen: Bilder und Vorlagen gehen verloren" : "Verwerfen"} onTap={() => (sicher ? zu(onVerwerfen) : setSicher(true))} />}
+            {beitrag && frei && strecke && <Tipp x={RE - 44} y={CHIP_Y - 4} w={48} h={CHIP_H + 8} label="Strecke wieder weg" onTap={() => setStrecke(null)} />}
+            {frei && <Tipp x={R} y={ZEIGEN_Y - 28} w={knopfB} label={fehler ? "Noch einmal zeigen" : "Zeigen"} onTap={() => void los()} />}
+            {frei && <Tipp x={R + knopfB + 8} y={ZEIGEN_Y - 28} w={BR - knopfB} label={sicher ? "Wirklich verwerfen: Bilder und Vorlagen gehen verloren" : "Verwerfen"} onTap={() => (sicher ? zu(onVerwerfen) : setSicher(true))} />}
           </>
         );
       }}
@@ -994,7 +1004,23 @@ export function Schnitt() {
       />
       <Heim hell />
       </div>
-      {blatt && <Zeigen als={nav.entwurfAls} bilder={slides.length} onClose={() => setBlatt(false)} onZeigen={zeigen} onVerwerfen={() => nav.pop()} />}
+      {/* Liegt das Blatt «Lied» darüber, ruht das Blatt «Zeigen» darunter: Es behält seinen Satz, aber man tippt nicht hindurch. */}
+      {blatt && (
+        <div style={{ display: "contents" }} inert={liedBlatt}>
+          <Zeigen
+            als={nav.entwurfAls}
+            bilder={slides.length}
+            lied={lied}
+            onLiedWahl={() => {
+              setSpielt(false);
+              setLiedBlatt(true);
+            }}
+            onClose={() => setBlatt(false)}
+            onZeigen={zeigen}
+            onVerwerfen={() => nav.pop()}
+          />
+        </div>
+      )}
       {liedBlatt && <Lieder lied={lied} onLied={setLied} onClose={() => setLiedBlatt(false)} />}
     </div>
   );
