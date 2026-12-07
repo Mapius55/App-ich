@@ -18,7 +18,7 @@ import { prepareImage } from "../../infra/media";
 import { Blatt, Feld, ORT, type MeldeArt, Szene, Tipp, Verweis, useApp, useAppState, useBlattHoehe, useBlobs, useNav, useNow, useSzene, useWorld } from "../basis";
 import { HEIM_SATZ, heim, useHeim } from "../heim";
 import { MOMENT, aufnehmen, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch, wartetSatz, GRUND, TINTE, HAIR } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch, wartetSatz, GRUND, TINTE } from "../z";
 
 
 // ====================== Kommentare ======================
@@ -672,20 +672,42 @@ const ALTER_WAHL: { g: Altersgruppe; wort: string }[] = [
 ];
 const ALTER_FEHLT = "Wähl, wie alt du bist. Die App ist ab 14.";
 
-/** Die Kette über dem Konto: vier kleine Berge auf einer Linie, einer pro Angabe. Fehlt eine, liegt dort nur die Linie. */
-const KETTE_Y = 50, KETTE_X = [0, 1, 2, 3].map((i) => R + 30 + (i * (BR - 120)) / 3);
-function startKette(gipfel: boolean[], steigt: number[]): string {
-  const linie = AB.zieh(`M${R} ${KETTE_Y}L${RE - 80} ${KETTE_Y}`, { w: 1.6, c: HAIR, wackel: 0.4, schritt: 4 });
-  const berge = gipfel
-    .map((da, i) => {
-      if (!da) return "";
-      const x = KETTE_X[i], h = 9 + i * 3, hw = 24, top = KETTE_Y - h;
-      const d = `M${x - hw} ${KETTE_Y}C${x - hw * 0.7} ${KETTE_Y - h * 0.6} ${x - hw * 0.4} ${top} ${x} ${top}C${x + hw * 0.4} ${top} ${x + hw * 0.7} ${KETTE_Y - h * 0.6} ${x + hw} ${KETTE_Y}Z`;
-      const du = i === 3 && gipfel.every(Boolean) ? dot(x, top - 8, 8, GRUND, "kdu-w") + dot(x, top - 8, 6.5, RED, "kdu") : "";
-      return `<g${steigt.includes(i) ? ' class="berg--neu"' : ""}><path d="${d}" fill="${INK}"/>${du}</g>`;
-    })
-    .join("");
-  return linie + berge;
+/**
+ * Runde 7 (simuliert): «Bild 07 ist nur ein Formular, das könnte wie Bild 19 mit einem Berg funktionieren.» Über dem
+ * Konto steht dein Berg, wie beim Einladen: gestrichelt, solange nichts stimmt. Jede Angabe, die stimmt, füllt ihn ein
+ * Viertel höher. Darin steht, was andere von dir sehen werden (Benutzername, Altersgruppe), nie E-Mail oder Passwort.
+ * Stimmt alles, sitzt «du» auf dem Gipfel; vorher wartet dort ein leerer Kreis.
+ */
+const KB = { cx: M.B / 2, boden: 138, hw: 116, hoch: 90 };
+export const KONTO_BERG_H = 84;
+function kontoBerg(gipfel: boolean[], steigt: number[], benutzer: string, altWort: string): string {
+  const { cx, boden, hw, hoch } = KB, top = boden - hoch, h6 = boden - hoch * 0.62;
+  const d = `M${cx - hw} ${boden}C${cx - hw * 0.8} ${h6} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${h6} ${cx + hw} ${boden}`;
+  const n = gipfel.filter(Boolean).length, voll = n === gipfel.length && n > 0;
+  // Die Füllung steigt in Vierteln; das letzte Viertel reicht bis über den Gipfel.
+  const stand = (k: number) => boden - (k / 4) * (hoch + 4);
+  const fy = stand(n), von = stand(Math.max(0, n - steigt.length)) - fy;
+  const clip = "kb-clip";
+  const umriss = `<path d="${d}" fill="none" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="6 6"/>`;
+  // Die Schrift steht zweimal: dunkel über dem Leeren, hell in der Füllung. So wechselt sie genau an der Kante die Farbe.
+  const name = benutzer ? `@${benutzer}` : "@dein.name";
+  const zeilen = (hell: boolean) =>
+    AB.t(cx, boden - 38, kuerzen(name, "titel", hw * 1.25), "titel", { fill: hell ? GRUND : benutzer ? INK : INK3, anchor: "middle", stark: true }) +
+    AB.t(cx, boden - 16, kuerzen(altWort || "Wie alt?", "klein", hw * 1.25), "klein", { fill: hell ? GRUND : altWort ? INK : INK3, anchor: "middle", stark: true });
+  const fuellung =
+    n > 0
+      ? `<clipPath id="${clip}"><rect class="${steigt.length ? "fuellt" : ""}" style="--von:${von.toFixed(1)}px" x="${cx - hw - 2}" y="${fy.toFixed(1)}" width="${hw * 2 + 4}" height="${(boden - fy + 2).toFixed(1)}"/></clipPath>` +
+        `<g clip-path="url(#${clip})"><path d="${d}Z" fill="${INK}"/>${zeilen(true)}</g>`
+      : "";
+  return (
+    umriss +
+    AB.haar(R, boden, BR) +
+    zeilen(false) +
+    fuellung +
+    (voll
+      ? `<g class="landet">${dot(cx, top - 12, 14, GRUND, "kdu-w") + dot(cx, top - 12, 12, RED, "kdu") + AB.t(cx, top - 8, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" })}</g>`
+      : dot(cx, top - 12, 12, GRUND, "kdu-l") + `<circle cx="${cx}" cy="${top - 12}" r="10" fill="none" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="3 3"/>`)
+  );
 }
 /** Welche Gipfel eben aufgestiegen sind; nach gut einer halben Sekunde ist keiner mehr «neu». */
 function useNeueGipfel(key: string): number[] {
@@ -754,23 +776,25 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
           ? usernameError(benutzer)
           : nameError(name);
   const gut = !fehlt && !laeuft;
-  // Runde 6 (simuliert): «kein graues Formular, sondern schon die eigene Bergkette anfangen zu zeichnen». Jedes Feld,
-  // das stimmt, lässt oben einen Gipfel aufsteigen. Stimmt alles, steht der rote Punkt «du» auf dem letzten.
+  // Jede Angabe, die stimmt, füllt den Berg oben ein Viertel höher (kontoBerg).
   const gipfel = modus === "neu" ? [!emailError(email), !usernameError(benutzer), !passwordError(pw), !!alt] : [];
   const gipfelKey = gipfel.map(Number).join("");
   const steigt = useNeueGipfel(gipfelKey);
   const felder = modus === "rein" ? 2 : modus === "name" ? 1 : 3;
-  const AY = FELD_Y[2] + FELD_H + 34;
-  const KY = FELD_Y[felder - 1] + FELD_H + 16 + (modus === "neu" ? 52 : 0), HY = KY + 80, LY = HY + 58;
+  // Beim neuen Konto steht oben der Berg: Alles darunter rückt um KONTO_BERG_H nach unten.
+  const dyN = modus === "neu" ? KONTO_BERG_H : 0;
+  const FY_ = (i: number) => FELD_Y[i] + dyN;
+  const AY = FY_(2) + FELD_H + 34;
+  const KY = FY_(felder - 1) + FELD_H + 16 + (modus === "neu" ? 52 : 0), HY = KY + 80, LY = HY + 58;
   const wechsel = modus === "neu" ? "Ich habe schon ein Konto" : modus === "name" ? "Abmelden" : "Neu hier? Konto erstellen";
   const meldung = antwort || (versucht ? fehlt : "");
   // Google und Apple stehen unter dem Wechsel, nebeneinander; ist nur eines da, über die ganze Breite.
   const andere = modus === "neu" || modus === "rein" ? FREMD.filter((f) => fremd[f.art]) : [];
   const FY = LY + 30, fb = andere.length > 1 ? (BR - 8) / 2 : BR;
-  const top = (andere.length ? 312 - 64 : 312) - (modus === "neu" ? 52 : 0);
+  const top = (andere.length ? 312 - 64 : 312) - (modus === "neu" ? 52 + KONTO_BERG_H : 0);
 
   const html = useSzene(() => {
-    const auge = AB.t(RE - 20, FELD_Y[modus === "neu" ? 2 : 1] + 31, offen ? "Verbergen" : "Zeigen", "klein", { stark: true, anchor: "end" });
+    const auge = AB.t(RE - 20, (modus === "neu" ? FY_(2) : FELD_Y[1]) + 31, offen ? "Verbergen" : "Zeigen", "klein", { stark: true, anchor: "end" });
     const ruhig = server
       ? ["Dein Konto gilt auf jedem Gerät.", "Dein Passwort speichern wir nie lesbar."]
       : app.persistence.durable
@@ -785,14 +809,14 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
       .join("");
     if (modus === "neu") {
       return (
-        startKette(gipfel, steigt) +
+        kontoBerg(gipfel, steigt, benutzer.trim() && !usernameError(benutzer) ? benutzer.trim() : "", ALTER_WAHL.find((a) => a.g === alt)?.wort ?? "") +
         spaeter +
-        AB.t(R, 88, "Damit du mitkommen kannst.", "kopf") +
-        AB.t(R, 116, "Mit einem Konto gibst du Herzen, schreibst", "text", { fill: INK2 }) +
-        AB.t(R, 136, "und sagst bei einem Treffen zu.", "text", { fill: INK2 }) +
-        pille(FELD_Y[0], "E-Mail", "k1") +
-        pille(FELD_Y[1], "Benutzername", "k2") +
-        pille(FELD_Y[2], "Passwort", "k3") +
+        AB.t(R, 88 + KONTO_BERG_H, "Damit du mitkommen kannst.", "kopf") +
+        AB.t(R, 116 + KONTO_BERG_H, "Mit einem Konto gibst du Herzen, schreibst", "text", { fill: INK2 }) +
+        AB.t(R, 136 + KONTO_BERG_H, "und sagst bei einem Treffen zu.", "text", { fill: INK2 }) +
+        pille(FY_(0), "E-Mail", "k1") +
+        pille(FY_(1), "Benutzername", "k2") +
+        pille(FY_(2), "Passwort", "k3") +
         auge +
         ALTER_WAHL.map((a, i) => {
           const x = R + i * (BR / 2);
@@ -846,7 +870,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
       knopfBreit(PROFIL.knopf, "Fertig", gut) +
       (meldung ? hinweis(PROFIL.hinweis, meldung, true) : hinweis(PROFIL.hinweis, [`Gezeigt wird «${shortName(name) || "Vorname N."}»`, `und dein Benutzername @${s.account?.username ?? ""}.`], false))
     );
-  }, [modus, offen, laeuft, gut, meldung, weglegbar, KY, HY, LY, FY, fb, wechsel, name, s.account, w.users, blobs, bild.stand, app.persistence.durable, server, andere.map((f) => f.art).join(), alt, AY, gipfelKey, steigt]);
+  }, [modus, offen, laeuft, gut, meldung, weglegbar, KY, HY, LY, FY, fb, wechsel, name, s.account, w.users, blobs, bild.stand, app.persistence.durable, server, andere.map((f) => f.art).join(), alt, AY, gipfelKey, steigt, benutzer, dyN]);
 
   return (
     <Blatt
@@ -927,7 +951,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
         );
         return (
           <>
-            <Szene html={html} h={596} />
+            <Szene html={html} h={596 + dyN} />
             {meldung && (
               <p className="vorlesen" role="alert">
                 {meldung}
@@ -937,9 +961,9 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
             {weglegbar && <Tipp x={RE - 76} y={24} w={84} label="Später: ohne Konto weiter ansehen" onTap={() => zuBlatt()} />}
             {modus === "neu" && (
               <>
-                <Feld x={fx} y={FELD_Y[0] + 2} w={fw} wert={email} onWert={tippt(setEmail)} label="E-Mail-Adresse" leer="du@beispiel.ch" typ="email" auto="email" tastatur="email" max={120} onFertig={() => void los()} />
-                {benutzerFeld(FELD_Y[1])}
-                {pwFeld(FELD_Y[2], true)}
+                <Feld x={fx} y={FY_(0) + 2} w={fw} wert={email} onWert={tippt(setEmail)} label="E-Mail-Adresse" leer="du@beispiel.ch" typ="email" auto="email" tastatur="email" max={120} onFertig={() => void los()} />
+                {benutzerFeld(FY_(1))}
+                {pwFeld(FY_(2), true)}
                 {ALTER_WAHL.map((a, i) => (
                   <Tipp key={a.g} x={R - 8 + i * (BR / 2)} y={AY - 33} w={BR / 2 + 8} h={56} label={`Ich bin ${a.wort}`} an={alt === a.g} onTap={() => { setAntwort(""); setAlt(a.g); }} />
                 ))}
