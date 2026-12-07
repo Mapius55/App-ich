@@ -15,8 +15,8 @@ import { upcomingMeetups, wochenRueckblick } from "../../app/world";
 import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, TINTE, WHITE, bildnis, breite, dot, gesicht, hash, istDunkel, kuerzen, rng, stillOf, umbruch, GRUND, HAIR, yAt, kopf as farbKopf } from "../z";
-import { artFarbe, feld, marke, schneegrenze } from "../karte";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, TINTE, WHITE, bildnis, breite, dot, gesicht, hash, kuerzen, stillOf, umbruch, GRUND, HAIR, yAt, kopf as farbKopf } from "../z";
+import { artFarbe, feld, himmel, marke, schneegrenze } from "../karte";
 import { Zeichen } from "./Reel";
 
 /** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
@@ -59,40 +59,6 @@ function spurHuegel(cx: number, src: string, wort: string, blass: boolean, seed:
 }
 
 /** Der erste Berg: selbst abmachen, mit den eigenen Leuten. Er ist dunkel, wo die anderen farbig sind; auf dem Gipfel du. */
-/**
- * Runde 14 (simuliert): «zwei Berge und viel Weiss», «Berge, die sich nach Tageszeit färben». Hinter der Bergreihe steht
- * der Himmel der Stunde: früh rosa, tags blau, abends orange, nachts dunkel mit Sternen und Mond. Oben läuft er ins Blatt aus.
- */
-const HIMMEL = {
-  frueh: { hell: ["#F4C3B4", "#FCE9DA"], dunkel: ["#3A2C3C", "#5B4148"] },
-  tag: { hell: ["#AFD3F0", "#E6F2FB"], dunkel: ["#1D2C3D", "#2C4054"] },
-  abend: { hell: ["#F09A76", "#FADBB5"], dunkel: ["#3C2A2B", "#6B4335"] },
-  nacht: { hell: ["#56668F", "#97A6C6"], dunkel: ["#121A2D", "#26314F"] },
-} as const;
-export function himmelZeit(stunde: number): keyof typeof HIMMEL {
-  return stunde >= 5 && stunde < 9 ? "frueh" : stunde >= 9 && stunde < 17 ? "tag" : stunde >= 17 && stunde < 20 ? "abend" : "nacht";
-}
-function himmel(b: number, stunde: number): string {
-  const zeit = himmelZeit(stunde), [oben, unten] = HIMMEL[zeit][istDunkel() ? "dunkel" : "hell"];
-  const nacht = zeit === "nacht";
-  let sterne = "";
-  if (nacht) {
-    const z = rng(hash("sterne"));
-    for (let k = 0; k < Math.round(b / 22); k++) sterne += `<circle cx="${(z() * b).toFixed(1)}" cy="${(24 + z() * 120).toFixed(1)}" r="${(0.7 + z() * 1.1).toFixed(1)}" fill="#FFFFFF" opacity="${(0.45 + z() * 0.5).toFixed(2)}"/>`;
-  }
-  // Sonne oder Mond links oben, wo kein Berg steht.
-  const licht = nacht
-    ? `<circle cx="52" cy="50" r="15" fill="#F4F1E6"/><circle cx="59" cy="45" r="13" fill="${oben}"/>`
-    : `<circle cx="52" cy="50" r="30" fill="#FFF4D6" opacity="0.35"/><circle cx="52" cy="50" r="18" fill="#FFF4D6" opacity="${zeit === "tag" ? 0.95 : 0.85}"/>`;
-  return (
-    `<defs><linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">` +
-    `<stop offset="0" stop-color="${oben}" stop-opacity="0"/><stop offset="0.22" stop-color="${oben}"/><stop offset="1" stop-color="${unten}"/>` +
-    `</linearGradient></defs>` +
-    `<rect x="0" y="0" width="${b}" height="${BODEN}" fill="url(#himmel)"/>` +
-    sterne +
-    licht
-  );
-}
 function abmachBerg(): string {
   const cx = bx(0), d = grat(cx, 190), gy = yAt(d, cx);
   return (
@@ -430,7 +396,7 @@ export function Start() {
   // Die Berge der nächsten Treffen. Ein Gast sieht den Tag, nicht die Uhrzeit.
   const bald = useSzene(
     () =>
-      himmel(Math.max(M.B, reiheK), now.getHours()) +
+      himmel(Math.max(M.B, reiheK), BODEN, now.getHours()) +
       abmachBerg() +
       karten
         .map((m, j) => {

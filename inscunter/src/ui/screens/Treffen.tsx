@@ -18,7 +18,7 @@ import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusage
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE, LEUTE_FARBEN, hash } from "../z";
-import { artFarbe, feld, marke, schneegrenze } from "../karte";
+import { artFarbe, feld, himmel, marke, schneegrenze } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -323,7 +323,7 @@ export function Woche() {
         );
       })
       .join("");
-    return AB.haar(0, BODEN, lage.breit, INK3) + berge;
+    return himmel(lage.breit, BODEN, now.getHours()) + AB.haar(0, BODEN, lage.breit, INK3) + berge;
   }, [lage, BODEN, frisch, gast, w.users, blobs, zeigtJetzt, now]);
 
   const ideeTippen = (x: Idea) => {

@@ -4,7 +4,7 @@
 
 import type { Meetup } from "../domain/types";
 import type { User } from "../domain/types";
-import { AB, WHITE, bildnis, breite, esc, kuerzen, stillOf, umbruch } from "./z";
+import { AB, WHITE, bildnis, breite, esc, hash, istDunkel, kuerzen, rng, stillOf, umbruch } from "./z";
 
 export interface ArtFarbe {
   bg: string;
@@ -127,4 +127,39 @@ export function zeitKachel(m: Pick<Meetup, "group" | "title" | "short">, x: numb
 export function schneegrenze(cx: number, hw: number, boden: number, y: number): string {
   const x0 = cx - hw - 2, w = 2 * hw + 4;
   return `M${x0} ${y + 4}C${x0 + w * 0.22} ${y - 9} ${x0 + w * 0.4} ${y + 11} ${x0 + w * 0.58} ${y}S${x0 + w * 0.86} ${y - 8} ${x0 + w} ${y + 3}L${x0 + w} ${boden + 2}L${x0} ${boden + 2}Z`;
+}
+
+/**
+ * Runde 14 (simuliert): «zwei Berge und viel Weiss», «Berge, die sich nach Tageszeit färben». Hinter jeder Bergreihe steht
+ * der Himmel der Stunde: früh rosa, tags blau, abends orange, nachts dunkel mit Sternen und Mond. Oben läuft er ins Blatt aus.
+ */
+const HIMMEL = {
+  frueh: { hell: ["#F4C3B4", "#FCE9DA"], dunkel: ["#3A2C3C", "#5B4148"] },
+  tag: { hell: ["#AFD3F0", "#E6F2FB"], dunkel: ["#1D2C3D", "#2C4054"] },
+  abend: { hell: ["#F09A76", "#FADBB5"], dunkel: ["#3C2A2B", "#6B4335"] },
+  nacht: { hell: ["#56668F", "#97A6C6"], dunkel: ["#121A2D", "#26314F"] },
+} as const;
+export function himmelZeit(stunde: number): keyof typeof HIMMEL {
+  return stunde >= 5 && stunde < 9 ? "frueh" : stunde >= 9 && stunde < 17 ? "tag" : stunde >= 17 && stunde < 20 ? "abend" : "nacht";
+}
+export function himmel(b: number, boden: number, stunde: number): string {
+  const zeit = himmelZeit(stunde), [oben, unten] = HIMMEL[zeit][istDunkel() ? "dunkel" : "hell"];
+  const nacht = zeit === "nacht";
+  let sterne = "";
+  if (nacht) {
+    const z = rng(hash("sterne"));
+    for (let k = 0; k < Math.round(b / 22); k++) sterne += `<circle cx="${(z() * b).toFixed(1)}" cy="${(24 + z() * 120).toFixed(1)}" r="${(0.7 + z() * 1.1).toFixed(1)}" fill="#FFFFFF" opacity="${(0.45 + z() * 0.5).toFixed(2)}"/>`;
+  }
+  // Sonne oder Mond links oben, wo kein Berg steht.
+  const licht = nacht
+    ? `<circle cx="52" cy="50" r="15" fill="#F4F1E6"/><circle cx="59" cy="45" r="13" fill="${oben}"/>`
+    : `<circle cx="52" cy="50" r="30" fill="#FFF4D6" opacity="0.35"/><circle cx="52" cy="50" r="18" fill="#FFF4D6" opacity="${zeit === "tag" ? 0.95 : 0.85}"/>`;
+  return (
+    `<defs><linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="${oben}" stop-opacity="0"/><stop offset="0.22" stop-color="${oben}"/><stop offset="1" stop-color="${unten}"/>` +
+    `</linearGradient></defs>` +
+    `<rect x="0" y="0" width="${b}" height="${boden}" fill="url(#himmel)"/>` +
+    sterne +
+    licht
+  );
 }
