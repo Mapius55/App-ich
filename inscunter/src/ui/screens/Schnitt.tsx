@@ -13,7 +13,8 @@ import { LIEDER } from "../../data/lieder";
 import { DIENST_NAME, lizenzName, liedLink, liedVonLink, sucheMusik, type Fund } from "../../data/musik";
 import { SONG_TITLE_MAX, postReel, postStory, storeBlob } from "../../app/actions";
 import { isAudio } from "../../infra/media";
-import { Blatt, Feld, Heim, NACH_ZURUECK, ORT, Szene, Tipp, Zurueck, useApp, useBuehne, useNav, useRuhig, useSzene, type ZeigeArt } from "../basis";
+import { Blatt, Feld, Heim, NACH_ZURUECK, ORT, Szene, Tipp, Zurueck, blattOben, useApp, useBuehne, useNav, useRuhig, useSzene, type ZeigeArt } from "../basis";
+import { glatt } from "./Reel";
 import { Bild, faerben } from "../bild";
 import { FARBEN, Vorlagen, teilHtml, useBildMass, wortX } from "../teile";
 import { probe, useLied } from "../ton";
@@ -119,11 +120,18 @@ const CHIP_Y = 162, CHIP_H = 48, CHIP_B = (BR - 8) / 2;
 const SATZ_Y = 96;
 const W70 = "rgba(255,255,255,.78)";
 
-function Zeigen({ als, bilder, lied, onLiedWahl, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt; bilder: number; lied: Song | undefined; onLiedWahl: () => void; onClose: () => void; onZeigen: (art: ZeigeArt, satz: string, melde: (stand: string) => void, strecke?: Track) => Promise<Gezeigt>; onVerwerfen: () => void }) {
+function Zeigen({ als, bilder, lied, onLiedWahl, onClose, onZeigen, onVerwerfen, onStrecke }: { als: ZeigeArt; bilder: number; lied: Song | undefined; onLiedWahl: () => void; onClose: () => void; onZeigen: (art: ZeigeArt, satz: string, melde: (stand: string) => void, strecke?: Track) => Promise<Gezeigt>; onVerwerfen: () => void; onStrecke: (t: Track | null) => void }) {
   const [art, setArt] = useState<ZeigeArt>(als);
   const [satz, setSatz] = useState("");
   // Eine Strecke aus Strava, Komoot oder der Uhr (GPX). Sie steht am Schluss des Einblicks: nur die Linie, ohne Karte.
-  const [strecke, setStrecke] = useState<Track | null>(null);
+  const [strecke, setStreckeWert] = useState<Track | null>(null);
+  // Runde 9 (simuliert): «Die Strecke gleich als Berg übers Foto legen wie auf 31, statt nur 11,4 km in einer Kapsel.»
+  // Das Bild darüber zeichnet das Höhenprofil, solange ein Einblick mit Strecke entsteht.
+  const setStrecke = (t: Track | null) => {
+    setStreckeWert(t);
+    onStrecke(t);
+  };
+  useEffect(() => onStrecke(art === "beitrag" ? strecke : null), [art, strecke]); // eslint-disable-line react-hooks/exhaustive-deps
   const gpx = useRef<HTMLInputElement>(null);
   const [sicher, setSicher] = useState(false);
   /** Es lädt hoch: null heisst nein, sonst steht hier, was gerade hochgeht. */
@@ -449,7 +457,7 @@ function Lieder({ lied, onLied, onClose }: { lied: Song | undefined; onLied: (s:
 export function Schnitt() {
   const app = useApp();
   const nav = useNav();
-  const { H, dy } = useBuehne();
+  const { H, dy, kante } = useBuehne();
   const ruhig = useRuhig();
   const mass = useBildMass();
   const slides = useMemo(() => nav.entwurf ?? [], [nav.entwurf]);
@@ -463,6 +471,24 @@ export function Schnitt() {
   const [laenge, setLaenge] = useState(0);
   const [neu, setNeu] = useState<{ idx: number; teil: number } | null>(null);
   const [blatt, setBlatt] = useState(false);
+  const [profil, setProfil] = useState<Track | null>(null);
+  // Das Höhenprofil liegt als weisser Grat über dem Foto, gleich über dem Glas, wie später am Schluss des Einblicks.
+  const profilSvg = useMemo(() => {
+    const t = profil?.hoehen;
+    if (!t || t.length < 2) return "";
+    const boden = blattOben(ZEIGEN_OBEN, dy, kante) + 4, PH = 112;
+    const P = t.map((h, i): [number, number] => [(i / (t.length - 1)) * M.B, boden - 10 - h * PH]);
+    const d = glatt(P);
+    const oben = P.reduce((a, b) => (b[1] < a[1] ? b : a));
+    return (
+      `<g class="profil-steigt"><path d="${d}L${M.B} ${boden + 40}L0 ${boden + 40}Z" fill="${WHITE}" opacity="0.16"/>` +
+      // Ein leiser Schatten unter dem Grat: So liest man ihn auch über Schnee und hellem Himmel.
+      `<path d="${d}" fill="none" stroke="#000" stroke-opacity="0.28" stroke-width="${M.strich.linie + 3}" stroke-linecap="round"/>` +
+      AB.zieh(d, { w: M.strich.linie, c: WHITE, wackel: 0.2 }) +
+      dot(oben[0], oben[1], 5, WHITE, "pg") +
+      "</g>"
+    );
+  }, [profil, dy, kante]);
   /** Der Stift zeichnet, oder die Farbstimmungen stehen zur Wahl. Sonst wird gesetzt und versetzt. */
   const [werk, setWerk] = useState<"stift" | "filter" | null>(null);
   const [stiftFarbe, setStiftFarbe] = useState(0);
@@ -1004,6 +1030,11 @@ export function Schnitt() {
       />
       <Heim hell />
       </div>
+      {blatt && profilSvg && (
+        <div className="profil-ueber" aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, width: M.B, height: H, pointerEvents: "none" }}>
+          <Szene html={profilSvg} h={H} />
+        </div>
+      )}
       {/* Liegt das Blatt «Lied» darüber, ruht das Blatt «Zeigen» darunter: Es behält seinen Satz, aber man tippt nicht hindurch. */}
       {blatt && (
         <div style={{ display: "contents" }} inert={liedBlatt}>
@@ -1015,9 +1046,13 @@ export function Schnitt() {
               setSpielt(false);
               setLiedBlatt(true);
             }}
-            onClose={() => setBlatt(false)}
+            onClose={() => {
+              setProfil(null);
+              setBlatt(false);
+            }}
             onZeigen={zeigen}
             onVerwerfen={() => nav.pop()}
+            onStrecke={setProfil}
           />
         </div>
       )}

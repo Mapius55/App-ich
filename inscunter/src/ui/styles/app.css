@@ -135,6 +135,9 @@ body {
 .strecke-berg { transform: translateY(40px); opacity: 0; }
 .strecke.an .strecke-berg { transform: none; opacity: 1; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .2s linear; }
 .strecke.an .spur-pins { opacity: 1; transition: opacity .1s linear .3s; }
+/* Beim Zeigen steigt das Höhenprofil übers Foto, sobald eine Strecke dabei ist. */
+.profil-steigt { animation: profilSteigt .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes profilSteigt { from { transform: translateY(30px); opacity: 0; } }
 
 /* Notizbuch: Papier, Handschrift, Buch */
 .ansicht--klar { background: transparent; }
@@ -176,6 +179,7 @@ body {
   .strecke.an .spur-pins { transition: opacity .2s linear; }
   .strecke-berg { transform: none; }
   .strecke.an .strecke-berg { transition: opacity .2s linear; }
+  .profil-steigt { animation: blende .2s linear both; }
 }
 
 /* Start: Reihen, die zur Seite rollen, und Beiträge im Format eines Fotos */

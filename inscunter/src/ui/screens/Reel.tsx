@@ -67,7 +67,7 @@ export function Kapsel(p: { rechts: number; y: number; herz: boolean; geschriebe
 export const KAPSEL_Y = M.satzY - 58;
 
 /** Glatte Linie durch Punkte (Catmull-Rom als Bézier), ohne Hand: Das Profil ist gemessen, nicht gezeichnet. */
-function glatt(P: [number, number][]): string {
+export function glatt(P: [number, number][]): string {
   let d = `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
   for (let i = 0; i < P.length - 1; i++) {
     const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], e = P[Math.min(P.length - 1, i + 2)];
