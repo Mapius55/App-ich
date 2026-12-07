@@ -101,7 +101,22 @@ export interface Conversation {
 /** bereit: Der Chat-Schlüssel ist auf dem Gerät. neu_anmelden: Er liegt verschlüsselt auf dem Server, dafür braucht es das Passwort. */
 export type ChatStatus = "bereit" | "neu_anmelden";
 
-export type Table = "profiles" | "reels" | "stories" | "comments" | "meetups" | "attendance" | "likes" | "saves" | "follows" | "ideen" | "ideen_dabei" | "album" | "bestaetigt" | "sperren" | "meldungen";
+export type Table = "profiles" | "reels" | "stories" | "comments" | "meetups" | "attendance" | "likes" | "saves" | "follows" | "ideen" | "ideen_dabei" | "album" | "bestaetigt" | "sperren" | "meldungen" | "rufe_abos";
+
+/** Rufe aufs Telefon (Web Push). «homescreen»: Auf dem iPhone geht es erst, wenn die App auf dem Home-Bildschirm liegt. */
+export type RufeLage = "an" | "aus" | "abgelehnt" | "homescreen" | "geht-nicht";
+export interface RufeAbo {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+}
+export interface Rufe {
+  lage(): Promise<RufeLage>;
+  /** Fragt um Erlaubnis und meldet das Gerät beim Push-Dienst an. Muss direkt aus einem Tippen kommen. */
+  anmelden(): Promise<RufeAbo>;
+  /** Meldet das Gerät ab und sagt, unter welcher Adresse es angemeldet war. */
+  abmelden(): Promise<string | undefined>;
+}
 export type Provider = "google" | "apple";
 
 export interface Remote {

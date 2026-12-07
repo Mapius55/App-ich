@@ -681,6 +681,86 @@
    "followers": 34,
    "avatar": null,
    "photo": null
+  },
+  {
+   "id": "0b5e17e0-0000-4000-8000-000000000069",
+   "username": "mael.gerber",
+   "name": "Maël Gerber",
+   "about": "polymech-lehre, am see daheim",
+   "region": "Biel",
+   "followers": 34,
+   "avatar": null,
+   "photo": "b101"
+  },
+  {
+   "id": "0b5e17e0-0000-4000-8000-000000000070",
+   "username": "zoe.studer",
+   "name": "Zoe Studer",
+   "about": "kanti olten, lerne lieber zu zweit",
+   "region": "Olten",
+   "followers": 21,
+   "avatar": null,
+   "photo": "b140"
+  },
+  {
+   "id": "0b5e17e0-0000-4000-8000-000000000071",
+   "username": "nico.iten",
+   "name": "Nico Iten",
+   "about": "zug, see, sonnenuntergang. fertig",
+   "region": "Zug",
+   "followers": 47,
+   "avatar": null,
+   "photo": "b143"
+  },
+  {
+   "id": "0b5e17e0-0000-4000-8000-000000000072",
+   "username": "ronja.kaelin",
+   "name": "Ronja Kälin",
+   "about": "schlitteln > ski",
+   "region": "Einsiedeln",
+   "followers": 29,
+   "avatar": null,
+   "photo": "b034"
+  },
+  {
+   "id": "0b5e17e0-0000-4000-8000-000000000073",
+   "username": "lars.huber",
+   "name": "Lars Huber",
+   "about": "fussball, schlecht aber gern",
+   "region": "Frauenfeld",
+   "followers": 18,
+   "avatar": null,
+   "photo": "b007"
+  },
+  {
+   "id": "0b5e17e0-0000-4000-8000-000000000074",
+   "username": "amira.haddad",
+   "name": "Amira Haddad",
+   "about": "fotografiere alles, was fliesst",
+   "region": "Schaffhausen",
+   "followers": 56,
+   "avatar": null,
+   "photo": "b123"
+  },
+  {
+   "id": "0b5e17e0-0000-4000-8000-000000000075",
+   "username": "mauro.arnold",
+   "name": "Mauro Arnold",
+   "about": "brettspiele und viel zu viel tee",
+   "region": "Altdorf",
+   "followers": 25,
+   "avatar": null,
+   "photo": "b139"
+  },
+  {
+   "id": "0b5e17e0-0000-4000-8000-000000000076",
+   "username": "elena.imboden",
+   "name": "Elena Imboden",
+   "about": "wallis, schnee, schneeschuhe",
+   "region": "Brig",
+   "followers": 38,
+   "avatar": null,
+   "photo": "b042"
   }
  ],
  "treffen": [
@@ -1726,6 +1806,182 @@
     "mara.stalder",
     "yannick.wenger",
     "mirjam.caflisch"
+   ]
+  },
+  {
+   "id": "bw-t-bielersee",
+   "host": "mael.gerber",
+   "title": "Spaziergang am Bielersee",
+   "short": "Draussen",
+   "runde": "Draussen · Samstagsrunde",
+   "wochentag": 6,
+   "uhr": "14:00",
+   "vor_wochen": 0,
+   "dauer_min": 90,
+   "place": "Seeufer beim Strandboden, Biel",
+   "region": "Biel",
+   "facts": "1,5 Stunden · gemütlich · warme Jacke",
+   "capacity": 8,
+   "cover": "b104",
+   "form": "w",
+   "after": "Danach ein heisser Tee",
+   "way": null,
+   "dabei": [
+    "zoe.studer"
+   ]
+  },
+  {
+   "id": "bw-t-olten-lernen",
+   "host": "zoe.studer",
+   "title": "Zusammen lernen im Café",
+   "short": "Lernen",
+   "runde": "Lernen · Mittwochsrunde",
+   "wochentag": 3,
+   "uhr": "16:00",
+   "vor_wochen": 0,
+   "dauer_min": 120,
+   "place": "Café beim Bahnhof, Olten",
+   "region": "Olten",
+   "facts": "2 Stunden · alle lernen ihr eigenes · Pause zusammen",
+   "capacity": 6,
+   "cover": "b140",
+   "form": "d",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "mael.gerber"
+   ]
+  },
+  {
+   "id": "bw-t-zugersee",
+   "host": "nico.iten",
+   "title": "Sonnenuntergang am Zugersee",
+   "short": "Draussen",
+   "runde": "Draussen · Samstagsrunde",
+   "wochentag": 6,
+   "uhr": "16:00",
+   "vor_wochen": 0,
+   "dauer_min": 60,
+   "place": "Seepromenade, Zug",
+   "region": "Zug",
+   "facts": "1 Stunde · bring etwas Warmes zu trinken mit",
+   "capacity": 10,
+   "cover": "b143",
+   "form": "w",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "ronja.kaelin"
+   ]
+  },
+  {
+   "id": "bw-t-einsiedeln",
+   "host": "ronja.kaelin",
+   "title": "Schlitteln am Sonntag",
+   "short": "Schnee",
+   "runde": "Schnee · Sonntagsrunde",
+   "wochentag": 7,
+   "uhr": "13:30",
+   "vor_wochen": 0,
+   "dauer_min": 150,
+   "place": "Beim Dorfhang, Einsiedeln",
+   "region": "Einsiedeln",
+   "facts": "2,5 Stunden · nur wenn Schnee liegt · zwei Schlitten zum Teilen",
+   "capacity": 8,
+   "cover": "b034",
+   "form": "g",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "nico.iten"
+   ]
+  },
+  {
+   "id": "bw-t-frauenfeld",
+   "host": "lars.huber",
+   "title": "Hallenfussball am Mittwoch",
+   "short": "Fussball",
+   "runde": "Fussball · Mittwochsrunde",
+   "wochentag": 3,
+   "uhr": "18:00",
+   "vor_wochen": 0,
+   "dauer_min": 90,
+   "place": "Turnhalle beim Schulhaus, Frauenfeld",
+   "region": "Frauenfeld",
+   "facts": "1,5 Stunden · ohne Verein · Hallenschuhe",
+   "capacity": 12,
+   "cover": "b007",
+   "form": "d",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "amira.haddad"
+   ]
+  },
+  {
+   "id": "bw-t-rhein-sh",
+   "host": "amira.haddad",
+   "title": "Fotospaziergang am Rhein",
+   "short": "Fotos",
+   "runde": "Fotos · Samstagsrunde",
+   "wochentag": 6,
+   "uhr": "14:30",
+   "vor_wochen": 0,
+   "dauer_min": 120,
+   "place": "Rheinufer, Schaffhausen",
+   "region": "Schaffhausen",
+   "facts": "2 Stunden · Telefon reicht · am Schluss die besten Bilder tauschen",
+   "capacity": 8,
+   "cover": "b123",
+   "form": "h",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "lars.huber"
+   ]
+  },
+  {
+   "id": "bw-t-altdorf",
+   "host": "mauro.arnold",
+   "title": "Spieleabend am Freitag",
+   "short": "Spiele",
+   "runde": "Spiele · Freitagsrunde",
+   "wochentag": 5,
+   "uhr": "19:00",
+   "vor_wochen": 0,
+   "dauer_min": 150,
+   "place": "Jugendraum beim Bahnhof, Altdorf",
+   "region": "Altdorf",
+   "facts": "2,5 Stunden · ohne Vorkenntnis · Tee hat es",
+   "capacity": 8,
+   "cover": "b139",
+   "form": "d",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "elena.imboden"
+   ]
+  },
+  {
+   "id": "bw-t-brig",
+   "host": "elena.imboden",
+   "title": "Schneeschuhrunde ob Brig",
+   "short": "Schnee",
+   "runde": "Schnee · Samstagsrunde",
+   "wochentag": 6,
+   "uhr": "10:00",
+   "vor_wochen": 0,
+   "dauer_min": 180,
+   "place": "Treffpunkt Bahnhof, Brig",
+   "region": "Brig",
+   "facts": "3 Stunden · Schneeschuhe kann man mieten · nur bei gutem Wetter",
+   "capacity": 6,
+   "cover": "b042",
+   "form": "g",
+   "after": null,
+   "way": null,
+   "dabei": [
+    "mauro.arnold"
    ]
   }
  ],

@@ -13,9 +13,9 @@ const ART: Record<string, string> = {
   mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", wav: "audio/wav", ogg: "audio/ogg", weba: "audio/webm",
 };
 /** Wem eine Zeile gehört: Entfernt wird nur mit dieser Angabe, auch wenn der Server mehr erlauben würde. */
-const OWNER: Record<Table, string> = { profiles: "id", reels: "author", stories: "author", comments: "author", meetups: "host", attendance: "user_id", likes: "user_id", saves: "user_id", follows: "follower", ideen: "von", ideen_dabei: "user_id", album: "von", bestaetigt: "von", sperren: "wer", meldungen: "von" };
+const OWNER: Record<Table, string> = { profiles: "id", reels: "author", stories: "author", comments: "author", meetups: "host", attendance: "user_id", likes: "user_id", saves: "user_id", follows: "follower", ideen: "von", ideen_dabei: "user_id", album: "von", bestaetigt: "von", sperren: "wer", meldungen: "von", rufe_abos: "user_id" };
 /** Hier ist «gibt es schon» kein Fehler: Das Herz ist dann einfach schon da. */
-const DOPPELT_OK = new Set<Table>(["likes", "saves", "follows", "attendance", "ideen_dabei", "bestaetigt", "sperren", "meldungen"]);
+const DOPPELT_OK = new Set<Table>(["likes", "saves", "follows", "attendance", "ideen_dabei", "bestaetigt", "sperren", "meldungen", "rufe_abos"]);
 /** Was die Datenbank in ihren eigenen Worten meldet (siehe die Auslöser in der Migration). */
 const MELDUNG: Record<string, RemoteCode> = { voll: "voll", vorbei: "vorbei", weg: "vorbei", zu_viel: "zu_viel", zeit: "vorbei" };
 /** Wo das Gerät den eigenen Chat-Schlüssel aufbewahrt, neben der Anmeldung selbst. */

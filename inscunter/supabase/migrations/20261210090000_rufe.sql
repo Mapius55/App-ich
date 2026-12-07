@@ -28,6 +28,9 @@ alter table public.rufe_abos enable row level security;
 create policy rufe_abos_lesen on public.rufe_abos for select to authenticated using (user_id = auth.uid());
 create policy rufe_abos_neu on public.rufe_abos for insert to authenticated with check (user_id = auth.uid());
 create policy rufe_abos_weg on public.rufe_abos for delete to authenticated using (user_id = auth.uid());
+grant select, insert, delete on public.rufe_abos to authenticated;
+-- Die Funktion «rufe» liest die Abos und räumt aufgegebene weg.
+grant select, delete on public.rufe_abos to service_role;
 
 -- Höchstens acht Geräte pro Mensch.
 create or replace function public.rufe_abos_pruefen() returns trigger

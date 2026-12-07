@@ -70,3 +70,44 @@ self.addEventListener("fetch", (e) => {
   if (schrift || /\/media\//.test(u.pathname) || /\.(png|jpe?g|webp|woff2?)$/i.test(u.pathname)) e.respondWith(vomGeraet(req));
   else e.respondWith(vomNetz(req, req.mode === "navigate"));
 });
+
+// Rufe aufs Telefon (Web Push). Der Server schickt nur Titel, eine Zeile und wohin ein Tippen führt, nie den Inhalt einer Nachricht.
+self.addEventListener("push", (e) => {
+  let d = {};
+  try {
+    d = e.data ? e.data.json() : {};
+  } catch {
+    d = { titel: e.data ? e.data.text() : "" };
+  }
+  const titel = typeof d.titel === "string" && d.titel ? d.titel : "inscunter";
+  const ziel = typeof d.ziel === "string" && /^#[a-z0-9_-]*$/i.test(d.ziel) ? d.ziel : "";
+  e.waitUntil(
+    self.registration.showNotification(titel, {
+      body: typeof d.text === "string" ? d.text : "",
+      icon: "icon-192.png",
+      badge: "icon-192.png",
+      lang: "de-CH",
+      // Gleiches Ziel, ein Ruf: Fünf Zusagen zum selben Treffen stapeln sich nicht.
+      tag: ziel || "inscunter",
+      data: { ziel },
+    }),
+  );
+});
+
+// Tippen auf den Ruf: Die offene App holt sich nach vorn und zeigt das Treffen; sonst öffnet sie sich.
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const ziel = (e.notification.data && e.notification.data.ziel) || "";
+  const url = new URL("./" + ziel, self.registration.scope).href;
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (offen) => {
+      for (const c of offen) {
+        if (!c.url.startsWith(self.registration.scope)) continue;
+        await c.focus();
+        if (ziel) c.postMessage({ inscunter: "ziel", ziel });
+        return;
+      }
+      await self.clients.openWindow(url);
+    }),
+  );
+});

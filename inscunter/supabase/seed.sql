@@ -84,7 +84,15 @@ insert into bw_leute values
   ('0b5e17e0-0000-4000-8000-000000000065', 'luana.kaelin', 'Luana Kälin', 'reiten und im stall helfen 🐴', 'Entlebuch', null, null, 84),
   ('0b5e17e0-0000-4000-8000-000000000066', 'dominik.egli', 'Dominik Egli', 'gitarre im jugendhaus', 'Wattwil', null, null, 29),
   ('0b5e17e0-0000-4000-8000-000000000067', 'lio.meier', 'Lio Meier', 'skaten am rhein, auch im winter', 'Basel', null, null, 152),
-  ('0b5e17e0-0000-4000-8000-000000000068', 'sina.roth', 'Sina Roth', 'in der sek, will an die kanti', 'St. Gallen', null, null, 34);
+  ('0b5e17e0-0000-4000-8000-000000000068', 'sina.roth', 'Sina Roth', 'in der sek, will an die kanti', 'St. Gallen', null, null, 34),
+  ('0b5e17e0-0000-4000-8000-000000000069', 'mael.gerber', 'Maël Gerber', 'polymech-lehre, am see daheim', 'Biel', null, '{"kind":"photo","url":"b101.jpg","credit":"b101"}'::jsonb, 34),
+  ('0b5e17e0-0000-4000-8000-000000000070', 'zoe.studer', 'Zoe Studer', 'kanti olten, lerne lieber zu zweit', 'Olten', null, '{"kind":"photo","url":"b140.jpg","credit":"b140"}'::jsonb, 21),
+  ('0b5e17e0-0000-4000-8000-000000000071', 'nico.iten', 'Nico Iten', 'zug, see, sonnenuntergang. fertig', 'Zug', null, '{"kind":"photo","url":"b143.jpg","credit":"b143"}'::jsonb, 47),
+  ('0b5e17e0-0000-4000-8000-000000000072', 'ronja.kaelin', 'Ronja Kälin', 'schlitteln > ski', 'Einsiedeln', null, '{"kind":"photo","url":"b034.jpg","credit":"b034"}'::jsonb, 29),
+  ('0b5e17e0-0000-4000-8000-000000000073', 'lars.huber', 'Lars Huber', 'fussball, schlecht aber gern', 'Frauenfeld', null, '{"kind":"photo","url":"b007.jpg","credit":"b007"}'::jsonb, 18),
+  ('0b5e17e0-0000-4000-8000-000000000074', 'amira.haddad', 'Amira Haddad', 'fotografiere alles, was fliesst', 'Schaffhausen', null, '{"kind":"photo","url":"b123.jpg","credit":"b123"}'::jsonb, 56),
+  ('0b5e17e0-0000-4000-8000-000000000075', 'mauro.arnold', 'Mauro Arnold', 'brettspiele und viel zu viel tee', 'Altdorf', null, '{"kind":"photo","url":"b139.jpg","credit":"b139"}'::jsonb, 25),
+  ('0b5e17e0-0000-4000-8000-000000000076', 'elena.imboden', 'Elena Imboden', 'wallis, schnee, schneeschuhe', 'Brig', null, '{"kind":"photo","url":"b042.jpg","credit":"b042"}'::jsonb, 38);
 
 -- Hat ein echtes Konto schon denselben Benutzernamen, bekommt der Beispiel-Mensch ein «.b» dahinter.
 insert into public.profiles (id, username, name, about, region, avatar, photo, followers_base, sample)
@@ -143,7 +151,15 @@ insert into bw_treffen (id, host, title, short, runde, wtag, uhr, wochen, dauer,
   ('bw-t-samstagsofen', '0b5e17e0-0000-4000-8000-000000000029', 'Samstagsofen: Birnentorte', 'Backen', 'Backen · Samstagsofen', 6, '14:00', 1, 150, 'Küche im Quartiertreff, Chur', 'Chur', '2,5 Stunden · wir backen eine Torte · 8 Franken für die Zutaten', 5, '{"kind":"photo","url":"b072.jpg","credit":"b072"}'::jsonb, 'd', 'Aus dem Ofen', null),
   ('bw-t-velorunde', '0b5e17e0-0000-4000-8000-000000000007', 'Abendrunde nach Versam', 'Velorunde', 'Velo · Abendrunde', 4, '18:00', 1, 105, 'Bahnhof Ilanz', 'Ilanz', '105 Minuten · rund 25 Kilometer · Licht vorne und hinten', 8, '{"kind":"photo","url":"b010.jpg","credit":"b010"}'::jsonb, 'g', 'Nach der Runde', null),
   ('bw-t-paddeln', '0b5e17e0-0000-4000-8000-000000000040', 'Letzte Paddelrunde', 'Paddeln', 'Paddeln · Herbst', 2, '18:00', 3, 120, 'Bootssteg beim Lido, Luzern', 'Luzern', '2 Stunden · ruhiges Wasser · Kanu und Weste sind da', 6, '{"kind":"photo","url":"b102.jpg","credit":"b102"}'::jsonb, 'w', null, '{"line":"Bus 24","from":"Luzern, Bahnhof","to":"Verkehrshaus/Lido","wait":10}'::jsonb),
-  ('bw-t-lesekreis', '0b5e17e0-0000-4000-8000-000000000047', 'Bücher tauschen', 'Bücher', 'Lesen · Bücher tauschen', 4, '19:30', 1, 120, 'Stadtbibliothek, Baden', 'Baden', '2 Stunden · bring ein Buch, nimm eins mit · gratis', 8, '{"kind":"photo","url":"b125.jpg","credit":"b125"}'::jsonb, 'd', 'Nach dem Lesekreis', null);
+  ('bw-t-lesekreis', '0b5e17e0-0000-4000-8000-000000000047', 'Bücher tauschen', 'Bücher', 'Lesen · Bücher tauschen', 4, '19:30', 1, 120, 'Stadtbibliothek, Baden', 'Baden', '2 Stunden · bring ein Buch, nimm eins mit · gratis', 8, '{"kind":"photo","url":"b125.jpg","credit":"b125"}'::jsonb, 'd', 'Nach dem Lesekreis', null),
+  ('bw-t-bielersee', '0b5e17e0-0000-4000-8000-000000000069', 'Spaziergang am Bielersee', 'Draussen', 'Draussen · Samstagsrunde', 6, '14:00', 0, 90, 'Seeufer beim Strandboden, Biel', 'Biel', '1,5 Stunden · gemütlich · warme Jacke', 8, '{"kind":"photo","url":"b104.jpg","credit":"b104"}'::jsonb, 'w', 'Danach ein heisser Tee', null),
+  ('bw-t-olten-lernen', '0b5e17e0-0000-4000-8000-000000000070', 'Zusammen lernen im Café', 'Lernen', 'Lernen · Mittwochsrunde', 3, '16:00', 0, 120, 'Café beim Bahnhof, Olten', 'Olten', '2 Stunden · alle lernen ihr eigenes · Pause zusammen', 6, '{"kind":"photo","url":"b140.jpg","credit":"b140"}'::jsonb, 'd', null, null),
+  ('bw-t-zugersee', '0b5e17e0-0000-4000-8000-000000000071', 'Sonnenuntergang am Zugersee', 'Draussen', 'Draussen · Samstagsrunde', 6, '16:00', 0, 60, 'Seepromenade, Zug', 'Zug', '1 Stunde · bring etwas Warmes zu trinken mit', 10, '{"kind":"photo","url":"b143.jpg","credit":"b143"}'::jsonb, 'w', null, null),
+  ('bw-t-einsiedeln', '0b5e17e0-0000-4000-8000-000000000072', 'Schlitteln am Sonntag', 'Schnee', 'Schnee · Sonntagsrunde', 7, '13:30', 0, 150, 'Beim Dorfhang, Einsiedeln', 'Einsiedeln', '2,5 Stunden · nur wenn Schnee liegt · zwei Schlitten zum Teilen', 8, '{"kind":"photo","url":"b034.jpg","credit":"b034"}'::jsonb, 'g', null, null),
+  ('bw-t-frauenfeld', '0b5e17e0-0000-4000-8000-000000000073', 'Hallenfussball am Mittwoch', 'Fussball', 'Fussball · Mittwochsrunde', 3, '18:00', 0, 90, 'Turnhalle beim Schulhaus, Frauenfeld', 'Frauenfeld', '1,5 Stunden · ohne Verein · Hallenschuhe', 12, '{"kind":"photo","url":"b007.jpg","credit":"b007"}'::jsonb, 'd', null, null),
+  ('bw-t-rhein-sh', '0b5e17e0-0000-4000-8000-000000000074', 'Fotospaziergang am Rhein', 'Fotos', 'Fotos · Samstagsrunde', 6, '14:30', 0, 120, 'Rheinufer, Schaffhausen', 'Schaffhausen', '2 Stunden · Telefon reicht · am Schluss die besten Bilder tauschen', 8, '{"kind":"photo","url":"b123.jpg","credit":"b123"}'::jsonb, 'h', null, null),
+  ('bw-t-altdorf', '0b5e17e0-0000-4000-8000-000000000075', 'Spieleabend am Freitag', 'Spiele', 'Spiele · Freitagsrunde', 5, '19:00', 0, 150, 'Jugendraum beim Bahnhof, Altdorf', 'Altdorf', '2,5 Stunden · ohne Vorkenntnis · Tee hat es', 8, '{"kind":"photo","url":"b139.jpg","credit":"b139"}'::jsonb, 'd', null, null),
+  ('bw-t-brig', '0b5e17e0-0000-4000-8000-000000000076', 'Schneeschuhrunde ob Brig', 'Schnee', 'Schnee · Samstagsrunde', 6, '10:00', 0, 180, 'Treffpunkt Bahnhof, Brig', 'Brig', '3 Stunden · Schneeschuhe kann man mieten · nur bei gutem Wetter', 6, '{"kind":"photo","url":"b042.jpg","credit":"b042"}'::jsonb, 'g', null, null);
 
 update bw_treffen t set weekly = (t.wochen = 0), start = (
   select (case
@@ -368,7 +384,23 @@ insert into bw_dabei values
   ('bw-t-lesekreis', '0b5e17e0-0000-4000-8000-000000000047', 0),
   ('bw-t-lesekreis', '0b5e17e0-0000-4000-8000-000000000063', 1),
   ('bw-t-lesekreis', '0b5e17e0-0000-4000-8000-000000000062', 2),
-  ('bw-t-lesekreis', '0b5e17e0-0000-4000-8000-000000000048', 3);
+  ('bw-t-lesekreis', '0b5e17e0-0000-4000-8000-000000000048', 3),
+  ('bw-t-bielersee', '0b5e17e0-0000-4000-8000-000000000069', 0),
+  ('bw-t-bielersee', '0b5e17e0-0000-4000-8000-000000000070', 1),
+  ('bw-t-olten-lernen', '0b5e17e0-0000-4000-8000-000000000070', 0),
+  ('bw-t-olten-lernen', '0b5e17e0-0000-4000-8000-000000000069', 1),
+  ('bw-t-zugersee', '0b5e17e0-0000-4000-8000-000000000071', 0),
+  ('bw-t-zugersee', '0b5e17e0-0000-4000-8000-000000000072', 1),
+  ('bw-t-einsiedeln', '0b5e17e0-0000-4000-8000-000000000072', 0),
+  ('bw-t-einsiedeln', '0b5e17e0-0000-4000-8000-000000000071', 1),
+  ('bw-t-frauenfeld', '0b5e17e0-0000-4000-8000-000000000073', 0),
+  ('bw-t-frauenfeld', '0b5e17e0-0000-4000-8000-000000000074', 1),
+  ('bw-t-rhein-sh', '0b5e17e0-0000-4000-8000-000000000074', 0),
+  ('bw-t-rhein-sh', '0b5e17e0-0000-4000-8000-000000000073', 1),
+  ('bw-t-altdorf', '0b5e17e0-0000-4000-8000-000000000075', 0),
+  ('bw-t-altdorf', '0b5e17e0-0000-4000-8000-000000000076', 1),
+  ('bw-t-brig', '0b5e17e0-0000-4000-8000-000000000076', 0),
+  ('bw-t-brig', '0b5e17e0-0000-4000-8000-000000000075', 1);
 
 delete from public.attendance a using public.profiles p
 where p.id = a.user_id and p.sample and a.meetup_id in (select id from bw_treffen)

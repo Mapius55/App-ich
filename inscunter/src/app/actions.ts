@@ -10,7 +10,7 @@ import type { Comment, Id, Media, Meetup, Page, PageItem, Part, Reel, Song, Stor
 import { ME } from "../domain/types";
 import { SLIDES_MAX, clampCaption, cleanEmail, cleanParts, cleanUsername, emailError, passwordError, placesLeft, usernameError } from "../domain/rules";
 import { MONTHS } from "../domain/time";
-import { RemoteError, type PasswordHasher, type PasswordRecord, type Persistence, type Provider, type Remote, type RemoteUser, type Snapshot } from "./ports";
+import { RemoteError, type PasswordHasher, type PasswordRecord, type Persistence, type Provider, type Remote, type RemoteUser, type Rufe, type Snapshot } from "./ports";
 import { GUEST_KEY, stateKey, type Store } from "./store";
 import { STATE_VERSION, initialState, type UserState } from "./state";
 import { chatOf } from "./chat";
@@ -48,6 +48,8 @@ export interface AppContext {
   /** Eine Datei liegt jetzt im gemeinsamen Speicher: Die Oberfläche zeigt sie, ohne sie von dort zu holen. */
   onUpload?: (path: string, blob: Blob) => void;
   clock: () => Date;
+  /** Rufe aufs Telefon. Fehlt, wo es keinen Server gibt. */
+  rufe?: Rufe;
 }
 
 export function createContext(p: { store: Store; persistence: Persistence; hasher: PasswordHasher; clock: () => Date; seed?: World; remote?: Remote | null; accounts?: Account[]; known?: boolean }): AppContext {
@@ -305,6 +307,14 @@ export async function sessionEnded(app: AppContext): Promise<void> {
 
 /** Abmelden: Alles Eigene bleibt, wo es ist. Die App ist wieder die eines Gastes. */
 export async function signOut(app: AppContext): Promise<void> {
+  // Das Gerät ruft nach dem Abmelden niemanden mehr: Sonst käme «X hat dir geschrieben» für ein Konto, das hier nicht mehr offen ist.
+  if (app.rufe && app.remote) {
+    const remote = app.remote;
+    await app.rufe
+      .abmelden()
+      .then((endpoint) => (endpoint ? remote.remove("rufe_abos", { endpoint }) : undefined))
+      .catch(() => undefined);
+  }
   await app.store.use(GUEST_KEY, await load(app.persistence, GUEST_KEY));
   await remove(app.persistence, SESSION_KEY);
   if (app.remote) {

@@ -9,6 +9,7 @@ import { buildSeed } from "./data/seed";
 import { createHasher } from "./infra/passwort";
 import { openPersistence, withBlobCache } from "./infra/persistence";
 import { createRemote } from "./infra/supabase";
+import { createRufe } from "./infra/rufe";
 import { App } from "./ui/App";
 import { AppProvider } from "./ui/basis";
 import { rememberPath, setBlobLoader, setMediaUrl } from "./ui/z";
@@ -43,6 +44,7 @@ async function mitServer(persistence: Awaited<ReturnType<typeof openPersistence>
   const store = createStore(persistence, sitzung.loaded, 250, sitzung.key);
   const app = createContext({ store, persistence, hasher: createHasher(), clock, remote, known: sitzung.known });
   app.onUpload = rememberPath;
+  app.rufe = createRufe();
   setMediaUrl(remote.mediaUrl);
   const warDa = await openCache(app);
   const erster = refresh(app);
@@ -76,6 +78,11 @@ async function ohneServer(persistence: Awaited<ReturnType<typeof openPersistence
 function huelleBehalten(): void {
   if (!import.meta.env.PROD || !("serviceWorker" in navigator) || !document.querySelector('link[rel="manifest"]')) return;
   void navigator.serviceWorker.register("sw.js").catch(() => undefined);
+  // Ein Ruf wurde angetippt, während die App offen war: Sie zeigt, wohin er führt (ein Treffen).
+  navigator.serviceWorker.addEventListener("message", (e: MessageEvent) => {
+    const d = e.data as { inscunter?: string; ziel?: string } | null;
+    if (d?.inscunter === "ziel" && typeof d.ziel === "string" && /^#[a-z0-9_-]+$/i.test(d.ziel)) location.hash = d.ziel;
+  });
 }
 
 /** Das Startbild (index.html) geht, sobald die App steht: kurz überblendet, nicht abgewartet. */
