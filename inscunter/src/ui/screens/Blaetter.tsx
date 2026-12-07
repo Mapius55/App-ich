@@ -18,7 +18,7 @@ import { prepareImage } from "../../infra/media";
 import { Blatt, Feld, ORT, type MeldeArt, Szene, Tipp, Verweis, useApp, useAppState, useBlattHoehe, useBlobs, useNav, useNow, useSzene, useWorld } from "../basis";
 import { HEIM_SATZ, heim, useHeim } from "../heim";
 import { MOMENT, aufnehmen, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch, wartetSatz, GRUND, TINTE } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch, wartetSatz, GRUND, TINTE, LEUTE_FARBEN, hash } from "../z";
 
 
 // ====================== Kommentare ======================
@@ -766,17 +766,22 @@ function kontoBerg(gipfel: boolean[], steigt: number[], benutzer: string, altWor
   const teil = gipfel[0] ? 0 : Math.max(0, Math.min(1, tippt)) * 0.8;
   const fy = stand(n + teil), von = stand(Math.max(0, n - steigt.length) + teil) - fy;
   const clip = "kb-clip";
-  // Runde 13 (simuliert): «blass und leer». Der leere Berg ist jetzt eine weiche Fläche wie beim Einladen, die Kante gestrichelt.
-  const umriss = `<path d="${d}Z" fill="${AB.SOFT}"/><path d="${d}" fill="none" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="6 6"/>`;
+  // Runde 16 (simuliert): «gestrichelt wie ein Formular», «etwas zeigen, das Lust macht», «sich einen eigenen Berg bauen».
+  // Der leere Berg ist eine ruhige weiche Fläche ohne Strichel. Was steigt, hat die Farben deines Namens: Jeder Name
+  // gibt einen anderen Verlauf, und er ändert sich mit jedem Buchstaben, bis der Name steht.
+  const umriss = `<path d="${d}Z" fill="${AB.SOFT}"/>`;
+  const hn = hash(benutzer.trim().toLowerCase() || "inscunter");
+  const fa = LEUTE_FARBEN[hn % LEUTE_FARBEN.length], fb = LEUTE_FARBEN[(hn + 1 + (hn >> 4) % (LEUTE_FARBEN.length - 1)) % LEUTE_FARBEN.length];
+  const verlauf = `<defs><linearGradient id="kb-farbe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${fa}"/><stop offset="1" stop-color="${fb}"/></linearGradient></defs>`;
   // Die Schrift steht zweimal: dunkel über dem Leeren, hell in der Füllung. So wechselt sie genau an der Kante die Farbe.
   const name = benutzer ? `@${benutzer}` : "@dein.name";
   const zeilen = (hell: boolean) =>
-    AB.t(cx, boden - 38, kuerzen(name, "titel", hw * 1.25), "titel", { fill: hell ? GRUND : benutzer ? INK : INK3, anchor: "middle", stark: true }) +
-    AB.t(cx, boden - 16, kuerzen(altWort || "Wie alt?", "klein", hw * 1.25), "klein", { fill: hell ? GRUND : altWort ? INK : INK3, anchor: "middle", stark: true });
+    AB.t(cx, boden - 38, kuerzen(name, "titel", hw * 1.25), "titel", { fill: hell ? WHITE : benutzer ? INK : INK3, anchor: "middle", stark: true }) +
+    AB.t(cx, boden - 16, kuerzen(altWort || "Wie alt?", "klein", hw * 1.25), "klein", { fill: hell ? WHITE : altWort ? INK : INK3, anchor: "middle", stark: true });
   const fuellung =
     n > 0 || teil > 0
       ? `<clipPath id="${clip}"><rect class="${steigt.length ? "fuellt" : ""}" style="--von:${von.toFixed(1)}px" x="${cx - hw - 2}" y="${fy.toFixed(1)}" width="${hw * 2 + 4}" height="${(boden - fy + 2).toFixed(1)}"/></clipPath>` +
-        `<g clip-path="url(#${clip})"><path d="${d}Z" fill="${INK}"/>${zeilen(true)}</g>`
+        verlauf + `<g clip-path="url(#${clip})"><path d="${d}Z" fill="url(#kb-farbe)"/>${zeilen(true)}</g>`
       : "";
   return (
     umriss +
@@ -785,7 +790,7 @@ function kontoBerg(gipfel: boolean[], steigt: number[], benutzer: string, altWor
     fuellung +
     (voll
       ? `<g class="landet">${dot(cx, top - 12, 14, GRUND, "kdu-w") + dot(cx, top - 12, 12, RED, "kdu") + AB.t(cx, top - 8, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" })}</g>`
-      : dot(cx, top - 12, 12, GRUND, "kdu-l") + `<circle cx="${cx}" cy="${top - 12}" r="10" fill="none" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="3 3"/>`)
+      : `<circle cx="${cx}" cy="${top - 12}" r="10" fill="${AB.SOFT}" stroke="${INK3}" stroke-width="1.4"/>`)
   );
 }
 /** Welche Gipfel eben aufgestiegen sind; nach gut einer halben Sekunde ist keiner mehr «neu». */
@@ -906,7 +911,9 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
               const cx = R + (i + 0.5) * (BR / 2), hw = BR / 4 - 6, b = AY + 16, h = 50, top = b - h, h6 = b - h * 0.62, an = alt === a.g;
               const d = `M${cx - hw} ${b}C${cx - hw * 0.8} ${h6} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${h6} ${cx + hw} ${b}`;
               return (
-                (an ? `<path d="${d}Z" fill="${INK}"/>` : `<path d="${d}Z" fill="${AB.SOFT}"/><path d="${d}" fill="none" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="5 5"/>`) +
+                // Runde 16: «gestrichelte Halbkreise wie halb geladene Knöpfe». Jetzt volle weiche Hügel auf einem Boden.
+                (an ? `<path d="${d}Z" fill="${INK}"/>` : `<path d="${d}Z" fill="${AB.SOFT}"/>`) +
+                (i === 0 ? AB.haar(R, b, BR) : "") +
                 AB.t(cx, b - 12, a.wort, "text", { stark: true, anchor: "middle", fill: an ? GRUND : INK }) +
                 (an ? dot(cx, top - 2, 11, GRUND, "altw" + i) + dot(cx, top - 2, 9, RED, "alt" + i) : "")
               );
