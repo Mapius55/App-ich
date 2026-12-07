@@ -69,7 +69,8 @@ export function Woche() {
     const ideenListe = ideen.list.filter((i) => new Date(i.start) > now);
     return {
       meins: !!mein,
-      kopf: mein ?? offen[0] ?? kommende[0],
+      // Ein echtes Treffen geht einem Beispiel vor.
+      kopf: mein ?? offen.find((m) => !m.sample) ?? offen[0] ?? kommende[0],
       bald: offen.filter((m) => new Date(m.start).getTime() - now.getTime() <= BALD_MIN * MIN),
       tage: Array.from({ length: 7 }, (_, i) => {
         const d = addDays(heute, i), key = dayKey(d);
@@ -159,7 +160,8 @@ export function Woche() {
               }
               const m = z.m, wann = new Date(m.start), leute = m.attendeeIds.slice(0, 3);
               const frei = placesLeft(m);
-              const zweite = zeigtJetzt ? `${inZeit(wann, now)} · ${gast ? m.region : m.place}` : gast ? m.region : m.place;
+              const wo = `${m.sample ? "Beispiel · " : ""}${gast ? m.region : m.place}`;
+              const zweite = zeigtJetzt ? `${inZeit(wann, now)} · ${wo}` : wo;
               return (
                 AB.bild(stillOf(m.cover), R, y - 28, 56, 56) +
                 (gast ? "" : AB.t(96, y - 3, fmtTime(wann), "titel")) +

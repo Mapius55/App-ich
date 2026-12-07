@@ -329,7 +329,8 @@ function Innen() {
   };
 
   // Der Rundgang liegt über allem wie ein Blatt: Was dahinter steht, ruht für Tasten und Vorlesen.
-  const rundgang = !!s.account && !s.tourDone && !sheet;
+  // Wer über einen Einladungslink kommt, sieht zuerst sein Treffen. Der Rundgang wartet, bis man wieder an einem der vier Orte ist.
+  const rundgang = !!s.account && !s.tourDone && !sheet && tiefe === 0;
 
   return (
     <NavCtx.Provider value={wert}>

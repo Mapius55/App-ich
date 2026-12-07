@@ -140,7 +140,9 @@ export function Start() {
   }, [andere, gesehenBeimStart]);
   const karten = useMemo(() => {
     const kommende = upcomingMeetups(w, now);
-    return [...kommende.filter((m) => m.attendeeIds.includes(ME)), ...kommende.filter((m) => !m.attendeeIds.includes(ME) && placesLeft(m) > 0)].slice(0, ZEILEN);
+    const offen = kommende.filter((m) => !m.attendeeIds.includes(ME) && placesLeft(m) > 0);
+    // Erst die eigenen, dann echte, zuletzt Beispiele.
+    return [...kommende.filter((m) => m.attendeeIds.includes(ME)), ...offen.filter((m) => !m.sample), ...offen.filter((m) => m.sample)].slice(0, ZEILEN);
   }, [w, now]);
   // Endlos, aber nicht alles auf einmal: Die Seite zeigt immer zwanzig mehr, wenn man unten ankommt.
   const [zahl, setZahl] = useState(20);
@@ -239,7 +241,7 @@ export function Start() {
           AB.t(R, y + 10, zeit, "zahl") +
           (dabei ? dot(LX, y, 6, RED, `tl${m.id}`) : dot(LX, y, 7, WHITE, `tw${m.id}`) + AB.ring(LX, y, 5, { w: 1.9, c: INK, seed: `tl${m.id}` })) +
           AB.t(TX, y - 3, kuerzen(m.title, "text", RE - TX - 20, true), "text", { stark: true }) +
-          AB.t(TX, y + 16, kuerzen(dabei ? `Du kommst mit · ${tag.toLowerCase()}` : `${tag} · ${frei === 1 ? "noch 1 Platz" : `noch ${frei} Plätze`}`, "klein", RE - TX - 20), "klein", { fill: dabei ? INK2 : INK3 }) +
+          AB.t(TX, y + 16, kuerzen(dabei ? `Du kommst mit · ${tag.toLowerCase()}` : `${m.sample ? "Beispiel · " : ""}${tag} · ${frei === 1 ? "noch 1 Platz" : `noch ${frei} Plätze`}`, "klein", RE - TX - 20), "klein", { fill: dabei ? INK2 : INK3 }) +
           AB.ikon("weiter", RE - 6, y, 12, { w: 1.8, c: INK3 })
         );
       })

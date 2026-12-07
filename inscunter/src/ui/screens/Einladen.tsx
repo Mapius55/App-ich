@@ -9,7 +9,15 @@ import { createMeetup } from "../../app/actions";
 import { IDEE_AB, ideenOf } from "../../app/ideen";
 import { ME } from "../../domain/types";
 import { Feld, Heim, Szene, Tipp, useApp, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
+import { useAuswahl } from "../bild";
 import { AB, BR, INK, INK3, K3, M, R, RE, breite, k3x, kuerzen, stillOf, knopf } from "../z";
+
+/** Passt kein Foto zum Ort, nimmt die App freie Landschaften statt Privatem aus fremden Einblicken. */
+const LANDSCHAFT: { m: Media; wer: string }[] = [
+  { m: { kind: "photo", url: "p03.jpg", credit: "p03" }, wer: "Lenzerheide" },
+  { m: { kind: "photo", url: "p02.jpg", credit: "p02" }, wer: "Rheinschlucht" },
+  { m: { kind: "photo", url: "r10.jpg", credit: "r10" }, wer: "Heidsee" },
+];
 
 const BEISPIEL = "Zum Beispiel: Samstag früh Skitour auf den Dreibündenstein. Wir treffen uns 6:42 bei der Talstation Brambrüesch, zurück gegen Mittag.";
 
@@ -26,7 +34,14 @@ export function Einladen() {
   const [wann, setWann] = useState<string | null>(null);
   const [wo, setWo] = useState<string | null>(null);
   const [plaetze, setPlaetze] = useState<string | null>(null);
-  const [foto, setFoto] = useState(0);
+  // Kachel 0 ist das eigene Foto. Ohne eigenes Foto ist die erste Kachel daneben gewählt.
+  const [foto, setFoto] = useState(1);
+  const [eigenes, setEigenes] = useState<Media | null>(null);
+  const auswahl = useAuswahl((slides) => {
+    if (!slides[0]) return;
+    setEigenes(slides[0]);
+    setFoto(0);
+  }, true);
   // «Wer will auch?»: Erst eine Idee. Ab drei Leuten macht der Server ein Treffen daraus. Nur mit Server: Sonst fragt niemand.
   const kannFragen = !!app.remote;
   const [fragen, setFragen] = useState(false);
@@ -50,7 +65,7 @@ export function Einladen() {
   const zurZahl = gut.zahl ? (sonst ? "Alles da." : "Passt.") : plaetzeWert !== "" ? `Mindestens 1, höchstens ${SEATS_MAX}.` : sonst ? "Das fehlt noch, sonst nichts." : `Eine Zahl von 1 bis ${SEATS_MAX}.`;
 
   // Fotos vom Ort: aus Reels, die es schon gibt. Mit Monat und Namen.
-  const fotos = useMemo(() => {
+  const vonAndern = useMemo(() => {
     const worte = `${woWert} ${wasWert}`.toLowerCase().split(/[\s,.]+/).filter((x) => x.length > 3);
     const alle: { m: Media; wer: string; von: string; passt: boolean }[] = [];
     for (const r of w.reels) {
@@ -64,14 +79,22 @@ export function Einladen() {
       alle.push({ m, wer: breite(lang, "klein") <= K3 ? lang : kuerzen(`${MONTHS_SHORT[monat]} · ${name}`, "klein", K3), von: autor.id, passt: worte.some((x) => kennt.includes(x)) });
     }
     // Zuerst, was zum Ort oder zur Sache passt; und lieber drei Menschen als dreimal derselbe.
-    const reihe = [...alle.filter((x) => x.passt), ...alle.filter((x) => !x.passt)];
+    // Nur, was zum Ort oder zur Sache passt; und lieber zwei Menschen als zweimal derselbe.
+    const reihe = alle.filter((x) => x.passt);
     const wahl: typeof alle = [];
-    for (const x of reihe) if (wahl.length < 3 && !wahl.some((y) => y.von === x.von)) wahl.push(x);
-    for (const x of reihe) if (wahl.length < 3 && !wahl.includes(x)) wahl.push(x);
+    for (const x of reihe) if (wahl.length < 2 && !wahl.some((y) => y.von === x.von)) wahl.push(x);
+    for (const x of reihe) if (wahl.length < 2 && !wahl.includes(x)) wahl.push(x);
     return wahl;
   }, [w, woWert, wasWert]);
+  type Kachel = { m: Media | null; wer: string; art: "eigen" | "ort" | "frei" };
+  const fotos = useMemo<Kachel[]>(() => {
+    const neben: Kachel[] = [...vonAndern.map((f): Kachel => ({ m: f.m, wer: f.wer, art: "ort" })), ...LANDSCHAFT.map((f): Kachel => ({ m: f.m, wer: f.wer, art: "frei" }))];
+    return [{ m: eigenes, wer: eigenes ? "Dein Foto" : "Eigenes Foto", art: "eigen" }, ...neben.slice(0, 2)];
+  }, [vonAndern, eigenes]);
+  const gewaehlt = fotos[foto]?.m ? fotos[foto] : fotos[1];
+  const titelbild: Media = gewaehlt?.m ?? LANDSCHAFT[0].m;
   // «Vom Ort» steht nur da, wenn das gewählte Bild wirklich zum Ort oder zur Sache passt.
-  const vomOrt = !!fotos[foto]?.passt;
+  const vomOrt = gewaehlt?.art === "ort";
 
   // Der Bogen liegt in einer Rolle zwischen der Rubrik und dem Knopf: Im niedrigen Fenster lässt er sich schieben,
   // der Knopf «Einladen» bleibt unten stehen. Alle Höhen in der Rolle: wie im Heft, weniger OBEN.
@@ -86,10 +109,10 @@ export function Einladen() {
       knopf(
         M.hauptOhneY + dy,
         laeuft ? "Einen Moment …" : fragen ? "Fragen, wer will" : "Einladen",
-        !fertig ? "Zuerst fehlt noch etwas oben." : fragen ? `Ab ${IDEE_AB} Leuten wird es ein Treffen.` : "Dann steht dein Treffen unter «Treffen».",
+        !fertig ? (sonst ? "Zuerst: wie viele können mit?" : !gut.was ? "Zuerst: was macht ihr?" : !gut.wann ? "Zuerst: wann?" : "Zuerst: wo trefft ihr euch?") : fragen ? `Ab ${IDEE_AB} Leuten wird es ein Treffen.` : "Dann steht dein Treffen unter «Treffen».",
         { fill: fertig && !laeuft ? INK : AB.GRAU },
       ),
-    [fertig, dy, gerollt, fragen, laeuft],
+    [fertig, dy, gerollt, fragen, laeuft, sonst, gut.was, gut.wann],
   );
 
   const bogen = useSzene(() => {
@@ -104,11 +127,18 @@ export function Einladen() {
       AB.t(R, 438 + o, "Wie viele können mit?", "titel", { fill: fragen ? INK3 : INK }) +
       AB.t(R, 457 + o, fragen ? "Bei einer Idee zählt die App selbst." : zurZahl, "klein", { fill: INK3 }) +
       (fragen ? "" : gut.zahl ? AB.ikon("haken", RE - 9, 442 + o, 18) : AB.ring(RE - 10, 442 + o, 9)) +
-      AB.t(R, 500 + o, fotos.some((f) => f.passt) ? "FOTOS VOM ORT" : "EIN BILD DAZU", "rubrik", { fill: INK3 }) +
-      fotos.map((f, i) => AB.bild(stillOf(f.m), k3x(i), 512 + o, K3, 128) + AB.t(k3x(i), 660 + o, f.wer, "klein", { fill: INK3 })).join("") +
-      (fotos[foto] ? AB.rahmen(k3x(foto) + 1.2, 513.2 + o, K3 - 2.4, 125.6, { r: 11, w: M.strich.zeichen, seed: `s${k3x(foto)},512,${K3},128` }) : "") +
-      AB.t(R, 694 + o, vomOrt ? "Foto vom Ort, nicht von diesem Treffen." : "Ein Bild aus der App, nicht von diesem Ort.", "klein", { stark: true }) +
-      AB.t(R, 712 + o, "Mit Namen, und nur, wenn es erlaubt wurde.", "klein", { fill: INK3 }) +
+      AB.t(R, 500 + o, vonAndern.length ? "EIN BILD DAZU · FOTOS VOM ORT" : "EIN BILD DAZU", "rubrik", { fill: INK3 }) +
+      fotos
+        .map((f, i) =>
+          (f.m
+            ? AB.bild(stillOf(f.m), k3x(i), 512 + o, K3, 128)
+            : AB.flaeche(k3x(i), 512 + o, K3, 128, AB.SOFT, { r: 12, amp: 0.5 }) + AB.ikon("foto", k3x(i) + K3 / 2, 512 + o + 56, 26)) +
+          AB.t(k3x(i), 660 + o, f.wer, "klein", { fill: INK3 }),
+        )
+        .join("") +
+      (gewaehlt ? AB.rahmen(k3x(fotos.indexOf(gewaehlt)) + 1.2, 513.2 + o, K3 - 2.4, 125.6, { r: 11, w: M.strich.zeichen, seed: `s${k3x(fotos.indexOf(gewaehlt))},512,${K3},128` }) : "") +
+      AB.t(R, 694 + o, auswahl.stand || (gewaehlt?.art === "eigen" ? "Dein Foto. Alle sehen es bei der Einladung." : vomOrt ? "Foto vom Ort, nicht von diesem Treffen." : "Eine freie Landschaft, nicht von diesem Ort."), "klein", { stark: true }) +
+      AB.t(R, 712 + o, gewaehlt?.art === "eigen" ? "Tipp nochmals darauf für ein anderes." : vomOrt ? "Mit Namen, und nur, wenn es erlaubt wurde." : "Lieber ein eigenes? Tipp auf «Eigenes Foto».", "klein", { fill: INK3 }) +
       (kannFragen
         ? AB.haar(R, FRAGE - 22 + o, RE) +
           AB.t(R, FRAGE + o, "Erst fragen, wer auch will", "titel") +
@@ -116,7 +146,7 @@ export function Einladen() {
           (fragen ? AB.ikon("haken", RE - 9, FRAGE + 4 + o, 18) : AB.ring(RE - 10, FRAGE + 4 + o, 9))
         : "")
     );
-  }, [gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, foto, o, blobs, fragen, kannFragen]);
+  }, [gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, gewaehlt, vonAndern, auswahl.stand, o, blobs, fragen, kannFragen]);
 
   const los = () => {
     if (!fertig) {
@@ -137,7 +167,7 @@ export function Einladen() {
           durationMin: zeit.endMinutes !== null ? zeit.endMinutes - min : 120,
           place: ort,
           region: regionOf(ort, w.users[ME]?.region ?? ""),
-          cover: fotos[foto]?.m ?? { kind: "photo", url: "r02.jpg", credit: "r02" },
+          cover: titelbild,
         })
         .then((r) => {
           setLaeuft(false);
@@ -154,7 +184,7 @@ export function Einladen() {
       place: ort,
       region: regionOf(ort, w.users[ME]?.region ?? ""),
       capacity: zahl + 1,
-      cover: fotos[foto]?.m ?? { kind: "photo", url: "r02.jpg", credit: "r02" },
+      cover: titelbild,
     });
     if (!m) return;
     // Ohne Server sieht die Einladung niemand sonst: Das sagt die App gleich, nicht erst in den Bildnachweisen.
@@ -193,8 +223,18 @@ export function Einladen() {
           )}
           {kannFragen && <Tipp x={R - 8} y={FRAGE - 22 + o} w={BR + 16} h={52} an={fragen} label={`Erst fragen, wer auch will. Ab ${IDEE_AB} Leuten wird es ein Treffen.`} onTap={() => setFragen(!fragen)} />}
           {fotos.map((f, i) => (
-            <Tipp key={i} x={k3x(i)} y={512 + o} w={K3} h={128} an={i === foto} label={`${f.passt ? "Foto vom Ort" : "Bild dazu"}: ${f.wer}`} onTap={() => setFoto(i)} />
+            <Tipp
+              key={i}
+              x={k3x(i)}
+              y={512 + o}
+              w={K3}
+              h={128}
+              an={f === gewaehlt}
+              label={f.art === "eigen" ? (f.m ? "Dein Foto. Tippen, um ein anderes zu wählen." : "Eigenes Foto wählen") : `${f.art === "ort" ? "Foto vom Ort" : "Freie Landschaft"}: ${f.wer}`}
+              onTap={() => (f.art === "eigen" && (!f.m || f === gewaehlt) ? auswahl.oeffne() : setFoto(i))}
+            />
           ))}
+          {auswahl.feld}
         </div>
       </div>
       <Tipp x={R - 8} y={M.hauptOhneY + dy - 28} w={BR + 16} label={fragen ? `Fragen, wer will. Ab ${IDEE_AB} Leuten wird es ein Treffen.` : "Einladen"} onTap={los} />

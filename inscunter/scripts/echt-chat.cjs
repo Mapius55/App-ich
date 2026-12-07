@@ -60,7 +60,7 @@ const ok = (name, wert) => console.log((wert ? 'OK   ' : 'FEHL ') + name);
   ok('alle drei haben einen Chat-Schlüssel mit Backup', sql(`select count(*)::int n from chat_schluessel where user_id in ('${id('anna')}','${id('beat')}','${id('chris')}') and box is not null`)[0].n === 3);
 
   // Der Server kennt das Passwort selbst nicht: Damit geht die Anmeldung nicht.
-  const KEY = fs.readFileSync(require('path').join(__dirname, '..', '.env.server.local'), 'utf8').match(/VITE_SUPABASE_KEY=(.*)/)[1].trim();
+  const KEY = process.env.VITE_SUPABASE_KEY || fs.readFileSync(require('path').join(__dirname, '..', '.env.server.local'), 'utf8').match(/VITE_SUPABASE_KEY=(.*)/)[1].trim();
   const roh = JSON.parse(execFileSync('curl', ['-s', '-X', 'POST', 'https://wndsxvhohrttblxyeequ.supabase.co/auth/v1/token?grant_type=password', '-H', `apikey: ${KEY}`, '-H', 'Content-Type: application/json',
     '-A', 'prototype-setup/0.1 (generic script)', '-d', JSON.stringify({ email: `anna.${lauf}@beispiel.ch`, password: PW })]).toString());
   ok('mit dem echten Passwort direkt am Server: abgelehnt', !roh.access_token);

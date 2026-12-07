@@ -50,11 +50,38 @@ export { MASS, AB, SCREENS, GELAENDE, INK, INK2, INK3, RED, HAIR, WHITE, NIGHT, 
   };
 }
 
+/**
+ * Vorschau für geteilte Links (WhatsApp, Signal, Mail). Diese Dienste brauchen eine volle Adresse fürs Bild,
+ * darum nur, wenn VITE_SITE_URL gesetzt ist (Pages-Build). Lokal bleibt die Seite ohne.
+ */
+function vorschau(): Plugin {
+  return {
+    name: "inscunter-vorschau",
+    transformIndexHtml(html) {
+      const basis = process.env.VITE_SITE_URL?.trim();
+      if (!basis || !/^https:\/\/[^\s"<>]+\/$/.test(basis)) return html;
+      const tags = [
+        ["og:type", "website"],
+        ["og:site_name", "inscunter"],
+        ["og:title", "inscunter"],
+        ["og:description", "Zeigen, was du machst, und Leute für das Nächste finden."],
+        ["og:url", basis],
+        ["og:image", `${basis}vorschau.png`],
+        ["og:image:width", "1200"],
+        ["og:image:height", "630"],
+        ["og:image:alt", "Das Zeichen von inscunter: ein Mensch lehnt sich an einen Berg."],
+      ].map(([k, v]) => `<meta property="${k}" content="${v}" />`);
+      tags.push(`<meta name="twitter:card" content="summary_large_image" />`);
+      return html.replace("</title>", `</title>\n    ${tags.join("\n    ")}`);
+    },
+  };
+}
+
 // Ein einziges Skript und ein einziges Stylesheet mit festen Namen:
 // so lässt sich derselbe Build als eigenständige Seite und als Artifact ausliefern.
 export default defineConfig({
   base: "./",
-  plugins: [zeichnung(), react()],
+  plugins: [zeichnung(), vorschau(), react()],
   build: {
     outDir: "dist",
     assetsInlineLimit: 0,

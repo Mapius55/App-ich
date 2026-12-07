@@ -106,7 +106,7 @@ const aufraeumen = () => {
   const tc = await c.texte();
   ok('Chris war nicht dabei: sieht keine Bilder, nur dass welche warten', tc.includes('3 Bilder warten') && (await c.page.getByRole('button', { name: /^(Foto|Video) von/ }).count()) === 0);
   const token = await c.page.evaluate(() => { const k = Object.keys(localStorage).find((x) => /^sb-.*-auth-token$/.test(x)); return k ? JSON.parse(localStorage.getItem(k)).access_token : null; });
-  const KEY = fs.readFileSync(require('path').join(__dirname, '..', '.env.server.local'), 'utf8').match(/VITE_SUPABASE_KEY=(.*)/)[1].trim();
+  const KEY = process.env.VITE_SUPABASE_KEY || fs.readFileSync(require('path').join(__dirname, '..', '.env.server.local'), 'utf8').match(/VITE_SUPABASE_KEY=(.*)/)[1].trim();
   const roh = execFileSync('curl', ['-s', `https://wndsxvhohrttblxyeequ.supabase.co/rest/v1/album?meetup_id=eq.${mid}&select=id`, '-H', `apikey: ${KEY}`, '-H', `Authorization: Bearer ${token}`, '-A', 'prototype-setup/0.1 (generic script)']).toString();
   ok('Chris direkt am Server: Tabelle zeigt ihm nichts', roh.trim() === '[]');
 
@@ -122,7 +122,14 @@ const aufraeumen = () => {
   console.log('LAUF', lauf);
   // Die hochgeladenen Dateien wieder weg
   const pfade = sql(`select medium->>'path' p, medium->>'posterPath' q from album where meetup_id = '${mid}'`).flatMap((r) => [r.p, r.q]).filter(Boolean);
-  if (pfade.length) sql(`delete from storage.objects where bucket_id = 'medien' and name in (${pfade.map((p) => `'${p}'`).join(',')})`);
+  // Direkt in der Datenbank lässt Supabase keine Dateien löschen: Anna löscht ihre selbst über die Storage-API.
+  const weg = await a.page.evaluate(async ({ pfade, KEY }) => {
+    const k = Object.keys(localStorage).find((x) => /^sb-.*-auth-token$/.test(x));
+    const t = k ? JSON.parse(localStorage.getItem(k)).access_token : '';
+    const r = await fetch('https://wndsxvhohrttblxyeequ.supabase.co/storage/v1/object/medien', { method: 'DELETE', headers: { apikey: KEY, Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: pfade }) });
+    return r.ok ? (await r.json()).length : -r.status;
+  }, { pfade, KEY });
+  console.log('Dateien gelöscht:', weg === pfade.length ? 'ja' : `NEIN (${weg} von ${pfade.length})`);
   await browser.close();
 })()
   .catch((e) => { console.error('ABBRUCH', e.message); process.exitCode = 1; })
