@@ -747,6 +747,9 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
   // Mindestalter 14 (Annahme, rechtlich prüfen). Wer ein Konto erstellt, wählt seine Gruppe:
   // 14 bis 17 und Erwachsene können Treffen nur für sich machen.
   const [alt, setAlt] = useState<Altersgruppe | null>(null);
+  // Runde 8 (simuliert): Bild 07 war für neun von vierzig das schwächste: «ein schweres Formular». Jetzt zwei kurze Schritte:
+  // zuerst, wer du hier bist (Name und Alter, das sehen andere), dann, wie du wieder reinkommst (E-Mail und Passwort).
+  const [schritt, setSchritt] = useState<1 | 2>(1);
   const [name, setNameWert] = useState(s.me.name);
   const [satz, setSatz] = useState(s.me.about ?? "");
   const [offen, setOffen] = useState(false);
@@ -769,7 +772,9 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
 
   const fehlt =
     modus === "neu"
-      ? emailError(email) || usernameError(benutzer) || passwordError(pw) || (alt ? "" : ALTER_FEHLT)
+      ? schritt === 1
+        ? usernameError(benutzer) || (alt ? "" : ALTER_FEHLT)
+        : emailError(email) || passwordError(pw)
       : modus === "rein"
         ? (wer.trim() ? "" : server ? "Die E-Mail-Adresse fehlt." : "E-Mail-Adresse oder Benutzername fehlt.") || (pw ? "" : "Das Passwort fehlt.")
         : modus === "name"
@@ -777,24 +782,25 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
           : nameError(name);
   const gut = !fehlt && !laeuft;
   // Jede Angabe, die stimmt, füllt den Berg oben ein Viertel höher (kontoBerg).
-  const gipfel = modus === "neu" ? [!emailError(email), !usernameError(benutzer), !passwordError(pw), !!alt] : [];
+  const gipfel = modus === "neu" ? [!usernameError(benutzer), !!alt, schritt === 2 && !emailError(email), schritt === 2 && !passwordError(pw)] : [];
   const gipfelKey = gipfel.map(Number).join("");
   const steigt = useNeueGipfel(gipfelKey);
-  const felder = modus === "rein" ? 2 : modus === "name" ? 1 : 3;
+  const felder = modus === "rein" ? 2 : modus === "name" ? 1 : schritt === 1 ? 1 : 2;
   // Beim neuen Konto steht oben der Berg: Alles darunter rückt um KONTO_BERG_H nach unten.
   const dyN = modus === "neu" ? KONTO_BERG_H : 0;
   const FY_ = (i: number) => FELD_Y[i] + dyN;
-  const AY = FY_(2) + FELD_H + 34;
-  const KY = FY_(felder - 1) + FELD_H + 16 + (modus === "neu" ? 52 : 0), HY = KY + 80, LY = HY + 58;
-  const wechsel = modus === "neu" ? "Ich habe schon ein Konto" : modus === "name" ? "Abmelden" : "Neu hier? Konto erstellen";
+  const AY = FY_(0) + FELD_H + 34;
+  const KY = FY_(felder - 1) + FELD_H + 16 + (modus === "neu" && schritt === 1 ? 52 : 0), HY = KY + 80, LY = HY + 58;
+  const wechsel = modus === "neu" ? (schritt === 1 ? "Ich habe schon ein Konto" : "Zurück") : modus === "name" ? "Abmelden" : "Neu hier? Konto erstellen";
   const meldung = antwort || (versucht ? fehlt : "");
   // Google und Apple stehen unter dem Wechsel, nebeneinander; ist nur eines da, über die ganze Breite.
-  const andere = modus === "neu" || modus === "rein" ? FREMD.filter((f) => fremd[f.art]) : [];
+  const andere = (modus === "neu" && schritt === 1) || modus === "rein" ? FREMD.filter((f) => fremd[f.art]) : [];
   const FY = LY + 30, fb = andere.length > 1 ? (BR - 8) / 2 : BR;
-  const top = (andere.length ? 312 - 64 : 312) - (modus === "neu" ? 52 + KONTO_BERG_H : 0);
+  // Beide Schritte sind gleich hoch (der zweite hat ein Feld mehr, aber keine Altersfrage): Das Blatt springt nicht.
+  const top = (andere.length ? 312 - 64 : 312) - (modus === "neu" ? KONTO_BERG_H - 8 : 0);
 
   const html = useSzene(() => {
-    const auge = AB.t(RE - 20, (modus === "neu" ? FY_(2) : FELD_Y[1]) + 31, offen ? "Verbergen" : "Zeigen", "klein", { stark: true, anchor: "end" });
+    const auge = AB.t(RE - 20, (modus === "neu" ? FY_(1) : FELD_Y[1]) + 31, offen ? "Verbergen" : "Zeigen", "klein", { stark: true, anchor: "end" });
     const ruhig = server
       ? ["Dein Konto gilt auf jedem Gerät.", "Dein Passwort speichern wir nie lesbar."]
       : app.persistence.durable
@@ -811,19 +817,24 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
       return (
         kontoBerg(gipfel, steigt, benutzer.trim() && !usernameError(benutzer) ? benutzer.trim() : "", ALTER_WAHL.find((a) => a.g === alt)?.wort ?? "") +
         spaeter +
-        AB.t(R, 88 + KONTO_BERG_H, "Damit du mitkommen kannst.", "kopf") +
-        AB.t(R, 116 + KONTO_BERG_H, "Mit einem Konto setzt du Gipfel, schreibst", "text", { fill: INK2 }) +
-        AB.t(R, 136 + KONTO_BERG_H, "und sagst bei einem Treffen zu.", "text", { fill: INK2 }) +
-        pille(FY_(0), "E-Mail", "k1") +
-        pille(FY_(1), "Benutzername", "k2") +
-        pille(FY_(2), "Passwort", "k3") +
-        auge +
-        ALTER_WAHL.map((a, i) => {
-          const x = R + i * (BR / 2);
-          return (alt === a.g ? dot(x + 12, AY - 5, 12, INK, "alt" + i) + AB.ikon("haken", x + 12, AY - 5, 14, { c: GRUND }) : AB.ring(x + 12, AY - 5, 11, { c: INK2, seed: "alt" + i })) + AB.t(x + 36, AY, a.wort, "text", { stark: true });
-        }).join("") +
-        knopfBreit(KY, "Konto erstellen", gut, laeuft) +
-        (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ruhig, false)) +
+        AB.t(R, 58, `Schritt ${schritt} von 2`, "klein", { fill: INK3, stark: true }) +
+        (schritt === 1
+          ? AB.t(R, 88 + KONTO_BERG_H, "Wer bist du hier?", "kopf") +
+            AB.t(R, 116 + KONTO_BERG_H, "Das sehen die anderen, wenn du mitkommst.", "text", { fill: INK2 }) +
+            pille(FY_(0), "Benutzername", "k2") +
+            ALTER_WAHL.map((a, i) => {
+              const x = R + i * (BR / 2);
+              return (alt === a.g ? dot(x + 12, AY - 5, 12, INK, "alt" + i) + AB.ikon("haken", x + 12, AY - 5, 14, { c: GRUND }) : AB.ring(x + 12, AY - 5, 11, { c: INK2, seed: "alt" + i })) + AB.t(x + 36, AY, a.wort, "text", { stark: true });
+            }).join("") +
+            knopfBreit(KY, "Weiter", gut, laeuft) +
+            (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ["Danach noch E-Mail und Passwort,", "damit du wieder reinkommst."], false))
+          : AB.t(R, 88 + KONTO_BERG_H, "Wie kommst du wieder rein?", "kopf") +
+            AB.t(R, 116 + KONTO_BERG_H, "Das sieht niemand ausser dir.", "text", { fill: INK2 }) +
+            pille(FY_(0), "E-Mail", "k1") +
+            pille(FY_(1), "Passwort", "k3") +
+            auge +
+            knopfBreit(KY, "Konto erstellen", gut, laeuft) +
+            (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ruhig, false))) +
         AB.t(M.B / 2, LY, wechsel, "text", { stark: true, anchor: "middle" }) +
         fremde
       );
@@ -870,7 +881,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
       knopfBreit(PROFIL.knopf, "Fertig", gut) +
       (meldung ? hinweis(PROFIL.hinweis, meldung, true) : hinweis(PROFIL.hinweis, [`Gezeigt wird «${shortName(name) || "Vorname N."}»`, `und dein Benutzername @${s.account?.username ?? ""}.`], false))
     );
-  }, [modus, offen, laeuft, gut, meldung, weglegbar, KY, HY, LY, FY, fb, wechsel, name, s.account, w.users, blobs, bild.stand, app.persistence.durable, server, andere.map((f) => f.art).join(), alt, AY, gipfelKey, steigt, benutzer, dyN]);
+  }, [modus, offen, laeuft, gut, meldung, weglegbar, KY, HY, LY, FY, fb, wechsel, name, s.account, w.users, blobs, bild.stand, app.persistence.durable, server, andere.map((f) => f.art).join(), alt, AY, gipfelKey, steigt, benutzer, dyN, schritt]);
 
   return (
     <Blatt
@@ -896,6 +907,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
         };
         const zuModus = (m: Modus) => {
           setModus(m);
+          setSchritt(1);
           setVersucht(false);
           setAntwort("");
           setPw("");
@@ -917,6 +929,11 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
         const los = async () => {
           setVersucht(true);
           if (!gut) return;
+          if (modus === "neu" && schritt === 1) {
+            setVersucht(false);
+            setAntwort("");
+            return setSchritt(2);
+          }
           if (modus === "profil") {
             setName(app, name);
             setAbout(app, satz);
@@ -925,7 +942,11 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
           setLaeuft(true);
           const r = modus === "neu" ? await register(app, { email, username: benutzer, password: pw, alter: alt ?? undefined }) : modus === "name" ? await chooseUsername(app, benutzer) : await login(app, wer, pw);
           setLaeuft(false);
-          if (!r.ok) return setAntwort(r.error);
+          if (!r.ok) {
+            // Ist der Benutzername schon vergeben, geht es zurück zum ersten Schritt, wo er steht.
+            if (modus === "neu" && /benutzername/i.test(r.error)) setSchritt(1);
+            return setAntwort(r.error);
+          }
           weiter(modus !== "rein");
         };
         const mit = async (art: Provider) => {
@@ -959,14 +980,18 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
             )}
             {bild.feld}
             {weglegbar && <Tipp x={RE - 76} y={24} w={84} label="Später: ohne Konto weiter ansehen" onTap={() => zuBlatt()} />}
-            {modus === "neu" && (
+            {modus === "neu" && schritt === 1 && (
               <>
-                <Feld x={fx} y={FY_(0) + 2} w={fw} wert={email} onWert={tippt(setEmail)} label="E-Mail-Adresse" leer="du@beispiel.ch" typ="email" auto="email" tastatur="email" max={120} onFertig={() => void los()} />
-                {benutzerFeld(FY_(1))}
-                {pwFeld(FY_(2), true)}
+                {benutzerFeld(FY_(0))}
                 {ALTER_WAHL.map((a, i) => (
                   <Tipp key={a.g} x={R - 8 + i * (BR / 2)} y={AY - 33} w={BR / 2 + 8} h={56} label={`Ich bin ${a.wort}`} an={alt === a.g} onTap={() => { setAntwort(""); setAlt(a.g); }} />
                 ))}
+              </>
+            )}
+            {modus === "neu" && schritt === 2 && (
+              <>
+                <Feld x={fx} y={FY_(0) + 2} w={fw} wert={email} onWert={tippt(setEmail)} label="E-Mail-Adresse" leer="du@beispiel.ch" typ="email" auto="email" tastatur="email" max={120} onFertig={() => void los()} />
+                {pwFeld(FY_(1), true)}
               </>
             )}
             {modus === "rein" && (
@@ -983,8 +1008,9 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
                 <Feld x={fx} y={PROFIL.felder[1] + 2} w={fw} wert={satz} onWert={setSatz} label="Ein Satz über dich, wenn du magst" leer="fährt Velo, kocht gern" max={ABOUT_MAX} onFertig={() => void los()} />
               </>
             )}
-            <Tipp x={R} y={modus === "profil" ? PROFIL.knopf : KY} w={BR} h={56} label={modus === "profil" ? "Fertig" : modus === "neu" ? "Konto erstellen" : modus === "name" ? "Weiter" : "Anmelden"} onTap={() => void los()} />
-            {(modus === "neu" || modus === "rein") && <Tipp x={R} y={LY - 33} w={BR} h={56} label={wechsel} onTap={() => zuModus(modus === "neu" ? "rein" : "neu")} />}
+            <Tipp x={R} y={modus === "profil" ? PROFIL.knopf : KY} w={BR} h={56} label={modus === "profil" ? "Fertig" : modus === "neu" ? (schritt === 1 ? "Weiter" : "Konto erstellen") : modus === "name" ? "Weiter" : "Anmelden"} onTap={() => void los()} />
+            {modus === "neu" && schritt === 2 && <Tipp x={R} y={LY - 33} w={BR} h={56} label="Zurück zu Name und Alter" onTap={() => { setVersucht(false); setAntwort(""); setSchritt(1); }} />}
+            {(modus === "rein" || (modus === "neu" && schritt === 1)) && <Tipp x={R} y={LY - 33} w={BR} h={56} label={wechsel} onTap={() => zuModus(modus === "neu" ? "rein" : "neu")} />}
             {modus === "name" && <Tipp x={R} y={LY - 33} w={BR} h={56} label="Abmelden" onTap={() => zuBlatt(() => void signOut(app))} />}
             {andere.map((f, i) => (
               <Tipp key={f.art} x={R + i * (fb + 8)} y={FY} w={fb} h={FREMD_H} label={`Weiter mit ${f.wort}`} onTap={() => void mit(f.art)} />
