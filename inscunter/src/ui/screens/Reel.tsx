@@ -281,9 +281,15 @@ export function Entdecken({ aktiv, ziel, onWechsel }: Props) {
     <div className="ansicht ansicht--nacht">
       <h1 className="vorlesen">Umschau</h1>
       <div className="feed" ref={feed} onScroll={rollt}>
-        {reels.map((r, i) => (
-          <ReelBild key={r.id} reel={r} aktiv={aktiv && i === index} nah={Math.abs(i - index) <= 1} />
-        ))}
+        {/* Gebaut werden nur die Einblicke um den sichtbaren herum. Die anderen halten als leere Fläche ihren Platz,
+            damit das Wischen gleich einrastet (Rückmeldung «es laggt»: vorher stand die ganze Reihe im Speicher). */}
+        {reels.map((r, i) =>
+          Math.abs(i - index) <= 2 ? (
+            <ReelBild key={r.id} reel={r} aktiv={aktiv && i === index} nah={Math.abs(i - index) <= 1} />
+          ) : (
+            <section key={r.id} className="reel" style={{ height: H }} aria-hidden="true" />
+          ),
+        )}
       </div>
     </div>
   );

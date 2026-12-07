@@ -109,10 +109,30 @@ function zeichnung(): Plugin {
       ]
         .join("\n")
         .replace(/window\.BRAND/g, "BRAND");
+      // Abweichung der App: Das Heft misst jede Linie neu (getPointAtLength). In der App kommen dieselben Linien
+      // bei jedem Zeichnen wieder; gemessen wird jede nur einmal. Ein Test aus Erfahrung (Rückmeldung «es laggt»):
+      // Beim Wechsel der Orte ging über eine Sekunde allein ins Messen.
+      const marke = "function sample(d, step = 2) {";
+      if (!src.includes(marke)) throw new Error("kit.js hat sich geändert: sample() sieht anders aus.");
+      const gemerkt = src.replace(
+        marke,
+        `const _gemessen = new Map();
+function sample(d, step = 2) {
+  const k = step + "|" + d;
+  let p = _gemessen.get(k);
+  if (!p) {
+    if (_gemessen.size > 6000) _gemessen.clear();
+    p = _sampleNeu(d, step);
+    _gemessen.set(k, p);
+  }
+  return p.slice();
+}
+function _sampleNeu(d, step = 2) {`,
+      );
       return `import * as BRAND from ${JSON.stringify(join(root, "src/ui/brand.ts"))};
 let bildUrl = (name) => "media/" + name + ".jpg";
 export function setBildUrl(f) { bildUrl = f; }
-${thema(src)}
+${thema(gemerkt)}
 export { MASS, AB, SCREENS, GELAENDE, INK, INK2, INK3, RED, HAIR, WHITE, NIGHT, GRUND, FLAECHE, LICHT, TINTE, setThema, istDunkel, rng, hash, f1, sample, smoothNoise, brush, blob, dot, txt, esc, stroke, ridge, formKeys, yAt, shade };
 `;
 

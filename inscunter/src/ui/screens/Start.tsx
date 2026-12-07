@@ -169,6 +169,8 @@ export function Start() {
   // Endlos, aber nicht alles auf einmal: Die Seite zeigt immer zwanzig mehr, wenn man unten ankommt.
   const [zahl, setZahl] = useState(20);
   const [unten, setUnten] = useState(false);
+  // Gebaut werden nur die Einblicke in der Nähe des Bildschirms (Rückmeldung «es laggt»). Die Stelle zählt in ganzen Einblicken.
+  const [sicht, setSicht] = useState(0);
   const reels = useMemo(() => w.reels.slice(0, zahl), [w.reels, zahl]);
   const alleDa = useEndlos(w.reels, unten && zahl >= w.reels.length - 3);
   const titelbild = stillOf(titel ? titel.story?.media : meine?.stories[0]?.media) || stillOf(reels[0]?.slides[0]) || stillOf(karten[0]?.cover);
@@ -314,6 +316,7 @@ export function Start() {
           setGerollt(el.scrollTop > HB - FWEISS - KOPF + 12);
           const nah = el.scrollTop + el.clientHeight > el.scrollHeight - 3 * el.clientHeight;
           setUnten(nah);
+          setSicht(Math.max(0, Math.floor((el.scrollTop - erster) / PH)));
           if (nah) setZahl((z) => (z < w.reels.length ? Math.min(w.reels.length, z + 20) : z));
         }}>
         <div className="inhalt" style={{ height: h }}>
@@ -370,9 +373,7 @@ export function Start() {
             />
           )}
 
-          {reels.map((r, i) => (
-            <Beitrag key={r.id} reel={r} y={erster + i * PH} />
-          ))}
+          {reels.map((r, i) => (i >= sicht - 2 && i <= sicht + 3 ? <Beitrag key={r.id} reel={r} y={erster + i * PH} /> : null))}
         </div>
       </div>
 
