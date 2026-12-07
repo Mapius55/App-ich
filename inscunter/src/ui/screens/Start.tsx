@@ -14,7 +14,7 @@ import { upcomingMeetups, wochenRueckblick } from "../../app/world";
 import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, bildnis, breite, dot, gesicht, kuerzen, stillOf, GRUND, HAIR, umbruch } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, bildnis, breite, dot, gesicht, hash, kuerzen, stillOf, GRUND, HAIR, umbruch } from "../z";
 import { feld, hochKarte } from "../karte";
 import { BLASE, HERZ, MERKEN, Zeichen } from "./Reel";
 
@@ -23,7 +23,7 @@ const HB = 336;
 /** Der feste Kopf, sobald das Foto weggerollt ist: die Rubrik und zwei Zeichen. */
 const KOPF = 96;
 /** Menschen auf der Kante: das Bild, der Ring darum, das Weiss dahinter, der Schritt zum nächsten. */
-const FR = 23, FRING = 27, FWEISS = 31, FSCHRITT = 68, FX = R + FWEISS;
+const FR = 23, FWEISS = 31, FSCHRITT = 68, FX = R + FWEISS;
 /** Die Reihe der Menschen rollt zur Seite: von hier bis unter die Namen. */
 const FOBEN = HB - 36, FHOCH = 96;
 const NAME_Y = HB + 49;
@@ -214,12 +214,27 @@ export function Start() {
   const menschen = useSzene(() => {
     const ich = w.users[ME], y = HB - FOBEN;
     const weiss = (x: number, k: string) => dot(x, y, FWEISS, GRUND, `fw${k}`);
-    const ring = (x: number, gesehen: boolean, k: string) => AB.ring(x, y, FRING, gesehen ? { w: 1.2, c: AB.GRAU, seed: `fr${k}` } : { w: 2.4, c: INK, seed: `fr${k}` });
+    // Befund (simuliert): Die Kreise mit Ring wirkten wie bei Instagram; eigen war nur die Linie. Darum sitzen die
+    // Menschen jetzt als Gipfel auf einer Linie, die sich beim Öffnen zeichnet. Kein Ring: Wer noch Neues hat, steht
+    // kräftig da und die Linie zu ihm ist kräftig; wer gesehen ist, wird blasser.
+    const tal = (k: string) => y + FR + 6 + (hash(k) % 7);
+    const P: [number, number][] = [[-8, tal("anfang")], [fx(0), y]];
+    andere.forEach((r, k) => {
+      const a = fx(k), b = fx(k + 1);
+      P.push([(a + b) / 2 + ((hash(r.authorId) % 9) - 4), tal(r.authorId)], [b, y]);
+    });
+    const ende = fx(andere.length);
+    P.push([ende + FSCHRITT / 2, tal("ende")], [ende + FSCHRITT + 40, y + FR + 2]);
+    const d = "M" + P.map(([px, py]) => `${px.toFixed(1)} ${py.toFixed(1)}`).join("L");
+    const linie =
+      `<mask id="tag-linie" maskUnits="userSpaceOnUse" x="-20" y="0" width="${ende + FSCHRITT + 80}" height="${FHOCH}"><path class="tag-zug" d="${d}" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></mask>` +
+      `<g mask="url(#tag-linie)">${AB.zieh(d, { w: 1.8, c: INK2, wackel: 0.5, schritt: 3 })}</g>`;
     const du =
+      linie +
       weiss(fx(0), "du") +
       (gast ? dot(fx(0), y, FR, AB.SOFT, "du") + AB.ikon("kreis", fx(0), y, 20, { c: INK3, w: 1.9 }) : bildnis(ich, fx(0), y, FR) || gesicht(ich, fx(0), y, { r: FR, fill: AB.SOFT, ink: INK })) +
       // Rot heisst «du» (Regel 8): Hier zeigst du selbst etwas.
-      (meine ? ring(fx(0), meine.seen, "du") : dot(fx(0) + 18, y + 18, 11.5, WHITE, "du-r") + dot(fx(0) + 18, y + 18, 9.5, RED, "du-p") + AB.ikon("plus", fx(0) + 18, y + 18, 11, { c: WHITE, w: 1.9 })) +
+      (meine ? "" : dot(fx(0) + 18, y + 18, 11.5, WHITE, "du-r") + dot(fx(0) + 18, y + 18, 9.5, RED, "du-p") + AB.ikon("plus", fx(0) + 18, y + 18, 11, { c: WHITE, w: 1.9 })) +
       AB.t(fx(0), NAME_Y - FOBEN, "Du", "klein", { anchor: "middle", fill: INK2 });
     return (
       du +
@@ -229,8 +244,9 @@ export function Start() {
           const foto = stillOf(u?.avatar) || stillOf(u?.photo);
           return (
             weiss(x, r.authorId) +
+            `<g${r.seen ? ' opacity="0.5"' : ""}>` +
             (foto ? AB.bild(foto, x - FR, y - FR, 2 * FR, 2 * FR, { r: FR, amp: 0.5, ecke: 0.6, seed: `sb${r.authorId}` }) : gesicht(u, x, y, { r: FR, fill: AB.SOFT, ink: INK })) +
-            ring(x, r.seen, r.authorId) +
+            "</g>" +
             AB.t(x, NAME_Y - FOBEN, kuerzen(u ? u.name.trim().split(/\s+/)[0] : "", "klein", FSCHRITT - 6, !r.seen), "klein", { anchor: "middle", fill: r.seen ? INK3 : INK, stark: !r.seen })
           );
         })

@@ -123,6 +123,8 @@ body {
 
 /* Die Strecke zieht sich in 0,3 Sekunden, danach stehen die Bilder an ihr */
 .spur-zug { stroke-dasharray: 1; stroke-dashoffset: 1; }
+/* Die Linie der Menschen auf «Start» zieht sich beim Öffnen von links nach rechts. */
+.tag-zug { stroke-dasharray: 1; stroke-dashoffset: 1; animation: zug .9s cubic-bezier(.45,0,.2,1) .15s forwards; }
 .strecke.an .spur-zug { animation: zug .3s linear forwards; }
 @keyframes zug { to { stroke-dashoffset: 0; } }
 .spur-pins { opacity: 0; }
@@ -164,6 +166,7 @@ body {
   .rein, .rein-links { animation: blende .2s linear both; }
   .raus { animation: blendeAus .2s linear both; }
   .strecke.an .spur-zug { animation: none; stroke-dashoffset: 0; }
+  .tag-zug { animation: none; stroke-dashoffset: 0; }
   .strecke.an .spur-pins { transition: opacity .2s linear; }
 }
 
