@@ -5,8 +5,8 @@
 // Im Heft «Gestaltungsprinzipien» ist dieser Ort nicht gezeichnet. Er besteht aus dessen Bausteinen und Massen:
 // das Foto oben wie bei «Treffen» (Regel 10), Menschen als Punkte auf einer Linie, gross nur «wann» und «was» (Regel 7).
 
-import { memo, useMemo, useState } from "react";
-import type { Meetup, Reel, User } from "../../domain/types";
+import { memo, useEffect, useMemo, useState } from "react";
+import type { Id, Meetup, Reel, User } from "../../domain/types";
 import { ME } from "../../domain/types";
 import { FUER_WORT, firstUnseen, nextLine, nextMeetupOf, placesLeft, shortName, storyRows } from "../../domain/rules";
 import { MONTHS_SHORT, WEEKDAYS, dayDiff, fmtAgo, fmtDay, fmtRelDay, fmtTime, weekdayIndex } from "../../domain/time";
@@ -73,15 +73,67 @@ function abmachBerg(): string {
 }
 
 /** Ein Treffen als Berg. Gäste sehen auf dem Gipfel nur Farben: Gesichter gibt es mit Konto. */
+/** Wer seit dem letzten Blick auf Start zu einem Treffen dazugekommen ist (je Gerät gemerkt). */
+const LEUTE_KEY = "inscunter:startLeute";
+const NIEMAND: ReadonlySet<Id> = new Set();
+function useDazu(karten: readonly Meetup[]): { dazu: ReadonlyMap<Id, ReadonlySet<Id>>; jetzt: boolean } {
+  const [basis] = useState<Record<Id, Id[]>>(() => {
+    try {
+      const r: unknown = JSON.parse(localStorage.getItem(LEUTE_KEY) ?? "{}");
+      return r && typeof r === "object" ? (r as Record<Id, Id[]>) : {};
+    } catch {
+      return {};
+    }
+  });
+  const dazu = useMemo(() => {
+    const neu = new Map<Id, ReadonlySet<Id>>();
+    for (const m of karten) {
+      const vorher = basis[m.id];
+      if (!Array.isArray(vorher)) continue;
+      const da = m.attendeeIds.filter((x) => x !== ME && !vorher.includes(x));
+      if (da.length) neu.set(m.id, new Set(da));
+    }
+    return neu;
+  }, [karten, basis]);
+  // Gemerkt wird, wer jetzt da ist: Beim nächsten Öffnen ist nur neu, wer danach dazukommt.
+  useEffect(() => {
+    try {
+      const alt: Record<Id, Id[]> = JSON.parse(localStorage.getItem(LEUTE_KEY) ?? "{}") ?? {};
+      const jetzt: Record<Id, Id[]> = {};
+      for (const m of karten) jetzt[m.id] = m.attendeeIds;
+      for (const [k, v] of Object.entries(alt)) if (!(k in jetzt) && Object.keys(jetzt).length < 40) jetzt[k] = v;
+      localStorage.setItem(LEUTE_KEY, JSON.stringify(jetzt));
+    } catch {
+      /* ohne Speicher eben ohne «neu» */
+    }
+  }, [karten]);
+  // Die Bewegung läuft nur kurz nach dem Öffnen oder wenn eben jemand dazukam, sonst springt bei jedem Neuzeichnen alles.
+  const schluessel = [...dazu].map(([k, v]) => k + ":" + [...v].join(",")).join(";");
+  const [jetzt, setJetzt] = useState(true);
+  useEffect(() => {
+    setJetzt(true);
+    const t = setTimeout(() => setJetzt(false), 2200);
+    return () => clearTimeout(t);
+  }, [schluessel]);
+  return { dazu, jetzt };
+}
+
 function berg(
   m: Meetup,
   i: number,
-  o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; frei: number; bild: string; spur: string; spurNeu: boolean; marke: string; dabei: boolean; gast: boolean; neu: boolean },
+  o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; frei: number; bild: string; spur: string; spurNeu: boolean; marke: string; dabei: boolean; gast: boolean; neu: boolean; dazu: ReadonlySet<Id>; jetzt: boolean },
 ): string {
   const f = artFarbe(m), cx = bx(i), hoch = bergHoehe(m.attendeeIds.length), d = grat(cx, hoch), top = BODEN - hoch;
-  const sitz: ((x: number, y: number, k: number) => string)[] = o.leute.map((u, k) => (x, y) =>
-    dot(x, y, 16, GRUND, `bw${m.id}${k}`) + (o.gast ? farbKopf(u?.id, undefined, x, y, 14, true) : gesicht(u, x, y, { r: 14 })),
-  );
+  // Wer seit dem letzten Mal dazukam, trägt einen Ring in der Farbe des Bergs und springt beim Öffnen auf den Gipfel.
+  const wachs = o.jetzt && o.dazu.size > 0, warte = (o.neu ? 0.7 : 0.15) + 0.08 * i;
+  const sitz: ((x: number, y: number, k: number) => string)[] = o.leute.map((u, k) => (x, y) => {
+    const neu = !!u && o.dazu.has(u.id);
+    const kopf =
+      (neu ? `<circle cx="${x}" cy="${y}" r="18" fill="none" stroke="${f.bg}" stroke-width="3"/>` : "") +
+      dot(x, y, 16, GRUND, `bw${m.id}${k}`) +
+      (o.gast ? farbKopf(u?.id, undefined, x, y, 14, true) : gesicht(u, x, y, { r: 14 }));
+    return neu && wachs ? `<g class="landet" style="animation-delay:${(warte + 0.35 + 0.12 * k).toFixed(2)}s">${kopf}</g>` : kopf;
+  });
   if (o.dabei) sitz.push((x, y) => dot(x, y, 16, GRUND, `bwi${m.id}`) + dot(x, y, 14, RED, `bi${m.id}`) + AB.t(x, y + 4.5, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" }));
   // Freie Plätze sitzen als leere, gestrichelte Kreise mit auf dem Gipfel. Der letzte zählt, was danach noch frei ist.
   const leer = o.mehr > 0 ? 0 : Math.min(o.frei, 2, 5 - sitz.length);
@@ -102,6 +154,7 @@ function berg(
   return (
     `<g class="${o.neu ? "berg berg--neu" : "berg"}" style="animation-delay:${(0.08 * i).toFixed(2)}s">` +
     `<defs><clipPath id="bk${m.id}"><path d="${d}Z"/></clipPath></defs>` +
+    (wachs ? `<g class="waechst" style="animation-delay:${warte.toFixed(2)}s">` : "<g>") +
     `<g clip-path="url(#bk${m.id})">` +
     `<path d="${d}Z" fill="${f.bg}"/>` +
     (o.bild ? AB.bild(o.bild, cx - HW, top, 2 * HW, SCHNEE - top + 14, { r: 0, amp: 0, ecke: 0, seed: "bb" + m.id }) : "") +
@@ -113,6 +166,7 @@ function berg(
     AB.t(cx, BODEN - 58, o.zeit, "zahl", { fill: f.fg, anchor: "middle" }) +
     AB.t(cx, BODEN - 34, kuerzen(m.title, "text", 2 * HW - 40, true), "text", { fill: f.fg, stark: true, anchor: "middle" }) +
     (unten ? AB.t(cx, BODEN - 13, unten, "klein", { fill: f.fg2, stark: true, anchor: "middle" }) : "") +
+    "</g>" +
     leute +
     mehr +
     "</g>"
@@ -230,6 +284,7 @@ export function Start() {
     // Erst die eigenen, dann echte, zuletzt Beispiele.
     return [...kommende.filter((m) => m.attendeeIds.includes(ME)), ...offen.filter((m) => !m.sample), ...offen.filter((m) => m.sample)].slice(0, KARTEN);
   }, [w, now]);
+  const { dazu, jetzt } = useDazu(karten);
   // Jede Spur steht im Berg des ersten Treffens, zu dem ihr Mensch kommt; was übrig bleibt, wird ein kleiner Hügel.
   const spuren = useMemo(() => {
     const frei = [...(meine ? [meine] : []), ...andere];
@@ -324,7 +379,9 @@ export function Start() {
           const wann = new Date(m.start), dabei = m.attendeeIds.includes(ME), frei = placesLeft(m);
           const tag = dayDiff(wann, now) > 6 ? fmtDay(wann) : gross(fmtRelDay(wann, now));
           const marken = [m.sample ? "Beispiel" : "", m.privat ? "Nur ihr" : "", m.fuer ? FUER_WORT[m.fuer] : ""].filter(Boolean);
-          const andere = m.attendeeIds.filter((id) => id !== ME);
+          const neuDa = dazu.get(m.id) ?? NIEMAND;
+          // Wer neu dazukam, sitzt vorne, damit man ihn auch sieht.
+          const andere = m.attendeeIds.filter((id) => id !== ME).sort((a, b) => Number(neuDa.has(b)) - Number(neuDa.has(a)));
           const sp = spuren.proBerg.get(m.id) ?? [];
           return berg(m, j + 1, {
             tag: kuerzen(gast ? m.region : [tag, m.region || m.place.split(",")[0]].filter(Boolean).join(" · "), "klein", 2 * HW - 40, true),
@@ -339,11 +396,13 @@ export function Start() {
             dabei,
             gast,
             neu: frisch,
+            dazu: neuDa,
+            jetzt,
           });
         })
         .join("") +
       spuren.rest.map((r, k) => spurHuegel(hx(k), spurBild(r), vorname(r.authorId), r.seen, r.authorId, k, frisch)).join(""),
-    [karten, gast, now, w.users, blobs, frisch, spuren, gesehenBeimStart],
+    [karten, gast, now, w.users, blobs, frisch, spuren, gesehenBeimStart, dazu, jetzt],
   );
 
   const text = useSzene(() => {

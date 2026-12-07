@@ -236,6 +236,10 @@ body {
 .berg--neu { animation: steigtAuf .6s cubic-bezier(.2, .9, .3, 1) backwards; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes steigtAuf { from { transform: translateY(40px) scaleY(.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .berg--neu { animation: blende .2s linear backwards; } }
+/* Start: Kam seit dem letzten Mal jemand dazu, wächst sein Berg kurz nach, dann landet das Gesicht oben. */
+.waechst { animation: waechst .7s cubic-bezier(.3, 1.4, .5, 1) backwards; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes waechst { from { transform: scaleY(.9); } }
+@media (prefers-reduced-motion: reduce) { .waechst { animation: none; } }
 /* Konto: Die Füllung des Bergs steigt um ein Viertel. */
 .fuellt { animation: fuellt .45s cubic-bezier(.2, .9, .3, 1) backwards; }
 @keyframes fuellt { from { transform: translateY(var(--von, 20px)); } }
