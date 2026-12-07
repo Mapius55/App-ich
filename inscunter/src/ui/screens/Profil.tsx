@@ -1,6 +1,6 @@
 // Das Profil eines Menschen (AB_profil): oben sein Bild mit der Bergkette, dann das nächste offene Treffen, dann seine Reels.
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Id } from "../../domain/types";
 import { ME } from "../../domain/types";
 import { followersLine, nextMeetupOf, placesLeft, shortName } from "../../domain/rules";
@@ -28,6 +28,39 @@ export function Profil({ userId }: { userId: Id }) {
   useEffect(() => {
     void loadProfile(app, userId);
   }, [app, userId]);
+  // Vertrauen: Wie viele bestätigt haben, dass dieser Mensch bei einem Treffen wirklich da war. Und ob ich ihn gesperrt habe.
+  const [vertrauen, setVertrauen] = useState<{ confirmed: number; blocked: boolean } | null>(null);
+  const [sicher, setSicher] = useState(false);
+  useEffect(() => {
+    setVertrauen(null);
+    if (gast || !app.remote || !u || u.sample) return;
+    let weg = false;
+    app.remote.trust(userId).then((t) => !weg && setVertrauen(t), () => undefined);
+    return () => {
+      weg = true;
+    };
+  }, [app, userId, gast, u?.sample]);
+  useEffect(() => {
+    if (!sicher) return;
+    const t = setTimeout(() => setSicher(false), 6000);
+    return () => clearTimeout(t);
+  }, [sicher]);
+  const sperren = async () => {
+    const r = app.remote;
+    if (!r || !vertrauen) return;
+    if (!vertrauen.blocked && !sicher) return setSicher(true);
+    setSicher(false);
+    const jetzt = !vertrauen.blocked;
+    setVertrauen({ ...vertrauen, blocked: jetzt });
+    try {
+      if (jetzt) await r.insert("sperren", { wen: userId });
+      else await r.remove("sperren", { wen: userId });
+      app.notice.say(jetzt ? `Gesperrt. ${u ? shortName(u.name) : "Die Person"} kann dir nicht mehr schreiben.` : "Nicht mehr gesperrt.");
+    } catch {
+      setVertrauen({ ...vertrauen, blocked: !jetzt });
+      app.notice.say("Das hat nicht geklappt. Versuch es noch einmal.");
+    }
+  };
 
   const d = useMemo(() => {
     const next = nextMeetupOf(userId, Object.values(w.meetups), now);
@@ -40,16 +73,20 @@ export function Profil({ userId }: { userId: Id }) {
   // Ohne Treffen rücken die Reels nach oben.
   const ry = next ? 702 : 534;
   const zeilen = Math.ceil(d.reels.length / 3);
-  const h = Math.max(H, ry + 12 + Math.max(1, zeilen) * 104 + 96);
+  const SPERR_Y = ry + 12 + Math.max(1, zeilen) * 104 + 40;
+  const h = Math.max(H, SPERR_Y + 96);
+  const bestaetigt = vertrauen && vertrauen.confirmed > 0 ? `von ${vertrauen.confirmed} als dabei bestätigt` : "";
 
   const html = useSzene(() => {
     if (!u) return AB.t(R + 26, M.rubrikY, "PROFIL", "rubrik", { fill: INK3 }) + AB.t(R, 112, "Dieses Profil gibt es nicht.", "titel");
     // Ein erfundener Mensch der Beispiel-Welt ist als solcher zu erkennen.
     const zeile = [u.sample ? "Beispiel" : "", u.region, u.about, followersLine(u.followers)].filter(Boolean).join(" · ");
+    // Die Bestätigungen stehen unter dem Namen, mit einem Haken: Das ist das Zeichen, dass jemand wirklich kommt.
     let s2 =
       AB.kopfbild(stillOf(u.photo), 430, AB.hauch(0, 120, 0.4, 0) + AB.hauch(300, 434, 0, 0.55) + AB.kette(392, { seed: 1 + (hash(u.id) % 97), n: grenze(d.gipfel + 5, 5, 10), lichter: grenze(d.lichter * 5 + 4, 8, 38) })) +
       AB.t(R, 472, shortName(u.name), "kopf") +
       AB.t(R, 496, kuerzen(zeile, "klein", BR), "klein", { fill: INK3 }) +
+      (bestaetigt ? AB.ikon("haken", R + 7, 512, 14) + AB.t(R + 20, 517, bestaetigt, "klein", { stark: true }) : "") +
       (folgt ? AB.flaeche(RE - 76, 446, 76, 32, INK, { r: 16, amp: 0.4, ecke: 0.5 }) : AB.rahmen(RE - 76, 446, 76, 32, { r: 16, amp: 0.4, ecke: 0.5 })) +
       AB.t(RE - 38, 467, folgt ? "Folgst du" : "Folgen", "klein", { stark: true, anchor: "middle", fill: folgt ? WHITE : INK }) +
       (schreiben ? AB.rahmen(RE - 166, 446, 82, 32, { r: 16, amp: 0.4, ecke: 0.5 }) + AB.t(RE - 125, 467, "Schreiben", "klein", { stark: true, anchor: "middle" }) : "");
@@ -66,8 +103,14 @@ export function Profil({ userId }: { userId: Id }) {
     }
     s2 += AB.t(R, ry, "BEITRÄGE", "rubrik", { fill: INK3 });
     s2 += d.reels.length === 0 ? AB.t(R, ry + 34, "Noch kein Beitrag.", "text", { fill: INK3 }) : d.reels.map((r, i) => AB.bild(stillOf(r.slides[0]), k3x(i % 3), ry + 12 + Math.floor(i / 3) * 104, K3, 96)).join("");
+    if (vertrauen) {
+      s2 +=
+        AB.haar(R, SPERR_Y - 28, RE) +
+        AB.t(R, SPERR_Y, vertrauen.blocked ? "Gesperrt" : sicher ? "Wirklich sperren?" : "Sperren", "text", { stark: true, fill: sicher ? RED : INK }) +
+        AB.t(R, SPERR_Y + 19, vertrauen.blocked ? "Tippen hebt es auf." : sicher ? "Noch einmal tippen. Ihr könnt euch dann nicht mehr schreiben." : "Wer gesperrt ist, kann dir nicht schreiben.", "klein", { fill: INK3 });
+    }
     return s2;
-  }, [u, d, next, dabei, frei, folgt, gast, ry, blobs, schreiben]);
+  }, [u, d, next, dabei, frei, folgt, gast, ry, blobs, schreiben, bestaetigt, vertrauen, sicher, SPERR_Y]);
 
   if (!u) {
     return (
@@ -82,7 +125,7 @@ export function Profil({ userId }: { userId: Id }) {
     <div className="ansicht">
       <div className="rolle" style={{ left: 0, top: 0, width: M.B, height: H }}>
         <div className="inhalt" style={{ height: h }}>
-          <h1 className="vorlesen">{`${name}. ${[u.sample ? "Beispiel-Profil" : "", u.region, u.about, followersLine(u.followers)].filter(Boolean).join(", ")}`}</h1>
+          <h1 className="vorlesen">{`${name}. ${[u.sample ? "Beispiel-Profil" : "", u.region, u.about, followersLine(u.followers), bestaetigt].filter(Boolean).join(", ")}`}</h1>
           <Szene html={html} h={h} />
           <Tipp x={RE - 84} y={434} w={92} label={folgt ? `Du folgst ${name}. Nicht mehr folgen` : `${name} folgen`} an={folgt} onTap={() => nav.tun(() => toggleFollow(app, userId))} />
           {schreiben && <Tipp x={RE - 170} y={434} w={88} label={`${name} schreiben`} onTap={() => nav.open({ k: "gespraech", key: `d:${userId}` })} />}
@@ -100,6 +143,7 @@ export function Profil({ userId }: { userId: Id }) {
               }
             />
           )}
+          {vertrauen && <Tipp x={R - 8} y={SPERR_Y - 24} w={BR + 16} h={52} label={vertrauen.blocked ? `${name} ist gesperrt. Aufheben` : sicher ? `Wirklich ${name} sperren? Ihr könnt euch dann nicht mehr schreiben` : `${name} sperren`} onTap={() => void sperren()} />}
           {d.reels.map((r, i) => (
             <Tipp key={r.id} x={k3x(i % 3)} y={ry + 12 + Math.floor(i / 3) * 104} w={K3} h={96} label={`Beitrag: ${r.caption}`} onTap={() => nav.zeigeReel(r.id)} />
           ))}

@@ -311,32 +311,70 @@ export function Suche() {
  * Im Test liess sich daraus niemand erkennen: Dieses Blatt nennt sie beim Namen und führt zum Profil.
  */
 export function WerKommt({ meetupId }: { meetupId: Id }) {
+  const app = useApp();
+  const s = useAppState();
   const w = useWorld();
   const nav = useNav();
+  const now = useNow();
   const blobs = useBlobs();
   const m = w.meetups[meetupId];
   const TOP = 328, LISTE = 78, LISTE_H = 358;
   const leute = useMemo(() => (m ? m.attendeeIds.filter((id) => id !== ME).map((id) => w.users[id]).filter((u): u is User => !!u) : []), [m, w.users]);
-  const zweite = (u: User) => (m && u.id === m.hostId ? "lädt ein" : u.about || u.region);
+  // Nach dem Treffen: Wer dabei war, bestätigt die anderen. Das zählt im Profil («von 4 als dabei bestätigt»).
+  const vorbei = !!m && new Date(m.start) < now;
+  const bestaetigen = vorbei && !!m && !m.sample && !!app.remote && !!s.account && (m.attendeeIds.includes(ME) || m.hostId === ME);
+  const [bestaetigt, setBestaetigt] = useState<Id[] | null>(null);
+  useEffect(() => {
+    if (!bestaetigen || !app.remote) return;
+    let weg = false;
+    app.remote.confirmed(meetupId).then((x) => !weg && setBestaetigt(x), () => !weg && setBestaetigt([]));
+    return () => {
+      weg = true;
+    };
+  }, [app, meetupId, bestaetigen]);
+  const umschalten = async (id: Id) => {
+    const r = app.remote;
+    if (!r || !bestaetigt) return;
+    const an = bestaetigt.includes(id);
+    setBestaetigt(an ? bestaetigt.filter((x) => x !== id) : [...bestaetigt, id]);
+    try {
+      if (an) await r.remove("bestaetigt", { meetup_id: meetupId, fuer: id });
+      else await r.insert("bestaetigt", { meetup_id: meetupId, fuer: id });
+    } catch {
+      setBestaetigt(bestaetigt);
+      app.notice.say("Das hat nicht geklappt. Versuch es noch einmal.");
+    }
+  };
+  const zweite = (u: User) => (m && u.id === m.hostId ? (vorbei ? "hat eingeladen" : "lädt ein") : u.about || u.region);
   const h = Math.max(LISTE_H, leute.length * 64);
   const zeilen = useSzene(
     () =>
       leute
         .map((u, i) => {
-          const y = 32 + i * 64;
+          const y = 32 + i * 64, an = !!bestaetigt?.includes(u.id);
           return (
             gesicht(u, R + 20, y, { r: 20, fill: INK, ink: WHITE }) +
-            AB.t(R + 52, y - 4, shortName(u.name), "titel") +
-            AB.t(R + 52, y + 15, kuerzen(zweite(u), "klein", BR - 52), "klein", { fill: INK3 }) +
+            AB.t(R + 52, y - 4, kuerzen(shortName(u.name), "titel", BR - 52 - (bestaetigen ? 96 : 0)), "titel") +
+            AB.t(R + 52, y + 15, kuerzen(zweite(u), "klein", BR - 52 - (bestaetigen ? 96 : 0)), "klein", { fill: INK3 }) +
+            (bestaetigen && bestaetigt
+              ? an
+                ? AB.ikon("haken", RE - 78, y - 2, 16) + AB.t(RE, y + 3, "War dabei", "klein", { stark: true, anchor: "end" })
+                : AB.rahmen(RE - 90, y - 16, 90, 32, { r: 16, amp: 0.4, ecke: 0.5 }) + AB.t(RE - 45, y + 4, "War dabei?", "klein", { stark: true, anchor: "middle" })
+              : "") +
             (i < leute.length - 1 ? AB.haar(R + 52, y + 32, RE) : "")
           );
         })
         .join(""),
-    [leute, m?.hostId, blobs],
+    [leute, m?.hostId, blobs, bestaetigen, bestaetigt, vorbei],
   );
-  const fest = useSzene(() => AB.t(M.B / 2, 54, "Wer kommt", "titel", { anchor: "middle" }), []);
+  const fest = useSzene(
+    () =>
+      AB.t(M.B / 2, 54, vorbei ? "Wer dabei war" : "Wer kommt", "titel", { anchor: "middle" }) +
+      (bestaetigen ? AB.t(M.B / 2, 72, "Bestätige, wer wirklich da war. Es zählt im Profil.", "klein", { fill: INK3, anchor: "middle" }) : ""),
+    [vorbei, bestaetigen],
+  );
   return (
-    <Blatt top={TOP} onClose={nav.close} label="Wer kommt">
+    <Blatt top={TOP} onClose={nav.close} label={vorbei ? "Wer dabei war" : "Wer kommt"}>
       {(zu) => (
         <>
           <Szene html={fest} h={80} />
@@ -344,8 +382,14 @@ export function WerKommt({ meetupId }: { meetupId: Id }) {
             <div className="inhalt" style={{ height: h }}>
               <Szene html={zeilen} h={h} />
               {leute.map((u, i) => (
-                <Tipp key={u.id} x={R} y={i * 64} w={BR} h={64} label={`${shortName(u.name)}, ${zweite(u)}. Profil ansehen`} onTap={() => zu(() => nav.push({ k: "profil", userId: u.id }))} />
+                <Tipp key={u.id} x={R} y={i * 64} w={BR - (bestaetigen ? 100 : 0)} h={64} label={`${shortName(u.name)}, ${zweite(u)}. Profil ansehen`} onTap={() => zu(() => nav.push({ k: "profil", userId: u.id }))} />
               ))}
+              {bestaetigen &&
+                bestaetigt &&
+                leute.map((u, i) => {
+                  const an = bestaetigt.includes(u.id);
+                  return <Tipp key={"b" + u.id} x={RE - 96} y={i * 64 + 8} w={104} h={48} an={an} label={an ? `${shortName(u.name)} war dabei. Bestätigung zurücknehmen` : `Bestätigen: ${shortName(u.name)} war dabei`} onTap={() => void umschalten(u.id)} />;
+                })}
             </div>
           </div>
         </>

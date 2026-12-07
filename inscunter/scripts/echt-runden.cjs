@@ -105,6 +105,8 @@ const aufraeumen = () => {
   const bald = `baldtest-${lauf}`;
   sql(`insert into meetups (id, host, title, short, runde, start, place, region, capacity) values ('${bald}', '${id('anna')}', 'Boccia ${lauf}', 'Boccia', 'Test', now() + interval '50 minutes', 'Fontanapark', 'Chur', 6);
        insert into attendance (meetup_id, user_id) values ('${bald}', '${id('anna')}');`);
+  // Der gemeinsame Teil der Welt ist auf dem Server bis zu 20 Sekunden gepuffert.
+  await b.page.waitForTimeout(22000);
   await b.page.reload(); await b.page.waitForSelector('.buehne'); await b.page.waitForTimeout(3000);
   await b.tap('Treffen', { exact: true, wait: 1500 });
   const heuteKnopf = await b.knopf(/^Heute noch:/).count();

@@ -10,7 +10,7 @@ import { answerAfter, cancelMeetup, join, leave, setStop, toggleSaveMeetup } fro
 import { DEFAULT_STOP } from "../../app/state";
 import { myPages, upcomingMeetups } from "../../app/world";
 import { ideenOf, nochFehlen, type Idea, type IdeenState } from "../../app/ideen";
-import { Feld, Heim, LEISTE, NACH_ZURUECK, Szene, Tipp, Verweis, Zurueck, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
+import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt } from "../z";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
@@ -18,16 +18,16 @@ const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 /** «Heute noch»: Treffen, die in den nächsten drei Stunden beginnen. */
 const BALD_MIN = 180;
 
-export function useIdeen(): IdeenState {
+export function useIdeen(aktiv = true): IdeenState {
   const app = useApp();
   const st = ideenOf(app);
-  // Die Ideen kommen vom Server: beim Öffnen und danach jede Minute, solange die Woche zu sehen ist.
+  // Die Ideen kommen vom Server: jedes Mal, wenn die Woche zu sehen ist, und dann jede Minute.
   useEffect(() => {
-    if (!app.remote) return;
+    if (!app.remote || !aktiv) return;
     void st.refresh();
     const t = setInterval(() => document.visibilityState === "visible" && void st.refresh(), 60_000);
     return () => clearInterval(t);
-  }, [app, st]);
+  }, [app, st, aktiv]);
   return useSyncExternalStore(st.subscribe, st.get, st.get);
 }
 
@@ -56,7 +56,7 @@ export function Woche() {
   const now = useNow();
   const { H, dy } = useBuehne();
   const blobs = useBlobs();
-  const ideen = useIdeen();
+  const ideen = useIdeen(nav.tab === ORT.treffen);
   const gast = !s.account;
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
   const [jetzt, setJetzt] = useState(false);
@@ -76,7 +76,7 @@ export function Woche() {
         const liste: Zeile[] = [
           ...offen.filter((m) => dayKey(new Date(m.start)) === key).map((m) => ({ art: "treffen" as const, m })),
           ...ideenListe.filter((x) => dayKey(new Date(x.start)) === key).map((x) => ({ art: "idee" as const, i: x })),
-        ];
+        ].sort((p, q) => Date.parse(p.art === "treffen" ? p.m.start : p.i.start) - Date.parse(q.art === "treffen" ? q.m.start : q.i.start));
         return { d, liste };
       }),
     };
@@ -143,7 +143,7 @@ export function Woche() {
               if (z.art === "idee") {
                 const x = z.i, wann = new Date(x.start), fehlt = nochFehlen(x), mein = x.from === ME, dabei = x.joined.includes(ME);
                 const wer = mein ? "Deine Idee" : `Idee von ${vorname(w.users[x.from]?.name ?? "jemandem")}`;
-                const zuSatz = fehlt === 1 ? "noch 1, dann findet es statt" : `noch ${fehlt}, dann findet es statt`;
+                const zuSatz = `noch ${fehlt} bis es stattfindet`;
                 const knopf = gast || mein ? "" : dabei ? "Dabei" : "Ich auch";
                 const kb = knopf ? Math.ceil(breite(knopf, "text", true)) + (dabei ? 22 : 0) : 0;
                 return (
@@ -152,7 +152,7 @@ export function Woche() {
                   AB.rahmen(R + 3, y - 25, 50, 50, { r: 9, w: 1.8, c: WHITE, seed: "idee" + x.id }).replace("<path ", '<path stroke-dasharray="5 4" ') +
                   (gast ? "" : AB.t(96, y - 3, fmtTime(wann), "titel")) +
                   AB.t(tx, y - 3, kuerzen(x.title, "text", RE - tx - kb - 12, true), "text", { stark: true }) +
-                  AB.t(tx, y + 16, kuerzen(`${wer} · ${zuSatz}`, "klein", RE - tx - kb - 12), "klein", { fill: INK3 }) +
+                  AB.t(tx, y + 16, kuerzen(`${zuSatz} · ${wer}`, "klein", RE - tx - kb - 12), "klein", { fill: INK3 }) +
                   (knopf ? (dabei ? AB.ikon("haken", RE - kb + 8, y - 8, 16) : "") + AB.t(RE, y - 3, knopf, "text", { stark: true, anchor: "end", fill: dabei ? INK3 : RED }) : "") +
                   trenn
                 );
@@ -259,6 +259,8 @@ export function Treffen({ id }: { id: Id }) {
   const absagen = dabei && kommt;
   // Nachrichten gibt es nur mit dem Server: Die Beispiel-Welt auf dem Gerät hat niemanden, der antwortet.
   const inRunde = !!m && !gast && !!app.remote && !m.sample && (dabei || meins);
+  // Das Album: sobald das Treffen begonnen hat. Wer dabei war, sieht und füllt es; nach 24 Stunden sehen es alle mit Konto.
+  const album = !!m && !gast && !!app.remote && !m.sample && !kommt;
   const [sicher, setSicher] = useState(false);
   useEffect(() => {
     if (!sicher) return;
@@ -292,7 +294,9 @@ export function Treffen({ id }: { id: Id }) {
     const andere = m.attendeeIds.filter((x) => x !== ME).slice(0, 6);
     const y = M.hauptY + dy;
     const haupt = !kommt
-      ? AB.t(R, y + 6, "Das Treffen ist vorbei.", "titel", { fill: INK3 })
+      ? album
+        ? AB.knopf(y, "Album", dabei ? "Leg deine Fotos dazu. Alle aus der Runde sehen sie." : "Fotos und Videos von denen, die dabei waren.", { zeichen: "foto" })
+        : AB.t(R, y + 6, "Das Treffen ist vorbei.", "titel", { fill: INK3 })
       : dabei
         ? AB.knopf(y, "Hinkommen", m.sample ? "Du bist dabei. Beispiel: findet nicht statt." : "Du bist dabei.")
         : voll
@@ -315,7 +319,7 @@ export function Treffen({ id }: { id: Id }) {
       (inRunde ? AB.ikon("blase", RE - 68, y, 24) : "") +
       AB.ikon("merken", RE - 12, y, 24, { voll: gemerkt })
     );
-  }, [m, gast, dabei, kommt, voll, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde, teilbar]);
+  }, [m, gast, dabei, kommt, voll, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde, teilbar, album]);
 
   const mit = () => {
     if (join(app, id) === "dabei") nav.push({ k: "hinkommen", id });
@@ -353,6 +357,7 @@ export function Treffen({ id }: { id: Id }) {
       {m && !gast && andereZahl > 0 && <Tipp x={g0 - 28} y={leuteY - 28} w={Math.max(56, andereZahl * gSchritt + 30)} h={56} label={`Wer kommt: ${andereZahl === 1 ? "eine Person" : `${andereZahl} Leute`} ansehen`} onTap={() => nav.open({ k: "dabei", meetupId: id })} />}
       {m && <Tipp cx={RE - 12} cy={M.hauptY + dy} label="Treffen merken" an={gemerkt} onTap={() => nav.tun(() => toggleSaveMeetup(app, id))} />}
       {inRunde && <Tipp cx={RE - 68} cy={M.hauptY + dy} label="Gespräch der Runde" onTap={() => nav.open({ k: "gespraech", key: `t:${id}` })} />}
+      {album && <Tipp x={R - 8} y={M.hauptY + dy - 28} w={BR - 100} label={dabei ? "Album. Leg deine Fotos dazu." : "Album ansehen"} onTap={() => nav.open({ k: "album", meetupId: id })} />}
       {teilbar && <Tipp cx={RE - 10} cy={M.rubrikY - 4} label="Einladungslink teilen" onTap={() => void teilen()} />}
     </div>
   );
@@ -373,7 +378,24 @@ export function Hinkommen({ id }: { id: Id }) {
   const X = R + 12;
 
   // Unter dem Bild liegt der Weg in einer Rolle: Im niedrigen Fenster lässt er sich schieben, statt hinter der Leiste zu enden.
-  const WEG = 190, WEG_H = LEISTE.oben + dy - WEG, wegH = Math.max(WEG_H, 556);
+  const WEG = 190, WEG_H = LEISTE.oben + dy - WEG, wegH = Math.max(WEG_H, 650);
+  // Sicher unterwegs: einem Menschen ausserhalb der App sagen, wo man ist und wann man zurück sein will.
+  const sagen = async () => {
+    if (!m) return;
+    const beginn = new Date(m.start), ende = new Date(beginn.getTime() + m.durationMin * MIN);
+    const text = `Ich bin ${fmtDay(beginn)} ab ${fmtTime(beginn)} bei «${m.title}», ${m.place}. Zurück etwa ${fmtTime(ende)}.`;
+    try {
+      if (typeof navigator.share === "function") return await navigator.share({ text });
+    } catch (e) {
+      if ((e as Error)?.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      app.notice.say("Kopiert. Schick es, wem du willst.");
+    } catch {
+      app.notice.say(text);
+    }
+  };
 
   const html = useSzene(() => {
     if (!m) return AB.t(R + NACH_ZURUECK, M.rubrikY, "HINKOMMEN", "rubrik", { fill: INK3 });
@@ -417,7 +439,12 @@ export function Hinkommen({ id }: { id: Id }) {
       AB.t(R, 682 + o, "Billett", "klein", { fill: INK3 }) +
       AB.t(R, 702 + o, "Im Fahrplan der SBB öffnen", "text", { stark: true }) +
       AB.ikon("hinaus", RE - 9, 697 + o, 18) +
-      AB.t(R, 730 + o, "Die Zeiten oben sind ein Beispiel, kein Fahrplan.", "klein", { fill: INK3 })
+      AB.t(R, 730 + o, "Die Zeiten oben sind ein Beispiel, kein Fahrplan.", "klein", { fill: INK3 }) +
+      AB.haar(R, 750 + o, RE) +
+      AB.t(R, 778 + o, "Sicher unterwegs", "klein", { fill: INK3 }) +
+      AB.t(R, 798 + o, "Jemandem sagen, wo du bist", "text", { stark: true }) +
+      AB.ikon("hinaus", RE - 9, 793 + o, 18) +
+      AB.t(R, 817 + o, "Ort und Zeit, als Nachricht. Die App schickt nichts selbst.", "klein", { fill: INK3 })
     );
   }, [m, s.stop, aendert, w.users]);
 
@@ -448,6 +475,7 @@ export function Hinkommen({ id }: { id: Id }) {
               }}
             />
             <Verweis x={R} y={668 - WEG} w={BR} h={44} href="https://www.sbb.ch/de" label="Im Fahrplan der SBB öffnen, in einem neuen Fenster" />
+            <Tipp x={R - 8} y={764 - WEG} w={BR + 16} h={60} label="Jemandem sagen, wo du bist: Ort und Zeit als Nachricht teilen" onTap={() => void sagen()} />
           </div>
         </div>
       )}

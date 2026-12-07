@@ -291,7 +291,8 @@ export type Sheet =
   | { k: "dabei"; meetupId: Id }
   /** Nachrichten: alle Gespräche, und eines davon («t:<Treffen>» oder «d:<Mensch>»). */
   | { k: "gespraeche" }
-  | { k: "gespraech"; key: string };
+  | { k: "gespraech"; key: string }
+  | { k: "album"; meetupId: Id };
 
 
 /** Was aus den gewählten Bildern wird: ein Beitrag, der bleibt, oder eine Story für 24 Stunden. */

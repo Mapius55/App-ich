@@ -9,6 +9,7 @@ import { BuehneRahmen, Leiste, NavCtx, ORT, Szene, useApp, useAppState, useNotic
 import { AB, BR, INK, M, R, WHITE, umbruch } from "./z";
 import { Anmelden, EigenerBeitrag, IchBlatt, Kommentare, Nachweise, Suche, Treffensuche, Neues, WerKommt } from "./screens/Blaetter";
 import { Gespraech, Gespraeche } from "./screens/Chat";
+import { Album } from "./screens/Album";
 import { Einladen } from "./screens/Einladen";
 import { Ich } from "./screens/Ich";
 import { Notiz } from "./screens/Notiz";
@@ -347,6 +348,7 @@ function Innen() {
       {sheet?.k === "dabei" && <WerKommt meetupId={sheet.meetupId} />}
       {sheet?.k === "gespraeche" && <Gespraeche />}
       {sheet?.k === "gespraech" && <Gespraech key={sheet.key} schluessel={sheet.key} />}
+      {sheet?.k === "album" && <Album meetupId={sheet.meetupId} />}
       {sheet?.k === "anmelden" && (
         <Anmelden
           onFertig={nachAnmeldung}

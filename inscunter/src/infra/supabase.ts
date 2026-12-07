@@ -13,9 +13,9 @@ const ART: Record<string, string> = {
   mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", wav: "audio/wav", ogg: "audio/ogg", weba: "audio/webm",
 };
 /** Wem eine Zeile gehört: Entfernt wird nur mit dieser Angabe, auch wenn der Server mehr erlauben würde. */
-const OWNER: Record<Table, string> = { profiles: "id", reels: "author", stories: "author", comments: "author", meetups: "host", attendance: "user_id", likes: "user_id", saves: "user_id", follows: "follower", ideen: "von", ideen_dabei: "user_id", album: "von" };
+const OWNER: Record<Table, string> = { profiles: "id", reels: "author", stories: "author", comments: "author", meetups: "host", attendance: "user_id", likes: "user_id", saves: "user_id", follows: "follower", ideen: "von", ideen_dabei: "user_id", album: "von", bestaetigt: "von", sperren: "wer" };
 /** Hier ist «gibt es schon» kein Fehler: Das Herz ist dann einfach schon da. */
-const DOPPELT_OK = new Set<Table>(["likes", "saves", "follows", "attendance", "ideen_dabei"]);
+const DOPPELT_OK = new Set<Table>(["likes", "saves", "follows", "attendance", "ideen_dabei", "bestaetigt", "sperren"]);
 /** Was die Datenbank in ihren eigenen Worten meldet (siehe die Auslöser in der Migration). */
 const MELDUNG: Record<string, RemoteCode> = { voll: "voll", vorbei: "vorbei", weg: "vorbei", zu_viel: "zu_viel", zeit: "vorbei" };
 /** Wo das Gerät den eigenen Chat-Schlüssel aufbewahrt, neben der Anmeldung selbst. */
@@ -281,6 +281,17 @@ export function createRemote(url: string, key: string, home: string): Remote {
       if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
       const d = data as Record<string, unknown>;
       return { list: Array.isArray(d.album) ? d.album : [], open: d.offen === true, inside: d.drin === true, count: Number(d.zahl) || 0, users: Array.isArray(d.users) ? d.users : [] };
+    },
+    async trust(id) {
+      const [z, g] = await Promise.all([sb.rpc("bestaetigt_zahl", { wer: id }), sb.from("sperren").select("wen").eq("wer", ich()).eq("wen", id)]);
+      if (z.error) throw vonDaten(z.error);
+      if (g.error) throw vonDaten(g.error);
+      return { confirmed: Number(z.data) || 0, blocked: (g.data ?? []).length > 0 };
+    },
+    async confirmed(meetupId) {
+      const { data, error } = await sb.from("bestaetigt").select("fuer").eq("meetup_id", meetupId).eq("von", ich());
+      if (error) throw vonDaten(error);
+      return (data ?? []).map((r) => String((r as { fuer: unknown }).fuer));
     },
     async chatReady(): Promise<ChatStatus> {
       const me = ich();
