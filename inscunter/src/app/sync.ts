@@ -238,7 +238,15 @@ function trackFrom(v: unknown): Track | undefined {
   if (!t) return undefined;
   const points = list(t.points).filter((p): p is [number, number] => Array.isArray(p) && p.length === 2 && typeof p[0] === "number" && typeof p[1] === "number");
   if (points.length < 2) return undefined;
-  return { km: num(t.km), up: num(t.up), minutes: num(t.minutes), points: points.slice(0, 200), pins: list(t.pins).filter((n): n is number => typeof n === "number").slice(0, 8) };
+  const hoehen = list(t.hoehen).filter((n): n is number => typeof n === "number" && n >= 0 && n <= 1).slice(0, 64);
+  return {
+    km: num(t.km),
+    up: num(t.up),
+    minutes: num(t.minutes),
+    points: points.slice(0, 200),
+    pins: list(t.pins).filter((n): n is number => typeof n === "number").slice(0, 8),
+    ...(hoehen.length >= 2 ? { hoehen } : {}),
+  };
 }
 
 const iso = (v: unknown): string => {

@@ -91,3 +91,27 @@ describe("Strecke daraus", () => {
     expect("fehler" in kurz).toBe(true);
   });
 });
+
+describe("Höhenprofil", () => {
+  it("hat 48 Werte von 0 bis 1, der tiefste Punkt ist 0", () => {
+    const r = gpxZuStrecke(runde(400), 2);
+    if (!istStrecke(r)) throw new Error(r.fehler);
+    expect(r.hoehen).toHaveLength(48);
+    expect(Math.min(...(r.hoehen ?? []))).toBe(0);
+    expect(Math.max(...(r.hoehen ?? []))).toBeLessThanOrEqual(1);
+  });
+  it("eine flache Runde bleibt flach: unter 100 m Unterschied füllt das Profil nicht", () => {
+    const r = gpxZuStrecke(runde(400), 0);
+    if (!istStrecke(r)) throw new Error(r.fehler);
+    // Die erfundene Runde steigt um rund 100 m (0,5 m je Punkt über 200 Punkte), weniger der weggeschnittene Anfang.
+    expect(Math.max(...(r.hoehen ?? []))).toBeLessThan(1.01);
+    const flach = gpxZuStrecke(runde(400).replace(/<ele>[^<]+<\/ele>/g, "<ele>600</ele>"), 0);
+    if (!istStrecke(flach)) throw new Error(flach.fehler);
+    expect(Math.max(...(flach.hoehen ?? [1]))).toBe(0);
+  });
+  it("ohne Höhen in der Datei gibt es kein Profil", () => {
+    const r = gpxZuStrecke(runde(400, { ele: false }), 0);
+    if (!istStrecke(r)) throw new Error(r.fehler);
+    expect(r.hoehen).toBeUndefined();
+  });
+});

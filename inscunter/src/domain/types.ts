@@ -117,6 +117,11 @@ export interface Track {
   points: [number, number][];
   /** Stelle auf der Linie je Bild */
   pins: number[];
+  /**
+   * Das Höhenprofil der gezeigten Strecke: gleich weit auseinander, 0 = tiefster Punkt. 1 heisst 100 m oder mehr über
+   * dem tiefsten Punkt, damit eine flache Runde flach bleibt. Fehlt, wenn die Datei keine Höhen hat.
+   */
+  hoehen?: number[];
 }
 
 /**

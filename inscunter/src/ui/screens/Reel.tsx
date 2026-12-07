@@ -14,7 +14,8 @@ import { Bild } from "../bild";
 import { Vorlagen } from "../teile";
 import { ton, useLied, useTon } from "../ton";
 import { liedZeile, spieltTon } from "../../data/musik";
-import { AB, BR, M, NIGHT, R, RE, WHITE, bildnis, breite, dot, kuerzen, stillOf, tonOf } from "../z";
+import { AB, BR, M, NIGHT, R, RE, WHITE, bildnis, breite, dot, gesicht, kopf, kuerzen, stillOf, tonOf } from "../z";
+import { artFarbe } from "../karte";
 
 const GR = M.zeichen.gross;
 
@@ -37,54 +38,116 @@ export const HERZ = [AB.ikon("herz", mitte, mitte, GR, { c: WHITE, rand: true })
 export const BLASE = [AB.ikon("blase", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("blase", mitte, mitte, GR, { c: WHITE, rand: true, punkte: true })];
 export const MERKEN = [AB.ikon("merken", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("merken", mitte, mitte, GR, { c: WHITE, rand: true, voll: true })];
 
-/** Am Schluss die Strecke: eine weisse Linie ohne Karte, drei Zahlen, die Fotos an ihrer Stelle. */
+/** Glatte Linie durch Punkte (Catmull-Rom als Bézier), ohne Hand: Das Profil ist gemessen, nicht gezeichnet. */
+function glatt(P: [number, number][]): string {
+  let d = `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+  for (let i = 0; i < P.length - 1; i++) {
+    const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], e = P[Math.min(P.length - 1, i + 2)];
+    const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6], c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
+    d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`;
+  }
+  return d;
+}
+
+/** Wo auf dem Weg (0 bis 1) jedes Bild steht: die Länge der Linie bis zu seiner Stelle. */
+function anteile(t: NonNullable<Reel["track"]>): number[] {
+  const P = t.points.map(([x, y]): [number, number] => [x * STRECKE_FELD.b, y * STRECKE_FELD.h]);
+  const bis = [0];
+  for (let i = 1; i < P.length; i++) bis.push(bis[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const lang = bis[bis.length - 1] || 1;
+  return t.pins.map((i) => (bis[Math.min(Math.max(0, i), bis.length - 1)] ?? 0) / lang);
+}
+
+/**
+ * Am Schluss die Strecke (Runde 6, simuliert: «drei grosse Zahlen wie bei Strava; zeigt sie als Berg wie überall in der
+ * App, mit den Fotos von unterwegs auf der Linie»). Unten das Höhenprofil als Berg in der Farbe der Art, die Fotos
+ * sitzen an ihrer Stelle am Grat, auf dem höchsten Punkt die Leute vom Treffen. Oben klein die Form des Wegs, ohne Karte,
+ * und die Zahlen in einer Zeile.
+ */
 function Strecke({ reel, aktiv }: { reel: Reel; aktiv: boolean }) {
   const { H, dy } = useBuehne();
   const blobs = useBlobs();
+  const w = useWorld();
+  const s = useAppState();
   const t = reel.track;
+  const treffen = reel.meetupId ? w.meetups[reel.meetupId] : undefined;
   const html = useSzene(() => {
     if (!t) return "";
-    const s = AB.spur(40, 184 + dy / 2, STRECKE_FELD.b, STRECKE_FELD.h, { punkte: t.points, amp: 1.1, schritt: 5 });
-    const pins = t.pins
-      .map((stelle, k) => {
-        const p = s.P[stelle];
-        if (!p) return "";
-        const [x, y] = p;
-        let dx = k % 2 ? -36 : 32;
-        if (x + dx + 20 > RE) dx = -36;
-        if (x + dx - 20 < R) dx = 32;
+    const farbe = artFarbe(treffen ?? { group: "", title: reel.caption, short: "" });
+    // Die Form des Wegs: klein und mittig, mit einem Punkt, wo ein Bild entstand.
+    // Sie steht mittig im Raum zwischen den Zahlen und dem Berg, gemessen an ihrer wirklichen Höhe.
+    const oberFeld = 132, unterFeld = 352 + dy / 3;
+    const FB = 150, FH = (FB * STRECKE_FELD.h) / STRECKE_FELD.b, fx = (M.B - FB) / 2;
+    const roh = AB.spur(fx, 0, FB, FH, { punkte: t.points, amp: 0.8, schritt: 5 });
+    const ys = roh.P.map((p) => p[1]);
+    const fy = (oberFeld + unterFeld) / 2 - (Math.min(...ys) + Math.max(...ys)) / 2;
+    const form = AB.spur(fx, fy, FB, FH, { punkte: t.points, amp: 0.8, schritt: 5 });
+    const [sx, sy] = form.P[0];
+    const formPunkte = t.pins.map((stelle, k) => (form.P[stelle] ? dot(form.P[stelle][0], form.P[stelle][1], 3.4, WHITE, "fp" + k) : "")).join("");
+    const maske = `sp-${reel.id}`;
+    // Das Profil: über die ganze Breite, flach, wenn die Datei keine Höhen hat.
+    const boden = M.satzY - 38 + dy, sockel = 22, PH = Math.max(60, Math.min(196, boden - sockel - unterFeld - 84));
+    const hoehen = t.hoehen && t.hoehen.length >= 2 ? t.hoehen : [0, 0];
+    const xAt = (f: number) => f * M.B;
+    const yAt = (f: number) => {
+      const p = f * (hoehen.length - 1), i = Math.min(Math.floor(p), hoehen.length - 2);
+      return boden - sockel - (hoehen[i] + (hoehen[i + 1] - hoehen[i]) * (p - i)) * PH;
+    };
+    const grat = hoehen.map((_, i): [number, number] => [xAt(i / (hoehen.length - 1)), yAt(i / (hoehen.length - 1))]);
+    const gratD = glatt(grat);
+    const berg = `<path d="${gratD}L${M.B} ${boden + 400}L0 ${boden + 400}Z" fill="${farbe.bg}"/>` + AB.zieh(gratD, { w: M.strich.linie, c: WHITE, wackel: 0.2 });
+    // Die Leute vom Treffen auf dem höchsten Punkt, wie auf «Start», jeder auf dem Grat. Für Gäste nur Farben.
+    const leute = treffen ? treffen.attendeeIds.slice(0, 5) : [];
+    const oben = hoehen.indexOf(Math.max(...hoehen)) / (hoehen.length - 1);
+    const KA = 28, halb = ((leute.length - 1) * KA) / 2;
+    const gx0 = Math.min(Math.max(xAt(oben), R + 14 + halb), M.spalte.x - 44 - halb);
+    const koepfe = leute
+      .map((id, i) => {
+        const x = gx0 - halb + i * KA, y = yAt(x / M.B) - 15;
+        return dot(x, y, 14, WHITE, "kf" + i) + (s.account ? gesicht(w.users[id], x, y, { r: 12 }) : kopf(id, undefined, x, y, 12, true));
+      })
+      .join("");
+    const ueberKoepfen = (x: number) => leute.length > 0 && Math.abs(x - gx0) < halb + 40;
+    // Die Fotos: über ihrer Stelle am Grat, nie unter den Zeichen rechts. Liegen zwei nah, steht das zweite höher.
+    let vorher = -99, hoch = false;
+    const fotos = anteile(t)
+      .map((f, k) => {
         const foto = stillOf(reel.slides[k]);
+        const gx = xAt(f), gy = yAt(f);
+        const x = Math.min(Math.max(gx, R + 24), M.spalte.x - 54);
+        hoch = Math.abs(x - vorher) < 52 ? !hoch : false;
+        vorher = x;
+        // Über den Köpfen auf dem Gipfel steht ein Foto höher.
+        const y = ueberKoepfen(x) ? Math.min(gy, yAt(gx0 / M.B)) - (hoch ? 104 : 72) : gy - (hoch ? 82 : 48);
         return (
-          AB.strecke(x, y, x + dx * 0.62, y - 14, { w: 1.3, c: WHITE, opacity: 0.75 }) +
-          dot(x, y, 3.7, WHITE, "pn" + k) +
-          (foto ? AB.bild(foto, x + dx - 20, y - 38, 40, 40, { r: 20, amp: 0.6, ecke: 0.6 }) : "") +
-          AB.ring(x + dx, y - 18, 20, { w: 2, c: WHITE, seed: "pr" + k })
+          AB.strecke(gx, gy, x, y + 24, { w: 1.4, c: WHITE, opacity: 0.85 }) +
+          dot(gx, gy, 4.2, WHITE, "pn" + k) +
+          (foto ? AB.bild(foto, x - 24, y - 24, 48, 48, { r: 24, amp: 0.5, ecke: 0.5 }) : "") +
+          AB.ring(x, y, 24, { w: 2.4, c: WHITE, seed: "pr" + k })
         );
       })
       .join("");
-    const [sx, sy] = s.P[0];
-    const zahl = (x: number, a: string, b: string) => AB.t(x, 116, a, "kopf", { fill: WHITE }) + AB.t(x, 136, b, "klein", { fill: WHITE });
-    const maske = `sp-${reel.id}`;
+    const zahlen = [fmtKm(t.km), t.up > 0 ? `${t.up} m hinauf` : "", t.minutes > 0 ? fmtTrackTime(t.minutes) : ""].filter(Boolean).join(" · ");
     return (
       AB.decke(0, 0, M.B, H) +
       AB.rubrik("Die Strecke", { fill: WHITE }) +
-      zahl(R, fmtKm(t.km), "Strecke") +
-      zahl(R + BR / 3, `${t.up} m`, "hinauf") +
-      (t.minutes > 0 ? zahl(R + (2 * BR) / 3, fmtTrackTime(t.minutes), "unterwegs") : "") +
+      AB.t(R, 108, zahlen, "titel", { fill: WHITE }) +
       // Die Linie zieht sich in 0,3 Sekunden: eine Maske gibt sie von vorne nach hinten frei.
-      `<mask id="${maske}" maskUnits="userSpaceOnUse" x="0" y="0" width="${M.B}" height="${H}"><path class="spur-zug" d="${s.d}" pathLength="1" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round"/></mask>` +
-      `<g mask="url(#${maske})">${AB.zieh(s.d, { w: M.strich.linie, c: WHITE, wackel: 0.4 })}</g>` +
-      AB.ring(sx, sy, 6, { w: 2.4, c: WHITE, fill: NIGHT, seed: "start" }) +
-      `<g class="spur-pins">${pins}</g>`
+      `<mask id="${maske}" maskUnits="userSpaceOnUse" x="0" y="0" width="${M.B}" height="${H}"><path class="spur-zug" d="${form.d}" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></mask>` +
+      `<g mask="url(#${maske})">${AB.zieh(form.d, { w: M.strich.zeichen, c: WHITE, wackel: 0.3 })}</g>` +
+      AB.ring(sx, sy, 4.5, { w: 2, c: WHITE, fill: NIGHT, seed: "start" }) +
+      formPunkte +
+      `<g class="strecke-berg">${berg}</g>` +
+      `<g class="spur-pins">${fotos}${koepfe}</g>`
     );
-  }, [t, reel.id, reel.slides, H, dy, blobs]);
+  }, [t, reel.id, reel.slides, reel.caption, treffen, s.account, w.users, H, dy, blobs]);
   if (!t) return null;
   const hinten = stillOf(reel.slides[reel.slides.length - 1]);
   return (
     <div className={aktiv ? "bild strecke an" : "bild strecke"}>
       {hinten && <img className="unscharf" src={hinten} alt="" />}
       <Szene html={html} h={H} />
-      <p className="vorlesen">{`Die Strecke: ${fmtKm(t.km)}, ${t.up} Meter hinauf${t.minutes > 0 ? `, ${fmtTrackTime(t.minutes)} unterwegs` : ""}.`}</p>
+      <p className="vorlesen">{`Die Strecke: ${fmtKm(t.km)}, ${t.up} Meter hinauf${t.minutes > 0 ? `, ${fmtTrackTime(t.minutes)} unterwegs` : ""}.${t.hoehen ? " Darunter das Höhenprofil als Berg, die Fotos an ihrer Stelle." : ""}`}</p>
     </div>
   );
 }

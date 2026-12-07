@@ -1,8 +1,8 @@
 // Eine Strecke aus einer GPX-Datei (Strava, Komoot, die Uhr): Rückmeldung aus dem ersten Test, «ich habe keine
 // Möglichkeit gefunden, Strava-Daten hinzuzufügen». Strava gibt jede eigene Aktivität als GPX heraus.
 //
-// Gespeichert wird nur die Form der Linie in einem Feld von 0 bis 1 und drei Zahlen. Keine Koordinaten, keine Zeiten,
-// keine Karte. Anfang und Ende (dort wohnt man oft) schneidet die App weg, bevor die Form entsteht.
+// Gespeichert wird nur die Form der Linie in einem Feld von 0 bis 1, drei Zahlen und ein Höhenprofil ohne Meter über
+// Meer (nur wie viel höher als der tiefste Punkt). Keine Koordinaten, keine Zeiten, keine Karte. Anfang und Ende (dort wohnt man oft) schneidet die App weg, bevor die Form entsteht.
 
 import type { Track } from "./types";
 
@@ -13,6 +13,9 @@ export const STRECKE_WEG_M = 200;
 /** Höchstens so viele Punkte und Stellen für Bilder. Die gleichen Grenzen liest der Server (sync.trackFrom). */
 export const STRECKE_PUNKTE = 200;
 export const STRECKE_PINS = 8;
+/** So viele Werte hat das Höhenprofil. Ein Meter Unterschied ist darin nicht zu sehen, 100 m füllen es ganz. */
+export const STRECKE_HOEHEN = 48;
+export const STRECKE_HOEHE_VOLL = 100;
 /** Grösser ist keine Strecke mehr, die jemand zeigen will. */
 export const GPX_MAX_BYTES = 15 * 1024 * 1024;
 
@@ -72,6 +75,26 @@ function hinauf(P: Punkt[]): number {
   }
   if (hoch - tief >= 3) summe += hoch - tief;
   return Math.round(summe);
+}
+
+/**
+ * Das Höhenprofil: Höhe an STRECKE_HOEHEN gleich weit auseinander liegenden Stellen. 0 ist der tiefste Punkt; durch
+ * den grösseren Wert von Unterschied und 100 m geteilt. Ohne Höhen in der Datei: nichts.
+ */
+export function hoehenProfil(teil: Punkt[], bis: number[]): number[] | undefined {
+  const mit = teil.map((p, i) => [bis[i] - bis[0], p.ele] as const).filter((x): x is readonly [number, number] => x[1] !== undefined);
+  if (mit.length < 2) return undefined;
+  const lang = mit[mit.length - 1][0] || 1;
+  const roh: number[] = [];
+  let j = 0;
+  for (let k = 0; k < STRECKE_HOEHEN; k++) {
+    const d = (k / (STRECKE_HOEHEN - 1)) * lang;
+    while (j < mit.length - 2 && mit[j + 1][0] < d) j++;
+    const [d0, e0] = mit[j], [d1, e1] = mit[j + 1];
+    roh.push(d1 > d0 ? e0 + ((e1 - e0) * (d - d0)) / (d1 - d0) : e0);
+  }
+  const tief = Math.min(...roh), spanne = Math.max(Math.max(...roh) - tief, STRECKE_HOEHE_VOLL);
+  return roh.map((e) => Math.round(((e - tief) / spanne) * 100) / 100);
 }
 
 /** Vereinfacht eine Linie (Ramer-Douglas-Peucker): Es bleiben die Punkte, die die Form tragen. */
@@ -151,5 +174,6 @@ export function gpxZuStrecke(text: string, bilder: number): Track | { fehler: st
 
   const t0 = P.find((p) => p.zeit !== undefined)?.zeit, t1 = [...P].reverse().find((p) => p.zeit !== undefined)?.zeit;
   const minutes = t0 !== undefined && t1 !== undefined && t1 > t0 ? Math.round((t1 - t0) / 60000) : 0;
-  return { km: Math.round(ganz / 100) / 10, up: hinauf(P), minutes, points, pins };
+  const hoehen = hoehenProfil(teil, bis.slice(von, zu + 1));
+  return { km: Math.round(ganz / 100) / 10, up: hinauf(P), minutes, points, pins, ...(hoehen ? { hoehen } : {}) };
 }

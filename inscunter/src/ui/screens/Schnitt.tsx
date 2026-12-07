@@ -166,7 +166,7 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
       (beitrag
         ? AB.t(R, 150, "Ein Satz dazu.", "titel") +
           // Ist der Satz voll, steht es da: Sonst hört das Feld stumm auf zu schreiben.
-          AB.t(RE, 150, satz.length >= CAPTION_MAX ? `Voll: ${CAPTION_MAX} Zeichen` : `${satz.length} von ${CAPTION_MAX}`, "klein", satz.length >= CAPTION_MAX ? { stark: true, anchor: "end" } : { fill: INK3, anchor: "end" }) +
+          AB.t(RE, 150, satz.length >= CAPTION_MAX ? `Voll: ${CAPTION_MAX} Zeichen` : satz.length >= CAPTION_MAX - 10 ? `Noch ${CAPTION_MAX - satz.length}` : "", "klein", satz.length >= CAPTION_MAX ? { stark: true, anchor: "end" } : { fill: INK3, anchor: "end" }) +
           AB.flaeche(R, 166, BR, 56, AB.SOFT, { r: 28, amp: 0.5, seed: "g4" }) +
           streckeZeile()
         : AB.t(R, 150, "24 Stunden zu sehen.", "titel") +
@@ -747,7 +747,7 @@ export function Schnitt() {
             : lied
               ? `Lied: ${lied.title}`
               : "";
-      const links = voll ? "Drei Teile: Mehr trägt ein Bild nicht." : parts.length > striche ? "Tipp ein Teil an, dann lässt es sich versetzen." : `Wort, Linie, Kreis: höchstens ${PARTS_PER_SLIDE} je Bild.`;
+      const links = voll ? "Drei Teile: Mehr trägt ein Bild nicht." : parts.length > striche ? "Tipp ein Teil an, dann lässt es sich versetzen." : "Tipp unten auf Wort, Linie oder Kreis.";
       const rb = rechts ? Math.min(palette ? RE - FX(FARBEN.length - 1) - 30 : 150, breite(rechts, "klein", zurueck)) : 0;
       oben =
         (palette

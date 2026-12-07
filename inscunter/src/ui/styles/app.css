@@ -132,6 +132,8 @@ body {
 .strecke.an .spur-zug { animation: zug .3s linear forwards; }
 @keyframes zug { to { stroke-dashoffset: 0; } }
 .spur-pins { opacity: 0; }
+.strecke-berg { transform: translateY(40px); opacity: 0; }
+.strecke.an .strecke-berg { transform: none; opacity: 1; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .2s linear; }
 .strecke.an .spur-pins { opacity: 1; transition: opacity .1s linear .3s; }
 
 /* Notizbuch: Papier, Handschrift, Buch */
@@ -172,6 +174,8 @@ body {
   .strecke.an .spur-zug { animation: none; stroke-dashoffset: 0; }
   .tag-zug { animation: none; stroke-dashoffset: 0; }
   .strecke.an .spur-pins { transition: opacity .2s linear; }
+  .strecke-berg { transform: none; }
+  .strecke.an .strecke-berg { transition: opacity .2s linear; }
 }
 
 /* Start: Reihen, die zur Seite rollen, und Beiträge im Format eines Fotos */

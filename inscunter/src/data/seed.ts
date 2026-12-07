@@ -148,7 +148,21 @@ const SPUR_HUETTE: [number, number][] = [[.10, .94], [.15, .87], [.19, .80], [.2
 const SPUR_SKI: [number, number][] = [[.16, .92], [.24, .84], [.20, .76], [.30, .70], [.26, .62], [.37, .56], [.33, .48], [.45, .42], [.41, .34], [.53, .28], [.50, .21], [.62, .15], [.70, .09],
   [.76, .16], [.72, .26], [.80, .35], [.74, .46], [.82, .55], [.73, .64], [.62, .72], [.50, .79], [.36, .86], [.22, .91]];
 
-const track = (km: number, up: number, minutes: number, points: [number, number][], pins: number[]): Track => ({ km, up, minutes, points, pins });
+// Das Höhenprofil der Beispiele folgt der Zeichnung: oben im Feld ist oben am Berg. Auch das ist ein Entwurf.
+function profilAusLinie(points: [number, number][]): number[] {
+  const bis = [0];
+  for (let i = 1; i < points.length; i++) bis.push(bis[i - 1] + Math.hypot((points[i][0] - points[i - 1][0]) * 256, (points[i][1] - points[i - 1][1]) * 400));
+  const ys = points.map((p) => p[1]), tief = Math.max(...ys), hoch = Math.min(...ys), lang = bis[bis.length - 1];
+  return Array.from({ length: 48 }, (_, k) => {
+    const d = (k / 47) * lang;
+    let j = 0;
+    while (j < points.length - 2 && bis[j + 1] < d) j++;
+    const f = bis[j + 1] > bis[j] ? (d - bis[j]) / (bis[j + 1] - bis[j]) : 0;
+    const y = ys[j] + (ys[j + 1] - ys[j]) * f;
+    return Math.round(((tief - y) / (tief - hoch)) * 100) / 100;
+  });
+}
+const track = (km: number, up: number, minutes: number, points: [number, number][], pins: number[]): Track => ({ km, up, minutes, points, pins, hoehen: profilAusLinie(points) });
 
 function reels(now: Date): Reel[] {
   const ago = (h: number) => new Date(now.getTime() - h * HOUR).toISOString();
