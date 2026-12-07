@@ -487,7 +487,9 @@ function gegendKette(ms: Meetup[], boden: number): string {
 /** Runde 8 (simuliert): «Bei 05 statt einer langen Liste eine Schweizerkarte.» Oben im Blatt steht jede Gegend als
  *  kleine Bergkette ungefähr dort, wo sie liegt (von Hand gesetzt, nicht massstabsgetreu). Ein Berg pro Treffen der
  *  Woche, in der Farbe seiner Art, höher, je mehr Leute kommen. Ohne Treffen: ein gestrichelter Hügel. */
-const KARTE_H = 338;
+// Runde 16: «nur die Berge, ohne die Liste darunter» (simuliert, Runde 15). Die Karte füllt jetzt das Blatt; die Reihen
+// liegen weiter auseinander, die Berge sind grösser. Die Liste mit den Orten kommt erst auf «Mein Ort fehlt».
+const KARTE_Y = (y: number) => 76 + ((y - 54) / 64) * 94, KARTE_UNTEN = KARTE_Y(310) + 40;
 const KARTE: Record<string, { x: number; y: number; kurz: string }> = {
   Basel: { x: 70, y: 54, kurz: "Basel" },
   "Thurgau und Schaffhausen": { x: 296, y: 54, kurz: "Thurgau · SH" },
@@ -509,25 +511,25 @@ function gegendKarte(zeilen: { name: string | null; ms: Meetup[] }[], gewaehlt: 
     .map((z, zi) => {
       const k = z.name ? KARTE[z.name] : undefined;
       if (!k) return "";
-      const an = gewaehlt === z.name, x = k.x, boden = k.y;
-      const n = Math.min(z.ms.length, 6), hw = 14, schritt = n > 1 ? 11 : 0, x0 = x - ((n - 1) * schritt) / 2;
+      const an = gewaehlt === z.name, x = k.x, boden = KARTE_Y(k.y);
+      const n = Math.min(z.ms.length, 6), hw = 16, schritt = n > 1 ? 11 : 0, x0 = x - ((n - 1) * schritt) / 2;
       const berge = n
         ? z.ms
             .slice(0, n)
             .map((m, j) => {
-              const cx = x0 + j * schritt, h = 17 + Math.min(m.attendeeIds.length, 7) * 2.8, top = boden - h;
+              const cx = x0 + j * schritt, h = 22 + Math.min(m.attendeeIds.length, 7) * 4, top = boden - h;
               return `<path d="M${cx - hw} ${boden}C${cx - hw * 0.7} ${boden - h * 0.6} ${cx - hw * 0.4} ${top} ${cx} ${top}C${cx + hw * 0.4} ${top} ${cx + hw * 0.7} ${boden - h * 0.6} ${cx + hw} ${boden}Z" fill="${artFarbe(m).bg}" stroke="${GRUND}" stroke-width="1.2"/>`;
             })
             .join("")
         : `<path d="M${x - 14} ${boden}C${x - 9} ${boden - 8} ${x - 5} ${boden - 12} ${x} ${boden - 12}C${x + 5} ${boden - 12} ${x + 9} ${boden - 8} ${x + 14} ${boden}" fill="none" stroke="${INK3}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
-      const hoechst = n ? Math.max(...z.ms.slice(0, n).map((m) => 17 + Math.min(m.attendeeIds.length, 7) * 2.8)) : 12;
+      const hoechst = n ? Math.max(...z.ms.slice(0, n).map((m) => 22 + Math.min(m.attendeeIds.length, 7) * 4)) : 12;
       // Runde 10: Die Namen waren zu klein und zu blass. Jetzt in Textgrösse und dunkel; die Zahl steht in der Liste darunter.
       const voll = an || z.ms.length > 0, b = breite(k.kurz, "text", voll) / 2;
       return (
-        `<path d="M${x - 34} ${boden}H${x + 34}" stroke="${INK3}" stroke-width="1" opacity="0.5"/>` +
+        `<path d="M${x - 38} ${boden}H${x + 38}" stroke="${INK3}" stroke-width="1" opacity="0.5"/>` +
         berge +
         (an ? dot(x, boden - hoechst - 10, 6, RED, "kg" + zi) : "") +
-        AB.t(Math.min(Math.max(x, R + b), RE - b), boden + 19, k.kurz, "text", { anchor: "middle", stark: voll, fill: voll ? INK : INK3 })
+        AB.t(Math.min(Math.max(x, R + b), RE - b), boden + 22, k.kurz, "text", { anchor: "middle", stark: voll, fill: voll ? INK : INK3 })
       );
     })
     .join("");
@@ -553,28 +555,43 @@ export function GegendBlatt() {
     ],
     [kommende],
   );
-  // Runde 3: Wer in Wattwil oder Disentis wohnt, fand seinen Ort nicht. Unter jeder Gegend stehen die Orte, die dazugehören.
-  const ZH = 66;
-  const h = Math.max(LISTE_H, KARTE_H + zeilen.length * ZH + 16);
+  // Runde 3: Wer in Wattwil oder Disentis wohnt, fand seinen Ort nicht. Die Orte stehen jetzt unter «Mein Ort fehlt»:
+  // zuerst nur die Karte, die Liste mit den Orten nur für wen sie braucht.
+  const [orteOffen, setOrteOffen] = useState(false);
+  const rolle = useRef<HTMLDivElement>(null);
+  const ZH = 66, ALLE_Y = KARTE_UNTEN + 12, ALLE_B = 156, FEHLT_Y = ALLE_Y + 96, LISTE_Y = FEHLT_Y + 44;
+  const gegenden = zeilen.filter((z) => z.name);
+  const alle = zeilen[0];
+  const h = orteOffen ? LISTE_Y + gegenden.length * ZH + 24 : LISTE_H;
   const wort = (z: { name: string | null; zahl: number }) => (z.zahl === 0 ? "noch nichts" : z.zahl === 1 ? "1 Treffen" : `${z.zahl} Treffen`);
+  const alleAn = !s.gegend;
   const liste = useSzene(
     () =>
-      zeilen
-        .map((z, i) => {
-          const y = KARTE_H + 34 + i * ZH, an = s.gegend === z.name;
-          const orte = z.orte ? `mit ${z.orte.slice(0, 5).join(", ")}${z.orte.length > 5 ? " …" : ""}` : "Alle Treffen der Deutschschweiz";
-          return (
-            (an ? dot(R + 6, y - 5, 6, RED, "g" + i) : "") +
-            AB.t(R + 24, y, z.name ?? "Überall", "titel", { stark: an }) +
-            gegendKette(z.ms, y + 3) +
-            AB.t(R + 24, y + 19, kuerzen(`${wort(z)} · ${orte}`, "klein", RE - R - 24), "klein", { fill: INK2 })
-          );
-        })
-        .join("") +
       gegendKarte(zeilen, s.gegend ?? null) +
-      AB.haar(R, KARTE_H + 4, BR, INK3),
-    [zeilen, s.gegend],
+      // «Überall» ist ein Zeichen wie die Wahl beim Einladen: gewählt dunkel gefüllt, sonst weich.
+      AB.flaeche(M.B / 2 - ALLE_B / 2, ALLE_Y, ALLE_B, 48, alleAn ? INK : AB.SOFT, { r: 24, amp: 0.5, seed: "alle" }) +
+      AB.t(M.B / 2, ALLE_Y + 30, "Überall", "text", { anchor: "middle", stark: true, fill: alleAn ? GRUND : INK }) +
+      AB.ikon("lupe", M.B / 2 - breite("Mein Ort fehlt", "klein", true) / 2 - 14, FEHLT_Y - 5, 14, { c: INK2 }) +
+      AB.t(M.B / 2 + 8, FEHLT_Y, "Mein Ort fehlt", "klein", { anchor: "middle", stark: true, fill: INK2 }) +
+      (orteOffen
+        ? gegenden
+            .map((z, i) => {
+              const y = LISTE_Y + 26 + i * ZH, an = s.gegend === z.name;
+              const orte = `${z.orte!.slice(0, 6).join(", ")}${z.orte!.length > 6 ? " …" : ""}`;
+              return (
+                (an ? dot(R + 6, y - 5, 6, RED, "g" + i) : "") +
+                AB.t(R + 24, y, z.name!, "titel", { stark: an }) +
+                gegendKette(z.ms, y + 3) +
+                AB.t(R + 24, y + 19, kuerzen(orte, "klein", RE - R - 24), "klein", { fill: INK2 })
+              );
+            })
+            .join("") + AB.haar(R, LISTE_Y, BR, INK3)
+        : ""),
+    [zeilen, s.gegend, orteOffen],
   );
+  useEffect(() => {
+    if (orteOffen) rolle.current?.scrollTo({ top: LISTE_Y - 40, behavior: "smooth" });
+  }, [orteOffen, LISTE_Y]);
   const fest = useSzene(
     () =>
       AB.t(M.B / 2, 54, "Wo bist du meistens?", "titel", { anchor: "middle" }) +
@@ -586,16 +603,19 @@ export function GegendBlatt() {
       {(zu) => (
         <>
           <Szene html={fest} h={90} />
-          <div className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>
+          <div ref={rolle} className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>
             <div className="inhalt" style={{ height: h }}>
               <Szene html={liste} h={h} />
-              {zeilen.map((z) => {
-                const k = z.name ? KARTE[z.name] : undefined;
-                return k ? <Tipp key={"karte" + z.name} x={k.x - 46} y={k.y - 42} w={92} h={64} an={s.gegend === z.name} label={`Auf der Karte: ${z.name}, ${wort(z)} diese Woche`} onTap={() => zu(() => setGegend(app, z.name))} /> : null;
+              {gegenden.map((z) => {
+                const k = KARTE[z.name!];
+                return k ? <Tipp key={"karte" + z.name} x={k.x - 46} y={KARTE_Y(k.y) - 56} w={92} h={84} an={s.gegend === z.name} label={`${z.name}: ${wort(z)} diese Woche${z.orte!.length ? `, mit ${z.orte!.slice(0, 5).join(", ")}` : ""}`} onTap={() => zu(() => setGegend(app, z.name))} /> : null;
               })}
-              {zeilen.map((z, i) => (
-                <Tipp key={z.name ?? "alle"} x={R} y={KARTE_H + 6 + i * ZH} w={BR} h={ZH} an={s.gegend === z.name} label={`${z.name ?? "Überall"}: ${wort(z)} diese Woche${z.orte ? `, mit ${z.orte.slice(0, 5).join(", ")}` : ""}`} onTap={() => zu(() => setGegend(app, z.name))} />
-              ))}
+              <Tipp x={M.B / 2 - ALLE_B / 2} y={ALLE_Y - 4} w={ALLE_B} h={56} an={alleAn} label={`Überall: ${wort(alle)} diese Woche, alle Treffen der Deutschschweiz`} onTap={() => zu(() => setGegend(app, null))} />
+              <Tipp x={M.B / 2 - 100} y={FEHLT_Y - 30} w={200} h={48} an={orteOffen} label={orteOffen ? "Orte wieder ausblenden" : "Mein Ort fehlt: alle Orte zeigen"} onTap={() => setOrteOffen(!orteOffen)} />
+              {orteOffen &&
+                gegenden.map((z, i) => (
+                  <Tipp key={"orte" + z.name} x={R} y={LISTE_Y + 6 + i * ZH} w={BR} h={ZH} an={s.gegend === z.name} label={`${z.name} mit ${z.orte!.slice(0, 8).join(", ")}`} onTap={() => zu(() => setGegend(app, z.name))} />
+                ))}
             </div>
           </div>
         </>

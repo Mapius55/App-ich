@@ -150,16 +150,12 @@ export function himmel(b: number, boden: number, stunde: number): string {
     const z = rng(hash("sterne"));
     for (let k = 0; k < Math.round(b / 22); k++) sterne += `<circle cx="${(z() * b).toFixed(1)}" cy="${(24 + z() * 120).toFixed(1)}" r="${(0.7 + z() * 1.1).toFixed(1)}" fill="#FFFFFF" opacity="${(0.45 + z() * 0.5).toFixed(2)}"/>`;
   }
-  // Sonne oder Mond links oben, wo kein Berg steht.
-  const licht = nacht
-    ? `<circle cx="52" cy="50" r="15" fill="#F4F1E6"/><circle cx="59" cy="45" r="13" fill="${oben}"/>`
-    : `<circle cx="52" cy="50" r="30" fill="#FFF4D6" opacity="0.35"/><circle cx="52" cy="50" r="18" fill="#FFF4D6" opacity="${zeit === "tag" ? 0.95 : 0.85}"/>`;
+  // Runde 15 (simuliert): Neunmal «wie die Wetter-App». Sonne und Mond sind weg; die Sterne bleiben (sie gefielen).
   return (
     `<defs><linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1">` +
     `<stop offset="0" stop-color="${oben}" stop-opacity="0"/><stop offset="0.22" stop-color="${oben}"/><stop offset="1" stop-color="${unten}"/>` +
     `</linearGradient></defs>` +
     `<rect x="0" y="0" width="${b}" height="${boden}" fill="url(#himmel)"/>` +
-    sterne +
-    licht
+    sterne
   );
 }
