@@ -38,12 +38,15 @@ export const HERZ = [AB.ikon("herz", mitte, mitte, GR, { c: WHITE, rand: true })
 export const BLASE = [AB.ikon("blase", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("blase", mitte, mitte, GR, { c: WHITE, rand: true, punkte: true })];
 export const MERKEN = [AB.ikon("merken", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("merken", mitte, mitte, GR, { c: WHITE, rand: true, voll: true })];
 
-/** Antworten auf ein Bild: Herz, Antworten, Merken liegen quer in einer Kapsel aus Glas, nicht als Spalte am Rand
- *  (Befund Runde 7: «rechte Spalte wie TikTok»). Ein volles Herz ist rot: Rot bist du. */
+/** Antworten auf ein Bild: Gipfel, Antworten, Merken liegen quer in einer Kapsel aus Glas, nicht als Spalte am Rand
+ *  (Befund Runde 7: «rechte Spalte wie TikTok»). Wer den Gipfel setzt, sitzt als roter Punkt darauf: Rot bist du. */
 const KF = M.tipp, KPAD = 4;
 export const KAPSEL_B = 3 * KF + 2 * KPAD, KAPSEL_H = 52;
-const kz = (name: "herz" | "blase" | "merken", o: Record<string, unknown> = {}) => AB.ikon(name, mitte, mitte, 26, { c: WHITE, w: M.strich.zeichen, ...o });
-const K_HERZ = [kz("herz"), kz("herz", { c: "#FF4F36", voll: true })];
+const kz = (name: "herz" | "blase" | "merken" | "berg", o: Record<string, unknown> = {}) => AB.ikon(name, mitte, mitte, 26, { c: WHITE, w: M.strich.zeichen, ...o });
+// Runde 8 (simuliert): Das Herz in der Kapsel las sich wie Instagram und TikTok. Jetzt setzt man sich selbst auf den Gipfel:
+// Ein Tipp, und dein roter Punkt springt auf den Berg (Rot bist du). Gezählt wird nichts.
+const GIPFEL_X = mitte - 3.25, GIPFEL_Y = mitte - 8.2;
+const K_HERZ = [kz("berg"), kz("berg") + `<g class="landet">${dot(GIPFEL_X, GIPFEL_Y - 5, 5.4, "#FF4F36", "kg")}</g>`];
 const K_BLASE = [kz("blase"), kz("blase", { punkte: true })];
 const K_MERKEN = [kz("merken"), kz("merken", { voll: true })];
 export function Kapsel(p: { rechts: number; y: number; herz: boolean; geschrieben: boolean; gemerkt: boolean; labels: [string, string, string]; onHerz: () => void; onAntworten: () => void; onMerken: () => void }) {
@@ -289,7 +292,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
         herz={herz}
         geschrieben={geschrieben}
         gemerkt={gemerkt}
-        labels={["Herz", geschrieben ? "Antworten lesen und schreiben" : "Antworten", "Merken"]}
+        labels={["Gipfel setzen", geschrieben ? "Antworten lesen und schreiben" : "Antworten", "Merken"]}
         onHerz={() => nav.tun(() => toggleLike(app, reel.id))}
         onAntworten={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))}
         onMerken={() => nav.tun(() => toggleSave(app, reel.id))}

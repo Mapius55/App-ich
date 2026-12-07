@@ -155,7 +155,7 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
         herz={herz}
         geschrieben={geschrieben}
         gemerkt={gemerkt}
-        labels={[`Herz für den Einblick von ${name}`, `${geschrieben ? "Antworten lesen und schreiben" : "Antworten"} zum Einblick von ${name}`, `Einblick von ${name} merken`]}
+        labels={[`Gipfel setzen beim Einblick von ${name}`, `${geschrieben ? "Antworten lesen und schreiben" : "Antworten"} zum Einblick von ${name}`, `Einblick von ${name} merken`]}
         onHerz={() => nav.tun(() => toggleLike(app, reel.id))}
         onAntworten={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))}
         onMerken={() => nav.tun(() => toggleSave(app, reel.id))}

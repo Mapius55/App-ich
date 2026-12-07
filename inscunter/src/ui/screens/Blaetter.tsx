@@ -201,7 +201,7 @@ export function EigenerBeitrag({ reelId }: { reelId: Id }) {
     () =>
       AB.t(M.B / 2, 54, "Dein Einblick", "titel", { anchor: "middle" }) +
       AB.t(R, 106, sicher ? "Wirklich entfernen" : "Entfernen", "titel") +
-      AB.t(R, 125, sicher ? "Tippe noch einmal. Das lässt sich nicht zurückholen." : "Er verschwindet für alle, mit Herzen und Antworten.", "klein", { fill: INK3 }) +
+      AB.t(R, 125, sicher ? "Tippe noch einmal. Das lässt sich nicht zurückholen." : "Er verschwindet für alle, mit Gipfeln und Antworten.", "klein", { fill: INK3 }) +
       AB.haar(R, 144, RE) +
       AB.t(R, 178, "Behalten", "titel"),
     [sicher],
@@ -812,7 +812,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
         kontoBerg(gipfel, steigt, benutzer.trim() && !usernameError(benutzer) ? benutzer.trim() : "", ALTER_WAHL.find((a) => a.g === alt)?.wort ?? "") +
         spaeter +
         AB.t(R, 88 + KONTO_BERG_H, "Damit du mitkommen kannst.", "kopf") +
-        AB.t(R, 116 + KONTO_BERG_H, "Mit einem Konto gibst du Herzen, schreibst", "text", { fill: INK2 }) +
+        AB.t(R, 116 + KONTO_BERG_H, "Mit einem Konto setzt du Gipfel, schreibst", "text", { fill: INK2 }) +
         AB.t(R, 136 + KONTO_BERG_H, "und sagst bei einem Treffen zu.", "text", { fill: INK2 }) +
         pille(FY_(0), "E-Mail", "k1") +
         pille(FY_(1), "Benutzername", "k2") +
