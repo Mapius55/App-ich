@@ -527,7 +527,8 @@ function gegendKarte(zeilen: { name: string | null; ms: Meetup[] }[], gewaehlt: 
       const voll = an || z.ms.length > 0, b = breite(k.kurz, "text", voll) / 2;
       return (
         `<path d="M${x - 38} ${boden}H${x + 38}" stroke="${INK3}" stroke-width="1" opacity="0.5"/>` +
-        berge +
+        // Runde 16 (simuliert): «Die Hügel stehen einfach still.» Beim Öffnen steigen sie nacheinander auf.
+        `<g class="berg berg--neu" style="animation-delay:${(0.12 + 0.05 * zi).toFixed(2)}s">${berge}</g>` +
         (an ? dot(x, boden - hoechst - 10, 6, RED, "kg" + zi) : "") +
         AB.t(Math.min(Math.max(x, R + b), RE - b), boden + 22, k.kurz, "text", { anchor: "middle", stark: voll, fill: voll ? INK : INK3 })
       );
@@ -565,9 +566,9 @@ export function GegendBlatt() {
   const h = orteOffen ? LISTE_Y + gegenden.length * ZH + 24 : LISTE_H;
   const wort = (z: { name: string | null; zahl: number }) => (z.zahl === 0 ? "noch nichts" : z.zahl === 1 ? "1 Treffen" : `${z.zahl} Treffen`);
   const alleAn = !s.gegend;
+  const karte = useSzene(() => gegendKarte(zeilen, s.gegend ?? null), [zeilen, s.gegend]);
   const liste = useSzene(
     () =>
-      gegendKarte(zeilen, s.gegend ?? null) +
       // «Überall» ist ein Zeichen wie die Wahl beim Einladen: gewählt dunkel gefüllt, sonst weich.
       AB.flaeche(M.B / 2 - ALLE_B / 2, ALLE_Y, ALLE_B, 48, alleAn ? INK : AB.SOFT, { r: 24, amp: 0.5, seed: "alle" }) +
       AB.t(M.B / 2, ALLE_Y + 30, "Überall", "text", { anchor: "middle", stark: true, fill: alleAn ? GRUND : INK }) +
@@ -587,7 +588,7 @@ export function GegendBlatt() {
             })
             .join("") + AB.haar(R, LISTE_Y, BR, INK3)
         : ""),
-    [zeilen, s.gegend, orteOffen],
+    [gegenden, s.gegend, orteOffen, alleAn, alle],
   );
   useEffect(() => {
     if (orteOffen) rolle.current?.scrollTo({ top: LISTE_Y - 40, behavior: "smooth" });
@@ -605,6 +606,7 @@ export function GegendBlatt() {
           <Szene html={fest} h={90} />
           <div ref={rolle} className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>
             <div className="inhalt" style={{ height: h }}>
+              <Szene html={karte} h={KARTE_UNTEN} />
               <Szene html={liste} h={h} />
               {gegenden.map((z) => {
                 const k = KARTE[z.name!];
