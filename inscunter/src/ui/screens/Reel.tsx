@@ -42,7 +42,9 @@ export const MERKEN = [AB.ikon("merken", mitte, mitte, GR, { c: WHITE, rand: tru
  *  (Befund Runde 7: «rechte Spalte wie TikTok»). Wer den Gipfel setzt, sitzt als roter Punkt darauf: Rot bist du. */
 const KF = M.tipp, KPAD = 4;
 export const KAPSEL_B = 3 * KF + 2 * KPAD, KAPSEL_H = 52;
-const kz = (name: "herz" | "blase" | "merken" | "berg", o: Record<string, unknown> = {}) => AB.ikon(name, mitte, mitte, 26, { c: WHITE, w: M.strich.zeichen, ...o });
+// Runde 17 (simuliert): «Milchglas, schwebende Leiste: der Look, den gerade alle Apps haben». Die Zeichen stehen jetzt
+// ohne Glas direkt im Bild, weiss mit einem dunklen Rand, wie im Berg der Strecke.
+const kz = (name: "herz" | "blase" | "merken" | "berg", o: Record<string, unknown> = {}) => AB.ikon(name, mitte, mitte, 26, { c: WHITE, w: M.strich.zeichen, rand: true, ...o });
 // Runde 8 (simuliert): Das Herz in der Kapsel las sich wie Instagram und TikTok. Jetzt setzt man sich selbst auf den Gipfel:
 // Ein Tipp, und dein roter Punkt springt auf den Berg (Rot bist du). Gezählt wird nichts.
 const GIPFEL_X = mitte - 3.25, GIPFEL_Y = mitte - 8.2;
@@ -53,7 +55,6 @@ export function Kapsel(p: { rechts: number; y: number; herz: boolean; geschriebe
   const x0 = p.rechts - KAPSEL_B, cx = (i: number) => x0 + KPAD + KF / 2 + i * KF;
   return (
     <>
-      <div className="kapsel" style={{ left: x0, top: p.y - KAPSEL_H / 2, width: KAPSEL_B, height: KAPSEL_H }} aria-hidden="true" />
       <Zeichen x={cx(0)} y={p.y} aus={K_HERZ[0]} an={K_HERZ[1]} ist={p.herz} />
       <Zeichen x={cx(1)} y={p.y} aus={K_BLASE[0]} an={K_BLASE[1]} ist={p.geschrieben} />
       <Zeichen x={cx(2)} y={p.y} aus={K_MERKEN[0]} an={K_MERKEN[1]} ist={p.gemerkt} />

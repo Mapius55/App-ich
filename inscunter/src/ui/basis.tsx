@@ -684,14 +684,14 @@ export function Leiste({ dunkel, ruht }: { dunkel: boolean; ruht?: boolean }) {
   const cy = L.y + dy - 4, oben = cy - KAPSEL.h / 2;
   const html = useSzene(() => {
     const on = dunkel ? WHITE : INK, off = dunkel ? "#E4E6EA" : INK3;
-    const yb = cy - 27, hw = 30;
+    const yb = cy - 20, hw = 30;
     let d = `M0 ${yb}`;
     ORTE.forEach((_, i) => {
-      const x = kapselX(i), hp = i === nav.tab ? 15 : 6;
+      const x = kapselX(i), hp = i === nav.tab ? 11 : 5;
       d += `L${x - hw} ${yb}C${x - 13} ${yb} ${x - 9} ${yb - hp} ${x} ${yb - hp}C${x + 9} ${yb - hp} ${x + 13} ${yb} ${x + hw} ${yb}`;
     });
     d += `L${M.B} ${yb}`;
-    const ax = kapselX(nav.tab), ay = yb - 15;
+    const ax = kapselX(nav.tab), ay = yb - 11;
     const grund = dunkel
       ? `<defs><linearGradient id="leiste-schatten" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></linearGradient></defs>` +
         `<rect x="0" y="${yb - 40}" width="${M.B}" height="${H - yb + 40}" fill="url(#leiste-schatten)"/>`
@@ -699,7 +699,7 @@ export function Leiste({ dunkel, ruht }: { dunkel: boolean; ruht?: boolean }) {
     return (
       grund +
       (dunkel ? `<path d="${d}" fill="none" stroke="${WHITE}" stroke-opacity="0.5" stroke-width="1.2"/>` : "") +
-      `<circle cx="${ax}" cy="${ay}" r="6.5" fill="${dunkel ? "#000" : GRUND}" fill-opacity="${dunkel ? 0.3 : 1}"/><circle cx="${ax}" cy="${ay}" r="4.8" fill="${RED}"/>` +
+      `<circle cx="${ax}" cy="${ay}" r="6.2" fill="${dunkel ? "#000" : GRUND}" fill-opacity="${dunkel ? 0.3 : 1}"/><circle cx="${ax}" cy="${ay}" r="4.6" fill="${RED}"/>` +
       ORTE.map((o, i) => {
         const c = i === nav.tab ? on : off, w = i === nav.tab ? M.strich.laut : M.strich.leise;
         return o.zeichen === "sonne" || o.zeichen === "fernglas" ? eigenesZeichen(o.zeichen, kapselX(i), cy + 2, c, w, i === nav.tab) : AB.ikon(o.zeichen, kapselX(i), cy + 2, L.feld, { c, w });
@@ -711,7 +711,7 @@ export function Leiste({ dunkel, ruht }: { dunkel: boolean; ruht?: boolean }) {
     <nav className="leiste" aria-label="Orte" inert={ruht}>
       <Szene html={html} h={H} />
       {ORTE.map((o, i) => (
-        <Tipp key={o.name} cx={kapselX(i)} y={oben - 8} w={KAPSEL.schritt} h={KAPSEL.h + 8} label={o.name} an={i === nav.tab} onTap={() => nav.go(i)} />
+        <Tipp key={o.name} cx={kapselX(i)} y={oben} w={KAPSEL.schritt} h={KAPSEL.h} label={o.name} an={i === nav.tab} onTap={() => nav.go(i)} />
       ))}
     </nav>
   );
