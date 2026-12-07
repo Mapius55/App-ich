@@ -17,7 +17,7 @@ import { ideenOf, nochFehlen, type Idea, type IdeenState } from "../../app/ideen
 import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusagenMitLink } from "../../app/linkgast";
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE, LEUTE_FARBEN, hash } from "../z";
 import { artFarbe, feld, marke, zeitKachel } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
@@ -163,8 +163,12 @@ export function Woche() {
         AB.t(R, 112, fmtStamp(wann), "zahl", { fill: WHITE }) +
         AB.t(R, 134, kuerzen(`${kopf.title} · ${fmtRelDay(wann, now)}`, "klein", BR), "klein", { fill: WHITE }) +
         AB.zug(d) +
-        leute.map((id, i) => farbKopf(id, w.users[id]?.name, 172 + i * 24, yAt(d, 172 + i * 24) - 13, 9, gast)).join("") +
-        (meins ? dot(178 + leute.length * 24, yAt(d, 178 + leute.length * 24) - 13, 9, RED, "wo") : "");
+        // Runde 6 (simuliert): «LB, SA und RA als Punkte» las niemand als Leute. Jetzt sitzen sie gross mit Bild auf der Linie.
+        leute.map((id, i) => {
+          const x = 174 + i * 30, y = yAt(d, x) - LR - 4;
+          return dot(x, y, LR + 2, WHITE, "wl" + i) + (gast ? farbKopf(id, undefined, x, y, LR, true) : gesicht(w.users[id], x, y, { r: LR }));
+        }).join("") +
+        (meins ? ((x: number) => dot(x, yAt(d, x) - LR - 4, LR + 2, WHITE, "wow") + dot(x, yAt(d, x) - LR - 4, LR, RED, "wo"))(174 + leute.length * 30) : "");
     } else {
       kopfTeil = AB.rubrik("Treffen", { fill: INK3 }) + AB.t(R, 112, "Noch nichts geplant.", "kopf");
     }
@@ -484,14 +488,19 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       // Die Leute sitzen gross auf der Linie, mit ihrem Bild. Gäste sehen nur Farben: Namen und Gesichter gibt es mit Konto.
       andere.map((pid, i) => {
         const x = g.start + i * g.schritt, yy = yAt(d, x) - LR - 4;
-        const kopfSvg = dot(x, yy, LR + 2, WHITE, "lr" + i) + (gast ? farbKopf(pid, undefined, x, yy, LR, true) : gesicht(w.users[pid], x, yy, { r: LR }));
+        const kopfSvg = dot(x, yy, LR + 2, WHITE, "lr" + i) + (linkGast ? farbKopf(pid, w.users[pid]?.name, x, yy, LR) : gast ? farbKopf(pid, undefined, x, yy, LR, true) : gesicht(w.users[pid], x, yy, { r: LR }));
         return neuDa.has(pid) ? `<g class="landet">${kopfSvg}</g>` : kommtNach(frisch, 0.2 + i * 0.05, kopfSvg);
+      }).join("") +
+      // Wer über den Link mit dem Vornamen zusagte, sitzt auch auf der Linie: «Lea lädt ein, Noah kommt» sieht man sofort.
+      (m.gaeste ?? []).slice(0, Math.max(0, 6 - andere.length)).map((name, j) => {
+        const x = g.start + (andere.length + j) * g.schritt, yy = yAt(d, x) - LR - 4;
+        return kommtNach(frisch, 0.2 + (andere.length + j) * 0.05, dot(x, yy, LR + 2, WHITE, "lg" + j) + AB.mensch(x, yy, gast && !linkGast ? "" : (name.trim()[0] ?? "").toUpperCase(), { r: LR, fill: LEUTE_FARBEN[hash(name) % LEUTE_FARBEN.length], ink: WHITE }));
       }).join("") +
       (dabei
         ? ((x: number) => {
             const ich = dot(x, yAt(d, x) - LR - 4, LR + 2, WHITE, "lri") + dot(x, yAt(d, x) - LR - 4, LR, RED, "ich" + m.id) + AB.t(x, yAt(d, x) - LR + 1, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" });
             return neuDa.has(ME) ? `<g class="landet">${ich}</g>` : kommtNach(frisch, 0.2 + andere.length * 0.05, ich);
-          })(g.start + andere.length * g.schritt)
+          })(g.start + (andere.length + Math.min((m.gaeste ?? []).length, Math.max(0, 6 - andere.length))) * g.schritt)
         : "") +
       AB.t(R, 592 + dy, kuerzen(m.title, "titel", BR - (absagen ? absageB + 20 : meineLinkZusage ? gastAbsageB + 20 : 0)), "titel") +
       (absagen ? AB.t(RE, 592 + dy, absageWort, "text", { stark: true, anchor: "end" }) : "") +
