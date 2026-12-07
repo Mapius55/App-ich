@@ -78,9 +78,45 @@ export interface SyncState {
   admin: boolean;
   /** Was schon hochgeladen ist: Kennung der Datei auf dem Gerät → Ort im gemeinsamen Speicher */
   uploaded: Map<string, string>;
+  /** der letzte ganze Stand vom Server */
+  snap: Snapshot | null;
+  /** Nachgeladenes (ein Profil, eine Suche): Es bleibt, bis der Stand es selbst bringt oder zu viel wird. */
+  extra: Teil;
 }
 
-export const createSyncState = (): SyncState => ({ writes: 0, seq: 0, chain: Promise.resolve(), last: "", admin: false, uploaded: new Map() });
+/** Ein Stück Stand: was profil() und leute_suchen() liefern. */
+export type Teil = Partial<Pick<Snapshot, "users" | "reels" | "stories" | "meetups" | "comments">>;
+
+export const createSyncState = (): SyncState => ({ writes: 0, seq: 0, chain: Promise.resolve(), last: "", admin: false, uploaded: new Map(), snap: null, extra: {} });
+
+const FELDER = ["users", "reels", "stories", "meetups", "comments"] as const;
+/** Wie viel Nachgeladenes je Art höchstens bleibt; das Älteste geht zuerst. */
+const EXTRA_MAX = 400;
+
+/** Legt ein Stück zu einem Stand. Gleiche Kennung: Der Stand gewinnt, im Stand selbst das Spätere. */
+export function vereinen(snap: Snapshot, extra: Teil): Snapshot {
+  const out: Snapshot = { ...snap };
+  for (const f of FELDER) {
+    // Feldweise: Ein schlankes Profil aus dem Stand löscht nicht das Titelbild, das ein geöffnetes Profil mitgebracht hat.
+    const nach = new Map<string, Record<string, unknown>>();
+    const dazu = (row: Record<string, unknown>) => nach.set(String(row.id), { ...nach.get(String(row.id)), ...row });
+    for (const row of extra[f] ?? []) dazu(row);
+    for (const row of snap[f]) dazu(row);
+    out[f] = [...nach.values()];
+  }
+  return out;
+}
+
+/** Merkt sich ein nachgeladenes Stück und zeigt es sofort. */
+export function nachgeladen(app: AppContext, teil: Teil): void {
+  for (const f of FELDER) {
+    const neu = teil[f];
+    if (!neu || neu.length === 0) continue;
+    const ids = new Set(neu.map((r) => String(r.id)));
+    app.sync.extra[f] = [...(app.sync.extra[f] ?? []).filter((r) => !ids.has(String(r.id))), ...neu].slice(-EXTRA_MAX);
+  }
+  if (app.sync.snap) applySnapshot(app, app.sync.snap);
+}
 
 // ---------- Vom Server in die Sprache der App ----------
 
@@ -204,7 +240,9 @@ export interface Mine {
 }
 
 /** Teilt einen Stand vom Server in die Welt der anderen und in das Eigene. */
-export function splitSnapshot(snap: Snapshot): { world: World; mine: Mine | null } {
+export function splitSnapshot(roh: Snapshot): { world: World; mine: Mine | null } {
+  // Der Server kann ein Treffen zweimal schicken (gemeinsam und mit dem Eigenen): Das Spätere gilt.
+  const snap = vereinen(roh, {});
   const me = snap.me;
   const who = (id: unknown): Id => (me && id === me ? ME : str(id, 80));
   const fremd = (id: unknown) => !me || id !== me;
@@ -295,7 +333,8 @@ export function splitSnapshot(snap: Snapshot): { world: World; mine: Mine | null
   const world: World = {
     users,
     meetups,
-    reels: alleReels.filter((r) => r.authorId !== ME),
+    // Neueste zuerst: Gemeinsames, Eigenes und Nachgeladenes kommen in einer Reihe.
+    reels: alleReels.filter((r) => r.authorId !== ME).sort((a, b) => b.takenAt.localeCompare(a.takenAt)),
     stories: alleStories.filter((s) => s.authorId !== ME),
     comments: alleKommentare.filter((c) => c.fromId !== ME),
     pages: [],
@@ -398,7 +437,8 @@ export async function openCache(app: AppContext): Promise<boolean> {
 }
 
 export function applySnapshot(app: AppContext, snap: Snapshot, seq = app.sync.seq): void {
-  const { world, mine } = splitSnapshot(snap);
+  app.sync.snap = snap;
+  const { world, mine } = splitSnapshot(vereinen(snap, app.sync.extra));
   const text = JSON.stringify(world);
   if (text !== app.sync.last || !app.shared.ready()) {
     app.sync.last = text;
@@ -456,4 +496,38 @@ export function send(app: AppContext, work: () => Promise<void>, frei = false): 
       return false;
     },
   );
+}
+
+// ---------- Nachladen ----------
+
+/** Holt einen Menschen mit seinen Beiträgen und Treffen dazu, wenn man sein Profil öffnet. */
+export async function loadProfile(app: AppContext, id: Id): Promise<void> {
+  if (!app.remote || !app.store.getState().account || id === ME) return;
+  try {
+    nachgeladen(app, await app.remote.profile(id));
+  } catch {
+    // Dann zeigt das Profil, was der Stand schon kennt.
+  }
+}
+
+/** Sucht Leute auf dem ganzen Server. Die Treffer kommen in die Welt; die Suche auf dem Gerät findet sie dann. */
+export async function findPeople(app: AppContext, q: string): Promise<void> {
+  if (!app.remote || q.trim().replace(/^@+/, "").length < 2) return;
+  try {
+    nachgeladen(app, await app.remote.searchPeople(q.trim()));
+  } catch {
+    // Ohne Netz bleibt die Suche bei dem, was schon da ist.
+  }
+}
+
+/** Holt ältere Beiträge für den endlosen Feed. Gibt zurück, ob noch welche kamen. */
+export async function loadOlderReels(app: AppContext, before: string): Promise<boolean> {
+  if (!app.remote) return false;
+  try {
+    const teil = await app.remote.moreReels(before);
+    nachgeladen(app, teil);
+    return (teil.reels ?? []).length > 0;
+  } catch {
+    return false;
+  }
 }

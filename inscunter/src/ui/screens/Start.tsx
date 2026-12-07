@@ -11,7 +11,7 @@ import { firstUnseen, nextLine, nextMeetupOf, placesLeft, shortName, storyRows }
 import { MONTHS_SHORT, WEEKDAYS, dayDiff, fmtAgo, fmtDay, fmtRelDay, fmtTime, weekdayIndex } from "../../domain/time";
 import { toggleLike, toggleSave } from "../../app/actions";
 import { upcomingMeetups } from "../../app/world";
-import { ORT, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
+import { ORT, Szene, Tipp, useApp, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { beschreibung, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, bildnis, breite, dot, gesicht, kuerzen, stillOf } from "../z";
 import { BLASE, HERZ, MERKEN, Zeichen } from "./Reel";
@@ -139,7 +139,11 @@ export function Start() {
     const kommende = upcomingMeetups(w, now);
     return [...kommende.filter((m) => m.attendeeIds.includes(ME)), ...kommende.filter((m) => !m.attendeeIds.includes(ME) && placesLeft(m) > 0)].slice(0, ZEILEN);
   }, [w, now]);
-  const reels = w.reels;
+  // Endlos, aber nicht alles auf einmal: Die Seite zeigt immer zwanzig mehr, wenn man unten ankommt.
+  const [zahl, setZahl] = useState(20);
+  const [unten, setUnten] = useState(false);
+  const reels = useMemo(() => w.reels.slice(0, zahl), [w.reels, zahl]);
+  const alleDa = useEndlos(w.reels, unten && zahl >= w.reels.length - 3);
   const titelbild = stillOf(titel ? titel.story?.media : meine?.stories[0]?.media) || stillOf(reels[0]?.slides[0]) || stillOf(karten[0]?.cover);
 
   const treffenEnde = karten.length ? ZY0 + (karten.length - 1) * ZH + 36 : TREFFEN_Y + 44;
@@ -220,9 +224,9 @@ export function Start() {
       zeilen +
       (karten.length === 0 ? AB.t(R, TREFFEN_Y + 32, "Gerade steht nichts an.", "text", { fill: INK3 }) : "") +
       AB.t(R, beitraegeY, "BEITRÄGE", "rubrik", { fill: INK3 }) +
-      (reels.length === 0 ? AB.t(R, erster + 20, "Noch hat niemand etwas gezeigt.", "text", { fill: INK3 }) : AB.t(M.B / 2, ende + 12, "Das ist alles.", "klein", { fill: INK3, anchor: "middle" }))
+      (reels.length === 0 ? AB.t(R, erster + 20, "Noch hat niemand etwas gezeigt.", "text", { fill: INK3 }) : AB.t(M.B / 2, ende + 12, alleDa && reels.length >= w.reels.length ? "Das ist alles." : "Mehr kommt …", "klein", { fill: INK3, anchor: "middle" }))
     );
-  }, [karten, gast, now, reels.length, beitraegeY, erster, ende]);
+  }, [karten, gast, now, reels.length, beitraegeY, erster, ende, alleDa, w.reels.length]);
 
   // Der Kopf: Über dem Foto stehen nur die zwei Zeichen, weiss mit dunklem Rand. Ist das Foto weg, steht die Rubrik auf Weiss.
   const zeichen = (c: string, rand: boolean) => AB.ikon("plus", PLUS_X, M.rubrikY, M.zeichen.mittel, { c, rand }) + AB.ikon("lupe", RE - 12, M.rubrikY, M.zeichen.mittel, { c, rand });
@@ -236,7 +240,13 @@ export function Start() {
       {/* Plus und Lupe stehen zuerst im Dokument: Die Tabulatortaste erreicht sie vor den Beiträgen. Gezeichnet sind sie weiter unten. */}
       <Tipp cx={PLUS_X} cy={M.rubrikY} label="Zeigen: Fotos oder Videos wählen, als Beitrag oder Story" onTap={() => (gast ? nav.tun(() => undefined) : zeigen.oeffne())} className="tipp--oben" />
       <Tipp cx={RE - 12} cy={M.rubrikY} label="Leute suchen" onTap={() => nav.open({ k: "suche" })} className="tipp--oben" />
-      <div className="rolle" style={{ left: 0, top: 0, width: M.B, height: H }} onScroll={(e) => setGerollt(e.currentTarget.scrollTop > HB - FWEISS - KOPF + 12)}>
+      <div className="rolle" style={{ left: 0, top: 0, width: M.B, height: H }} onScroll={(e) => {
+          const el = e.currentTarget;
+          setGerollt(el.scrollTop > HB - FWEISS - KOPF + 12);
+          const nah = el.scrollTop + el.clientHeight > el.scrollHeight - 3 * el.clientHeight;
+          setUnten(nah);
+          if (nah) setZahl((z) => (z < w.reels.length ? Math.min(w.reels.length, z + 20) : z));
+        }}>
         <div className="inhalt" style={{ height: h }}>
           <Szene html={bild} h={HB + 8} />
           <Szene html={text} h={h} />

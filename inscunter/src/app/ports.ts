@@ -97,6 +97,12 @@ export interface Remote {
   deleteAccount(): Promise<void>;
   usernameFree(name: string): Promise<boolean>;
   world(): Promise<Snapshot>;
+  /** Ein Mensch mit seinen Beiträgen und Treffen, auch wenn er im Stand nicht vorkommt. */
+  profile(id: string): Promise<Partial<Snapshot>>;
+  /** Die nächsten Beiträge vor einem Zeitpunkt: Der Feed ist endlos. */
+  moreReels(before: string): Promise<Partial<Snapshot>>;
+  /** Leute auf dem ganzen Server, mit ihrem neuesten Beitrag. */
+  searchPeople(q: string): Promise<Partial<Snapshot>>;
   /** Lädt eine Datei in den eigenen Ordner und gibt ihren Ort zurück. */
   upload(blob: Blob, ext: string): Promise<string>;
   dropFiles(paths: string[]): Promise<void>;

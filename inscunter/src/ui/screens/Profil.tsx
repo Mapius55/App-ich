@@ -1,11 +1,12 @@
 // Das Profil eines Menschen (AB_profil): oben sein Bild mit der Bergkette, dann das nächste offene Treffen, dann seine Reels.
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import type { Id } from "../../domain/types";
 import { ME } from "../../domain/types";
 import { followersLine, nextMeetupOf, placesLeft, shortName } from "../../domain/rules";
 import { fmtDay, fmtWhen } from "../../domain/time";
 import { join, toggleFollow } from "../../app/actions";
+import { loadProfile } from "../../app/sync";
 import { pastMeetups, peopleMet, reelsOf } from "../../app/world";
 import { Szene, Tipp, Zurueck, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK3, K3, M, R, RE, RED, WHITE, dot, grenze, hash, k3x, kuerzen, stillOf } from "../z";
@@ -21,6 +22,10 @@ export function Profil({ userId }: { userId: Id }) {
   const u = w.users[userId];
   const gast = !s.account;
   const folgt = s.following.includes(userId);
+  // Mit vielen Menschen kennt der Stand nicht jeden: Das Profil holt seine Beiträge und Treffen selbst.
+  useEffect(() => {
+    void loadProfile(app, userId);
+  }, [app, userId]);
 
   const d = useMemo(() => {
     const next = nextMeetupOf(userId, Object.values(w.meetups), now);

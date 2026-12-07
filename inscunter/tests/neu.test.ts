@@ -7,7 +7,7 @@ import { PARTS_PER_SLIDE, STROKES_PER_SLIDE, STROKE_POINTS, canAddPart, canDraw,
 import { addPage, createContext, createMeetup, currentWorld, postReel, postStory, register, removePage, savePage, type AppContext } from "../src/app/actions";
 import type { Snapshot } from "../src/app/ports";
 import { createStore } from "../src/app/store";
-import { mediaFrom, mediaRow, songFrom, songRow, splitSnapshot } from "../src/app/sync";
+import { mediaFrom, mediaRow, songFrom, songRow, splitSnapshot, vereinen } from "../src/app/sync";
 import { myPages } from "../src/app/world";
 import { LIEDER } from "../src/data/lieder";
 import { buildSeed } from "../src/data/seed";
@@ -245,5 +245,29 @@ describe("Vom Server", () => {
       { kind: "wort", at: 0, x: 0, y: 600, text: "Hoi", align: "mitte", c: 1 },
     ]);
     expect(mine?.stories[0]).toMatchObject({ authorId: ME, song: { path: "ich-1/t.mp3", title: "Selbst gespielt" } });
+  });
+
+  it("nimmt Doppeltes vom Server nur einmal und legt Nachgeladenes dazu", () => {
+    const treffen = (missed: string[]) => ({ id: "t_abc", host: "u-2", title: "Klettern", start: NOW.toISOString(), with: ["u-2", "ich-1"], missed });
+    const snap: Snapshot = {
+      now: NOW.toISOString(),
+      me: "ich-1",
+      users: [{ id: "u-2", username: "beat", name: "Beat", region: "Chur", followers: 3 }],
+      reels: [{ id: "r_abc", author: "u-2", slides: [{ kind: "photo", path: "u-2/a.jpg" }], taken_at: NOW.toISOString() }],
+      stories: [],
+      meetups: [treffen([]), treffen(["ich-1"])],
+      comments: [],
+      mine: null,
+    };
+    const mehr = vereinen(snap, {
+      users: [{ id: "u-3", username: "zora", name: "Zora", region: "Bern", followers: 0 }, { id: "u-2", username: "alt", name: "Alt", region: "", followers: 0 }],
+      reels: [{ id: "r_def", author: "u-3", slides: [{ kind: "photo", path: "u-3/a.jpg" }], taken_at: NOW.toISOString() }],
+    });
+    const { world } = splitSnapshot({ ...mehr, me: null });
+    expect(Object.keys(world.users).sort()).toEqual(["u-2", "u-3"]);
+    expect(world.users["u-2"].name).toBe("Beat");
+    expect(world.reels.map((r) => r.id).sort()).toEqual(["r_abc", "r_def"]);
+    expect(Object.keys(world.meetups)).toEqual(["t_abc"]);
+    expect(world.meetups.t_abc.missedIds).toEqual(["ich-1"]);
   });
 });

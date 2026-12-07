@@ -16,7 +16,8 @@ import {
   type PointerEvent as RPointerEvent,
   type ReactNode,
 } from "react";
-import type { Id, Media, World } from "../domain/types";
+import type { Id, Media, Reel, World } from "../domain/types";
+import { loadOlderReels } from "../app/sync";
 import type { AppContext } from "../app/actions";
 import type { UserState } from "../app/state";
 import { buildWorld } from "../app/world";
@@ -625,4 +626,24 @@ export function Heim({ hell }: { hell?: boolean }) {
   const { H, dy, rahmen } = useBuehne();
   const html = useSzene(() => `<g transform="translate(0 ${dy})">${AB.heim(hell ? WHITE : INK)}</g>`, [dy, hell]);
   return rahmen ? <Szene html={html} h={H} className="fest" /> : null;
+}
+
+/**
+ * Der Feed ist endlos: Ist man nah am Ende, holt die App die nächsten Beiträge vom Server.
+ * Gibt zurück, ob es keine mehr gibt (ohne Server: sofort).
+ */
+export function useEndlos(reels: Reel[], nahAmEnde: boolean): boolean {
+  const app = useApp();
+  const laeuft = useRef(false);
+  const [fertig, setFertig] = useState(!app.remote);
+  const aelteste = reels.length ? reels[reels.length - 1].takenAt : "";
+  useEffect(() => {
+    if (!nahAmEnde || !aelteste || laeuft.current || fertig) return;
+    laeuft.current = true;
+    void loadOlderReels(app, aelteste).then((mehr) => {
+      laeuft.current = false;
+      if (!mehr) setFertig(true);
+    });
+  }, [nahAmEnde, aelteste, app, fertig]);
+  return fertig;
 }

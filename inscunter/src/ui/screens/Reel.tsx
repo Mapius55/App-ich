@@ -8,7 +8,7 @@ import { ME } from "../../domain/types";
 import { initials, nextLine, nextMeetupOf, shortName } from "../../domain/rules";
 import { fmtKm, fmtTrackTime } from "../../domain/time";
 import { toggleLike, toggleSave } from "../../app/actions";
-import { ORT, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
+import { ORT, Szene, Tipp, useApp, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
 import { Bild } from "../bild";
 import { Vorlagen } from "../teile";
 import { ton, useLied, useTon } from "../ton";
@@ -263,6 +263,8 @@ export function Entdecken({ aktiv, ziel, onWechsel }: Props) {
     setIndex(i);
     onWechsel();
   };
+  // Endlos: Drei vor dem letzten holt die App die nächsten.
+  useEndlos(reels, index >= reels.length - 3);
 
   return (
     <div className="ansicht ansicht--nacht">

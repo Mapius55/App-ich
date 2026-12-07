@@ -10,6 +10,7 @@ import { fmtAgo, fmtDay, fmtWhen } from "../../domain/time";
 import { ABOUT_MAX, NAME_MAX, addComment, chooseUsername, deleteAccount, deleteReel, login, loginWith, providers, register, removeAsAdmin, setAbout, setAvatar, setName, setPhoto, setTourDone, signOut } from "../../app/actions";
 import type { Provider } from "../../app/ports";
 import { commentsOf, upcomingMeetups } from "../../app/world";
+import { findPeople } from "../../app/sync";
 import { CREDITS, MIT_SERVER } from "../../data/seed";
 import { prepareImage } from "../../infra/media";
 import { Blatt, Feld, ORT, Szene, Tipp, Verweis, useApp, useAppState, useBlattHoehe, useBlobs, useNav, useNow, useSzene, useWorld } from "../basis";
@@ -229,7 +230,13 @@ export function Suche() {
   const w = useWorld();
   const nav = useNav();
   const now = useNow();
+  const app = useApp();
   const [q, setQ] = useState("");
+  // Auf dem Server suchen, sobald eine Weile nichts mehr getippt wird.
+  useEffect(() => {
+    const t = setTimeout(() => void findPeople(app, q), 300);
+    return () => clearTimeout(t);
+  }, [app, q]);
   const TOP = 328, FY = M.hauptOhneY - TOP, LISTE = 100, LISTE_H = 264;
   const ich = s.account ? ME : null;
 

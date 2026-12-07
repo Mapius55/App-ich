@@ -55,6 +55,38 @@ function vonSpeicher(e: Fehler): RemoteError {
   return new RemoteError("unbekannt", e.message);
 }
 
+type Teil = Pick<Snapshot, "users" | "reels" | "stories" | "meetups" | "comments">;
+const FELDER = ["users", "reels", "stories", "meetups", "comments"] as const;
+/** Was welt() wirklich schickt: den gemeinsamen Teil (null: unverändert seit `basis_at`) und das Eigene. */
+export interface WeltAntwort {
+  now: string;
+  me: string | null;
+  mine: Snapshot["mine"];
+  basis_at: string;
+  basis: Partial<Teil> | null;
+  eigen: Partial<Teil> | null;
+}
+export interface Basis {
+  at: string;
+  me: string | null;
+  teil: Teil;
+}
+
+/**
+ * Setzt den Stand aus gemeinsamem Teil und Eigenem zusammen. Den gemeinsamen Teil schickt der Server nur, wenn er neu ist;
+ * sonst gilt der vom letzten Mal. Gibt null zurück, wenn der fehlt (dann ohne `stand` noch einmal fragen).
+ */
+export function zusammensetzen(a: WeltAntwort, vorher: Basis | null): { snap: Snapshot; basis: Basis } | null {
+  const liste = (t: Partial<Teil> | null | undefined, f: (typeof FELDER)[number]) => (Array.isArray(t?.[f]) ? t[f] : []);
+  let basis: Basis;
+  if (a.basis) basis = { at: a.basis_at, me: a.me, teil: { users: liste(a.basis, "users"), reels: liste(a.basis, "reels"), stories: liste(a.basis, "stories"), meetups: liste(a.basis, "meetups"), comments: liste(a.basis, "comments") } };
+  else if (vorher && vorher.at === a.basis_at && vorher.me === a.me) basis = vorher;
+  else return null;
+  const snap: Snapshot = { now: a.now, me: a.me, mine: a.mine ?? null, users: [], reels: [], stories: [], meetups: [], comments: [] };
+  for (const f of FELDER) snap[f] = [...basis.teil[f], ...liste(a.eigen, f)];
+  return { snap, basis };
+}
+
 const person = (s: Session | null): RemoteUser | null => {
   const u = s?.user;
   if (!u) return null;
@@ -77,6 +109,7 @@ const zufall = (): string => {
 export function createRemote(url: string, key: string, home: string): Remote {
   const base = url.replace(/\/+$/, "");
   const sb = createClient(base, key, { auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  let basis: Basis | null = null;
   let uid: string | null = null;
   const listeners = new Set<(u: RemoteUser | null) => void>();
   sb.auth.onAuthStateChange((event, session) => {
@@ -142,9 +175,32 @@ export function createRemote(url: string, key: string, home: string): Remote {
       return data === true;
     },
     async world() {
-      const { data, error } = await sb.rpc("welt");
+      const holen = async (stand: string | null) => {
+        const { data, error } = await sb.rpc("welt", { stand });
+        if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
+        return data as WeltAntwort;
+      };
+      // Den gemeinsamen Teil nur, wenn er sich seit dem letzten Mal geändert hat. Er gilt nur für dieselbe Anmeldung.
+      let r = zusammensetzen(await holen(basis?.at ?? null), basis);
+      if (!r) r = zusammensetzen(await holen(null), null);
+      if (!r) throw new RemoteError("unbekannt", "welt");
+      basis = r.basis;
+      return r.snap;
+    },
+    async moreReels(before) {
+      const { data, error } = await sb.rpc("mehr_beitraege", { vor: before });
       if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
-      return data as Snapshot;
+      return data as Partial<Snapshot>;
+    },
+    async profile(id) {
+      const { data, error } = await sb.rpc("profil", { wer: id });
+      if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
+      return data as Partial<Snapshot>;
+    },
+    async searchPeople(q) {
+      const { data, error } = await sb.rpc("leute_suchen", { q });
+      if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
+      return data as Partial<Snapshot>;
     },
     async upload(blob, ext) {
       const path = `${ich()}/${zufall()}.${ext}`;
