@@ -263,3 +263,20 @@ export const wartetSatz = (x: number, y: number, satz: string, art: Art = "text"
   const w = 36 + breite(satz, art), x0 = o.anchor === "middle" ? x - w / 2 : x;
   return wartet(x0, y, o) + AB.t(x0 + 36, y, satz, art, { fill: o.fill ?? (o.hell ? WHITE : INK3) });
 };
+
+/**
+ * Ein Gipfelstempel, wie im Wanderpass an der Hütte (Runde 17, simuliert: «Klebeband kenne ich von Pinterest»).
+ * Er sitzt halb auf der Ecke eines Fotos: Hier warst du. Rote Tinte, zwei Ringe, darin der Berg mit dem Punkt.
+ */
+export function stempel(cx: number, cy: number, r: number, rot: number): string {
+  const RT = "#D9381E";
+  const m = `M${cx - r * 0.52} ${cy + r * 0.28}L${cx - r * 0.16} ${cy - r * 0.26}L${cx + r * 0.04} ${cy - r * 0.02}L${cx + r * 0.24} ${cy - r * 0.36}L${cx + r * 0.56} ${cy + r * 0.28}`;
+  return (
+    `<g transform="rotate(${rot} ${cx} ${cy})" opacity="0.9">` +
+    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFFFFF" fill-opacity="0.82" stroke="${RT}" stroke-width="${Math.max(1.4, r * 0.1)}"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="${r - Math.max(3, r * 0.2)}" fill="none" stroke="${RT}" stroke-width="0.9"/>` +
+    `<path d="${m}" fill="none" stroke="${RT}" stroke-width="${Math.max(1.3, r * 0.09)}" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `<circle cx="${cx + r * 0.24}" cy="${cy - r * 0.36 - 2.2}" r="${Math.max(1.4, r * 0.1)}" fill="${RT}"/>` +
+    "</g>"
+  );
+}

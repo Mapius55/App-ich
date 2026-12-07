@@ -15,10 +15,11 @@ import { SONG_TITLE_MAX, postReel, postStory, storeBlob } from "../../app/action
 import { isAudio } from "../../infra/media";
 import { Blatt, Feld, Heim, NACH_ZURUECK, ORT, Szene, Tipp, Zurueck, blattOben, useApp, useBuehne, useNav, useRuhig, useSzene, type ZeigeArt } from "../basis";
 import { glatt } from "./Reel";
+import { artFarbe } from "../karte";
 import { Bild, faerben } from "../bild";
 import { FARBEN, Vorlagen, teilHtml, useBildMass, wortX } from "../teile";
 import { probe, useLied } from "../ton";
-import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, grenze, kuerzen, rememberBlob, tonOf, umbruch, type ZeichenName, wartetSatz, GRUND } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, breite, dot, grenze, kuerzen, rememberBlob, tonOf, umbruch, type ZeichenName, wartetSatz, GRUND } from "../z";
 
 type Art = Part["kind"];
 /** Was gesetzt wird und zu den drei Teilen zählt. Striche mit dem Stift zählen für sich. */
@@ -120,7 +121,7 @@ const CHIP_Y = 162, CHIP_H = 48, CHIP_B = (BR - 8) / 2;
 const SATZ_Y = 96;
 const W70 = "rgba(255,255,255,.78)";
 
-function Zeigen({ als, bilder, lied, onLiedWahl, onClose, onZeigen, onVerwerfen, onStrecke }: { als: ZeigeArt; bilder: number; lied: Song | undefined; onLiedWahl: () => void; onClose: () => void; onZeigen: (art: ZeigeArt, satz: string, melde: (stand: string) => void, strecke?: Track) => Promise<Gezeigt>; onVerwerfen: () => void; onStrecke: (t: Track | null) => void }) {
+function Zeigen({ als, bilder, lied, onLiedWahl, onClose, onZeigen, onVerwerfen, onStrecke }: { als: ZeigeArt; bilder: number; lied: Song | undefined; onLiedWahl: () => void; onClose: () => void; onZeigen: (art: ZeigeArt, satz: string, melde: (stand: string) => void, strecke?: Track) => Promise<Gezeigt>; onVerwerfen: () => void; onStrecke: (t: Track | null, satz: string) => void }) {
   const [art, setArt] = useState<ZeigeArt>(als);
   const [satz, setSatz] = useState("");
   // Eine Strecke aus Strava, Komoot oder der Uhr (GPX). Sie steht am Schluss des Einblicks: nur die Linie, ohne Karte.
@@ -129,9 +130,10 @@ function Zeigen({ als, bilder, lied, onLiedWahl, onClose, onZeigen, onVerwerfen,
   // Das Bild darüber zeichnet das Höhenprofil, solange ein Einblick mit Strecke entsteht.
   const setStrecke = (t: Track | null) => {
     setStreckeWert(t);
-    onStrecke(t);
+    onStrecke(t, satz);
   };
-  useEffect(() => onStrecke(art === "beitrag" ? strecke : null), [art, strecke]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Der Satz gibt dem Berg seine Farbe, wie später am Schluss des Einblicks.
+  useEffect(() => onStrecke(art === "beitrag" ? strecke : null, satz), [art, strecke, satz]); // eslint-disable-line react-hooks/exhaustive-deps
   const gpx = useRef<HTMLInputElement>(null);
   const [sicher, setSicher] = useState(false);
   /** Es lädt hoch: null heisst nein, sonst steht hier, was gerade hochgeht. */
@@ -472,23 +474,24 @@ export function Schnitt() {
   const [neu, setNeu] = useState<{ idx: number; teil: number } | null>(null);
   const [blatt, setBlatt] = useState(false);
   const [profil, setProfil] = useState<Track | null>(null);
-  // Das Höhenprofil liegt als weisser Grat über dem Foto, gleich über dem Glas, wie später am Schluss des Einblicks.
+  const [profilSatz, setProfilSatz] = useState("");
+  // Das Höhenprofil steht als voller Berg über dem Foto, gleich über dem Glas, in der Farbe, die es später am Schluss
+  // des Einblicks hat. Runde 17 (simuliert): «Der Berg soll hier so stark sein wie auf 31, nicht nur eine Linie.»
   const profilSvg = useMemo(() => {
     const t = profil?.hoehen;
     if (!t || t.length < 2) return "";
-    const boden = blattOben(ZEIGEN_OBEN, dy, kante) + 4, PH = 112;
-    const P = t.map((h, i): [number, number] => [(i / (t.length - 1)) * M.B, boden - 10 - h * PH]);
+    const farbe = artFarbe({ group: "", title: profilSatz, short: "" });
+    const boden = blattOben(ZEIGEN_OBEN, dy, kante) + 4, PH = 132;
+    const P = t.map((h, i): [number, number] => [(i / (t.length - 1)) * M.B, boden - 12 - h * PH]);
     const d = glatt(P);
     const oben = P.reduce((a, b) => (b[1] < a[1] ? b : a));
     return (
-      `<g class="profil-steigt"><path d="${d}L${M.B} ${boden + 40}L0 ${boden + 40}Z" fill="${WHITE}" opacity="0.16"/>` +
-      // Ein leiser Schatten unter dem Grat: So liest man ihn auch über Schnee und hellem Himmel.
-      `<path d="${d}" fill="none" stroke="#000" stroke-opacity="0.28" stroke-width="${M.strich.linie + 3}" stroke-linecap="round"/>` +
+      `<g class="profil-steigt"><path d="${d}L${M.B} ${boden + 40}L0 ${boden + 40}Z" fill="${farbe.bg}"/>` +
       AB.zieh(d, { w: M.strich.linie, c: WHITE, wackel: 0.2 }) +
-      dot(oben[0], oben[1], 5, WHITE, "pg") +
+      dot(oben[0], oben[1], 7, WHITE, "pgw") + dot(oben[0], oben[1], 5, RED, "pg") +
       "</g>"
     );
-  }, [profil, dy, kante]);
+  }, [profil, profilSatz, dy, kante]);
   /** Der Stift zeichnet, oder die Farbstimmungen stehen zur Wahl. Sonst wird gesetzt und versetzt. */
   const [werk, setWerk] = useState<"stift" | "filter" | null>(null);
   const [stiftFarbe, setStiftFarbe] = useState(0);
@@ -1052,7 +1055,7 @@ export function Schnitt() {
             }}
             onZeigen={zeigen}
             onVerwerfen={() => nav.pop()}
-            onStrecke={setProfil}
+            onStrecke={(t, s) => { setProfil(t); setProfilSatz(s); }}
           />
         </div>
       )}

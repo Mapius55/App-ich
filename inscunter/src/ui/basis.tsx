@@ -21,7 +21,7 @@ import { loadOlderReels } from "../app/sync";
 import type { AppContext } from "../app/actions";
 import type { UserState } from "../app/state";
 import { buildWorld } from "../app/world";
-import { AB, HAIR, INK, INK3, M, WHITE, blobStore, FLAECHE, setThema } from "./z";
+import { AB, GRUND, HAIR, INK, INK3, M, RED, WHITE, blobStore, FLAECHE, setThema } from "./z";
 import { besuch } from "./orte";
 
 // ---------- App, Zustand, Welt ----------
@@ -637,38 +637,81 @@ export function Feld(p: {
 /** Die Masse der Leiste mit vier Orten. */
 export const LEISTE = { ...M.leiste, ...M.leiste.vier };
 
-export const ORTE: { zeichen: "haus" | "spiel" | "berg" | "kreis"; name: string }[] = [
-  { zeichen: "haus", name: "Start" },
-  { zeichen: "spiel", name: "Umschau" },
+export const ORTE: { zeichen: "sonne" | "fernglas" | "berg" | "kreis"; name: string }[] = [
+  { zeichen: "sonne", name: "Start" },
+  { zeichen: "fernglas", name: "Umschau" },
   { zeichen: "berg", name: "Treffen" },
   { zeichen: "kreis", name: "Ich" },
 ];
 
-/** Die Leiste schwebt als Glas-Kapsel über dem Inhalt (heutige Bedienschicht, Apple: «Differentiate controls from content»).
- *  Vier Zeichen ohne Wort. Wo du bist, liegt eine Fläche hinter dem Zeichen und der Strich ist dicker. */
-export const KAPSEL = { b: 4 * 62 + 20, h: 62, schritt: 62 };
+/** Eigene Zeichen für die Leiste (Runde 17, simuliert: «eigene Zeichen statt Haus und Play-Dreieck»):
+ *  Start ist der Tag, der über dem Grat aufgeht; Umschau ist ein Feldstecher, mit dem man sich draussen umschaut. */
+function eigenesZeichen(z: "sonne" | "fernglas", x: number, y: number, c: string, w: number, an: boolean): string {
+  const st = `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+  if (z === "sonne") {
+    const by = y + 6, r = 7.5;
+    return (
+      `<path d="M${x - r} ${by}A${r} ${r} 0 0 1 ${x + r} ${by}" ${an ? `fill="${c}" stroke="${c}" stroke-width="${w}"` : st}/>` +
+      `<path d="M${x - 12} ${by}H${x + 12}" ${st}/>` +
+      [-50, 0, 50].map((g) => {
+        const t = ((g - 90) * Math.PI) / 180, x1 = x + Math.cos(t) * (r + 4), y1 = by + Math.sin(t) * (r + 4), x2 = x + Math.cos(t) * (r + 7.5), y2 = by + Math.sin(t) * (r + 7.5);
+        return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" ${st}/>`;
+      }).join("")
+    );
+  }
+  // Zwei Rohre, unten die Gläser.
+  const r = 5.2, ly = y + 5;
+  return (
+    [-1, 1].map((k) => {
+      const gx = x + k * 6.8;
+      return `<path d="M${gx - 3.4} ${ly - 3}L${gx - 2.6} ${y - 8}H${gx + 2.6}L${gx + 3.4} ${ly - 3}" ${st}/>` +
+        `<circle cx="${gx}" cy="${ly}" r="${r}" ${an ? `fill="${c}" stroke="${c}" stroke-width="${w}"` : st}/>`;
+    }).join("") +
+    `<path d="M${x - 2.6} ${y - 2}H${x + 2.6}" ${st}/>`
+  );
+}
+
+/** Die Leiste ist ein Grat (Runde 17, simuliert: «Milchglas, schwebende Leiste: der Look, den gerade alle Apps haben»).
+ *  Über jedem Ort ein kleiner Hügel; wo du bist, ist er höher und trägt den roten Punkt, wie dein Platz auf einem Gipfel.
+ *  Darunter steht die Fläche der Seite, ohne Glas. Über Fotos bleibt nur ein Schatten unter den weissen Zeichen. */
+export const KAPSEL = { b: 4 * 76, h: 62, schritt: 76 };
 export const kapselX = (i: number) => M.B / 2 + (i - 1.5) * KAPSEL.schritt;
 export function Leiste({ dunkel, ruht }: { dunkel: boolean; ruht?: boolean }) {
   const { H, dy, rahmen } = useBuehne();
   const nav = useNav();
   const L = LEISTE;
   useEffect(() => besuch(nav.tab), [nav.tab]);
-  const cy = L.y + dy - 4, oben = cy - KAPSEL.h / 2, links = (M.B - KAPSEL.b) / 2;
+  const cy = L.y + dy - 4, oben = cy - KAPSEL.h / 2;
   const html = useSzene(() => {
-    const on = dunkel ? WHITE : INK, off = dunkel ? "#D9DCE0" : INK3;
-    const x = kapselX(nav.tab);
+    const on = dunkel ? WHITE : INK, off = dunkel ? "#E4E6EA" : INK3;
+    const yb = cy - 27, hw = 30;
+    let d = `M0 ${yb}`;
+    ORTE.forEach((_, i) => {
+      const x = kapselX(i), hp = i === nav.tab ? 15 : 6;
+      d += `L${x - hw} ${yb}C${x - 13} ${yb} ${x - 9} ${yb - hp} ${x} ${yb - hp}C${x + 9} ${yb - hp} ${x + 13} ${yb} ${x + hw} ${yb}`;
+    });
+    d += `L${M.B} ${yb}`;
+    const ax = kapselX(nav.tab), ay = yb - 15;
+    const grund = dunkel
+      ? `<defs><linearGradient id="leiste-schatten" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></linearGradient></defs>` +
+        `<rect x="0" y="${yb - 40}" width="${M.B}" height="${H - yb + 40}" fill="url(#leiste-schatten)"/>`
+      : `<path d="${d}L${M.B} ${H}L0 ${H}Z" fill="${GRUND}"/>` + `<path d="${d}" fill="none" stroke="${HAIR}" stroke-width="1.4"/>`;
     return (
-      `<rect x="${x - 27}" y="${cy - 22}" width="54" height="44" rx="22" fill="${on}" fill-opacity="${dunkel ? 0.2 : 0.08}"/>` +
-      ORTE.map((o, i) => AB.ikon(o.zeichen, kapselX(i), cy, L.feld, { c: i === nav.tab ? on : off, w: i === nav.tab ? M.strich.laut : M.strich.leise })).join("") +
+      grund +
+      (dunkel ? `<path d="${d}" fill="none" stroke="${WHITE}" stroke-opacity="0.5" stroke-width="1.2"/>` : "") +
+      `<circle cx="${ax}" cy="${ay}" r="6.5" fill="${dunkel ? "#000" : GRUND}" fill-opacity="${dunkel ? 0.3 : 1}"/><circle cx="${ax}" cy="${ay}" r="4.8" fill="${RED}"/>` +
+      ORTE.map((o, i) => {
+        const c = i === nav.tab ? on : off, w = i === nav.tab ? M.strich.laut : M.strich.leise;
+        return o.zeichen === "sonne" || o.zeichen === "fernglas" ? eigenesZeichen(o.zeichen, kapselX(i), cy + 2, c, w, i === nav.tab) : AB.ikon(o.zeichen, kapselX(i), cy + 2, L.feld, { c, w });
+      }).join("") +
       (rahmen ? AB.heim(on) : "")
     );
   }, [dunkel, nav.tab, H, dy, rahmen]);
   return (
     <nav className="leiste" aria-label="Orte" inert={ruht}>
-      <div className={`leiste-glas${dunkel ? " leiste-glas--foto" : ""}`} style={{ left: links, top: oben, width: KAPSEL.b, height: KAPSEL.h }} />
       <Szene html={html} h={H} />
       {ORTE.map((o, i) => (
-        <Tipp key={o.name} cx={kapselX(i)} y={oben} w={KAPSEL.schritt} h={KAPSEL.h} label={o.name} an={i === nav.tab} onTap={() => nav.go(i)} />
+        <Tipp key={o.name} cx={kapselX(i)} y={oben - 8} w={KAPSEL.schritt} h={KAPSEL.h + 8} label={o.name} an={i === nav.tab} onTap={() => nav.go(i)} />
       ))}
     </nav>
   );

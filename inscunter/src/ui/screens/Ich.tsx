@@ -13,7 +13,7 @@ import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, useAuswahl } from "../bild";
 import { teileGipfel } from "../gipfelkarte";
-import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, TINTE, WHITE, bildnis, grenze, k3x, kachel, kuerzen, stillOf, knopf, umbruch } from "../z";
+import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, TINTE, WHITE, bildnis, grenze, k3x, kachel, kuerzen, stillOf, stempel, knopf, umbruch } from "../z";
 import { feld } from "../karte";
 
 /** Das Bild oben, solange jemand noch keines gewählt hat: eine Landschaft ohne Menschen, damit niemand denkt, das sei er. */
@@ -82,14 +82,14 @@ function blattInhalt(p: Page, w: World, x: number, y: number): string {
   const unten = satz || (namen.length ? `mit ${namen.slice(0, 3).join(", ")}` : p.items.length ? "" : "noch leer");
   return (
     // Ein freies Blatt heisst schon nach seinem Tag: Dann steht das Datum nicht zweimal da.
-    (datum && m ? AB.hand(x + 14, y + 26, fmtDay(datum), { size: 15, rot: -1, fill: T2 }) : "") +
+    (datum && m ? AB.t(x + 14, y + 26, fmtDay(datum), "klein", { fill: T2, stark: true }) : "") +
     AB.t(x + 14, y + (m ? 48 : 34), kuerzen(p.title || "Freies Blatt", "text", BLATT.b - 28, true), "text", { fill: T1, stark: true }) +
     (src
-      ? AB.kleb(src, x + 18, y + 64, BLATT.b - 36, 96, (p.id.length % 5) - 2) + AB.band(x + BLATT.b / 2, y + 60, 42, 13, 4, "bb" + p.id) + (unten ? AB.hand(x + 16, y + 192, kuerzen(unten, "klein", BLATT.b - 30), { size: 15, rot: -1, fill: T2 }) : "")
+      ? AB.kleb(src, x + 18, y + 64, BLATT.b - 36, 96, (p.id.length % 5) - 2) + stempel(x + BLATT.b - 24, y + 66, 13, -12) + (unten ? AB.t(x + 16, y + 190, kuerzen(unten, "klein", BLATT.b - 30), "klein", { fill: T2 }) : "")
       : satz
         ? // Ohne Foto steht der Satz gross auf dem Blatt, wie geschrieben.
           umbruch(satz, "titel", BLATT.b - 40).slice(0, 5).map((z, i) => AB.hand(x + 16, y + 80 + i * 26, z, { size: 19, rot: -1, fill: T1 })).join("")
-        : `<rect x="${x + 18}" y="${y + 64}" width="${BLATT.b - 36}" height="96" rx="4" fill="none" stroke="${T3}" stroke-width="1.4" stroke-dasharray="5 4"/>` + (unten ? AB.hand(x + 16, y + 192, kuerzen(unten, "klein", BLATT.b - 30), { size: 15, rot: -1, fill: T2 }) : ""))
+        : `<rect x="${x + 18}" y="${y + 64}" width="${BLATT.b - 36}" height="96" rx="4" fill="none" stroke="${T3}" stroke-width="1.4" stroke-dasharray="5 4"/>` + (unten ? AB.t(x + 16, y + 190, kuerzen(unten, "klein", BLATT.b - 30), "klein", { fill: T2 }) : ""))
   );
 }
 
@@ -196,8 +196,8 @@ export function Ich() {
               feld(x - 5, y - 5, VB + 10, 68, 2, "#FFFFFF") +
               // Runde 16 (simuliert): «abgeschnittene Titel». Zeit und Titel stehen auf zwei Zeilen, der Titel ganz vorne.
               AB.bild(stillOf(m.cover), x, y, VB, 58, { r: 1, amp: 0, ecke: 0, seed: "vb" + m.id, ueber: AB.hauch(y + 4, y + 58, 0, 0.78) + AB.t(x + 8, y + 33, wann, "klein", { fill: WHITE }) + AB.t(x + 8, y + 51, kuerzen(m.title, "klein", VB - 14, true), "klein", { fill: WHITE, stark: true }) }) +
-              "</g>" +
-              AB.band(x + VB / 2, y - 4, 34, 12, rot * 2, "vb" + m.id)
+              // Kein Klebeband mehr (Runde 17, simuliert): Den Stempel gibt es erst, wenn das Treffen im Buch steht.
+              "</g>"
             );
           })
           .join("") +

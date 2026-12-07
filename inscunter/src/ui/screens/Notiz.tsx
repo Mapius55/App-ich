@@ -10,7 +10,7 @@ import { addPage, newId, removePage, savePage } from "../../app/actions";
 import { myPages } from "../../app/world";
 import { Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
 import { aufnehmen, beschreibung } from "../bild";
-import { AB, BR, M, R, RE, TINTE, breite, dot, formOf, grenze, stillOf, yAt } from "../z";
+import { AB, BR, M, R, RE, TINTE, breite, dot, formOf, grenze, stempel, stillOf, yAt } from "../z";
 
 /** Auf Papier ist die Tinte dunkel, auch im dunklen Modus. */
 const { INK, INK2, INK3 } = TINTE;
@@ -43,8 +43,8 @@ function Schreibfeld({ stil, text, lh, onFertig }: { stil: CSSProperties; text: 
 function fotoHtml(it: Extract<PageItem, { kind: "foto" }>): string {
   const src = stillOf(it.media), { x, y, w, h, rot } = it;
   if (!src) return "";
-  const baender = w > 180 ? AB.band(x + 28, y - 4, 46, 15, -24, it.id + "a") + AB.band(x + w - 16, y - 8, 46, 15, 19, it.id + "b") : AB.band(x + w / 2 + 2, y - 4, 40, 14, 2, it.id + "c");
-  return AB.kleb(src, x, y, w, h, rot) + baender;
+  // Statt Klebeband ein Gipfelstempel auf der Ecke (Runde 17, simuliert).
+  return AB.kleb(src, x, y, w, h, rot) + stempel(x + w - 12, y + 10, w > 180 ? 17 : 13, (it.id.length % 7) * 4 - 14);
 }
 
 function zettelHtml(it: Extract<PageItem, { kind: "zettel" }>): string {
@@ -57,7 +57,8 @@ function zettelHtml(it: Extract<PageItem, { kind: "zettel" }>): string {
     (n > 1 ? AB.strecke(x + 11, y + 12 + (n - 1) * 16, x + 83, y + 12 + (n - 1) * 16, { w: 0.9, c: INK3, wackel: 0.3 }) : "") +
     AB.t(x + 11, y + 20 + (n - 1) * 16 + (n > 1 ? 8 : 0), lines[n - 1] ?? "", "rubrik", { fill: INK, ls: 0.6, size: 11, weight: 700 }) +
     `</g>` +
-    AB.band(x + 45, y, 44, 15, -4, "z" + it.id)
+    // Ein Zettel steckt mit einer roten Nadel, wie ein Gipfelpunkt.
+    `<circle cx="${x + 46}" cy="${y + 4}" r="6" fill="#000" fill-opacity="0.16"/><circle cx="${x + 45}" cy="${y + 2}" r="5.5" fill="#D9381E"/>`
   );
 }
 

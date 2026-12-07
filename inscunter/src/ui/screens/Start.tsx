@@ -15,7 +15,7 @@ import { upcomingMeetups, wochenRueckblick } from "../../app/world";
 import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, TINTE, WHITE, bildnis, breite, dot, gesicht, hash, kuerzen, stillOf, umbruch, GRUND, HAIR, yAt, kopf as farbKopf } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, stillOf, umbruch, GRUND, HAIR, yAt, kopf as farbKopf } from "../z";
 import { artFarbe, feld, himmel, marke, schneegrenze } from "../karte";
 import { Zeichen } from "./Reel";
 
@@ -29,11 +29,14 @@ const FOBEN = 146;
  * Die nächsten Treffen als Bergreihe (Runde 6, simuliert: «jedes Treffen so gross wie oben im Treffen, mit den Leuten
  * drauf»). Jeder Berg trägt die Farbe seiner Art und wird höher, je mehr Leute kommen. Die Leute sitzen auf dem Gipfel.
  */
-const TREFFEN_Y = FOBEN + 40, KY = TREFFEN_Y + 4, BERG_H = 280, BODEN = BERG_H - 2, HW = 100, BSCHRITT = 176, KARTEN = 8;
-const bx = (i: number) => R + HW + i * BSCHRITT;
+const TREFFEN_Y = FOBEN + 40, KY = TREFFEN_Y + 4, BERG_H = 280, BODEN = BERG_H - 2, HW = 78, BSCHRITT = 140, KARTEN = 8;
+/** Runde 17 (simuliert): «mehr offene Runden sehen». Die Berge sind schmaler, der eigene Hügel vorne kleiner: So stehen
+ *  neben ihm ein ganzer Berg und der nächste fast ganz im Bild. */
+const HWA = 58;
+const bx = (i: number) => (i === 0 ? R + HWA : R + 2 * HWA + 6 + HW + (i - 1) * BSCHRITT);
 /** Der Grat eines Bergs (offen) und seine Fläche (geschlossen). */
-function grat(cx: number, h: number): string {
-  const top = BODEN - h;
+function grat(cx: number, h: number, HW_ = HW): string {
+  const top = BODEN - h, HW = HW_;
   // Eine Kuppe: steil unten, oben breit und rund. So hat der Text darin Platz und die Leute sitzen oben bequem.
   const h6 = BODEN - (BODEN - top) * 0.62;
   return `M${cx - HW} ${BODEN}C${cx - HW * 0.8} ${h6} ${cx - HW * 0.42} ${top} ${cx} ${top}C${cx + HW * 0.42} ${top} ${cx + HW * 0.8} ${h6} ${cx + HW} ${BODEN}`;
@@ -60,15 +63,16 @@ function spurHuegel(cx: number, src: string, wort: string, blass: boolean, seed:
 
 /** Der erste Berg: selbst abmachen, mit den eigenen Leuten. Er ist dunkel, wo die anderen farbig sind; auf dem Gipfel du. */
 function abmachBerg(): string {
-  const cx = bx(0), d = grat(cx, 190), gy = yAt(d, cx);
+  const cx = bx(0), d = grat(cx, 168, HWA), gy = yAt(d, cx);
   return (
     `<path d="${d}Z" fill="${INK}"/>` +
     dot(cx, gy - 18, 22, GRUND, "abm-w") +
     dot(cx, gy - 18, 19, RED, "abm") +
     AB.ikon("plus", cx, gy - 18, 18, { c: WHITE, w: 2.6 }) +
-    AB.t(cx, BODEN - 74, "Mit deinen", "titel", { fill: GRUND, anchor: "middle" }) +
-    AB.t(cx, BODEN - 51, "Leuten abmachen", "titel", { fill: GRUND, anchor: "middle" }) +
-    AB.t(cx, BODEN - 26, "Ein Satz, dann ein Link.", "klein", { fill: HAIR, anchor: "middle" })
+    AB.t(cx, BODEN - 70, "Mit deinen", "text", { fill: GRUND, stark: true, anchor: "middle" }) +
+    AB.t(cx, BODEN - 50, "Leuten", "text", { fill: GRUND, stark: true, anchor: "middle" }) +
+    AB.t(cx, BODEN - 30, "abmachen", "text", { fill: GRUND, stark: true, anchor: "middle" }) +
+    AB.t(cx, BODEN - 11, "per Link", "klein", { fill: HAIR, anchor: "middle" })
   );
 }
 
@@ -150,6 +154,7 @@ function berg(
   const mehr = o.mehr > 0 && c ? AB.t(xs[c - 1] + 22, yAt(d, xs[c - 1]) - 8, `+${o.mehr}`, "klein", { fill: INK2, stark: true }) : "";
   // Runde 14 (simuliert): «eine Stelle für Neue». Kommen hier mindestens zwei, die noch niemanden kennen, steht es unten.
   const unten = o.dabei ? "Du kommst" : o.frei === 0 ? "voll" : o.neu2 >= 2 ? `${o.neu2} sind auch neu` : leer ? "" : `${o.frei} frei`;
+  const neuPille = !o.dabei && o.frei > 0 && o.neu2 >= 2, pilleB = Math.min(2 * HW - 16, Math.ceil(breite(unten, "text", true) * 0.9) + 24);
   const mk = o.marke ? marke(0, 0, o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.4 }) : null;
   const sp = o.spur ? marke(0, 0, o.spur, { bg: "#FFFFFF", fg: "#0B0C0E" }) : null;
   return (
@@ -163,32 +168,33 @@ function berg(
     "</g>" +
     (sp ? marke(cx - sp.b / 2, SCHNEE - 30, o.spur, o.spurNeu ? { bg: "#FFFFFF", fg: "#0B0C0E", opacity: 0.94 } : { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
     (mk ? marke(cx - mk.b / 2, SCHNEE - (sp ? 56 : 30), o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
-    AB.t(cx, BODEN - 90, o.tag, "klein", { fill: f.fg2, stark: true, anchor: "middle" }) +
-    AB.t(cx, BODEN - 58, o.zeit, "zahl", { fill: f.fg, anchor: "middle" }) +
-    AB.t(cx, BODEN - 34, kuerzen(m.title, "text", 2 * HW - 40, true), "text", { fill: f.fg, stark: true, anchor: "middle" }) +
-    (unten ? AB.t(cx, BODEN - 13, unten, "klein", { fill: f.fg2, stark: true, anchor: "middle" }) : "") +
+    AB.t(cx, BODEN - (neuPille ? 98 : 90), o.tag, "klein", { fill: f.fg2, stark: true, anchor: "middle" }) +
+    AB.t(cx, BODEN - (neuPille ? 68 : 58), o.zeit, "zahl", { fill: f.fg, anchor: "middle" }) +
+    AB.t(cx, BODEN - (neuPille ? 45 : 34), kuerzen(m.title, "text", 2 * HW - 30, true), "text", { fill: f.fg, stark: true, anchor: "middle" }) +
+    // Runde 17 (simuliert): «"2 sind auch neu" grösser, das ist das Wichtigste für mich». Jetzt eine helle Marke unten im Berg.
+    (neuPille
+      ? `<rect x="${cx - pilleB / 2}" y="${BODEN - 33}" width="${pilleB}" height="27" rx="13.5" fill="${WHITE}"/>` +
+        `<text x="${cx}" y="${BODEN - 14.5}" font-size="14" font-weight="700" fill="${f.bg}" text-anchor="middle" font-family="Inter, sans-serif">${unten}</text>`
+      : unten ? AB.t(cx, BODEN - 13, unten, "klein", { fill: f.fg2, stark: true, anchor: "middle" }) : "") +
     "</g>" +
     leute +
     mehr +
     "</g>"
   );
 }
-/** Ein Beitrag: das Bild, der Satz, wer es war und was als Nächstes kommt. Dieselbe Reihenfolge wie auf dem Reel. */
 /**
- * Ein Einblick ist ein Blatt aus dem Notizbuch (Runde 13, simuliert: «Standardkarte mit Stockfoto»; das Notizbuch war das
- * stärkste Bild). Das Foto ist eingeklebt, der Satz steht von Hand daneben, wer es war unten. Die drei Zeichen stehen in
- * Tinte auf dem Papier, nicht in einer Kapsel auf dem Bild.
+ * Ein Einblick ist eine Bühne (Runde 17, simuliert: «Polaroid mit Klebeband kenne ich von hundert Pinterest-Boards»,
+ * «die Einblicke als grosses Vollbild»). Das Foto steht fast über die ganze Breite, hoch wie ein Clip, und zieht beim
+ * Ankommen langsam heran. Der Satz und wer es war stehen weiss im Bild, wie in der Umschau. Darunter die drei Zeichen.
  */
-const FX = R + 12, FY = 22, FB = BR - 24, FH = 360, SATZ_Y = FY + FH + 38, ZEILE = 27, AY = SATZ_Y + 2 * ZEILE + 40, PH = AY + 54;
-const ZW = 50, zx = (k: number) => RE - 10 - ZW / 2 - (2 - k) * ZW, ZY = SATZ_Y - 6;
-const SATZ_B = zx(0) - ZW / 2 - FX - 6;
-const T1 = TINTE.INK, T2 = TINTE.INK2, T3 = TINTE.INK3;
+const FX = 8, FY = 14, FB = 390 - 16, FH = 520, AY = FY + FH - 38, ZY = FY + FH + 34, PH = ZY + 40;
+const ZW = 50, zx = (k: number) => FX + 4 + ZW / 2 + k * ZW;
+const SATZ_B = FB - 36;
 const PM = M.tipp / 2;
-const pz = (name: "blase" | "merken" | "berg", o: Record<string, unknown> = {}) => AB.ikon(name, PM, PM, 26, { c: T1, w: M.strich.zeichen, ...o });
+const pz = (name: "blase" | "merken" | "berg", o: Record<string, unknown> = {}) => AB.ikon(name, PM, PM, 26, { c: INK, w: M.strich.zeichen, ...o });
 const P_GIPFEL = [pz("berg"), pz("berg") + `<g class="landet">${dot(PM - 3.25, PM - 13.2, 5.4, RED, "pg")}</g>`];
 const P_BLASE = [pz("blase"), pz("blase", { punkte: true })];
 const P_MERKEN = [pz("merken"), pz("merken", { voll: true })];
-const SCHRAEG = [-0.8, 0.6, -0.4, 0.9];
 export const PLUS_X = RE - 12 - 56;
 const BLASE_X = PLUS_X - 56;
 
@@ -215,34 +221,32 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
   const nameZeile = author?.sample ? `${name} · Beispiel` : name;
   const herz = s.liked.includes(reel.id), gemerkt = s.saved.includes(reel.id);
   const geschrieben = w.comments.some((c) => c.reelId === reel.id);
-  const weiter = next ? kuerzen(nextLine(next), "klein", BR - 60 - 20) : "";
-  // Jedes Blatt liegt ein wenig anders, das Foto darauf schief dagegen.
-  const schraeg = SCHRAEG[hash(reel.id) % SCHRAEG.length], fotoSchraeg = -1.4 * schraeg;
-  const ky = FY + FH - 18;
+  const weiter = next ? kuerzen(nextLine(next), "klein", FB - 90) : "";
+  const TX = FX + 16 + 36 + 10;
 
   const html = useSzene(() => {
     const wann = seit(reel.takenAt, now), wo = author?.region ?? "";
-    const zeilen = umbruch(reel.caption, "titel", SATZ_B).slice(0, 3);
-    if (umbruch(reel.caption, "titel", SATZ_B).length > 3) zeilen[2] = kuerzen(zeilen[2] + " …", "titel", SATZ_B);
+    const alle = umbruch(reel.caption, "titel", SATZ_B);
+    const zeilen = alle.slice(0, 2);
+    if (alle.length > 2) zeilen[1] = kuerzen(zeilen[1] + " …", "titel", SATZ_B);
+    const satzUnten = AY - 40;
+    const video = reel.slides[akt]?.kind === "video";
     return (
-      // Das Klebeband oben über dem Foto.
-      AB.band(FX + FB / 2, FY + 2, 76, 20, -schraeg * 2, "eb" + reel.id) +
-      (reel.slides[akt]?.kind === "video" ? AB.ikon("spiel", FX + 22, FY + 30, 18, { c: WHITE, rand: true, voll: true }) : "") +
-      // Ein Lied liegt darüber: Zu hören ist es, wenn der Beitrag gross geöffnet ist.
-      (reel.song ? AB.ikon("note", FX + (reel.slides[akt]?.kind === "video" ? 48 : 22), FY + 30, 18, { c: WHITE, rand: true }) : "") +
-      (n > 1 ? AB.weg(n, akt, { y: ky, mitte: FX + 16 + ((n - 1) * 14) / 2 }) : "") +
-      // Liniertes Papier unter dem Satz, der Satz von Hand.
-      [0, 1, 2].map((k) => AB.strecke(R + 4, SATZ_Y + 8 + k * ZEILE, RE - 4, SATZ_Y + 8 + k * ZEILE, { w: 1, c: "#D5DCE4", wackel: 0.3 })).join("") +
-      zeilen.map((z, k) => AB.hand(FX + 2, SATZ_Y + k * ZEILE, z, { size: 20, rot: -0.6, fill: T1 })).join("") +
+      (video ? AB.ikon("spiel", FX + 26, FY + 30, 18, { c: WHITE, rand: true, voll: true }) : "") +
+      // Ein Lied liegt darüber: Zu hören ist es, wenn der Einblick gross geöffnet ist.
+      (reel.song ? AB.ikon("note", FX + (video ? 52 : 26), FY + 30, 18, { c: WHITE, rand: true }) : "") +
+      (n > 1 ? AB.weg(n, akt, { y: FY + 30, mitte: FX + FB - 22 - ((n - 1) * 14) / 2 }) : "") +
+      zeilen.map((z, k) => AB.t(FX + 18, satzUnten - (zeilen.length - 1 - k) * 27, z, "titel", { fill: WHITE })).join("") +
       // Wer es war und was als Nächstes kommt: der Kreis führt zum Menschen, die Zeile zum Treffen.
-      gesicht(author, R + 26, AY, { r: 18, fill: "#EEF1F4", ink: T1 }) +
-      AB.t(R + 54, AY + (weiter || wo ? -4 : 6), kuerzen(nameZeile, "text", BR - 60 - breite(wann, "klein") - 16, true), "text", { fill: T1, stark: true }) +
-      AB.t(RE - 8, AY - 4, wann, "klein", { fill: T3, anchor: "end" }) +
+      dot(FX + 16 + 18, AY, 20, WHITE, "bw" + reel.id) +
+      gesicht(author, FX + 16 + 18, AY, { r: 18 }) +
+      AB.t(TX, AY + (weiter || wo ? -4 : 6), kuerzen(nameZeile, "text", FB - (TX - FX) - 16, true), "text", { fill: WHITE, stark: true }) +
       (weiter
-        ? AB.t(R + 54, AY + 15, weiter, "klein", { fill: T2 }) + AB.ikon("weiter", R + 54 + breite(weiter, "klein") + 9, AY + 10.5, 12, { w: 1.8, c: T2 })
-        : wo ? AB.t(R + 54, AY + 15, kuerzen(wo, "klein", BR - 60), "klein", { fill: T3 }) : "")
+        ? AB.t(TX, AY + 15, weiter, "klein", { fill: WHITE }) + AB.ikon("weiter", TX + breite(weiter, "klein") + 9, AY + 10.5, 12, { w: 1.8, c: WHITE })
+        : wo ? AB.t(TX, AY + 15, kuerzen(wo, "klein", FB - (TX - FX) - 16), "klein", { fill: WHITE }) : "") +
+      AB.t(RE, ZY + 5, kuerzen([wo, wann].filter(Boolean).join(" · "), "klein", RE - zx(2) - ZW / 2 - 8), "klein", { fill: INK3, anchor: "end" })
     );
-  }, [author, name, nameZeile, reel, akt, n, weiter, now, blobs, schraeg]);
+  }, [author, name, nameZeile, reel, akt, n, weiter, now, blobs]);
 
   if (!author) return null;
   const zumMenschen = () => (author.id === ME ? nav.go(ORT.ich) : nav.push({ k: "profil", userId: author.id }));
@@ -253,31 +257,30 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
   ];
   return (
     <article className="beitrag" style={{ top: y, height: PH }} aria-label={`Einblick von ${name}: ${reel.caption}`}>
-      <div className="papier" style={{ left: R - 6, top: 6, width: BR + 12, height: PH - 22, transform: `rotate(${schraeg}deg)` }} aria-hidden="true" />
-      <div className="eingeklebt" style={{ left: FX, top: FY, width: FB, height: FH, transform: `rotate(${fotoSchraeg}deg)` }}>
+      <div className="buehne-foto" style={{ left: FX, top: FY, width: FB, height: FH }}>
         <div className="post-bilder" style={{ left: 0, top: 0, width: FB, height: FH }} onScroll={(e) => setAkt(Math.round(e.currentTarget.scrollLeft / FB))} role="group" aria-label={n > 1 ? `${n} Bilder von ${name}, zur Seite rollen` : `Bild von ${name}`} tabIndex={n > 1 ? 0 : -1}>
           {reel.slides.map((m, i) => (
             <div className="post-bild" key={i}>
               {/* Ohne Datei bleibt die Fläche ruhig: kein Zeichen für ein kaputtes Bild. */}
-              {stillOf(m) && <img className="voll" src={stillOf(m)} alt={beschreibung(m)} loading="lazy" draggable={false} />}
+              {stillOf(m) && <img className="voll zieht" src={stillOf(m)} alt={beschreibung(m)} loading="lazy" draggable={false} />}
             </div>
           ))}
         </div>
         <div className="post-schleier" style={{ left: 0, top: 0, width: FB, height: FH }} />
       </div>
       <Szene html={html} h={PH} />
-      <Tipp x={FX} y={FY} w={FB} h={FH} label={`Einblick von ${name} gross ansehen: ${reel.caption}`} onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" />
+      <Tipp x={FX} y={FY} w={FB} h={AY - 30 - FY} label={`Einblick von ${name} gross ansehen: ${reel.caption}`} onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" />
       {zeichen.map(([bild, ist, label, tun], k) => (
         <span key={k}>
           <Zeichen x={zx(k)} y={ZY} aus={bild[0]} an={bild[1]} ist={ist} />
           <Tipp x={zx(k) - ZW / 2} y={ZY - PM} w={ZW} h={M.tipp} label={label} an={k === 1 ? undefined : ist} onTap={tun} />
         </span>
       ))}
-      <Tipp cx={R + 26} cy={AY} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
+      <Tipp cx={FX + 34} cy={AY} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
       {next ? (
-        <Tipp x={R + 52} y={AY - 28} w={BR - 52} h={56} label={`${nextLine(next)}. Treffen ansehen`} onTap={() => nav.zeigeTreffen(next.id)} />
+        <Tipp x={TX - 6} y={AY - 28} w={FX + FB - TX} h={56} label={`${nextLine(next)}. Treffen ansehen`} onTap={() => nav.zeigeTreffen(next.id)} />
       ) : (
-        <Tipp x={R + 52} y={AY - 28} w={BR - 52} h={56} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
+        <Tipp x={TX - 6} y={AY - 28} w={FX + FB - TX} h={56} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
       )}
     </article>
   );
@@ -475,7 +478,7 @@ export function Start() {
             <div className="quer" style={{ left: 0, top: KY, width: M.B, height: BERG_H }} role="group" aria-label="Bald: die nächsten Treffen und Spuren von heute, zur Seite wischen">
               <div className="inhalt" style={{ width: Math.max(M.B, reiheK) }}>
                 <Szene html={bald} h={BERG_H} w={Math.max(M.B, reiheK)} />
-                <Tipp x={bx(0) - BSCHRITT / 2} y={0} w={BSCHRITT} h={BERG_H} label="Mit deinen Leuten abmachen: ein Satz, dann ein Link in euren Chat. Nur ihr seht das Treffen." onTap={() => nav.tun(() => nav.push({ k: "einladen" }))} />
+                <Tipp x={R} y={0} w={2 * HWA + 4} h={BERG_H} label="Mit deinen Leuten abmachen: ein Satz, dann ein Link in euren Chat. Nur ihr seht das Treffen." onTap={() => nav.tun(() => nav.push({ k: "einladen" }))} />
                 {karten.map((m, i) => (
                   <Tipp
                     key={m.id}
@@ -492,7 +495,7 @@ export function Start() {
                   if (!sp) return null;
                   const top = BODEN - bergHoehe(m.attendeeIds.length);
                   return (
-                    <Tipp key={"spur" + m.id} x={bx(i + 1) - 70} y={top} w={140} h={SCHNEE - top} label={`Spur von ${vorname(sp[0].authorId)} ansehen${sp.length > 1 ? `, und ${sp.length - 1} weitere` : ""}`} onTap={() => nav.zeigeStory(sp[0].authorId)} />
+                    <Tipp key={"spur" + m.id} x={bx(i + 1) - 56} y={top} w={112} h={SCHNEE - top} label={`Spur von ${vorname(sp[0].authorId)} ansehen${sp.length > 1 ? `, und ${sp.length - 1} weitere` : ""}`} onTap={() => nav.zeigeStory(sp[0].authorId)} />
                   );
                 })}
                 {spuren.rest.map((r, k) => (
