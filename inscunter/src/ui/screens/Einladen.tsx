@@ -6,6 +6,7 @@ import type { Media } from "../../domain/types";
 import { SEATS_MAX, guessInvite, parseWhen, regionOf, shortName, whenLine } from "../../domain/rules";
 import { MONTHS, MONTHS_SHORT, atTime, addDays } from "../../domain/time";
 import { createMeetup } from "../../app/actions";
+import { IDEE_AB, ideenOf } from "../../app/ideen";
 import { ME } from "../../domain/types";
 import { Feld, Heim, Szene, Tipp, useApp, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK3, K3, M, R, RE, breite, k3x, kuerzen, stillOf } from "../z";
@@ -26,6 +27,10 @@ export function Einladen() {
   const [wo, setWo] = useState<string | null>(null);
   const [plaetze, setPlaetze] = useState<string | null>(null);
   const [foto, setFoto] = useState(0);
+  // «Wer will auch?»: Erst eine Idee. Ab drei Leuten macht der Server ein Treffen daraus. Nur mit Server: Sonst fragt niemand.
+  const kannFragen = !!app.remote;
+  const [fragen, setFragen] = useState(false);
+  const [laeuft, setLaeuft] = useState(false);
   // Ist der Bogen geschoben, trennt ein Haar ihn von der Rubrik: Sonst stösst eine halbe Zeile an das Wort «Einladen».
   const [gerollt, setGerollt] = useState(false);
   const text = useRef<HTMLTextAreaElement>(null);
@@ -41,7 +46,7 @@ export function Einladen() {
   const zahl = Number(plaetzeWert);
   const gut = { was: wasWert.trim().length >= 2, wann: zeit.dayOffset !== null && zeit.minutes !== null, wo: woWert.trim().length >= 2, zahl: plaetzeWert !== "" && Number.isInteger(zahl) && zahl >= 1 && zahl <= SEATS_MAX };
   const sonst = gut.was && gut.wann && gut.wo;
-  const fertig = sonst && gut.zahl;
+  const fertig = sonst && (gut.zahl || fragen);
   const zurZahl = gut.zahl ? (sonst ? "Alles da." : "Passt.") : plaetzeWert !== "" ? `Mindestens 1, höchstens ${SEATS_MAX}.` : sonst ? "Das fehlt noch, sonst nichts." : `Eine Zahl von 1 bis ${SEATS_MAX}.`;
 
   // Fotos vom Ort: aus Reels, die es schon gibt. Mit Monat und Namen.
@@ -70,15 +75,21 @@ export function Einladen() {
 
   // Der Bogen liegt in einer Rolle zwischen der Rubrik und dem Knopf: Im niedrigen Fenster lässt er sich schieben,
   // der Knopf «Einladen» bleibt unten stehen. Alle Höhen in der Rolle: wie im Heft, weniger OBEN.
-  const OBEN = 84, BOGEN = 724 - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
+  const FRAGE = 750;
+  const OBEN = 84, BOGEN = (kannFragen ? 812 : 724) - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
 
   const html = useSzene(
     () =>
       AB.rubrik("EINLADEN", { fill: INK3 }) +
       AB.t(RE, M.rubrikY + 2, "Abbrechen", "text", { stark: true, anchor: "end" }) +
       (gerollt ? AB.haar(0, OBEN, M.B) : "") +
-      AB.knopf(M.hauptOhneY + dy, "Einladen", fertig ? "Dann steht dein Treffen unter «Treffen»." : "Zuerst fehlt noch etwas oben.", { fill: fertig ? INK : AB.GRAU }),
-    [fertig, dy, gerollt],
+      AB.knopf(
+        M.hauptOhneY + dy,
+        laeuft ? "Einen Moment …" : fragen ? "Fragen, wer will" : "Einladen",
+        !fertig ? "Zuerst fehlt noch etwas oben." : fragen ? `Ab ${IDEE_AB} Leuten wird es ein Treffen.` : "Dann steht dein Treffen unter «Treffen».",
+        { fill: fertig && !laeuft ? INK : AB.GRAU },
+      ),
+    [fertig, dy, gerollt, fragen, laeuft],
   );
 
   const bogen = useSzene(() => {
@@ -90,16 +101,22 @@ export function Einladen() {
       z(264 + o, "Was", gut.was) +
       z(320 + o, "Wann", gut.wann) +
       z(376 + o, "Wo", gut.wo) +
-      AB.t(R, 438 + o, "Wie viele können mit?", "titel") +
-      AB.t(R, 457 + o, zurZahl, "klein", { fill: INK3 }) +
-      (gut.zahl ? AB.ikon("haken", RE - 9, 442 + o, 18) : AB.ring(RE - 10, 442 + o, 9)) +
+      AB.t(R, 438 + o, "Wie viele können mit?", "titel", { fill: fragen ? INK3 : INK }) +
+      AB.t(R, 457 + o, fragen ? "Bei einer Idee zählt die App selbst." : zurZahl, "klein", { fill: INK3 }) +
+      (fragen ? "" : gut.zahl ? AB.ikon("haken", RE - 9, 442 + o, 18) : AB.ring(RE - 10, 442 + o, 9)) +
       AB.t(R, 500 + o, fotos.some((f) => f.passt) ? "FOTOS VOM ORT" : "EIN BILD DAZU", "rubrik", { fill: INK3 }) +
       fotos.map((f, i) => AB.bild(stillOf(f.m), k3x(i), 512 + o, K3, 128) + AB.t(k3x(i), 660 + o, f.wer, "klein", { fill: INK3 })).join("") +
       (fotos[foto] ? AB.rahmen(k3x(foto) + 1.2, 513.2 + o, K3 - 2.4, 125.6, { r: 11, w: M.strich.zeichen, seed: `s${k3x(foto)},512,${K3},128` }) : "") +
       AB.t(R, 694 + o, vomOrt ? "Foto vom Ort, nicht von diesem Treffen." : "Ein Bild aus der App, nicht von diesem Ort.", "klein", { stark: true }) +
-      AB.t(R, 712 + o, "Mit Namen, und nur, wenn es erlaubt wurde.", "klein", { fill: INK3 })
+      AB.t(R, 712 + o, "Mit Namen, und nur, wenn es erlaubt wurde.", "klein", { fill: INK3 }) +
+      (kannFragen
+        ? AB.haar(R, FRAGE - 22 + o, RE) +
+          AB.t(R, FRAGE + o, "Erst fragen, wer auch will", "titel") +
+          AB.t(R, FRAGE + 19 + o, `Eine Idee in der Woche. Ab ${IDEE_AB} Leuten ein Treffen.`, "klein", { fill: INK3 }) +
+          (fragen ? AB.ikon("haken", RE - 9, FRAGE + 4 + o, 18) : AB.ring(RE - 10, FRAGE + 4 + o, 9))
+        : "")
     );
-  }, [gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, foto, o, blobs]);
+  }, [gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, foto, o, blobs, fragen, kannFragen]);
 
   const los = () => {
     if (!fertig) {
@@ -110,6 +127,26 @@ export function Einladen() {
     const tag = addDays(now, zeit.dayOffset ?? 0), min = zeit.minutes ?? 0;
     const start = atTime(tag, Math.floor(min / 60), min % 60);
     const ort = woWert.trim();
+    if (fragen) {
+      if (laeuft) return;
+      setLaeuft(true);
+      void ideenOf(app)
+        .propose({
+          title: wasWert.trim(),
+          start,
+          durationMin: zeit.endMinutes !== null ? zeit.endMinutes - min : 120,
+          place: ort,
+          region: regionOf(ort, w.users[ME]?.region ?? ""),
+          cover: fotos[foto]?.m ?? { kind: "photo", url: "r02.jpg", credit: "r02" },
+        })
+        .then((r) => {
+          setLaeuft(false);
+          if (!r.ok) return app.notice.say(r.error);
+          app.notice.say(`Deine Idee steht in der Woche. Ab ${IDEE_AB} Leuten wird es ein Treffen.`);
+          nav.pop();
+        });
+      return;
+    }
     const m = createMeetup(app, {
       title: wasWert.trim(),
       start,
@@ -138,6 +175,7 @@ export function Einladen() {
           <Feld x={88} y={264 + o - 18} w={RE - 88 - 28} h={36} wert={wasWert} onWert={setWas} label="Was" leer="fehlt noch" art="feld--stark" max={60} />
           <Feld x={88} y={320 + o - 18} w={RE - 88 - 28} h={36} wert={wannWert} onWert={setWann} label="Wann" leer="Tag und Zeit fehlen noch" art="feld--stark" max={40} />
           <Feld x={88} y={376 + o - 18} w={RE - 88 - 28} h={36} wert={woWert} onWert={setWo} label="Wo" leer="fehlt noch" art="feld--stark" max={80} />
+          {!fragen && (
           <Feld
             x={RE - 84}
             y={442 + o - 20}
@@ -152,12 +190,14 @@ export function Einladen() {
             feldRef={(el) => (zahlFeld.current = el)}
             stil={{ textAlign: "right" }}
           />
+          )}
+          {kannFragen && <Tipp x={R - 8} y={FRAGE - 22 + o} w={BR + 16} h={52} an={fragen} label={`Erst fragen, wer auch will. Ab ${IDEE_AB} Leuten wird es ein Treffen.`} onTap={() => setFragen(!fragen)} />}
           {fotos.map((f, i) => (
             <Tipp key={i} x={k3x(i)} y={512 + o} w={K3} h={128} an={i === foto} label={`${f.passt ? "Foto vom Ort" : "Bild dazu"}: ${f.wer}`} onTap={() => setFoto(i)} />
           ))}
         </div>
       </div>
-      <Tipp x={R - 8} y={M.hauptOhneY + dy - 28} w={BR + 16} label="Einladen" onTap={los} />
+      <Tipp x={R - 8} y={M.hauptOhneY + dy - 28} w={BR + 16} label={fragen ? `Fragen, wer will. Ab ${IDEE_AB} Leuten wird es ein Treffen.` : "Einladen"} onTap={los} />
       <Heim />
     </div>
   );

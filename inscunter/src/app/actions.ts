@@ -399,7 +399,7 @@ async function upload(app: AppContext, remote: Remote, blobId: Id): Promise<stri
 }
 
 /** Bringt ein Bild vom Gerät in den gemeinsamen Speicher. Was schon dort liegt oder mit der App kommt, bleibt, wie es ist. */
-async function toServer(app: AppContext, remote: Remote, m: Media): Promise<Media> {
+export async function toServer(app: AppContext, remote: Remote, m: Media): Promise<Media> {
   if (!m.blob) return m;
   const out: Media = { kind: m.kind, path: await upload(app, remote, m.blob) };
   if (m.posterBlob) out.posterPath = await upload(app, remote, m.posterBlob);

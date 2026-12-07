@@ -101,7 +101,7 @@ export interface Conversation {
 /** bereit: Der Chat-Schlüssel ist auf dem Gerät. neu_anmelden: Er liegt verschlüsselt auf dem Server, dafür braucht es das Passwort. */
 export type ChatStatus = "bereit" | "neu_anmelden";
 
-export type Table = "profiles" | "reels" | "stories" | "comments" | "meetups" | "attendance" | "likes" | "saves" | "follows";
+export type Table = "profiles" | "reels" | "stories" | "comments" | "meetups" | "attendance" | "likes" | "saves" | "follows" | "ideen" | "ideen_dabei" | "album";
 export type Provider = "google" | "apple";
 
 export interface Remote {
@@ -126,6 +126,12 @@ export interface Remote {
   moreReels(before: string): Promise<Partial<Snapshot>>;
   /** Leute auf dem ganzen Server, mit ihrem neuesten Beitrag. */
   searchPeople(q: string): Promise<Partial<Snapshot>>;
+  /** Kommende Ideen («Wer will auch?»), Felder wie in der Datenbank, mit den Menschen dazu. */
+  ideas(): Promise<{ list: Record<string, unknown>[]; users: Record<string, unknown>[] }>;
+  /** Ein Treffen über einen Einladungslink, auch für einen Gast (dann ohne genauen Ort). */
+  meetup(id: string): Promise<Partial<Snapshot>>;
+  /** Das Album eines Treffens. `open`: Alle mit Konto sehen es schon. `inside`: Ich war dabei und darf dazulegen. */
+  album(id: string): Promise<{ list: Record<string, unknown>[]; open: boolean; inside: boolean; count: number; users: Record<string, unknown>[] }>;
   /** Holt oder erzeugt den eigenen Chat-Schlüssel. */
   chatReady(): Promise<ChatStatus>;
   conversations(): Promise<{ list: Conversation[]; users: Record<string, unknown>[] }>;

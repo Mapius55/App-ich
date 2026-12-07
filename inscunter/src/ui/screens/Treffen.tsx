@@ -1,7 +1,7 @@
 // Der Ort «Treffen»: deine Woche (AB_woche), ein Treffen (AB_ski, AB_ton), der Weg dorthin (AB_hinkommen)
 // und die Frage danach (AB_danach). Jeder Bildschirm ist so gesetzt wie im Heft «Gestaltungsprinzipien».
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { Id, LineForm, Meetup, Page } from "../../domain/types";
 import { ME } from "../../domain/types";
 import { initials, isUpcoming, placesLeft, placesLine } from "../../domain/rules";
@@ -9,44 +9,89 @@ import { MIN, WEEKDAYS, addDays, dayKey, fmtDay, fmtRelDay, fmtStamp, fmtTime, f
 import { answerAfter, cancelMeetup, join, leave, setStop, toggleSaveMeetup } from "../../app/actions";
 import { DEFAULT_STOP } from "../../app/state";
 import { myPages, upcomingMeetups } from "../../app/world";
+import { ideenOf, nochFehlen, type Idea, type IdeenState } from "../../app/ideen";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, Szene, Tipp, Verweis, Zurueck, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt } from "../z";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
+/** «Heute noch»: Treffen, die in den nächsten drei Stunden beginnen. */
+const BALD_MIN = 180;
+
+export function useIdeen(): IdeenState {
+  const app = useApp();
+  const st = ideenOf(app);
+  // Die Ideen kommen vom Server: beim Öffnen und danach jede Minute, solange die Woche zu sehen ist.
+  useEffect(() => {
+    if (!app.remote) return;
+    void st.refresh();
+    const t = setInterval(() => document.visibilityState === "visible" && void st.refresh(), 60_000);
+    return () => clearInterval(t);
+  }, [app, st]);
+  return useSyncExternalStore(st.subscribe, st.get, st.get);
+}
+
+/** «in 40 Min», «in 2 Std», «jetzt» */
+function inZeit(start: Date, now: Date): string {
+  const min = Math.round((start.getTime() - now.getTime()) / MIN);
+  if (min <= 1) return "jetzt";
+  if (min < 60) return `in ${min} Min`;
+  const h = Math.floor(min / 60), r = min % 60;
+  return r < 10 ? `in ${h} Std` : `in ${h} Std ${r}`;
+}
+
+/** Der Link zu einem Treffen: die Adresse der App mit «#treffen-<Kennung>». */
+export const einladungslink = (id: Id): string => `${location.origin}${location.pathname}#treffen-${id}`;
+export const LINK_MUSTER = /^#treffen-([A-Za-z0-9_~-]{3,60})$/;
+
+type Zeile = { art: "treffen"; m: Meetup } | { art: "idee"; i: Idea };
+
 // ====================== Deine Woche ======================
 
 export function Woche() {
+  const app = useApp();
   const s = useAppState();
   const w = useWorld();
   const nav = useNav();
   const now = useNow();
   const { H, dy } = useBuehne();
   const blobs = useBlobs();
+  const ideen = useIdeen();
   const gast = !s.account;
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
+  const [jetzt, setJetzt] = useState(false);
 
-  const { kopf, meins, tage } = useMemo(() => {
+  const { kopf, meins, tage, bald } = useMemo(() => {
     const kommende = upcomingMeetups(w, now);
     const mein = kommende.find((m) => m.attendeeIds.includes(ME));
     const offen = kommende.filter((m) => !m.attendeeIds.includes(ME) && placesLeft(m) > 0);
     const heute = startOfDay(now);
+    const ideenListe = ideen.list.filter((i) => new Date(i.start) > now);
     return {
       meins: !!mein,
       kopf: mein ?? offen[0] ?? kommende[0],
+      bald: offen.filter((m) => new Date(m.start).getTime() - now.getTime() <= BALD_MIN * MIN),
       tage: Array.from({ length: 7 }, (_, i) => {
         const d = addDays(heute, i), key = dayKey(d);
-        return { d, liste: offen.filter((m) => dayKey(new Date(m.start)) === key) };
+        const liste: Zeile[] = [
+          ...offen.filter((m) => dayKey(new Date(m.start)) === key).map((m) => ({ art: "treffen" as const, m })),
+          ...ideenListe.filter((x) => dayKey(new Date(x.start)) === key).map((x) => ({ art: "idee" as const, i: x })),
+        ];
+        return { d, liste };
       }),
     };
-  }, [w, now]);
+  }, [w, now, ideen.list]);
+  const zeigtJetzt = jetzt && bald.length > 0;
   const tag = gewaehlt ?? Math.max(0, tage.findIndex((t) => t.liste.length > 0));
-  const liste = tage[tag].liste;
+  const liste: Zeile[] = zeigtJetzt ? bald.map((m) => ({ art: "treffen" as const, m })) : tage[tag].liste;
 
   // Im niedrigen Fenster gibt das Bild oben Platz ab, damit die Liste mehr als eine Zeile zeigt.
   const ab = Math.max(-90, Math.min(0, dy));
   const KOPF = 336 + ab, LISTE = 448 + ab, LISTE_H = M.hauptY + dy - 36 - LISTE;
   const h = Math.max(LISTE_H, liste.length * 80 + 8);
+  const baldWort = zeigtJetzt ? "Ganze Woche" : `Heute noch · ${bald.length}`;
+  const baldB = Math.ceil(breite(baldWort, "klein", true));
+  const BALD_X = RE - 40;
 
   const oben = useSzene(() => {
     let kopfTeil = "";
@@ -66,11 +111,15 @@ export function Woche() {
     }
     return (
       kopfTeil +
-      AB.t(R, KOPF + 40, "OFFEN IN DEINER GEGEND", "rubrik", { fill: INK3 }) +
+      AB.t(R, KOPF + 40, zeigtJetzt ? "HEUTE NOCH · NÄCHSTE 3 STD." : "OFFEN IN DEINER GEGEND", "rubrik", { fill: zeigtJetzt ? INK : INK3 }) +
+      // Was in den nächsten drei Stunden beginnt, steht oben rechts: ein Tipp, und nur das ist zu sehen.
+      (bald.length > 0
+        ? (zeigtJetzt ? "" : dot(BALD_X - baldB - 10, KOPF + 36, 4, RED, "bald")) + AB.t(BALD_X, KOPF + 40, baldWort, "klein", { stark: true, anchor: "end" })
+        : "") +
       AB.ikon("lupe", RE - 12, KOPF + 36, 24) +
       tage
         .map((t, i) => {
-          const x = R + ((i + 0.5) * BR) / 7, a = i === tag;
+          const x = R + ((i + 0.5) * BR) / 7, a = !zeigtJetzt && i === tag;
           return (
             AB.t(x, KOPF + 74, WEEKDAYS[weekdayIndex(t.d)].toUpperCase(), "rubrik", { anchor: "middle", fill: a ? INK : INK3 }) +
             AB.t(x, KOPF + 93, t.liste.length ? String(t.liste.length) : "–", "klein", { anchor: "middle", stark: a, fill: a ? INK : INK3 }) +
@@ -79,49 +128,105 @@ export function Woche() {
         })
         .join("") +
       AB.haar(R, LISTE, RE) +
-      AB.knopf(M.hauptY + dy, "Selbst einladen", "Schreib in einem Satz, was du vorhast.", { zeichen: "plus" })
+      AB.knopf(M.hauptY + dy, "Selbst einladen", "Oder frag erst, wer auch will.", { zeichen: "plus" })
     );
-  }, [kopf, meins, tage, tag, gast, now, dy, ab, blobs, w.users]);
+  }, [kopf, meins, tage, tag, gast, now, dy, ab, blobs, w.users, bald.length, zeigtJetzt, baldWort, baldB]);
 
   const zeilen = useSzene(
     () =>
       liste.length === 0
-        ? AB.t(R, 40, "An diesem Tag ist nichts offen.", "text", { fill: INK3 })
+        ? AB.t(R, 40, "An diesem Tag ist nichts offen.", "text", { fill: INK3 }) + AB.t(R, 62, "Hast du eine Idee? «Selbst einladen» unten.", "klein", { fill: INK3 })
         : liste
-            .map((m, i) => {
-              const y = 44 + i * 80, wann = new Date(m.start), leute = m.attendeeIds.slice(0, 3), tx = gast ? 96 : 152;
+            .map((z, i) => {
+              const y = 44 + i * 80, tx = gast ? 96 : 152;
+              const trenn = i < liste.length - 1 ? AB.haar(96, y + 40, RE) : "";
+              if (z.art === "idee") {
+                const x = z.i, wann = new Date(x.start), fehlt = nochFehlen(x), mein = x.from === ME, dabei = x.joined.includes(ME);
+                const wer = mein ? "Deine Idee" : `Idee von ${vorname(w.users[x.from]?.name ?? "jemandem")}`;
+                const zuSatz = fehlt === 1 ? "noch 1, dann findet es statt" : `noch ${fehlt}, dann findet es statt`;
+                const knopf = gast || mein ? "" : dabei ? "Dabei" : "Ich auch";
+                const kb = knopf ? Math.ceil(breite(knopf, "text", true)) + (dabei ? 22 : 0) : 0;
+                return (
+                  AB.bild(stillOf(x.cover), R, y - 28, 56, 56) +
+                  // Eine Idee ist noch kein Treffen: Das Bild bekommt einen gestrichelten Rahmen, wie ein Entwurf.
+                  AB.rahmen(R + 3, y - 25, 50, 50, { r: 9, w: 1.8, c: WHITE, seed: "idee" + x.id }).replace("<path ", '<path stroke-dasharray="5 4" ') +
+                  (gast ? "" : AB.t(96, y - 3, fmtTime(wann), "titel")) +
+                  AB.t(tx, y - 3, kuerzen(x.title, "text", RE - tx - kb - 12, true), "text", { stark: true }) +
+                  AB.t(tx, y + 16, kuerzen(`${wer} · ${zuSatz}`, "klein", RE - tx - kb - 12), "klein", { fill: INK3 }) +
+                  (knopf ? (dabei ? AB.ikon("haken", RE - kb + 8, y - 8, 16) : "") + AB.t(RE, y - 3, knopf, "text", { stark: true, anchor: "end", fill: dabei ? INK3 : RED }) : "") +
+                  trenn
+                );
+              }
+              const m = z.m, wann = new Date(m.start), leute = m.attendeeIds.slice(0, 3);
               const frei = placesLeft(m);
+              const zweite = zeigtJetzt ? `${inZeit(wann, now)} · ${gast ? m.region : m.place}` : gast ? m.region : m.place;
               return (
                 AB.bild(stillOf(m.cover), R, y - 28, 56, 56) +
                 (gast ? "" : AB.t(96, y - 3, fmtTime(wann), "titel")) +
                 AB.t(tx, y - 3, kuerzen(m.title, "text", RE - tx - leute.length * 14 - 12, true), "text", { stark: true }) +
-                AB.t(tx, y + 16, `${kuerzen(gast ? m.region : m.place, "klein", RE - tx - breite(` · ${frei} frei`, "klein"))} · ${frei} frei`, "klein", { fill: INK3 }) +
+                AB.t(tx, y + 16, `${kuerzen(zweite, "klein", RE - tx - breite(` · ${frei} frei`, "klein"))} · ${frei} frei`, "klein", { fill: zeigtJetzt ? INK : INK3 }) +
                 leute.map((id, k) => AB.mensch(RE - 8 - (leute.length - 1 - k) * 14, y - 8, gast ? "" : initials(w.users[id]?.name ?? ""), { r: 8, fill: INK, ink: WHITE })).join("") +
-                (i < liste.length - 1 ? AB.haar(96, y + 40, RE) : "")
+                trenn
               );
             })
             .join(""),
-    [liste, gast, blobs, w.users],
+    [liste, gast, blobs, w.users, zeigtJetzt, now],
   );
+
+  const ideeTippen = (x: Idea) => {
+    if (x.from === ME) return app.notice.say(`Deine Idee: ${nochFehlen(x)} fehlen noch. Sag es weiter.`);
+    nav.tun(() => {
+      void ideenOf(app).toggle(x.id).then((wurde) => {
+        if (wurde) {
+          app.notice.say("Ihr seid drei: Daraus ist ein Treffen geworden.");
+          nav.push({ k: "treffen", id: `idee-${x.id}` });
+        }
+      });
+    });
+  };
 
   return (
     <div className="ansicht">
       <h1 className="vorlesen">Treffen. Deine Woche</h1>
       <Szene html={oben} h={H} />
       {kopf && <Tipp x={0} y={M.oben} w={M.B} h={KOPF - M.oben} label={`${meins ? "Dein nächstes Treffen" : "Das nächste offene Treffen"}: ${kopf.title}, ${fmtDay(new Date(kopf.start))}`} onTap={() => nav.push({ k: "treffen", id: kopf.id })} />}
+      {bald.length > 0 && (
+        <Tipp
+          x={BALD_X - baldB - 22}
+          y={KOPF + 14}
+          w={baldB + 28}
+          h={44}
+          an={zeigtJetzt}
+          label={zeigtJetzt ? "Wieder die ganze Woche zeigen" : `Heute noch: ${bald.length === 1 ? "ein Treffen beginnt" : `${bald.length} Treffen beginnen`} in den nächsten drei Stunden`}
+          onTap={() => setJetzt(!zeigtJetzt)}
+        />
+      )}
       <Tipp cx={RE - 12} cy={KOPF + 36} label="Treffen suchen" onTap={() => nav.open({ k: "treffensuche" })} />
       {tage.map((t, i) => (
-        <Tipp key={i} x={R + (i * BR) / 7} y={KOPF + 56} w={BR / 7} h={56} an={i === tag} label={`${fmtDay(t.d)}: ${t.liste.length} offen`} onTap={() => setGewaehlt(i)} />
+        <Tipp key={i} x={R + (i * BR) / 7} y={KOPF + 56} w={BR / 7} h={56} an={!zeigtJetzt && i === tag} label={`${fmtDay(t.d)}: ${t.liste.length} offen`} onTap={() => { setJetzt(false); setGewaehlt(i); }} />
       ))}
       <div className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>
         <div className="inhalt" style={{ height: h }}>
           <Szene html={zeilen} h={h} />
-          {liste.map((m, i) => (
-            <Tipp key={m.id} x={R} y={4 + i * 80} w={BR} h={80} label={`${m.title}, ${gast ? "" : fmtTime(new Date(m.start))}, ${placesLeft(m)} frei`} onTap={() => nav.push({ k: "treffen", id: m.id })} />
-          ))}
+          {liste.map((z, i) =>
+            z.art === "treffen" ? (
+              <Tipp key={z.m.id} x={R} y={4 + i * 80} w={BR} h={80} label={`${z.m.title}, ${zeigtJetzt ? inZeit(new Date(z.m.start), now) : gast ? "" : fmtTime(new Date(z.m.start))}, ${placesLeft(z.m)} frei`} onTap={() => nav.push({ k: "treffen", id: z.m.id })} />
+            ) : (
+              <Tipp
+                key={z.i.id}
+                x={R}
+                y={4 + i * 80}
+                w={BR}
+                h={80}
+                an={z.i.joined.includes(ME)}
+                label={`Idee: ${z.i.title}, ${gast ? "" : fmtTime(new Date(z.i.start))}. ${z.i.from === ME ? "Deine Idee" : z.i.joined.includes(ME) ? "Du bist dabei. Tippen nimmt es zurück" : "Ich auch"}. Noch ${nochFehlen(z.i)}, dann findet es statt.`}
+                onTap={() => ideeTippen(z.i)}
+              />
+            ),
+          )}
         </div>
       </div>
-      <Tipp x={R - 8} y={M.hauptY + dy - 28} w={300} label="Selbst einladen. Schreib in einem Satz, was du vorhast." onTap={() => nav.tun(() => nav.push({ k: "einladen" }))} />
+      <Tipp x={R - 8} y={M.hauptY + dy - 28} w={300} label="Selbst einladen. Oder frag erst, wer auch will." onTap={() => nav.tun(() => nav.push({ k: "einladen" }))} />
     </div>
   );
 }
@@ -161,6 +266,24 @@ export function Treffen({ id }: { id: Id }) {
     return () => clearTimeout(t);
   }, [sicher]);
   const absageWort = sicher ? "Wirklich absagen" : "Absagen";
+  // Den Link weitergeben: Wer ihn öffnet, landet bei diesem Treffen, auch ohne Konto (dann ohne genauen Ort).
+  const teilbar = !!m && !!app.remote && !m.sample && kommt;
+  const teilen = async () => {
+    if (!m) return;
+    const url = einladungslink(m.id);
+    const text = `${m.title}, ${fmtDay(new Date(m.start))}. Kommst du mit?`;
+    try {
+      if (typeof navigator.share === "function") return await navigator.share({ title: m.title, text, url });
+    } catch (e) {
+      if ((e as Error)?.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      app.notice.say("Link kopiert. Wer ihn öffnet, sieht dieses Treffen.");
+    } catch {
+      app.notice.say(`Der Link: ${url}`);
+    }
+  };
   const absageB = Math.ceil(breite(absageWort, "text", true));
 
   const html = useSzene(() => {
@@ -178,6 +301,7 @@ export function Treffen({ id }: { id: Id }) {
     return (
       AB.kopfbild(stillOf(m.cover), 556 + dy, AB.dach() + AB.hauch(396 + dy, 560 + dy, 0, 0.3)) +
       AB.t(R + NACH_ZURUECK, M.rubrikY, kuerzen(`${m.sample ? "Beispiel · " : ""}${m.group}`.toUpperCase(), "rubrik", BR - 40 - NACH_ZURUECK), "rubrik", { fill: WHITE }) +
+      (teilbar ? AB.ikon("hinaus", RE - 10, M.rubrikY - 4, 20, { c: WHITE }) : "") +
       AB.zug(d) +
       andere.map((pid, i) => AB.mensch(g.start + i * g.schritt, yAt(d, g.start + i * g.schritt) - 15, gast ? "" : initials(w.users[pid]?.name ?? ""))).join("") +
       (dabei ? dot(g.start + andere.length * g.schritt, yAt(d, g.start + andere.length * g.schritt) - 15, 10, RED, "ich" + m.id) : "") +
@@ -191,7 +315,7 @@ export function Treffen({ id }: { id: Id }) {
       (inRunde ? AB.ikon("blase", RE - 68, y, 24) : "") +
       AB.ikon("merken", RE - 12, y, 24, { voll: gemerkt })
     );
-  }, [m, gast, dabei, kommt, voll, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde]);
+  }, [m, gast, dabei, kommt, voll, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde, teilbar]);
 
   const mit = () => {
     if (join(app, id) === "dabei") nav.push({ k: "hinkommen", id });
@@ -229,6 +353,7 @@ export function Treffen({ id }: { id: Id }) {
       {m && !gast && andereZahl > 0 && <Tipp x={g0 - 28} y={leuteY - 28} w={Math.max(56, andereZahl * gSchritt + 30)} h={56} label={`Wer kommt: ${andereZahl === 1 ? "eine Person" : `${andereZahl} Leute`} ansehen`} onTap={() => nav.open({ k: "dabei", meetupId: id })} />}
       {m && <Tipp cx={RE - 12} cy={M.hauptY + dy} label="Treffen merken" an={gemerkt} onTap={() => nav.tun(() => toggleSaveMeetup(app, id))} />}
       {inRunde && <Tipp cx={RE - 68} cy={M.hauptY + dy} label="Gespräch der Runde" onTap={() => nav.open({ k: "gespraech", key: `t:${id}` })} />}
+      {teilbar && <Tipp cx={RE - 10} cy={M.rubrikY - 4} label="Einladungslink teilen" onTap={() => void teilen()} />}
     </div>
   );
 }

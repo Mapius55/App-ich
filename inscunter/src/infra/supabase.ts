@@ -13,9 +13,9 @@ const ART: Record<string, string> = {
   mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", wav: "audio/wav", ogg: "audio/ogg", weba: "audio/webm",
 };
 /** Wem eine Zeile gehört: Entfernt wird nur mit dieser Angabe, auch wenn der Server mehr erlauben würde. */
-const OWNER: Record<Table, string> = { profiles: "id", reels: "author", stories: "author", comments: "author", meetups: "host", attendance: "user_id", likes: "user_id", saves: "user_id", follows: "follower" };
+const OWNER: Record<Table, string> = { profiles: "id", reels: "author", stories: "author", comments: "author", meetups: "host", attendance: "user_id", likes: "user_id", saves: "user_id", follows: "follower", ideen: "von", ideen_dabei: "user_id", album: "von" };
 /** Hier ist «gibt es schon» kein Fehler: Das Herz ist dann einfach schon da. */
-const DOPPELT_OK = new Set<Table>(["likes", "saves", "follows", "attendance"]);
+const DOPPELT_OK = new Set<Table>(["likes", "saves", "follows", "attendance", "ideen_dabei"]);
 /** Was die Datenbank in ihren eigenen Worten meldet (siehe die Auslöser in der Migration). */
 const MELDUNG: Record<string, RemoteCode> = { voll: "voll", vorbei: "vorbei", weg: "vorbei", zu_viel: "zu_viel", zeit: "vorbei" };
 /** Wo das Gerät den eigenen Chat-Schlüssel aufbewahrt, neben der Anmeldung selbst. */
@@ -264,6 +264,23 @@ export function createRemote(url: string, key: string, home: string): Remote {
       const { data, error } = await sb.rpc("leute_suchen", { q });
       if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
       return data as Partial<Snapshot>;
+    },
+    async ideas() {
+      const { data, error } = await sb.rpc("ideen_holen");
+      if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
+      const d = data as { ideen?: unknown; users?: unknown };
+      return { list: Array.isArray(d.ideen) ? d.ideen : [], users: Array.isArray(d.users) ? d.users : [] };
+    },
+    async meetup(id) {
+      const { data, error } = await sb.rpc("treffen_holen", { m: id });
+      if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
+      return data as Partial<Snapshot>;
+    },
+    async album(id) {
+      const { data, error } = await sb.rpc("album_holen", { m: id });
+      if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
+      const d = data as Record<string, unknown>;
+      return { list: Array.isArray(d.album) ? d.album : [], open: d.offen === true, inside: d.drin === true, count: Number(d.zahl) || 0, users: Array.isArray(d.users) ? d.users : [] };
     },
     async chatReady(): Promise<ChatStatus> {
       const me = ich();
