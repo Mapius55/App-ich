@@ -487,22 +487,22 @@ function gegendKette(ms: Meetup[], boden: number): string {
 /** Runde 8 (simuliert): «Bei 05 statt einer langen Liste eine Schweizerkarte.» Oben im Blatt steht jede Gegend als
  *  kleine Bergkette ungefähr dort, wo sie liegt (von Hand gesetzt, nicht massstabsgetreu). Ein Berg pro Treffen der
  *  Woche, in der Farbe seiner Art, höher, je mehr Leute kommen. Ohne Treffen: ein gestrichelter Hügel. */
-const KARTE_H = 312;
+const KARTE_H = 338;
 const KARTE: Record<string, { x: number; y: number; kurz: string }> = {
   Basel: { x: 70, y: 54, kurz: "Basel" },
   "Thurgau und Schaffhausen": { x: 296, y: 54, kurz: "Thurgau · SH" },
-  Aargau: { x: 140, y: 112, kurz: "Aargau" },
-  Winterthur: { x: 250, y: 112, kurz: "Winterthur" },
-  "Biel und Solothurn": { x: 64, y: 170, kurz: "Biel · Solothurn" },
-  Zürich: { x: 192, y: 170, kurz: "Zürich" },
-  "St. Gallen": { x: 318, y: 170, kurz: "St. Gallen" },
-  Bern: { x: 52, y: 228, kurz: "Bern" },
-  Luzern: { x: 142, y: 228, kurz: "Luzern" },
-  "Zug und Schwyz": { x: 236, y: 228, kurz: "Zug · Schwyz" },
-  Glarus: { x: 332, y: 228, kurz: "Glarus" },
-  Thun: { x: 84, y: 286, kurz: "Thun" },
-  "Uri und Wallis": { x: 196, y: 286, kurz: "Uri · Wallis" },
-  Graubünden: { x: 312, y: 286, kurz: "Graubünden" },
+  Aargau: { x: 140, y: 118, kurz: "Aargau" },
+  Winterthur: { x: 250, y: 118, kurz: "Winterthur" },
+  "Biel und Solothurn": { x: 64, y: 182, kurz: "Biel · Solothurn" },
+  Zürich: { x: 192, y: 182, kurz: "Zürich" },
+  "St. Gallen": { x: 318, y: 182, kurz: "St. Gallen" },
+  Bern: { x: 52, y: 246, kurz: "Bern" },
+  Luzern: { x: 142, y: 246, kurz: "Luzern" },
+  "Zug und Schwyz": { x: 236, y: 246, kurz: "Zug · Schwyz" },
+  Glarus: { x: 332, y: 246, kurz: "Glarus" },
+  Thun: { x: 84, y: 310, kurz: "Thun" },
+  "Uri und Wallis": { x: 196, y: 310, kurz: "Uri · Wallis" },
+  Graubünden: { x: 312, y: 310, kurz: "Graubünden" },
 };
 function gegendKarte(zeilen: { name: string | null; ms: Meetup[] }[], gewaehlt: string | null): string {
   return zeilen
@@ -521,12 +521,13 @@ function gegendKarte(zeilen: { name: string | null; ms: Meetup[] }[], gewaehlt: 
             .join("")
         : `<path d="M${x - 14} ${boden}C${x - 9} ${boden - 8} ${x - 5} ${boden - 12} ${x} ${boden - 12}C${x + 5} ${boden - 12} ${x + 9} ${boden - 8} ${x + 14} ${boden}" fill="none" stroke="${INK3}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
       const hoechst = n ? Math.max(...z.ms.slice(0, n).map((m) => 17 + Math.min(m.attendeeIds.length, 7) * 2.8)) : 12;
-      const wort = `${k.kurz}${z.ms.length ? ` ${z.ms.length}` : ""}`;
+      // Runde 10: Die Namen waren zu klein und zu blass. Jetzt in Textgrösse und dunkel; die Zahl steht in der Liste darunter.
+      const voll = an || z.ms.length > 0, b = breite(k.kurz, "text", voll) / 2;
       return (
         `<path d="M${x - 34} ${boden}H${x + 34}" stroke="${INK3}" stroke-width="1" opacity="0.5"/>` +
         berge +
         (an ? dot(x, boden - hoechst - 10, 6, RED, "kg" + zi) : "") +
-        AB.t(Math.min(Math.max(x, R + 44), RE - 44), boden + 15, wort, "klein", { anchor: "middle", stark: an || z.ms.length > 0, fill: an ? INK : z.ms.length ? INK2 : INK3 })
+        AB.t(Math.min(Math.max(x, R + b), RE - b), boden + 19, k.kurz, "text", { anchor: "middle", stark: voll, fill: voll ? INK : INK3 })
       );
     })
     .join("");
@@ -590,7 +591,7 @@ export function GegendBlatt() {
               <Szene html={liste} h={h} />
               {zeilen.map((z) => {
                 const k = z.name ? KARTE[z.name] : undefined;
-                return k ? <Tipp key={"karte" + z.name} x={k.x - 40} y={k.y - 40} w={80} h={58} an={s.gegend === z.name} label={`Auf der Karte: ${z.name}, ${wort(z)} diese Woche`} onTap={() => zu(() => setGegend(app, z.name))} /> : null;
+                return k ? <Tipp key={"karte" + z.name} x={k.x - 46} y={k.y - 42} w={92} h={64} an={s.gegend === z.name} label={`Auf der Karte: ${z.name}, ${wort(z)} diese Woche`} onTap={() => zu(() => setGegend(app, z.name))} /> : null;
               })}
               {zeilen.map((z, i) => (
                 <Tipp key={z.name ?? "alle"} x={R} y={KARTE_H + 6 + i * ZH} w={BR} h={ZH} an={s.gegend === z.name} label={`${z.name ?? "Überall"}: ${wort(z)} diese Woche${z.orte ? `, mit ${z.orte.slice(0, 5).join(", ")}` : ""}`} onTap={() => zu(() => setGegend(app, z.name))} />

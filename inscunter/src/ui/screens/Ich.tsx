@@ -144,7 +144,7 @@ export function Ich() {
     // Mit Profilbild rückt der Name daneben.
     const ich = w.users[ME], portrait = bildnis(ich, R + 24, Y + 462 + ab, 24), nx = portrait ? R + 60 : R;
     // Unter dem Namen: der eigene Satz. Ohne Satz steht da, was die Linie auf dem Bild bedeutet.
-    const linie = d.taeler.length ? "Ein Tal heisst verpasst. Nur du siehst es." : d.gipfel ? "Jedes Treffen ein Gipfel." : "Jedes Treffen wird ein Gipfel.";
+    const linie = d.taeler.length ? "Ein Tal heisst verpasst. Nur du siehst es." : "Jedes Treffen ein Gipfel.";
     const zweite = [s.account ? `@${s.account.username}` : "", s.me.about?.trim() || linie].filter(Boolean).join(" · ");
     const an = REITER.findIndex((r) => r.k === reiter);
     return (
@@ -152,7 +152,7 @@ export function Ich() {
           ? AB.kette(KOPF - 34 + ab, { seed: 7, n: d.gipfel, taeler: d.taeler, lichter: grenze(d.lichter * 4, 6, 34) })
           : // Noch kein Treffen: Die Bergkette steht gestrichelt da, als Umriss dessen, was kommt.
             `<g opacity="0.7" stroke-dasharray="5 6">${AB.kette(KOPF - 34 + ab, { seed: 7, n: 3, taeler: [], lichter: 0 })}</g>` +
-            AB.t(M.B / 2, KOPF - 104 + ab, "Dein erstes Treffen wird hier ein Gipfel.", "klein", { fill: WHITE, anchor: "middle", stark: true }))) +
+            AB.t(M.B / 2, KOPF - 104 + ab, "Noch flach. Das ändert sich draussen.", "klein", { fill: WHITE, anchor: "middle", stark: true }))) +
       portrait +
       AB.t(nx, Y + 462 + ab, kuerzen(shortName(s.me.name) || "Du", "kopf", RE - nx - 110), "kopf") +
       AB.t(nx, Y + 482 + ab, kuerzen(zweite, "klein", RE - nx), "klein", { fill: INK3 }) +
@@ -168,6 +168,8 @@ export function Ich() {
   // Runde 8 (simuliert): «Das rote Buch wirkt wie Moleskine-Nostalgie», «lieber lebendige Seiten mit Fotos».
   // Jetzt liegen die letzten Blätter offen da, leicht schräg, mit dem, was darauf klebt. Ein Tipp schlägt das Blatt auf.
   const KY = Y + 566 + ab;
+  // Runde 10: Zwischen den Blättern und dem Knopf klaffte eine Lücke. Der Knopf rückt unter die Blätter, höchstens bis an seinen üblichen Ort.
+  const KNOPF_Y = Math.min(M.hauptY + dy, KY + BLATT.h + 64);
   const karten = d.pages.slice(0, 3);
   // Ist noch Platz, liegt daneben schon das Blatt fürs nächste eigene Treffen, gestrichelt: Es füllt sich danach.
   const kommt = karten.length < 3 ? d.naechstes : undefined;
@@ -198,7 +200,7 @@ export function Ich() {
             );
           })
           .join("") +
-        knopf(M.hauptY + dy, "Aufschlagen", vorschlaege.length ? "Ein Treffen rechts füllt das erste Blatt." : "Das erste Blatt beginnen.")
+        knopf(KNOPF_Y, "Aufschlagen", vorschlaege.length ? "Ein Treffen rechts füllt das erste Blatt." : "Das erste Blatt beginnen.")
       );
     }
     return (
@@ -208,9 +210,9 @@ export function Ich() {
         .reverse()
         .map(({ p, i }) => blattKarte(kartenLage[i].x, kartenLage[i].y, kartenLage[i].rot, p.id, blattInhalt(p, w, kartenLage[i].x, kartenLage[i].y)))
         .join("") +
-      knopf(M.hauptY + dy, "Aufschlagen", `${d.pages.length === 1 ? "Ein Blatt" : `${d.pages.length} Blätter`} · nur du siehst hinein.`)
+      knopf(KNOPF_Y, "Aufschlagen", `${d.pages.length === 1 ? "Ein Blatt" : `${d.pages.length} Blätter`} · nur du siehst hinein.`)
     );
-  }, [letzte, karten, d.pages.length, w, dy, ab, s.account, vorschlaege, KY, blobs, kommt]);
+  }, [letzte, karten, d.pages.length, w, KNOPF_Y, ab, s.account, vorschlaege, KY, blobs, kommt]);
 
   const kacheln = useSzene(
     () =>
@@ -282,7 +284,7 @@ export function Ich() {
       {reiter === "buch" ? (
         <>
           <Szene html={buch} h={H} />
-          {offen && <Tipp x={R - 8} y={M.hauptY + dy - 28} w={BR} label={letzte ? `Notizbuch aufschlagen: ${letzte.title}. Nur du siehst hinein.` : "Notizbuch aufschlagen und das erste Blatt beginnen"} onTap={auf} />}
+          {offen && <Tipp x={R - 8} y={KNOPF_Y - 28} w={BR} label={letzte ? `Notizbuch aufschlagen: ${letzte.title}. Nur du siehst hinein.` : "Notizbuch aufschlagen und das erste Blatt beginnen"} onTap={auf} />}
           {!letzte && s.account && <Tipp x={R} y={KY} w={BLATT.b} h={BLATT.h} label="Das erste Blatt beginnen" onTap={auf} />}
           {karten.map((p, i) => (
             <Tipp key={p.id} x={kartenLage[i].x + (i === 2 ? 40 : 0)} y={kartenLage[i].y + (i === 2 ? -6 : 0)} w={i === 2 ? BLATT.b - 80 : BLATT.b} h={i === 2 ? 40 : BLATT.h} label={`Blatt «${p.title}» aufschlagen`} onTap={() => nav.zeigeNotiz(p.id, "buch")} />
