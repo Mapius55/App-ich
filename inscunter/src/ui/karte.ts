@@ -1,0 +1,118 @@
+// Farbige Karten für Treffen (Befund «sieht immer noch gleich aus», Dezember 2026).
+// Jede Art von Treffen hat eine kräftige Farbe: So sieht man auf einen Blick, was los ist, und die Seiten sind nicht mehr weiss und grau.
+// Die Farben tragen weisse Schrift (Kontrast mindestens 4,5:1), nur Kreatives ist gelb mit dunkler Schrift. In hell und dunkel gleich.
+
+import type { Meetup } from "../domain/types";
+import type { User } from "../domain/types";
+import { AB, WHITE, bildnis, breite, esc, kuerzen, stillOf, umbruch } from "./z";
+
+export interface ArtFarbe {
+  bg: string;
+  fg: string;
+  /** Die Schrift in zweiter Reihe: etwas leiser als fg */
+  fg2: string;
+  name: string;
+}
+
+const F = {
+  schnee: { bg: "#2F6FD6", fg: WHITE, fg2: "#DCE8FB", name: "Schnee" },
+  sport: { bg: "#12865A", fg: WHITE, fg2: "#D2F0E4", name: "Sport" },
+  wasser: { bg: "#0B7F96", fg: WHITE, fg2: "#D3EEF3", name: "Wasser" },
+  musik: { bg: "#9C36B5", fg: WHITE, fg2: "#F3D9FA", name: "Musik" },
+  spiel: { bg: "#C2255C", fg: WHITE, fg2: "#F8D9E5", name: "Spiele" },
+  essen: { bg: "#B4500A", fg: WHITE, fg2: "#F6E0CF", name: "Essen" },
+  kreativ: { bg: "#FFC83D", fg: "#1A1400", fg2: "#4A3B05", name: "Kreativ" },
+  sonst: { bg: "#5F3DC4", fg: WHITE, fg2: "#E5DBFF", name: "Treffen" },
+} satisfies Record<string, ArtFarbe>;
+
+const ARTEN: [keyof typeof F, RegExp][] = [
+  ["schnee", /schnee|ski|snowboard|schlitt|eis|freeride|lawine/],
+  ["wasser", /wasser|schwimm|baden|paddel|kanu|see\b|aare|rhein/],
+  ["musik", /musik|tanz|jam|singen|beats|gitarre|band|hip-hop|klavier/],
+  ["spiel", /spiel|gamen|gaming|anime|mario|fifa|jass|programm|code/],
+  ["essen", /essen|koch|back|kaffee|fondue|zmorge|latte|pizza|grill/],
+  ["kreativ", /foto|zeichn|töpfer|werkstatt|kleider|vintage|lesen|bücher|lernen|basteln|nähen/],
+  ["sport", /lauf|renn|kart|kletter|boulder|fussball|kick|basket|skat|velo|pumptrack|pingpong|unihockey|volley|yoga|wander|hinauf|draussen|hund|sport|tour/],
+];
+
+/** Die Farbe eines Treffens nach seiner Art: zuerst die Rubrik («Schnee · …»), dann der Titel. */
+export function artFarbe(m: Pick<Meetup, "group" | "title" | "short">): ArtFarbe {
+  const quelle = `${m.group.split(" · ")[0]} ${m.short}`.toLowerCase();
+  for (const [k, re] of ARTEN) if (re.test(quelle)) return F[k];
+  const titel = m.title.toLowerCase();
+  for (const [k, re] of ARTEN) if (re.test(titel)) return F[k];
+  return F.sonst;
+}
+
+/** Ein abgerundetes Rechteck, glatt (keine Hand). */
+export const feld = (x: number, y: number, w: number, h: number, r: number, fill: string, extra = ""): string =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"${extra}/>`;
+
+/** Eine kleine Marke («Beispiel», «14–17») als Kapsel. Gibt die Breite mit zurück. */
+export function marke(x: number, y: number, wort: string, o: { bg: string; fg: string; opacity?: number }): { svg: string; b: number } {
+  const b = Math.ceil(breite(wort, "klein", true) * 0.86) + 16;
+  return {
+    b,
+    svg:
+      feld(x, y, b, 22, 11, o.bg, o.opacity != null ? ` fill-opacity="${o.opacity}"` : "") +
+      `<text x="${x + b / 2}" y="${y + 15.5}" font-size="12" font-weight="700" fill="${o.fg}" text-anchor="middle" font-family="Inter, sans-serif">${esc(wort)}</text>`,
+  };
+}
+
+/** Bis zu vier Menschen als Stapel: jeder mit Ring in der Farbe darunter. */
+export function stapel(leute: (User | undefined)[], x: number, y: number, r: number, ring: string): string {
+  return leute
+    .slice(0, 4)
+    .map((u, i) => {
+      const cx = x + r + i * (r * 1.35);
+      return `<circle cx="${cx}" cy="${y}" r="${r + 2}" fill="${ring}"/>` + (bildnis(u, cx, y, r) || `<circle cx="${cx}" cy="${y}" r="${r}" fill="${WHITE}" fill-opacity="0.9"/>` + `<text x="${cx}" y="${y + 4}" font-size="${Math.round(r * 0.9)}" font-weight="800" fill="#1A1C20" text-anchor="middle" font-family="Inter, sans-serif">${esc((u?.name ?? "?").trim().charAt(0).toUpperCase())}</text>`);
+    })
+    .join("");
+}
+
+/**
+ * Eine hohe Karte für die Reihe «Bald» auf Start: Foto oben, darunter gross wann, dann was.
+ * Unten, wer schon kommt, und wie viele Plätze frei sind.
+ */
+export function hochKarte(
+  m: Meetup,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  o: { tag: string; zeit: string; leute: (User | undefined)[]; rechts: string; marken: string[]; dabei: boolean },
+): string {
+  const f = artFarbe(m), P = 8, FH = Math.round(h * 0.42);
+  const zeilen = umbruch(m.title, "text", w - 32, true);
+  const titel = zeilen.length <= 2 ? zeilen : [zeilen[0], kuerzen(zeilen.slice(1).join(" "), "text", w - 32, true)];
+  let mx = x + P + 8;
+  const marken = o.marken
+    .map((wort) => {
+      const k = marke(mx, y + P + 8, wort, { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 });
+      mx += k.b + 6;
+      return k.svg;
+    })
+    .join("");
+  const ty = y + FH + P + 26;
+  return (
+    feld(x, y, w, h, 26, f.bg) +
+    AB.bild(stillOf(m.cover), x + P, y + P, w - 2 * P, FH, { r: 19, amp: 0, ecke: 0, seed: "hk" + m.id }) +
+    marken +
+    (o.dabei ? `<circle cx="${x + w - P - 18}" cy="${y + P + 18}" r="11" fill="${WHITE}"/><path d="M${x + w - P - 23} ${y + P + 18}l3.6 3.6 6.4-7" fill="none" stroke="${f.bg}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : "") +
+    AB.t(x + 16, ty, o.tag, "klein", { fill: f.fg2, stark: true }) +
+    AB.t(x + 16, ty + 32, o.zeit, "zahl", { fill: f.fg }) +
+    titel.map((z, i) => AB.t(x + 16, ty + 58 + i * 19, z, "text", { fill: f.fg, stark: true })).join("") +
+    stapel(o.leute, x + 14, y + h - 22, 10, f.bg) +
+    AB.t(x + w - 16, y + h - 17, o.rechts, "klein", { fill: f.fg2, stark: true, anchor: "end" })
+  );
+}
+
+/** Die Zeitkachel einer Zeile in der Woche: farbig nach Art, die Zeit gross darin. */
+export function zeitKachel(m: Pick<Meetup, "group" | "title" | "short">, x: number, y: number, zeit: string, unter = ""): string {
+  const f = artFarbe(m);
+  return (
+    feld(x, y, 64, 56, 16, f.bg) +
+    AB.t(x + 32, y + (unter ? 27 : 34), zeit, "titel", { fill: f.fg, anchor: "middle" }) +
+    (unter ? AB.t(x + 32, y + 45, unter, "klein", { fill: f.fg2, anchor: "middle", stark: true }) : "")
+  );
+}

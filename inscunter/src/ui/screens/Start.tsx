@@ -7,7 +7,7 @@
 import { memo, useMemo, useState } from "react";
 import type { Reel } from "../../domain/types";
 import { ME } from "../../domain/types";
-import { firstUnseen, nextLine, nextMeetupOf, placesLeft, shortName, storyRows } from "../../domain/rules";
+import { FUER_WORT, firstUnseen, nextLine, nextMeetupOf, placesLeft, shortName, storyRows } from "../../domain/rules";
 import { MONTHS_SHORT, WEEKDAYS, dayDiff, fmtAgo, fmtDay, fmtRelDay, fmtTime, weekdayIndex } from "../../domain/time";
 import { toggleLike, toggleSave } from "../../app/actions";
 import { upcomingMeetups, wochenRueckblick } from "../../app/world";
@@ -15,6 +15,7 @@ import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, bildnis, breite, dot, gesicht, kuerzen, stillOf, GRUND } from "../z";
+import { feld, hochKarte } from "../karte";
 import { BLASE, HERZ, MERKEN, Zeichen } from "./Reel";
 
 /** Das Foto oben: so hoch wie bei «Treffen». Seine Kante ist die Linie, auf der die Menschen stehen. */
@@ -26,8 +27,12 @@ const FR = 23, FRING = 27, FWEISS = 31, FSCHRITT = 68, FX = R + FWEISS;
 /** Die Reihe der Menschen rollt zur Seite: von hier bis unter die Namen. */
 const FOBEN = HB - 36, FHOCH = 96;
 const NAME_Y = HB + 49;
-/** Die nächsten Treffen: die Rubrik, darunter eine Zeile je Treffen. Links gross die Zeit, dann die Linie des Tages. */
-const TREFFEN_Y = HB + 86, ZY0 = TREFFEN_Y + 46, ZH = 72, LX = 120, TX = 136, ZEILEN = 2;
+/**
+ * Die nächsten Treffen: ein grosser Titel, darunter eine Reihe farbiger Karten zum Wischen (Befund Dezember 2026:
+ * «sieht aus wie ein Fahrplan, für Ältere»). Jede Karte trägt die Farbe ihrer Art, gross stehen wann und was.
+ */
+const TREFFEN_Y = HB + 100, KY = TREFFEN_Y + 18, KW = 184, KH = 256, KG = 12, KARTEN = 8;
+const kx = (i: number) => R + i * (KW + KG);
 /** Ein Beitrag: das Bild, der Satz, wer es war und was als Nächstes kommt. Dieselbe Reihenfolge wie auf dem Reel. */
 const IH = 420, AY = IH + 66, PH = IH + 136;
 export const PLUS_X = RE - 12 - 56;
@@ -142,7 +147,7 @@ export function Start() {
     const kommende = upcomingMeetups(w, now);
     const offen = kommende.filter((m) => !m.attendeeIds.includes(ME) && placesLeft(m) > 0);
     // Erst die eigenen, dann echte, zuletzt Beispiele.
-    return [...kommende.filter((m) => m.attendeeIds.includes(ME)), ...offen.filter((m) => !m.sample), ...offen.filter((m) => m.sample)].slice(0, ZEILEN);
+    return [...kommende.filter((m) => m.attendeeIds.includes(ME)), ...offen.filter((m) => !m.sample), ...offen.filter((m) => m.sample)].slice(0, KARTEN);
   }, [w, now]);
   // Endlos, aber nicht alles auf einmal: Die Seite zeigt immer zwanzig mehr, wenn man unten ankommt.
   const [zahl, setZahl] = useState(20);
@@ -151,11 +156,12 @@ export function Start() {
   const alleDa = useEndlos(w.reels, unten && zahl >= w.reels.length - 3);
   const titelbild = stillOf(titel ? titel.story?.media : meine?.stories[0]?.media) || stillOf(reels[0]?.slides[0]) || stillOf(karten[0]?.cover);
 
-  const treffenEnde = karten.length ? ZY0 + (karten.length - 1) * ZH + 36 : TREFFEN_Y + 44;
-  // Sonntags: die Woche in zwei Zeilen. Nur wer bei einem Treffen war, sieht sie.
+  const treffenEnde = karten.length ? KY + KH : TREFFEN_Y + 44;
+  const reiheK = kx(karten.length) - KG + R;
+  // Sonntags: die Woche in einer Karte. Nur wer bei einem Treffen war, sieht sie.
   const woche = useMemo(() => (gast ? null : wochenRueckblick(w, now)), [gast, w, now]);
-  const RB_Y = treffenEnde + 44, RB_H = 86;
-  const beitraegeY = treffenEnde + 44 + (woche ? RB_H : 0), erster = beitraegeY + 20;
+  const RB_Y = treffenEnde + 58, RB_H = 112;
+  const beitraegeY = treffenEnde + 58 + (woche ? RB_H : 0), erster = beitraegeY + 22;
   const ende = erster + reels.length * PH;
   const h = Math.max(H, ende + 40 + (M.H - M.leiste.oben) + 24);
   // Ein Gast liest zuerst, wie die App heisst. Wer ein Konto hat, weiss es: Dort steht «Heute».
@@ -213,53 +219,57 @@ export function Start() {
 
   const rueckblick = useMemo(() => {
     if (!woche) return "";
-    const y = RB_Y + 38, k = woche.leute.slice(0, 5), tx = R + (k.length ? 14 + (k.length - 1) * 20 + 24 : 0);
+    const y = RB_Y + 52, k = woche.leute.slice(0, 5), tx = R + 16 + (k.length ? 14 + (k.length - 1) * 20 + 24 : 0);
     const gesichter = k
       .map((id, i) => {
-        const u = w.users[id], x = R + 14 + i * 20;
-        return dot(x, y, 16, GRUND, `rbw${id}`) + (bildnis(u, x, y, 14) || gesicht(u, x, y, { r: 14, fill: AB.SOFT, ink: INK }));
+        const u = w.users[id], x = R + 30 + i * 20;
+        return dot(x, y, 16, AB.SOFT, `rbw${id}`) + (bildnis(u, x, y, 14) || gesicht(u, x, y, { r: 14, fill: GRUND, ink: INK }));
       })
       .join("");
     const n = woche.runden.length, l = woche.leute.length;
     const namen = woche.neu.map((id) => (w.users[id]?.name ?? "").trim().split(/\s+/)[0]).filter(Boolean);
     const neu = namen.length === 0 ? "Lauter bekannte Gesichter." : namen.length <= 2 ? `Neu dabei: ${namen.join(" und ")}` : `Neu dabei: ${namen.slice(0, 2).join(", ")} und ${namen.length - 2} weitere`;
     return (
-      AB.t(R, RB_Y, "Deine Woche", "rubrik", { fill: INK3 }) +
+      AB.t(R, RB_Y, "Deine Woche", "kopf") +
+      feld(R, RB_Y + 18, BR, 68, 22, AB.SOFT) +
       gesichter +
       AB.t(tx, y - 3, kuerzen(`${n === 1 ? "1 Treffen" : `${n} Treffen`} · ${l === 1 ? "1 Mensch" : `${l} Menschen`}`, "text", RE - tx - 20, true), "text", { stark: true }) +
       AB.t(tx, y + 16, kuerzen(neu, "klein", RE - tx - 20), "klein", { fill: INK2 }) +
-      AB.ikon("weiter", RE - 6, y, 12, { w: 1.8, c: INK3 })
+      AB.ikon("weiter", RE - 18, y, 12, { w: 1.8, c: INK3 })
     );
   }, [woche, RB_Y, w.users]);
 
+  // Die Karten der nächsten Treffen. Ein Gast sieht den Tag, nicht die Uhrzeit.
+  const bald = useSzene(
+    () =>
+      karten
+        .map((m, i) => {
+          const wann = new Date(m.start), dabei = m.attendeeIds.includes(ME), frei = placesLeft(m);
+          const tag = dayDiff(wann, now) > 6 ? fmtDay(wann) : gross(fmtRelDay(wann, now));
+          const marken = [m.sample ? "Beispiel" : "", m.fuer ? FUER_WORT[m.fuer] : ""].filter(Boolean);
+          return hochKarte(m, kx(i), 0, KW, KH, {
+            tag: kuerzen(gast ? m.region : `${tag} · ${m.region}`, "klein", KW - 32, true),
+            zeit: kuerzen(gast ? tag : fmtTime(wann), "zahl", KW - 32),
+            leute: m.attendeeIds.slice(0, 4).map((id) => w.users[id]),
+            rechts: dabei ? "Du kommst" : frei === 0 ? "voll" : `${frei} frei`,
+            marken,
+            dabei,
+          });
+        })
+        .join(""),
+    [karten, gast, now, w.users, blobs],
+  );
+
   const text = useSzene(() => {
-    const zeilen = karten
-      .map((m, i) => {
-        const y = ZY0 + i * ZH, wann = new Date(m.start), dabei = m.attendeeIds.includes(ME), frei = placesLeft(m);
-        const tage = dayDiff(wann, now), tag = tage > 6 ? fmtDay(wann) : gross(fmtRelDay(wann, now));
-        // Ein Gast sieht den Tag, nicht die Uhrzeit. Der Tag steht einmal: Was am selben Tag folgt, hängt an derselben Linie.
-        const davor = i > 0 ? new Date(karten[i - 1].start) : undefined;
-        const zeit = !gast ? fmtTime(wann) : davor && dayDiff(wann, davor) === 0 ? "" : WEEKDAYS[weekdayIndex(wann)];
-        return (
-          AB.t(R, y + 10, zeit, "zahl") +
-          (dabei ? dot(LX, y, 6, RED, `tl${m.id}`) : dot(LX, y, 7, GRUND, `tw${m.id}`) + AB.ring(LX, y, 5, { w: 1.9, c: INK, seed: `tl${m.id}` })) +
-          AB.t(TX, y - 3, kuerzen(m.title, "text", RE - TX - 20, true), "text", { stark: true }) +
-          AB.t(TX, y + 16, kuerzen(dabei ? `Du kommst mit · ${tag.toLowerCase()}` : `${m.sample ? "Beispiel · " : ""}${tag} · ${frei === 1 ? "noch 1 Platz" : `noch ${frei} Plätze`}`, "klein", RE - TX - 20), "klein", { fill: dabei ? INK2 : INK3 }) +
-          AB.ikon("weiter", RE - 6, y, 12, { w: 1.8, c: INK3 })
-        );
-      })
-      .join("");
     return (
-      AB.t(R, TREFFEN_Y, "Nächste Treffen", "rubrik", { fill: INK3 }) +
-      // Die Linie des Tages: Sie verbindet, was nacheinander kommt. Die Punkte liegen darauf.
-      (karten.length > 1 ? AB.strecke(LX, ZY0, LX, ZY0 + (karten.length - 1) * ZH, { w: M.strich.klein, c: INK, spitz: [false, false] }) : "") +
-      zeilen +
+      AB.t(R, TREFFEN_Y, "Bald", "kopf") +
+      (karten.length ? AB.t(RE, TREFFEN_Y, "Alle", "text", { fill: RED, stark: true, anchor: "end" }) : "") +
       (karten.length === 0 ? AB.t(R, TREFFEN_Y + 32, "Gerade steht nichts an.", "text", { fill: INK3 }) : "") +
       rueckblick +
-      AB.t(R, beitraegeY, "Einblicke", "rubrik", { fill: INK3 }) +
+      AB.t(R, beitraegeY, "Einblicke", "kopf") +
       (reels.length === 0 ? AB.t(R, erster + 20, "Noch hat niemand etwas gezeigt.", "text", { fill: INK3 }) : AB.t(M.B / 2, ende + 12, alleDa && reels.length >= w.reels.length ? "Das ist alles." : "Mehr kommt …", "klein", { fill: INK3, anchor: "middle" }))
     );
-  }, [karten, gast, now, reels.length, beitraegeY, erster, ende, alleDa, w.reels.length, rueckblick, blobs]);
+  }, [karten.length, reels.length, beitraegeY, erster, ende, alleDa, w.reels.length, rueckblick, blobs]);
 
   // Der Kopf: Über dem Foto stehen nur die zwei Zeichen, weiss mit dunklem Rand. Ist das Foto weg, steht die Rubrik auf Weiss.
   // Nachrichten nur mit Konto. Ein roter Punkt, solange etwas ungelesen ist.
@@ -308,24 +318,32 @@ export function Start() {
             </div>
           </div>
 
-          {karten.map((m, i) => (
-            <Tipp
-              key={m.id}
-              x={R - 8}
-              y={ZY0 + i * ZH - ZH / 2}
-              w={BR + 16}
-              h={ZH}
-              label={`${m.title}, ${gast ? fmtDay(new Date(m.start)) : `${fmtDay(new Date(m.start))}, ${fmtTime(new Date(m.start))}`}, ${m.attendeeIds.includes(ME) ? "du kommst mit" : placesLeft(m) === 1 ? "noch 1 Platz" : `noch ${placesLeft(m)} Plätze`}`}
-              onTap={() => nav.zeigeTreffen(m.id)}
-            />
-          ))}
+          {karten.length > 0 && <Tipp x={RE - 64} y={TREFFEN_Y - 34} w={72} h={48} label="Alle Treffen ansehen" onTap={() => nav.go(ORT.treffen)} />}
+          {karten.length > 0 && (
+            <div className="quer" style={{ left: 0, top: KY, width: M.B, height: KH }} role="group" aria-label="Bald: die nächsten Treffen, zur Seite wischen">
+              <div className="inhalt" style={{ width: Math.max(M.B, reiheK) }}>
+                <Szene html={bald} h={KH} w={Math.max(M.B, reiheK)} />
+                {karten.map((m, i) => (
+                  <Tipp
+                    key={m.id}
+                    x={kx(i)}
+                    y={0}
+                    w={KW}
+                    h={KH}
+                    label={`${m.sample ? "Beispiel: " : ""}${m.title}, ${gast ? fmtDay(new Date(m.start)) : `${fmtDay(new Date(m.start))}, ${fmtTime(new Date(m.start))}`}, ${m.region}${m.fuer ? `, nur ${FUER_WORT[m.fuer]}` : ""}, ${m.attendeeIds.includes(ME) ? "du kommst mit" : placesLeft(m) === 1 ? "noch 1 Platz" : `noch ${placesLeft(m)} Plätze`}`}
+                    onTap={() => nav.zeigeTreffen(m.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
 
           {woche && (
             <Tipp
               x={R - 8}
-              y={RB_Y + 6}
+              y={RB_Y + 18}
               w={BR + 16}
-              h={RB_H - 16}
+              h={68}
               label={`Deine Woche: ${woche.runden.length} Treffen, ${woche.leute.length} Menschen, ${woche.neu.length} neu. Zum letzten Treffen und seinem Album`}
               onTap={() => nav.zeigeTreffen(woche.runden[0].id)}
             />

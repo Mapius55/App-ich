@@ -15,7 +15,8 @@ import { myPages, upcomingMeetups } from "../../app/world";
 import { ideenOf, nochFehlen, type Idea, type IdeenState } from "../../app/ideen";
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, LICHT, HAIR, kopf as farbKopf, kapsel, umbruch } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, HAIR, kopf as farbKopf, kapsel, umbruch } from "../z";
+import { feld, zeitKachel } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -109,11 +110,13 @@ export function Woche() {
     : [...heuteTag.liste, ...(heuteTag.weg.length ? [{ art: "trenner" as const, zahl: heuteTag.weg.length }, ...heuteTag.weg.map((m) => ({ art: "treffen" as const, m, weg: true }))] : [])];
   const nahLeer = !zeigtJetzt && heuteTag.liste.length === 0;
   const gegendWort = gegend ? `Offen in ${gegend}` : "Gegend wählen";
-  const gegendB = Math.ceil(breite(gegendWort, "rubrik", !gegend));
+  const gegendB = Math.ceil(breite(gegendWort, "titel", true));
 
   // Im niedrigen Fenster gibt das Bild oben Platz ab, damit die Liste mehr als eine Zeile zeigt.
   const ab = Math.max(-90, Math.min(0, dy));
-  const KOPF = 336 + ab, LISTE = 448 + ab, LISTE_H = M.hauptY + dy - 36 - LISTE;
+  // Die Tage als Pillen (Befund Dezember 2026: das Raster mit Strich sah aus wie ein Bürokalender).
+  const KOPF = 336 + ab, PILLE_Y = KOPF + 58, PILLE_H = 62, LISTE = PILLE_Y + PILLE_H + 10, LISTE_H = M.hauptY + dy - 36 - LISTE;
+  const PB = (BR - 6 * 6) / 7, px = (i: number) => R + i * (PB + 6);
   // Ist in der Gegend nichts offen, steht oben ein Satz dazu, und die Liste rückt nach unten.
   const VOR = nahLeer ? 96 : 0;
   const zeileH = (z: Zeile) => (z.art === "trenner" ? 44 : 80);
@@ -143,8 +146,8 @@ export function Woche() {
     return (
       kopfTeil +
       (zeigtJetzt
-        ? AB.t(R, KOPF + 40, "Heute noch · nächste 3 Std.", "rubrik", { fill: INK })
-        : AB.t(R, KOPF + 40, gegendWort, "rubrik", { fill: gegend ? INK3 : INK, stark: !gegend }) + AB.ikon("weiter", R + gegendB + 10, KOPF + 35, 14, { c: gegend ? INK3 : INK })) +
+        ? AB.t(R, KOPF + 40, "Heute noch · 3 Std.", "titel")
+        : AB.t(R, KOPF + 40, gegendWort, "titel") + AB.ikon("weiter", R + gegendB + 10, KOPF + 34, 14, { c: INK })) +
       // Was in den nächsten drei Stunden beginnt, steht oben rechts: ein Tipp, und nur das ist zu sehen.
       (bald.length > 0
         ? (zeigtJetzt ? "" : dot(BALD_X - baldB - 10, KOPF + 36, 4, INK, "bald")) + AB.t(BALD_X, KOPF + 40, baldWort, "klein", { stark: true, anchor: "end" })
@@ -152,21 +155,20 @@ export function Woche() {
       AB.ikon("lupe", RE - 12, KOPF + 36, 24) +
       tage
         .map((t, i) => {
-          const x = R + ((i + 0.5) * BR) / 7, a = !zeigtJetzt && i === tag;
-          // Oben der Tag und das Datum, darunter ein Punkt je offenes Treffen in der Gegend (höchstens drei).
-          const n = Math.min(3, t.liste.length);
+          const x = px(i), a = !zeigtJetzt && i === tag, n = Math.min(3, t.liste.length), leer = t.liste.length === 0;
+          // Eine Pille je Tag: oben der Tag, gross das Datum, unten ein Punkt je offenes Treffen in der Gegend (höchstens drei).
+          const ink = a ? GRUND : leer ? INK3 : INK;
           return (
-            AB.t(x, KOPF + 70, WEEKDAYS[weekdayIndex(t.d)], "rubrik", { anchor: "middle", fill: a ? INK : INK3 }) +
-            AB.t(x, KOPF + 89, `${t.d.getDate()}.`, "klein", { anchor: "middle", stark: a, fill: a ? INK : INK3 }) +
-            Array.from({ length: n }, (_, k) => dot(x + (k - (n - 1) / 2) * 7, KOPF + 99, 2.6, LICHT, `wt${i}${k}`)).join("") +
-            (a ? AB.strecke(x - 12, KOPF + 107, x + 12, KOPF + 107, { w: 2.4, wackel: 0.2 }) : "")
+            feld(x, PILLE_Y, PB, PILLE_H, 18, a ? INK : AB.SOFT) +
+            AB.t(x + PB / 2, PILLE_Y + 21, WEEKDAYS[weekdayIndex(t.d)], "klein", { anchor: "middle", fill: ink, stark: true }) +
+            AB.t(x + PB / 2, PILLE_Y + 43, `${t.d.getDate()}`, "titel", { anchor: "middle", fill: ink }) +
+            Array.from({ length: n }, (_, k) => dot(x + PB / 2 + (k - (n - 1) / 2) * 7, PILLE_Y + 53, 2.4, a ? GRUND : RED, `wt${i}${k}`)).join("")
           );
         })
         .join("") +
-      AB.haar(R, LISTE, RE) +
       knopf(M.hauptY + dy, "Selbst einladen", "Oder frag erst, wer auch will.", { zeichen: "plus" })
     );
-  }, [kopf, meins, tage, tag, gast, now, dy, ab, blobs, w.users, bald.length, zeigtJetzt, baldWort, baldB, gegend, gegendWort, gegendB]);
+  }, [kopf, meins, tage, tag, gast, now, dy, ab, blobs, w.users, bald.length, zeigtJetzt, baldWort, baldB, gegend, gegendWort, gegendB, PILLE_Y, PB]);
 
   const zeilen = useSzene(
     () =>
@@ -177,9 +179,10 @@ export function Woche() {
         : "") +
       liste
             .map((z, i) => {
-              const y = ys[i] + 44, tx = 152;
-              if (z.art === "trenner") return AB.haar(R, y - 30, RE) + AB.t(R, y - 6, `Weiter weg · ${z.zahl}`, "rubrik", { fill: INK3 });
-              const trenn = i < liste.length - 1 && liste[i + 1].art !== "trenner" ? AB.haar(96, y + 40, RE) : "";
+              // Jede Zeile ist eine Karte: links die Zeit in der Farbe der Art, rechts das Foto. Keine Striche dazwischen.
+              const y = ys[i] + 44, tx = R + 86;
+              if (z.art === "trenner") return AB.t(R, y - 6, `Weiter weg · ${z.zahl}`, "titel", { fill: INK3 });
+              const trenn = "";
               if (z.art === "idee") {
                 const x = z.i, wann = new Date(x.start), fehlt = nochFehlen(x), mein = x.from === ME, dabei = x.joined.includes(ME);
                 const wer = mein ? "Deine Idee" : `Idee von ${vorname(w.users[x.from]?.name ?? "jemandem")}`;
@@ -187,29 +190,30 @@ export function Woche() {
                 const knopf = gast || mein ? "" : dabei ? "Dabei" : "Ich auch";
                 const kb = knopf ? Math.ceil(breite(knopf, "text", true)) + (dabei ? 22 : 0) : 0;
                 return (
-                  AB.bild(stillOf(x.cover), R, y - 28, 56, 56) +
-                  // Eine Idee ist noch kein Treffen: Das Bild bekommt einen gestrichelten Rahmen, wie ein Entwurf.
-                  AB.rahmen(R + 3, y - 25, 50, 50, { r: 9, w: 1.8, c: WHITE, seed: "idee" + x.id }).replace("<path ", '<path stroke-dasharray="5 4" ') +
-                  AB.t(96, y - 3, fmtTime(wann), "titel") +
-                  AB.t(tx, y - 3, kuerzen(x.title, "text", RE - tx - kb - 12, true), "text", { stark: true }) +
-                  AB.t(tx, y + 16, kuerzen(`${zuSatz} · ${wer}`, "klein", RE - tx - kb - 12), "klein", { fill: INK3 }) +
-                  (knopf ? (dabei ? AB.ikon("haken", RE - kb + 8, y - 8, 16) : "") + AB.t(RE, y - 3, knopf, "text", { stark: true, anchor: "end", fill: dabei ? INK3 : INK }) : "") +
+                  // Eine Idee ist noch kein Treffen: Die Karte hat einen gestrichelten Rand, wie ein Entwurf.
+                  feld(R, y - 36, BR, 72, 22, AB.SOFT) +
+                  `<rect x="${R + 1}" y="${y - 35}" width="${BR - 2}" height="70" rx="21" fill="none" stroke="${INK3}" stroke-width="1.5" stroke-dasharray="5 4"/>` +
+                  zeitKachel({ group: "", title: x.title, short: "" }, R + 8, y - 28, fmtTime(wann)) +
+                  AB.t(tx, y - 3, kuerzen(x.title, "text", RE - tx - kb - 18, true), "text", { stark: true }) +
+                  AB.t(tx, y + 16, kuerzen(`${zuSatz} · ${wer}`, "klein", RE - tx - kb - 18), "klein", { fill: INK3 }) +
+                  (knopf ? (dabei ? AB.ikon("haken", RE - 12 - kb + 8, y - 8, 16) : "") + AB.t(RE - 12, y - 3, knopf, "text", { stark: true, anchor: "end", fill: dabei ? INK3 : RED }) : "") +
                   trenn
                 );
               }
-              const m = z.m, wann = new Date(m.start), leute = m.attendeeIds.slice(0, 3);
+              const m = z.m, wann = new Date(m.start);
               const frei = placesLeft(m);
               // Weiter weg steht der Ort zuerst: Er ist das, was zählt.
               // Fehlt die Gegend (eigene Einladung ohne Ort in der Liste), steht der Treffpunkt da.
               const ort = gast || z.weg ? m.region || (gast ? "" : m.place) : m.place || m.region;
               const wo = `${m.sample ? "Beispiel · " : ""}${m.fuer ? FUER_WORT[m.fuer] + " · " : ""}${ort}`;
               const zweite = zeigtJetzt ? `${inZeit(wann, now)} · ${wo}` : wo;
+              const tb = RE - 8 - 56 - 12 - tx;
               return (
-                AB.bild(stillOf(m.cover), R, y - 28, 56, 56) +
-                AB.t(96, y - 3, fmtTime(wann), "titel") +
-                AB.t(tx, y - 3, kuerzen(m.title, "text", RE - tx - leute.length * 14 - 12, true), "text", { stark: true }) +
-                AB.t(tx, y + 16, `${kuerzen(zweite, "klein", RE - tx - breite(` · ${frei} frei`, "klein"))} · ${frei} frei`, "klein", { fill: zeigtJetzt ? INK : INK3 }) +
-                leute.map((id, k) => farbKopf(id, w.users[id]?.name, RE - 8 - (leute.length - 1 - k) * 14, y - 8, 8, gast)).join("") +
+                feld(R, y - 36, BR, 72, 22, AB.SOFT) +
+                zeitKachel(m, R + 8, y - 28, fmtTime(wann)) +
+                AB.t(tx, y - 3, kuerzen(m.title, "text", tb, true), "text", { stark: true }) +
+                AB.t(tx, y + 16, zweite ? `${kuerzen(zweite, "klein", tb - breite(` · ${frei} frei`, "klein"))} · ${frei} frei` : `${frei} frei`, "klein", { fill: zeigtJetzt ? INK : INK2 }) +
+                AB.bild(stillOf(m.cover), RE - 8 - 56, y - 28, 56, 56, { r: 14 }) +
                 trenn
               );
             })
@@ -248,7 +252,7 @@ export function Woche() {
       <Tipp cx={RE - 12} cy={KOPF + 36} label="Treffen suchen" onTap={() => nav.open({ k: "treffensuche" })} />
       {!zeigtJetzt && <Tipp x={R - 8} y={KOPF + 14} w={gegendB + 40} h={44} label={gegend ? `Gegend: ${gegend}. Ändern` : "Gegend wählen: Wo bist du meistens?"} onTap={() => nav.open({ k: "gegend" })} />}
       {tage.map((t, i) => (
-        <Tipp key={i} x={R + (i * BR) / 7} y={KOPF + 56} w={BR / 7} h={56} an={!zeigtJetzt && i === tag} label={`${fmtDay(t.d)}: ${t.liste.length} offen${gegend ? ` in ${gegend}` : ""}`} onTap={() => { setJetzt(false); setGewaehlt(i); }} />
+        <Tipp key={i} x={px(i)} y={PILLE_Y} w={PB} h={PILLE_H} an={!zeigtJetzt && i === tag} label={`${fmtDay(t.d)}: ${t.liste.length} offen${gegend ? ` in ${gegend}` : ""}`} onTap={() => { setJetzt(false); setGewaehlt(i); }} />
       ))}
       <div className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>
         <div className="inhalt" style={{ height: h }}>
@@ -563,7 +567,7 @@ export function Hinkommen({ id, neu }: { id: Id; neu?: boolean }) {
       (frisch ? `<g class="zieht-ab">${AB.strecke(X, 292 + o, X, ende + o, { w: M.strich.zeichen, wackel: 0.7, spitz: [false, false] })}</g>` : AB.strecke(X, 292 + o, X, ende + o, { w: M.strich.zeichen, wackel: 0.7, spitz: [false, false] })) +
       dot(X, 292 + o, 7, RED, "hk") +
       AB.t(116, 297 + o, eigenerHalt ? kuerzen(`ab ${s.stop}`, "text", RE - 116 - 40, true) : "Von dir aus", "text", { stark: true }) +
-      AB.t(116, 316 + o, kuerzen("Die Verbindung zeigt der Fahrplan unten.", "klein", RE - 116), "klein", { fill: INK2 }) +
+      AB.t(116, 316 + o, kuerzen("Den Weg zeigt der Fahrplan unten.", "klein", RE - 116), "klein", { fill: INK2 }) +
       (fahrt ? kommtNach(frisch, 0.1, stop(364 + o, `bis ${fmtTime(ankunft)}`, `an ${fahrt.to}`, `zum Beispiel mit ${fahrt.line} · dann etwa ${fahrt.wait} Min. bis zum Treffpunkt`)) : "") +
       kommtNach(frisch, 0.2, stop(ende + o, fmtTime(beginn), m.place.split(",")[0], namen.length ? `mit ${namen.join(" und ")}` : "") +
         andere.map((x, i) => farbKopf(x, w.users[x]?.name, RE - 8 - (andere.length - 1 - i) * 22, ende - 4 + o, 8)).join("")) +
