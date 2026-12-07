@@ -152,6 +152,8 @@ export function Treffen({ id }: { id: Id }) {
   // Wer zugesagt hat, kann absagen. Wer einlädt, sagt das ganze Treffen ab: mit einer Rückfrage, weil es für alle wegfällt.
   const meins = !!m && m.hostId === ME;
   const absagen = dabei && kommt;
+  // Nachrichten gibt es nur mit dem Server: Die Beispiel-Welt auf dem Gerät hat niemanden, der antwortet.
+  const inRunde = !!m && !gast && !!app.remote && !m.sample && (dabei || meins);
   const [sicher, setSicher] = useState(false);
   useEffect(() => {
     if (!sicher) return;
@@ -185,9 +187,11 @@ export function Treffen({ id }: { id: Id }) {
       AB.t(R, 654 + dy, kuerzen(gast ? m.region : m.place, "text", BR, true), "text", { stark: true }) +
       AB.t(R, 674 + dy, gast ? "Mit einem Konto siehst du Zeit, Ort und wer kommt." : sicher ? "Das Treffen fällt dann für alle weg." : kuerzen(m.facts || (meins && kommt ? `Du lädst ein. ${placesLine(m)}.` : ""), "klein", BR), "klein", { fill: sicher ? INK : INK3, stark: sicher }) +
       haupt +
+      // Wer zugesagt hat, ist in der Runde: die Sprechblase daneben führt in ihr Gespräch.
+      (inRunde ? AB.ikon("blase", RE - 68, y, 24) : "") +
       AB.ikon("merken", RE - 12, y, 24, { voll: gemerkt })
     );
-  }, [m, gast, dabei, kommt, voll, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users]);
+  }, [m, gast, dabei, kommt, voll, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde]);
 
   const mit = () => {
     if (join(app, id) === "dabei") nav.push({ k: "hinkommen", id });
@@ -224,6 +228,7 @@ export function Treffen({ id }: { id: Id }) {
       )}
       {m && !gast && andereZahl > 0 && <Tipp x={g0 - 28} y={leuteY - 28} w={Math.max(56, andereZahl * gSchritt + 30)} h={56} label={`Wer kommt: ${andereZahl === 1 ? "eine Person" : `${andereZahl} Leute`} ansehen`} onTap={() => nav.open({ k: "dabei", meetupId: id })} />}
       {m && <Tipp cx={RE - 12} cy={M.hauptY + dy} label="Treffen merken" an={gemerkt} onTap={() => nav.tun(() => toggleSaveMeetup(app, id))} />}
+      {inRunde && <Tipp cx={RE - 68} cy={M.hauptY + dy} label="Gespräch der Runde" onTap={() => nav.open({ k: "gespraech", key: `t:${id}` })} />}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import { firstUnseen, nextLine, nextMeetupOf, placesLeft, shortName, storyRows }
 import { MONTHS_SHORT, WEEKDAYS, dayDiff, fmtAgo, fmtDay, fmtRelDay, fmtTime, weekdayIndex } from "../../domain/time";
 import { toggleLike, toggleSave } from "../../app/actions";
 import { upcomingMeetups } from "../../app/world";
+import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { beschreibung, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, bildnis, breite, dot, gesicht, kuerzen, stillOf } from "../z";
@@ -30,6 +31,7 @@ const TREFFEN_Y = HB + 86, ZY0 = TREFFEN_Y + 46, ZH = 72, LX = 120, TX = 136, ZE
 /** Ein Beitrag: das Bild, der Satz, wer es war und was als Nächstes kommt. Dieselbe Reihenfolge wie auf dem Reel. */
 const IH = 420, AY = IH + 66, PH = IH + 136;
 export const PLUS_X = RE - 12 - 56;
+const BLASE_X = PLUS_X - 56;
 
 const gross = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const zahlwort = (n: number) => gross(ZAHLWORT[n] ?? String(n));
@@ -116,6 +118,7 @@ export function Start() {
   const blobs = useBlobs();
   const [gerollt, setGerollt] = useState(false);
   const gast = !s.account;
+  const chat = useChat();
   const zeigen = useAuswahl((slides) => nav.bearbeite(slides));
   const story = useAuswahl((slides) => nav.bearbeite(slides, "story"));
 
@@ -229,9 +232,14 @@ export function Start() {
   }, [karten, gast, now, reels.length, beitraegeY, erster, ende, alleDa, w.reels.length]);
 
   // Der Kopf: Über dem Foto stehen nur die zwei Zeichen, weiss mit dunklem Rand. Ist das Foto weg, steht die Rubrik auf Weiss.
-  const zeichen = (c: string, rand: boolean) => AB.ikon("plus", PLUS_X, M.rubrikY, M.zeichen.mittel, { c, rand }) + AB.ikon("lupe", RE - 12, M.rubrikY, M.zeichen.mittel, { c, rand });
-  const kopfHell = useSzene(() => zeichen(titelbild ? WHITE : INK, !!titelbild), [titelbild]);
-  const kopfFest = useSzene(() => `<rect x="0" y="0" width="${M.B}" height="${KOPF}" fill="#fff"/>` + AB.rubrik(heute, { fill: INK3 }) + zeichen(INK, false) + AB.haar(0, KOPF, M.B), [heute]);
+  // Nachrichten nur mit Konto. Ein roter Punkt, solange etwas ungelesen ist.
+  const neu = chat.unread > 0;
+  const zeichen = (c: string, rand: boolean) =>
+    (gast ? "" : AB.ikon("blase", BLASE_X, M.rubrikY, M.zeichen.mittel, { c, rand }) + (neu ? dot(BLASE_X + 10, M.rubrikY - 10, 5, RED, "neu") : "")) +
+    AB.ikon("plus", PLUS_X, M.rubrikY, M.zeichen.mittel, { c, rand }) +
+    AB.ikon("lupe", RE - 12, M.rubrikY, M.zeichen.mittel, { c, rand });
+  const kopfHell = useSzene(() => zeichen(titelbild ? WHITE : INK, !!titelbild), [titelbild, gast, neu]);
+  const kopfFest = useSzene(() => `<rect x="0" y="0" width="${M.B}" height="${KOPF}" fill="#fff"/>` + AB.rubrik(heute, { fill: INK3 }) + zeichen(INK, false) + AB.haar(0, KOPF, M.B), [heute, gast, neu]);
   const stand = zeigen.stand || story.stand;
 
   return (
@@ -240,6 +248,7 @@ export function Start() {
       {/* Plus und Lupe stehen zuerst im Dokument: Die Tabulatortaste erreicht sie vor den Beiträgen. Gezeichnet sind sie weiter unten. */}
       <Tipp cx={PLUS_X} cy={M.rubrikY} label="Zeigen: Fotos oder Videos wählen, als Beitrag oder Story" onTap={() => (gast ? nav.tun(() => undefined) : zeigen.oeffne())} className="tipp--oben" />
       <Tipp cx={RE - 12} cy={M.rubrikY} label="Leute suchen" onTap={() => nav.open({ k: "suche" })} className="tipp--oben" />
+      {!gast && <Tipp cx={BLASE_X} cy={M.rubrikY} label={neu ? `Nachrichten, ${chat.unread} ungelesen` : "Nachrichten"} onTap={() => nav.open({ k: "gespraeche" })} className="tipp--oben" />}
       <div className="rolle" style={{ left: 0, top: 0, width: M.B, height: H }} onScroll={(e) => {
           const el = e.currentTarget;
           setGerollt(el.scrollTop > HB - FWEISS - KOPF + 12);

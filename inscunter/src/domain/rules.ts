@@ -209,15 +209,15 @@ export function isFindable(userId: Id, viewerId: Id | null, reels: Reel[], meetu
   return viewerId !== null && roundMates(viewerId, meetups).includes(userId);
 }
 
-/** Passt die Eingabe zu diesem Menschen? Name, Benutzername, Ort, und ab drei Zeichen auch der Satz über sich. */
+/** Passt die Eingabe zu diesem Menschen? Name, Benutzername, Ort, und ab drei Zeichen auch der Satz über sich. Mehrere Wörter: Jedes muss passen. */
 function personHit(u: User, q: string): boolean {
   const worte = (t: string) => t.toLowerCase().split(/[\s/,.-]+/).filter(Boolean);
-  return (
-    worte(u.name).some((w) => w.startsWith(q)) ||
-    (u.username ?? "").toLowerCase().includes(q) ||
-    worte(u.region).some((w) => w.startsWith(q)) ||
-    (q.length >= 3 && (u.about ?? "").toLowerCase().includes(q))
-  );
+  const name = worte(u.name), ort = worte(u.region);
+  const user = (u.username ?? "").toLowerCase(), ueber = (u.about ?? "").toLowerCase();
+  const passt = (w: string) =>
+    name.some((n) => n.startsWith(w)) || user.includes(w) || ort.some((o) => o.startsWith(w)) || (w.length >= 3 && ueber.includes(w));
+  const teile = q.split(/\s+/).filter(Boolean);
+  return teile.length > 0 && teile.every(passt);
 }
 
 /** Suche nach Name, Benutzername, Ort oder dem, was jemand macht. Ohne Eingabe: die Leute aus den eigenen Runden. */

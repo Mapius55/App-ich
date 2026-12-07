@@ -22,6 +22,8 @@ export function Profil({ userId }: { userId: Id }) {
   const u = w.users[userId];
   const gast = !s.account;
   const folgt = s.following.includes(userId);
+  // Ob man wirklich schreiben darf, sagt der Server im Gespräch selbst (gemeinsame Runde oder gegenseitig folgen).
+  const schreiben = !gast && !!app.remote && !!u && !u.sample;
   // Mit vielen Menschen kennt der Stand nicht jeden: Das Profil holt seine Beiträge und Treffen selbst.
   useEffect(() => {
     void loadProfile(app, userId);
@@ -49,7 +51,8 @@ export function Profil({ userId }: { userId: Id }) {
       AB.t(R, 472, shortName(u.name), "kopf") +
       AB.t(R, 496, kuerzen(zeile, "klein", BR), "klein", { fill: INK3 }) +
       (folgt ? AB.flaeche(RE - 76, 446, 76, 32, INK, { r: 16, amp: 0.4, ecke: 0.5 }) : AB.rahmen(RE - 76, 446, 76, 32, { r: 16, amp: 0.4, ecke: 0.5 })) +
-      AB.t(RE - 38, 467, folgt ? "Folgst du" : "Folgen", "klein", { stark: true, anchor: "middle", fill: folgt ? WHITE : INK });
+      AB.t(RE - 38, 467, folgt ? "Folgst du" : "Folgen", "klein", { stark: true, anchor: "middle", fill: folgt ? WHITE : INK }) +
+      (schreiben ? AB.rahmen(RE - 166, 446, 82, 32, { r: 16, amp: 0.4, ecke: 0.5 }) + AB.t(RE - 125, 467, "Schreiben", "klein", { stark: true, anchor: "middle" }) : "");
     if (next) {
       const wann = new Date(next.start);
       s2 +=
@@ -64,7 +67,7 @@ export function Profil({ userId }: { userId: Id }) {
     s2 += AB.t(R, ry, "BEITRÄGE", "rubrik", { fill: INK3 });
     s2 += d.reels.length === 0 ? AB.t(R, ry + 34, "Noch kein Beitrag.", "text", { fill: INK3 }) : d.reels.map((r, i) => AB.bild(stillOf(r.slides[0]), k3x(i % 3), ry + 12 + Math.floor(i / 3) * 104, K3, 96)).join("");
     return s2;
-  }, [u, d, next, dabei, frei, folgt, gast, ry, blobs]);
+  }, [u, d, next, dabei, frei, folgt, gast, ry, blobs, schreiben]);
 
   if (!u) {
     return (
@@ -82,6 +85,7 @@ export function Profil({ userId }: { userId: Id }) {
           <h1 className="vorlesen">{`${name}. ${[u.sample ? "Beispiel-Profil" : "", u.region, u.about, followersLine(u.followers)].filter(Boolean).join(", ")}`}</h1>
           <Szene html={html} h={h} />
           <Tipp x={RE - 84} y={434} w={92} label={folgt ? `Du folgst ${name}. Nicht mehr folgen` : `${name} folgen`} an={folgt} onTap={() => nav.tun(() => toggleFollow(app, userId))} />
+          {schreiben && <Tipp x={RE - 170} y={434} w={88} label={`${name} schreiben`} onTap={() => nav.open({ k: "gespraech", key: `d:${userId}` })} />}
           {next && <Tipp x={R} y={546} w={BR} h={84} label={`Nächstes offenes Treffen: ${next.title}, ${fmtDay(new Date(next.start))}`} onTap={() => nav.zeigeTreffen(next.id)} />}
           {next && (dabei || frei > 0) && (
             <Tipp

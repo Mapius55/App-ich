@@ -115,7 +115,8 @@ export function nachgeladen(app: AppContext, teil: Teil): void {
     const ids = new Set(neu.map((r) => String(r.id)));
     app.sync.extra[f] = [...(app.sync.extra[f] ?? []).filter((r) => !ids.has(String(r.id))), ...neu].slice(-EXTRA_MAX);
   }
-  if (app.sync.snap) applySnapshot(app, app.sync.snap);
+  // Nur die Welt der anderen: Der Stand, an dem das hängt, kann älter sein als das Eigene auf dem Gerät.
+  if (app.sync.snap) applySnapshot(app, app.sync.snap, app.sync.seq, false);
 }
 
 // ---------- Vom Server in die Sprache der App ----------
@@ -436,7 +437,7 @@ export async function openCache(app: AppContext): Promise<boolean> {
   return true;
 }
 
-export function applySnapshot(app: AppContext, snap: Snapshot, seq = app.sync.seq): void {
+export function applySnapshot(app: AppContext, snap: Snapshot, seq = app.sync.seq, eigenes = true): void {
   app.sync.snap = snap;
   const { world, mine } = splitSnapshot(vereinen(snap, app.sync.extra));
   const text = JSON.stringify(world);
@@ -447,7 +448,7 @@ export function applySnapshot(app: AppContext, snap: Snapshot, seq = app.sync.se
     void app.persistence.save(WORLD_KEY, { ...snap, me: null, mine: null }).catch(() => undefined);
   }
   const s = app.store.getState();
-  if (!mine || !s.account || s.account.id !== snap.me) return;
+  if (!eigenes || !mine || !s.account || s.account.id !== snap.me) return;
   // Ist inzwischen etwas Eigenes unterwegs, wäre dieser Stand schon veraltet: Der nächste gilt.
   if (app.sync.writes > 0 || app.sync.seq !== seq) return;
   app.sync.admin = mine.admin;

@@ -41,8 +41,9 @@ create table public.chat_schluessel (
   -- Der geheime Schlüssel, verschlüsselt auf dem Gerät. null: Das Konto hat kein Passwort (es gibt kein Backup).
   box text,
   at timestamptz not null default now(),
-  constraint chat_schluessel_pk_form check (pk ~ '^[A-Za-z0-9_-]{100,2000}$'),
-  constraint chat_schluessel_box_form check (box is null or box ~ '^[A-Za-z0-9_-]{40,4000}$')
+  -- Längen ausserhalb des Musters: Postgres zählt in Mustern höchstens bis 255.
+  constraint chat_schluessel_pk_form check (pk ~ '^[A-Za-z0-9_-]+$' and char_length(pk) between 100 and 2000),
+  constraint chat_schluessel_box_form check (box is null or (box ~ '^[A-Za-z0-9_-]+$' and char_length(box) between 40 and 4000))
 );
 
 -- `inhalt`: { v, iv, c, u: [{ an, e, i, k }] } – der verschlüsselte Text und für jeden Menschen sein Umschlag.

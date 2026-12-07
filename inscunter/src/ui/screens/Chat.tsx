@@ -14,10 +14,10 @@ import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, breite, dot, gesicht, ku
 const TOP = 92;
 const ZH = 72;
 const SOFT = AB.SOFT;
-const VERSCHLUESSELT = "Ende-zu-Ende verschlüsselt: Nur wer im Gespräch ist, kann es lesen.";
+const VERSCHLUESSELT = "Ende-zu-Ende verschlüsselt: nur ihr lest es.";
 const UNLESBAR = "Auf diesem Gerät nicht zu öffnen.";
 
-function useChat(): ChatState {
+export function useChat(): ChatState {
   const app = useApp();
   const c = chatOf(app);
   return useSyncExternalStore(c.subscribe, c.get, c.get);

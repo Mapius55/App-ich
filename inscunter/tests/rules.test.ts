@@ -137,6 +137,11 @@ describe("Leute suchen (Entscheidung 20, Weg B)", () => {
     expect(searchPeople("Cad", null, leute, reels, runden).map((u) => u.id)).toEqual(["u3"]);
     expect(searchPeople("ina", null, leute, reels, runden)).toEqual([]);
   });
+  it("findet mit dem ganzen Namen, in jeder Reihenfolge", () => {
+    expect(searchPeople("Nina Caduff", null, leute, reels, runden).map((u) => u.id)).toEqual(["u3"]);
+    expect(searchPeople("caduff nina", null, leute, reels, runden).map((u) => u.id)).toEqual(["u3"]);
+    expect(searchPeople("Nina Riedi", "me", leute, reels, runden)).toEqual([]);
+  });
   it("findet auch über Benutzername, Ort und das, was jemand macht", () => {
     const mehr = [...leute, { ...mensch("u4", "Gian Demont"), username: "gian.d", region: "Domat/Ems", about: "fotografiert die Altstadt" }];
     const zeigt = [...reels, reel("r2", "u4")];
