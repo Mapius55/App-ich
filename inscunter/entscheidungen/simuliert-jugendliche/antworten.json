@@ -1,0 +1,3427 @@
+[
+ {
+  "id": "P001",
+  "verstanden": "sofort",
+  "gesamt": 3,
+  "empfehlen": 1,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "aussehen_fotos",
+   "album_gemeinsam"
+  ],
+  "bestes_text": "Die Fotos sind gross und sauber, und ein gemeinsames Album nach einem Snowboardtag wäre schon nice.",
+  "stoert": [
+   "anderes",
+   "zu_wenig_leute",
+   "nichts_in_meiner_naehe"
+  ],
+  "stoert_text": "Keine Zahlen, keine Reichweite, und ausser Beispiel-Profilen sieht meine Sachen eh niemand.",
+  "verwirrend": [
+   {
+    "bild": "01-gast-umschau",
+    "was": "Das erste Bild ist Werkzeug von irgendeinem Jürg, ich dachte kurz, das ist eine Handwerker-App."
+   }
+  ],
+  "vergleich": "Wie Instagram ohne Likes und ohne Publikum, fühlt sich eher an wie das Fotoalbum von einem Wanderverein.",
+  "nutzen_wenn": "Wenn Leute aus Winterthur in meinem Alter drauf wären und ich sehen könnte, wie viele meine Sachen anschauen.",
+  "zitat": "Sieht schön aus, aber da ist ja niemand. Für Content bringt mir das gar nichts.",
+  "begruendung": "Als angehender Creator braucht er Reichweite und Zahlen, und genau die lässt die App absichtlich weg, darum tiefe Werte trotz Freude an guten Fotos.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P002",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 2,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "kein_algorithmus",
+   "einladungslink"
+  ],
+  "bestes_text": "Dass einfach das Neueste kommt und kein Algorithmus mir Zeug reindrückt, finde ich eigentlich gut.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "wirkt_fuer_aeltere",
+   "beispiel_profile"
+  ],
+  "stoert_text": "Fast alles ist in Graubünden, und das Erste, was ich sehe, ist Werkzeug von irgendeinem Jürg, der dann auch noch ein Beispiel ist.",
+  "verwirrend": [
+   {
+    "bild": "01-gast-umschau",
+    "was": "Ich dachte zuerst, das sei Werbung für einen Baumarkt, nirgends steht, was die App überhaupt macht."
+   },
+   {
+    "bild": "06-start",
+    "was": "Spuren oben und Einblicke unten, den Unterschied habe ich nicht gecheckt."
+   }
+  ],
+  "vergleich": "Die Spuren sind ein bisschen wie BeReal, nur dass hier Erwachsene stricken gehen statt meine Kollegen posten.",
+  "nutzen_wenn": "Wenn es in Bern Basketball- oder Theater-Sachen für Leute in meinem Alter hätte und ein paar aus meiner Klasse drauf wären.",
+  "zitat": "Schau mal, so eine Treffen-App, aber momentan sind da nur erfundene Leute aus Graubünden. Lustig gemacht, aber nichts für uns.",
+  "begruendung": "Viel am Handy und locker erzogen, also probiert er es kurz, aber in Köniz gibt es nichts und niemanden in seinem Alter, darum tiefe Zahlen.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P003",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 3,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "egal",
+  "bestes": [
+   "kein_algorithmus"
+  ],
+  "bestes_text": "Dass nichts nach Likes sortiert wird, ist okay.",
+  "stoert": [
+   "konto_aufwand",
+   "unklar_worum_es_geht",
+   "wirkt_fuer_aeltere"
+  ],
+  "stoert_text": "Ich sehe nur Werkzeug und Kaffee, das hat mit mir nichts zu tun.",
+  "verwirrend": [
+   {
+    "bild": "02-gast-start",
+    "was": "Was sind Spuren und was soll ich hier tun?"
+   }
+  ],
+  "vergleich": "Etwas wie Pinterest ohne meine Themen, nur langweiliger.",
+  "nutzen_wenn": "Es müsste Fitness oder Autos geben und ich müsste schon jemanden kennen, der es braucht.",
+  "zitat": "Ach, schau selber, ich glaube nicht, dass es etwas für mich ist.",
+  "begruendung": "Introvertiert, wenig am Handy, keine Treffen-Apps gewohnt, nichts in Luzern gesehen: klares Desinteresse.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P004",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "aussehen_fotos",
+   "einladen_ein_satz"
+  ],
+  "bestes_text": "Die grossen Bilder sehen schön aus, fast wie auf Pinterest, und dass aus einem Satz gleich ein Treffen wird, ist praktisch.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "wirkt_fuer_aeltere",
+   "freunde_nicht_drauf"
+  ],
+  "stoert_text": "Fast alles ist in Graubünden, und das Erste, was ich sehe, ist Werkzeug von irgendeinem Vater und ein Strickabend.",
+  "verwirrend": [
+   {
+    "bild": "01-gast-umschau",
+    "was": "Ich bin auf einem Foto von Werkzeug gelandet und wusste nicht, ob das eine Foto-App ist oder was sonst."
+   }
+  ],
+  "vergleich": "Wie Instagram, nur ruhiger und ohne Leute, die ich kenne, darum fühlt es sich leer an.",
+  "nutzen_wenn": "Es müsste Skate- oder Klettertreffen in Bern geben, mit Leuten in meinem Alter.",
+  "zitat": "Schau mal, so eine Abmach-App, aber alles in Graubünden und eher für Mamis. Ich bleib bei unserem Gruppenchat.",
+  "begruendung": "Der Look gefällt ihr, aber in Bern gibt es nichts für 15-Jährige und ihre Kolleginnen machen alles über WhatsApp ab, darum tiefe Zahlen.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P005",
+  "verstanden": "sofort",
+  "gesamt": 5,
+  "empfehlen": 3,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "wer_will_auch",
+   "einladen_ein_satz",
+   "echte_treffen"
+  ],
+  "bestes_text": "«Erst fragen, wer auch will» finde ich gut, so könnte ich eine Jam-Session vorschlagen, ohne dass es peinlich ist, wenn niemand kommt.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "zu_wenig_leute",
+   "keine_push"
+  ],
+  "stoert_text": "In St. Gallen ist gar nichts los, und wenn sich die App nie meldet, vergesse ich sie nach zwei Tagen.",
+  "verwirrend": [
+   {
+    "bild": "10-treffen",
+    "was": "Die Zahlen unter den Wochentagen habe ich erst nach einer Weile als Anzahl Treffen verstanden."
+   }
+  ],
+  "vergleich": "Erinnert an eine Umfrage im WhatsApp-Gruppenchat, nur hübscher, aber im Gruppenchat sind meine Leute schon.",
+  "nutzen_wenn": "Wenn es in St. Gallen ein paar echte Leute gäbe, die Musik machen oder klettern gehen.",
+  "zitat": "Die Idee ist eigentlich cool, man schreibt einen Satz und Leute können mitkommen. Aber momentan sind da nur Beispiel-Leute aus Graubünden.",
+  "begruendung": "Mit 18 und extrovertiert hätte sie keine Angst vor Fremden und würde selbst etwas ausschreiben, aber ohne Leute in St. Gallen und ohne Benachrichtigung bleibt es beim Ausprobieren.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P006",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 5,
+  "empfehlen": 5,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": true,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "einladen_ein_satz",
+   "einladungslink",
+   "lieder"
+  ],
+  "bestes_text": "Man schreibt einfach einen Satz und es macht ein Treffen draus, das könnte ich für eine Biketour mit meinen Kolleginnen brauchen.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "wirkt_fuer_aeltere",
+   "freunde_nicht_drauf"
+  ],
+  "stoert_text": "Im Entlebuch gibt es nichts, und was es gibt, ist Stricken und Chor für Erwachsene.",
+  "verwirrend": [
+   {
+    "bild": "10-treffen",
+    "was": "Die Zahlen unter MO, DI, MI hielt ich zuerst für Daten."
+   },
+   {
+    "bild": "02-gast-start",
+    "was": "Was eine Spur ist und was ein Einblick, hab ich erst beim Rundgang gecheckt."
+   }
+  ],
+  "vergleich": "Ein bisschen wie Pinterest mit einem Kalender, aber ohne Leute in meinem Alter.",
+  "nutzen_wenn": "Wenn meine Klasse drauf wäre und es auch Sachen für Junge in der Region gäbe.",
+  "zitat": "Lustig, du schreibst nur einen Satz und es macht ein Treffen draus. Aber sonst hat's nur Stricken in Graubünden.",
+  "begruendung": "Extrovertiert und kreativ, mag sie das schnelle Einladen und die Lieder, aber mit 14 auf dem Land fehlen Gleichaltrige und Treffen in der Nähe, und die Eltern wollen mitreden.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P007",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 3,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "dagegen",
+  "bestes": [
+   "aussehen_fotos"
+  ],
+  "bestes_text": "Die grossen Bilder sehen schön aus, fast wie auf Pinterest.",
+  "stoert": [
+   "anderes",
+   "icons_ohne_wort_unklar",
+   "nichts_in_meiner_naehe",
+   "eltern_erlauben_nicht"
+  ],
+  "stoert_text": "Die graue Schrift ist so klein, dass ich sie mit meiner Brille kaum lesen konnte, und unten weiss ich nicht, was die Zeichen bedeuten.",
+  "verwirrend": [
+   {
+    "bild": "10-treffen",
+    "was": "Die Zeile unter den Treffen ist winzig und hört mitten im Wort auf, «Café am Bahnh...» konnte ich kaum entziffern."
+   },
+   {
+    "bild": "02-gast-start",
+    "was": "Bei «autorennen» steht nicht, wo das ist, dabei hätte mich genau das interessiert."
+   }
+  ],
+  "vergleich": "Erinnert wegen der Bilder an Pinterest, aber man kann weniger machen und alles ist viel leiser.",
+  "nutzen_wenn": "Grössere Schrift, Wörter unter den Zeichen und Treffen für mein Alter in der Nähe von Baden.",
+  "zitat": "Sieht schön aus, aber ich konnte die Hälfte nicht lesen. Und meine Mutter lässt mich sicher nicht mit Fremden an ein Treffen.",
+  "begruendung": "Mit 14, Brille und normalen Eltern scheitert es schon an der kleinen Schrift und an der Erlaubnis, nur die Bilder gefallen ihr.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P008",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 5,
+  "empfehlen": 3,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "aussehen_fotos",
+   "album_gemeinsam",
+   "vertrauen_bestaetigt"
+  ],
+  "bestes_text": "Als jemand, der fotografiert, mag ich die grossen Bilder und dass nach einem Treffen alle ins gleiche Album laden.",
+  "stoert": [
+   "kein_melden",
+   "beispiel_profile",
+   "zu_wenig_leute"
+  ],
+  "stoert_text": "Wenn mich dort jemand blöd anmacht, kann ich ihn nur sperren und niemandem melden, und echte Leute sehe ich sowieso kaum.",
+  "verwirrend": [],
+  "vergleich": "Wie Instagram ohne Likes und mit Treffen, ruhiger und netter, aber auch ziemlich leer.",
+  "nutzen_wenn": "Wenn es in Basel echte Fotorunden oder Tanzabende gäbe und ich jemanden melden könnte, der sich danebenbenimmt.",
+  "zitat": "Die App sieht echt schön aus, vor allem die Fotos. Aber allein zu Fremden gehe ich nicht, solange man niemanden melden kann.",
+  "begruendung": "Fotografie passt zum Look und zum Album, aber als queere Person ist sie vorsichtig und in Basel läuft fast nichts, also mittlere Note und nur ein Versuch.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P009",
+  "verstanden": "sofort",
+  "gesamt": 6,
+  "empfehlen": 5,
+  "installieren": "ja",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "echte_treffen",
+   "heute_noch",
+   "hinkommen_oev"
+  ],
+  "bestes_text": "Es gibt tatsächlich Treffen in Chur und Umgebung, und «autorennen» morgen hat mich sofort neugierig gemacht.",
+  "stoert": [
+   "beispiel_profile",
+   "wirkt_fuer_aeltere",
+   "zu_wenig_leute"
+  ],
+  "stoert_text": "Die Hälfte ist Beispiel, und Stricken in Thusis oder eine Chorprobe ist nicht meine Welt.",
+  "verwirrend": [
+   {
+    "bild": "06-start",
+    "was": "Das autorennen von morgen steht über dem Treffen von heute, und wo und was genau das ist, sieht man nicht."
+   }
+  ],
+  "vergleich": "Ein bisschen wie die Snap Map, nur dass man wirklich abmacht, statt nur zu schauen, wo die anderen sind.",
+  "nutzen_wenn": "Mehr echte Leute in meinem Alter aus der Region, zum Beispiel für Töffli-Ausfahrten oder zum Schwimmen im Hallenbad.",
+  "zitat": "Schau, da kann man einfach eine Töffli-Runde ausschreiben, und Leute aus Chur kommen mit. Ist noch ziemlich leer, aber wir könnten ja anfangen.",
+  "begruendung": "Er wohnt mitten im Gebiet mit den meisten Treffen, hat im Zwischenjahr Zeit und ist 19, darum die höchsten Werte, aber die Beispiel-Profile und die eher älteren Themen bremsen ihn.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P010",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 5,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "echte_treffen",
+   "ruhig_kein_stress"
+  ],
+  "bestes_text": "Dass es um echte Treffen geht und nicht um Likes, finde ich ok.",
+  "stoert": [
+   "freunde_nicht_drauf",
+   "zu_wenig_leute",
+   "konto_aufwand"
+  ],
+  "stoert_text": "Meine Kolleginnen sind nicht drauf, allein mache ich da kein Konto.",
+  "verwirrend": [
+   {
+    "bild": "10-treffen",
+    "was": "Die Zeichen unten ohne Wort, ich wusste nicht, was der Berg ist."
+   }
+  ],
+  "vergleich": "Erinnert an Meetup, aber hübscher und viel leerer.",
+  "nutzen_wenn": "Wenn 5 Leute aus meiner Klasse drauf wären und es Treffen in Thusis gäbe, die nicht Stricken sind.",
+  "zitat": "Das Montagsmaschen ist ja bei uns in Thusis, aber ich geh sicher nicht allein zu Strickleuten. Schau es dir an, wenn du willst.",
+  "begruendung": "Thusis kommt vor, das hilft, aber ohne Freundinnen und mit Beispiel-Profilen bleibt es beim Ausprobieren.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P011",
+  "verstanden": "nicht",
+  "gesamt": 3,
+  "empfehlen": 1,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "dagegen",
+  "bestes": [
+   "aussehen_fotos",
+   "album_gemeinsam"
+  ],
+  "bestes_text": "Die Fotos sind schön gross, und ein gemeinsames Album nach einem Treffen würde mir gefallen, weil ich gern fotografiere.",
+  "stoert": [
+   "eltern_erlauben_nicht",
+   "zu_viel_text",
+   "icons_ohne_wort_unklar",
+   "wirkt_fuer_aeltere"
+  ],
+  "stoert_text": "Beim Einladen und bei der Zugverbindung ist so viel Text, und meine Eltern lassen mich sowieso nicht mit Fremden abmachen.",
+  "verwirrend": [
+   {
+    "bild": "13-einladen",
+    "was": "So viele Felder und Sätze, ich wusste nicht, wo anfangen, und das kleine Mikrofon habe ich fast übersehen."
+   },
+   {
+    "bild": "02-gast-start",
+    "was": "Was sind «Spuren»? Ich dachte, das sind Storys, aber das Wort passt nicht."
+   },
+   {
+    "bild": "12-hinkommen",
+    "was": "Viel kleiner Text untereinander, den mochte ich nicht lesen."
+   }
+  ],
+  "vergleich": "Mit den Spuren ein bisschen wie BeReal, aber viel mehr zum Lesen und nicht für Leute in meinem Alter.",
+  "nutzen_wenn": "Weniger Text, Wörter unter den Zeichen unten und Treffen für Jugendliche, die meine Eltern kennen.",
+  "zitat": "Ich habe es angeschaut, aber das ist eher für Erwachsene, die stricken. Meine Eltern würden eh nein sagen.",
+  "begruendung": "Mit 14, strengen Eltern und Legasthenie stossen sie die Textmengen und die Treffen mit Fremden ab, nur die Fotos gefallen ihr.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P012",
+  "verstanden": "sofort",
+  "gesamt": 6,
+  "empfehlen": 5,
+  "installieren": "vielleicht",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": true,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "einladungslink",
+   "aussehen_fotos",
+   "album_gemeinsam"
+  ],
+  "bestes_text": "Fotos von Treffen zusammen zu sammeln finde ich schön, ich fotografiere gern.",
+  "stoert": [
+   "fremde_treffen_unsicher",
+   "eltern_erlauben_nicht",
+   "zu_wenig_leute",
+   "nichts_in_meiner_naehe"
+  ],
+  "stoert_text": "Meine Eltern lassen mich sicher nicht zu Fremden gehen und in Baden hat es nichts.",
+  "verwirrend": [
+   {
+    "bild": "12-hinkommen",
+    "was": "Die Zeiten sind nur ein Beispiel, nicht echt."
+   }
+  ],
+  "vergleich": "Ein bisschen Instagram mit Treffen, aber viel ruhiger und leerer.",
+  "nutzen_wenn": "Ich müsste es mit Freundinnen aus dem Salon ausprobieren können und es müsste Treffen in Baden haben.",
+  "zitat": "Hübsch gemacht, aber leer. Wenn du mitkommst, probiere ich es.",
+  "begruendung": "Extrovertiert und fotobegeistert, aber strenge Eltern und kaum Treffen in der Region drücken die Zahlen.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P013",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 3,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "interessen_vielfalt"
+  ],
+  "bestes_text": "Dass es auch Kochen und so gibt, nicht nur Sport.",
+  "stoert": [
+   "freunde_nicht_drauf",
+   "zu_brav_langweilig",
+   "beispiel_profile",
+   "keine_push"
+  ],
+  "stoert_text": "Meine Kollegen sind nicht drauf und es wirkt wie ein Haufen Fake-Leute.",
+  "verwirrend": [
+   {
+    "bild": "01-gast-umschau",
+    "was": "Ein Hammerbild, ohne Erklärung, wohin das führt."
+   }
+  ],
+  "vergleich": "Wie ein Mix aus Instagram und Meetup, aber ohne den Spass von TikTok.",
+  "nutzen_wenn": "Wenn ein paar aus meiner Klasse mitmachen würden und es Push gäbe.",
+  "zitat": "Ist ganz okay, aber nur 50 Fake-Profile, da bringt es nichts.",
+  "begruendung": "Extrovertiert, viel am Handy, locker mit Eltern: probiert aus, aber ohne Kollegen und ohne Push bleibt er nicht.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P014",
+  "verstanden": "sofort",
+  "gesamt": 3,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "dagegen",
+  "bestes": [
+   "keine_zahlen",
+   "kein_algorithmus"
+  ],
+  "bestes_text": "Dass es keine Likes zählt und einfach das Neueste zeigt, finde ich ehrlich.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "eltern_erlauben_nicht",
+   "gast_sperre_nervt"
+  ],
+  "stoert_text": "Im Emmental gibt's gar nichts, und nach ein paar Sekunden Schauen will es schon ein Konto.",
+  "verwirrend": [
+   {
+    "bild": "02-gast-start",
+    "was": "'13 neue Spuren' sagt mir am Anfang gar nichts."
+   }
+  ],
+  "vergleich": "Erinnert an BeReal, weil es ohne Zahlen ist, aber auf BeReal sind wenigstens meine Freunde.",
+  "nutzen_wenn": "Wenn es in Langnau Basketball oder Schwimmen mit Leuten aus meiner Schule gäbe.",
+  "zitat": "Ist wie BeReal für Treffen, aber im Emmental läuft da nichts. Meine Eltern würden's sowieso nicht wollen.",
+  "begruendung": "Die Idee ohne Zahlen passt zu ihm als BeReal-Nutzer, aber kein Angebot in der Nähe und strenge Eltern machen den Kern der App für ihn nutzlos.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P015",
+  "verstanden": "nicht",
+  "gesamt": 2,
+  "empfehlen": 1,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "egal",
+  "bestes": [],
+  "bestes_text": "Die Bilder sind schön, mehr nicht.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "unklar_worum_es_geht",
+   "konto_aufwand",
+   "nicht_im_store"
+  ],
+  "stoert_text": "Ich verstehe nicht, was man hier macht, und es ist nicht im Store.",
+  "verwirrend": [
+   {
+    "bild": "02-gast-start",
+    "was": "Die Zeichen unten haben keine Wörter, ich weiss nicht, wo was ist."
+   },
+   {
+    "bild": "03-konto",
+    "was": "Schon nach kurzer Zeit will es ein Konto."
+   }
+  ],
+  "vergleich": "Erinnert an nichts, was ich benutze, ich habe nur Snap und WhatsApp.",
+  "nutzen_wenn": "Ich müsste es im Store finden und es müsste in Disentis Leute haben.",
+  "zitat": "Ne, das ist mir zu kompliziert.",
+  "begruendung": "Wenig am Handy, Land, nur Snapchat und WhatsApp: versteht es kaum und sieht nichts Eigenes.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P016",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 3,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "aussehen_linien",
+   "kein_algorithmus"
+  ],
+  "bestes_text": "Die gezeichneten Linien sehen schön aus, ruhiger als Instagram.",
+  "stoert": [
+   "konto_aufwand",
+   "nicht_im_store",
+   "wirkt_fuer_aeltere"
+  ],
+  "stoert_text": "Mein Datenvolumen ist fast leer und die Fotos sind gross; und ich muss mich erst anmelden.",
+  "verwirrend": [
+   {
+    "bild": "08-umschau",
+    "was": "Man weiss nicht, dass man wischen soll, es gibt keine Erklärung."
+   }
+  ],
+  "vergleich": "Wie Pinterest, nur mit weniger Inhalt und ohne Suche nach dem, was ich mag.",
+  "nutzen_wenn": "Wenn es wenig Daten braucht und meine Basketballkolleginnen es auch nutzen.",
+  "zitat": "Sieht ganz nett aus, aber meine Eltern würden fragen, wer die Leute sind. Mal anschauen, mehr nicht.",
+  "begruendung": "Knappes Datenvolumen, strenge Eltern und niemand, den sie kennt, drücken die Werte, der Look gefällt ihr.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P017",
+  "verstanden": "sofort",
+  "gesamt": 5,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": true,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "einladen_ein_satz",
+   "hinkommen_oev",
+   "vertrauen_bestaetigt"
+  ],
+  "bestes_text": "Einen Satz schreiben und es wird ein Treffen daraus, das geht schneller als jede Pfadi-Planung.",
+  "stoert": [
+   "wirkt_fuer_aeltere",
+   "kein_melden",
+   "beispiel_profile"
+  ],
+  "stoert_text": "Rund um Chur sehe ich vor allem Stricken und Chor von Beispiel-Leuten, und wenn etwas schiefläuft, gibt es keinen Melden-Knopf.",
+  "verwirrend": [
+   {
+    "bild": "11-treffen-detail",
+    "was": "Unter «Ich komm mit» steht «Beispiel: findet nicht statt», warum ist es dann überhaupt in der Liste?"
+   }
+  ],
+  "vergleich": "Wie eine WhatsApp-Gruppe für Ausflüge, nur schöner gemacht, aber die Leute fehlen.",
+  "nutzen_wenn": "Wenn ein paar Leute aus meiner Lehre oder der Pfadi drauf wären und man jemanden melden könnte.",
+  "zitat": "Das Einladen ist ziemlich gäbig, du schreibst einen Satz und fertig. Aber im Moment triffst du dort nur erfundene Strickerinnen aus Thusis.",
+  "begruendung": "Aus Chur ist sie nahe an den Beispielen und kennt das Organisieren aus der Pfadi, aber als queere Person bleibt sie vorsichtig und die Treffen passen nicht zu ihr.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P018",
+  "verstanden": "sofort",
+  "gesamt": 6,
+  "empfehlen": 6,
+  "installieren": "vielleicht",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": true,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "aussehen_fotos",
+   "zeigen_bearbeiten",
+   "album_24h"
+  ],
+  "bestes_text": "Man kann Fotos mit Linien und Farben bearbeiten und die Optik ist schön.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "zu_wenig_leute",
+   "nicht_im_store",
+   "keine_push"
+  ],
+  "stoert_text": "Ich lebe auf dem Land und es sind fast nur Beispiele drin.",
+  "verwirrend": [
+   {
+    "bild": "09-zurufe",
+    "was": "Der Clip-Knopf ist mir nicht klar."
+   }
+  ],
+  "vergleich": "Wie Instagram ohne Gesichtsfilter, ruhiger, aber auch weniger los.",
+  "nutzen_wenn": "Mehr echte Leute aus Disentis und Umgebung, dann würde ich Skate-Treffen ausschreiben.",
+  "zitat": "Sieht schön aus, ich könnte da Skate-Sessions posten.",
+  "begruendung": "Hohe Bildschirmzeit, Foto- und Skate-Hobby, oft draussen und Land: mag den Look, aber zu wenig Leute.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P019",
+  "verstanden": "sofort",
+  "gesamt": 3,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "egal",
+  "bestes": [
+   "keine_zahlen"
+  ],
+  "bestes_text": "Ok, dass es keinen Stress mit Likes gibt, aber das ist auch schon alles.",
+  "stoert": [
+   "zu_brav_langweilig",
+   "aussehen_langweilig",
+   "wirkt_fuer_aeltere",
+   "zu_wenig_leute"
+  ],
+  "stoert_text": "Für Content wäre das nichts: keine Zahlen, keine Reichweite, kaum Leute.",
+  "verwirrend": [
+   {
+    "bild": "07-start-gerollt",
+    "was": "Warum sind Herzen ohne Zahl? Man sieht nicht, ob etwas gut ankommt."
+   }
+  ],
+  "vergleich": "Wie ein ruhiges Instagram ohne Leute; TikTok fühlt sich lebendiger an.",
+  "nutzen_wenn": "Wenn man Reichweite sieht und Leute in meinem Alter Videos posten würden.",
+  "zitat": "Das ist eher für Erwachsene mit Wanderstöcken. Da kann man nichts aufbauen.",
+  "begruendung": "Sie will Creator werden und braucht Zahlen, ist selten draussen und introvertiert, also kaum Nutzen.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P020",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 2,
+  "empfehlen": 1,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "interessen_vielfalt"
+  ],
+  "bestes_text": "Theoretisch könnte man da auch ein Anime-Treffen machen.",
+  "stoert": [
+   "wirkt_fuer_aeltere",
+   "zu_brav_langweilig",
+   "icons_ohne_wort_unklar"
+  ],
+  "stoert_text": "Werkzeug vom Vater, Stricken, Chorprobe, das ist wie eine App für meine Eltern.",
+  "verwirrend": [
+   {
+    "bild": "08-umschau",
+    "was": "Ich dachte, das Dreieck unten spielt ein Video ab."
+   },
+   {
+    "bild": "06-start",
+    "was": "'autorennen' morgen um 10, ich habe keine Ahnung, was das sein soll."
+   }
+  ],
+  "vergleich": "Wie die Veranstaltungen auf Facebook bei meinen Eltern, einfach schöner gemacht.",
+  "nutzen_wenn": "Wenn Leute in meinem Alter in Uster Anime- oder Gamenachmittage ausschreiben würden.",
+  "zitat": "Das ist eher was für deine Mutter, da gibt's Stricken im Café.",
+  "begruendung": "Mit 14, selten draussen und mit der Pfadi als festem Treffpunkt sieht er keinen Bedarf, und der Inhalt wirkt auf ihn erwachsen und bieder.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P021",
+  "verstanden": "sofort",
+  "gesamt": 7,
+  "empfehlen": 6,
+  "installieren": "ja",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "aussehen_linien",
+   "einladen_ein_satz",
+   "hinkommen_oev"
+  ],
+  "bestes_text": "Die gezeichneten Linien sind sauber gemacht, und der Weg mit Bus und Zug ist für uns auf dem Land wirklich nützlich.",
+  "stoert": [
+   "beispiel_profile",
+   "zu_wenig_leute",
+   "nicht_im_store"
+  ],
+  "stoert_text": "Die Treffen in meiner Gegend sind fast alle Beispiele, die gar nicht stattfinden.",
+  "verwirrend": [
+   {
+    "bild": "12-hinkommen",
+    "was": "Los ab Domat/Ems zu Fuss und dann S2 ab Chur, das geht so nicht auf."
+   },
+   {
+    "bild": "05-rundgang",
+    "was": "'Abendlauf 4eawl' sieht aus wie ein Testeintrag."
+   },
+   {
+    "bild": "04-profil",
+    "was": "Ich habe einen Benutzernamen eingegeben, und dann steht da @gast_4g7yg."
+   }
+  ],
+  "vergleich": "Wie eine WhatsApp-Gruppe fürs Dorf, aber mit viel mehr Sorgfalt gestaltet.",
+  "nutzen_wenn": "Wenn echte Leute aus der Surselva drauf wären statt Beispiel-Profile, und es die App im Play Store gäbe.",
+  "zitat": "Das Design ist echt sauber, und den Weg mit Bus und Zug zeigt es dir auch. Nur ist bei uns in Ilanz ausser den Beispielen noch niemand drauf.",
+  "begruendung": "Er wohnt dort, wo die Treffen liegen, kocht und leitet in der Pfadi gern etwas, und als Mediamatiker schätzt er das Design, sieht aber auch die Fehler und die leeren Beispiele.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P022",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 3,
+  "empfehlen": 1,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "zeigen_bearbeiten",
+   "aussehen_fotos"
+  ],
+  "bestes_text": "Beim Zeigen kann man mehrere Bilder mit Musik und Farbstimmung zusammenstellen, das sieht sauber aus.",
+  "stoert": [
+   "anderes",
+   "zu_wenig_leute",
+   "braucht_zu_viel_planung"
+  ],
+  "stoert_text": "Keine Zahlen, keine Reichweite, kein Algorithmus, der mich jemandem zeigt, da sieht ja niemand, was ich mache.",
+  "verwirrend": [
+   {
+    "bild": "08-umschau",
+    "was": "Beim Herz steht keine Zahl, ich sehe nicht, ob ein Beitrag gut läuft oder nicht."
+   }
+  ],
+  "vergleich": "Sieht aus wie ein ruhiges Instagram, aber für jemanden, der wachsen will, bringt es nichts.",
+  "nutzen_wenn": "Wenn man sehen könnte, wie viele etwas anschauen, und wenn viel mehr Leute drauf wären.",
+  "zitat": "Schön gemacht, aber da sieht dich niemand. Für Content bleibe ich bei TikTok.",
+  "begruendung": "Als angehender Content Creator sucht er Reichweite und Zahlen, genau das lässt die App absichtlich weg, und draussen abmachen ist nicht sein Ding.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P023",
+  "verstanden": "sofort",
+  "gesamt": 5,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": true,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "heute_noch",
+   "einladen_ein_satz"
+  ],
+  "bestes_text": "Einfach einen Satz schreiben, dass ich was mache, geht schnell.",
+  "stoert": [
+   "wirkt_fuer_aeltere",
+   "zu_wenig_leute",
+   "nichts_in_meiner_naehe",
+   "keine_push"
+  ],
+  "stoert_text": "Die Treffen sind meist für Erwachsene und in Chur, nicht bei uns im Appenzell.",
+  "verwirrend": [
+   {
+    "bild": "10-treffen",
+    "was": "Montagsmaschen und Chorprobe, das ist nicht mein Alter."
+   }
+  ],
+  "vergleich": "Wie WhatsApp-Gruppe plus Instagram, aber leer.",
+  "nutzen_wenn": "Wenn Kollegen aus der Lehre drin wären und Skifahren auch drin wäre.",
+  "zitat": "Man kann in einem Satz ein Treffen machen, aber es hat noch niemanden.",
+  "begruendung": "Extrovertiert und hohe Bildschirmzeit, würde einladen, aber Region und Alter passen nicht.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P024",
+  "verstanden": "sofort",
+  "gesamt": 4,
+  "empfehlen": 3,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "album_gemeinsam",
+   "aussehen_fotos"
+  ],
+  "bestes_text": "Ein gemeinsames Album nach dem Skilager wäre eigentlich praktisch.",
+  "stoert": [
+   "anderes",
+   "zu_aehnlich_wie_andere",
+   "konto_aufwand"
+  ],
+  "stoert_text": "Ich habe mit Verein und Schule keine Zeit für noch mehr Treffen, und abmachen geht auch per WhatsApp.",
+  "verwirrend": [
+   {
+    "bild": "02-gast-start",
+    "was": "Spuren oben und Einblicke unten, den Unterschied habe ich nicht sofort gesehen."
+   }
+  ],
+  "vergleich": "Für unsere Trainings haben wir eine WhatsApp-Gruppe, die macht im Prinzip dasselbe.",
+  "nutzen_wenn": "Wenn ich weniger Termine hätte oder unser Verein die Alben nach Anlässen damit machen würde.",
+  "zitat": "Sieht ganz schön aus, aber ich habe schon genug Termine, ich brauche nicht noch eine App fürs Abmachen.",
+  "begruendung": "Sportlich und gesellig, aber mit voller Agenda und Verein fehlt ihr schlicht der Bedarf, darum eine mittlere Note und kaum Nutzung.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P025",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 5,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "egal",
+  "bestes": [
+   "aussehen_fotos",
+   "kein_algorithmus",
+   "notizbuch"
+  ],
+  "bestes_text": "Die Fotos sind gross und das private Notizbuch gefällt mir als Fotografin.",
+  "stoert": [
+   "fremde_treffen_unsicher",
+   "kein_melden",
+   "kein_alterscheck"
+  ],
+  "stoert_text": "Fremde treffen ohne Melden-Knopf und ohne Alterscheck ist mir nicht geheuer.",
+  "verwirrend": [
+   {
+    "bild": "20-profil-anderer",
+    "was": "Wem zeigt man sich da eigentlich, wer sieht mein Profil?"
+   }
+  ],
+  "vergleich": "Wie ein ruhigeres Instagram, aber ich weiss nicht, wer mir hier zuschaut.",
+  "nutzen_wenn": "Ein Melden-Knopf und Treffen nur mit Leuten, die ich vorher kenne, zum Beispiel aus der Pfadi.",
+  "zitat": "Die Bilder sind schön, aber ich würde keine Fremden treffen, ohne dass man jemanden melden kann.",
+  "begruendung": "Mittlerer Wert wegen Foto-Look, aber Vorsicht und fehlendes Melden verhindern echte Nutzung.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P026",
+  "verstanden": "nicht",
+  "gesamt": 2,
+  "empfehlen": 1,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [],
+  "bestes_text": "Nichts Besonderes, das Bild vom See oben war okay.",
+  "stoert": [
+   "unklar_worum_es_geht",
+   "gast_sperre_nervt",
+   "konto_aufwand",
+   "freunde_nicht_drauf"
+  ],
+  "stoert_text": "Nach einem Werkzeugfoto und ein paar Sekunden wollte die App schon ein Konto, und ich wusste noch nicht mal, wofür.",
+  "verwirrend": [
+   {
+    "bild": "01-gast-umschau",
+    "was": "Ich wusste nicht, ob das eine Foto-App oder ein Laden ist."
+   },
+   {
+    "bild": "03-konto",
+    "was": "Plötzlich kam «Konto erstellen», bevor ich irgendwas verstanden hatte."
+   }
+  ],
+  "vergleich": "Sah aus wie das Instagram von irgendwelchen Erwachsenen, bei Snapchat weiss ich wenigstens, wofür es ist.",
+  "nutzen_wenn": "Wenn am Anfang klar stünde, dass man damit zum Skaten abmachen kann, und meine Kollegen schon drauf wären.",
+  "zitat": "Keine Ahnung, was das ist, irgendwas mit Werkzeug, und dann wollte es gleich ein Konto. Schreib einfach in den Gruppenchat, wenn wir skaten gehen.",
+  "begruendung": "Wenig Bildschirmzeit und alle Kollegen auf Snapchat, darum gibt er der App keine Minute mehr als nötig und steigt beim Konto aus.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P027",
+  "verstanden": "sofort",
+  "gesamt": 3,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "heute_noch"
+  ],
+  "bestes_text": "Heute noch etwas abmachen ist praktisch, falls es jemand nutzt.",
+  "stoert": [
+   "zu_wenig_leute",
+   "nichts_in_meiner_naehe",
+   "keine_push",
+   "wirkt_fuer_aeltere"
+  ],
+  "stoert_text": "In Bern ist fast nichts, und die App meldet sich nie, ich vergesse sie.",
+  "verwirrend": [
+   {
+    "bild": "06-start",
+    "was": "Was heisst Spuren?"
+   }
+  ],
+  "vergleich": "Wie Snapchat Karte ohne Freunde, einfach leer.",
+  "nutzen_wenn": "Wenn Kollegen von mir es nutzen und es Pushes gäbe.",
+  "zitat": "Nett gemacht, aber da ist niemand. Wir schreiben eh auf Snap.",
+  "begruendung": "Er ist oft draussen, aber hat schon seine Gruppe; leere App ohne Push wird ignoriert.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P028",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 3,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "zeigen_bearbeiten",
+   "aussehen_fotos",
+   "anderes"
+  ],
+  "bestes_text": "Der Name ist Romanisch, das hat mich kurz gefreut, und die Bilder sind schön gross.",
+  "stoert": [
+   "anderes",
+   "zu_wenig_leute",
+   "nichts_in_meiner_naehe"
+  ],
+  "stoert_text": "Ohne sichtbare Herzen und mit nur «rund 40 folgen» bringt mir das für meinen Kanal gar nichts, und zuschauen tut ja fast niemand.",
+  "verwirrend": [
+   {
+    "bild": "09-zurufe",
+    "was": "Was der Knopf «CLIP» neben dem Textfeld macht, steht nirgends."
+   }
+  ],
+  "vergleich": "Wie Instagram, aber ohne Reichweite und ohne Zahlen, für mich eher ein Tagebuch als eine Plattform.",
+  "nutzen_wenn": "Wenn man sehen könnte, wie viele etwas anschauen, und es mehr Leute in der Surselva hätte.",
+  "zitat": "Hübsch gemacht und sogar mit romanischem Namen. Aber für Content bringt es nichts, da sieht ja niemand was.",
+  "begruendung": "Als angehende Content Creatorin will sie Reichweite und Zahlen, genau das lässt die App bewusst weg, darum tief trotz schönem Look.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P029",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 5,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "heute_noch",
+   "wer_will_auch",
+   "echte_treffen"
+  ],
+  "bestes_text": "Mit meinen Arbeitszeiten wären 'Heute noch' und 'Erst fragen, wer auch will' fürs Klettern noch praktisch.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "zu_wenig_leute",
+   "keine_push"
+  ],
+  "stoert_text": "Im Entlebuch ist niemand drauf, und wenn sich die App nicht meldet, schaue ich nie rein.",
+  "verwirrend": [
+   {
+    "bild": "09-zurufe",
+    "was": "Was 'Zurufe' sind und was der CLIP-Knopf macht, war mir nicht klar."
+   }
+  ],
+  "vergleich": "Wie Snapchat-Storys mit einem Treffpunkt dazu, nur ist einfach nichts los.",
+  "nutzen_wenn": "Wenn es in der Region Luzern ein paar Kletterleute gäbe, die auch unter der Woche am Nachmittag können.",
+  "zitat": "Die Idee ist gut, gerade wenn man so komische Arbeitszeiten hat wie ich. Aber bei uns ist ja niemand drauf.",
+  "begruendung": "Extrovertiert und offen für Neues, aber auf dem Land ohne Leute und ohne Benachrichtigung verpufft das Interesse schnell.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P030",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 5,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": true,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "wer_will_auch",
+   "album_gemeinsam",
+   "aussehen_fotos"
+  ],
+  "bestes_text": "«Erst fragen, wer auch will» wäre perfekt für einen Kochabend, bei dem ich nicht weiss, ob genug Leute kommen.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "freunde_nicht_drauf",
+   "keine_push"
+  ],
+  "stoert_text": "Um Baden gibt es nichts, meine Kolleginnen sind nicht drauf, und wenn sich die App nie meldet, vergesse ich sie.",
+  "verwirrend": [
+   {
+    "bild": "19-ich",
+    "was": "Warum ist auf meiner eigenen Seite plötzlich eine Kaffeetasse mit Strickhandschuhen?"
+   }
+  ],
+  "vergleich": "Wie eine Mischung aus Instagram und einer WhatsApp-Umfrage, nur dass die Umfrage hier besser aussieht.",
+  "nutzen_wenn": "Wenn meine Freundinnen auch drauf wären und die App mir sagen würde, wenn jemand bei meiner Idee mitmacht.",
+  "zitat": "Du kannst fragen, wer kochen kommen will, und ab drei Leuten wird ein Treffen daraus. Aber zuerst musst du alle dazu bringen, ein Konto zu machen.",
+  "begruendung": "Extrovertiert, kocht gern und organisiert gern, darum gefällt ihr die Idee, aber in Baden ist niemand und ohne Erinnerung schläft es ein.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P031",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 6,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "gipfelkarte_bergkette",
+   "keine_zahlen",
+   "ruhig_kein_stress"
+  ],
+  "bestes_text": "Dass jedes Treffen ein Gipfel wird, finde ich schöner als die Kilometer und Bestzeiten im Strava.",
+  "stoert": [
+   "kein_melden",
+   "nichts_in_meiner_naehe",
+   "fremde_treffen_unsicher"
+  ],
+  "stoert_text": "Ich zeige nicht jedem, wer ich bin, und ohne Melden-Knopf und mit Beispielen nur in Graubünden gehe ich da nirgends hin.",
+  "verwirrend": [
+   {
+    "bild": "19-ich",
+    "was": "Dort steht «Hier wächst deine Bergkette», aber ich sehe nur ein Kaffeebild und keinen einzigen Berg."
+   }
+  ],
+  "vergleich": "Erinnert an Strava mit den Gruppenläufen, nur ohne Zahlen und viel ruhiger.",
+  "nutzen_wenn": "Wenn es Skate-Treffen in Bern gäbe, man jemanden melden könnte und ich vorher sehe, dass die anderen bestätigt wirklich da waren.",
+  "zitat": "Die Bergkette ist eine süsse Idee, fast wie Strava ohne Druck. Aber in Bern ist da gar nichts los.",
+  "begruendung": "Oft draussen und Strava-gewohnt, darum spricht sie das Prinzip ohne Zahlen an, aber ihre Vorsicht und die fehlenden Treffen in Bern halten sie zurück.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P032",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 3,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "ruhig_kein_stress",
+   "keine_zahlen",
+   "wer_will_auch"
+  ],
+  "bestes_text": "Es ist ruhig, ohne Zahlen und ohne Druck, und «erst fragen, wer auch will» ist weniger verbindlich als eine feste Zusage.",
+  "stoert": [
+   "tal_druck",
+   "nichts_in_meiner_naehe",
+   "braucht_zu_viel_planung"
+  ],
+  "stoert_text": "Wenn ich wegen meiner Krankheit absagen muss, bekomme ich ein Tal in meine Bergkette, auch wenn nur ich es sehe, das zieht runter.",
+  "verwirrend": [
+   {
+    "bild": "19-ich",
+    "was": "Da steht «Hier wächst deine Bergkette», aber man sieht noch keine, ich habe nicht verstanden, wie das funktioniert."
+   }
+  ],
+  "vergleich": "Erinnert mit den Gipfeln an Strava, nur ohne Leistung, das ist mir lieber, aber es bleibt eine Art Strichliste.",
+  "nutzen_wenn": "Wenn es kurze Treffen in Wattwil gäbe und verpasste Treffen nicht als Tal zählen würden.",
+  "zitat": "Ganz angenehm, weil nichts blinkt und zählt. Aber ich weiss oft nicht, ob ich am Abend noch Energie habe, und hier ist eh nichts los.",
+  "begruendung": "Er mag die ruhige Art, aber mit wenig Energie sind feste Treffen und Täler für verpasste Treffen eine Last, und in Wattwil gibt es nichts.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P033",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 3,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "notizbuch"
+  ],
+  "bestes_text": "Das Lederbuch zum Reinschreiben ist eine herzige Idee, das passt zu mir, weil ich gern lese und schreibe.",
+  "stoert": [
+   "anderes",
+   "nichts_in_meiner_naehe",
+   "icons_ohne_wort_unklar"
+  ],
+  "stoert_text": "Viel Schrift ist klein und hellgrau, mit meiner Brille musste ich ganz nah ran, und unten sind nur Zeichen ohne Wörter.",
+  "verwirrend": [
+   {
+    "bild": "10-treffen",
+    "was": "Die hellgraue Schrift unter den Treffen ist winzig und abgeschnitten, «Café am Bahnh…» konnte ich kaum lesen."
+   },
+   {
+    "bild": "20-profil-anderer",
+    "was": "Der Satz unter dem Namen hört einfach mit «ru…» auf."
+   }
+  ],
+  "vergleich": "Vom Look her wie Pinterest, aber dort muss ich mit niemandem abmachen.",
+  "nutzen_wenn": "Grössere, dunklere Schrift und Fitness-Treffen irgendwo im Entlebuch oder in Luzern.",
+  "zitat": "Sieht schön aus, aber ich konnte die Hälfte kaum lesen. Und im Entlebuch passiert da sowieso nichts.",
+  "begruendung": "Wegen der kleinen grauen Schrift ist der erste Eindruck mühsam, sie geht selten raus und im Entlebuch gibt es keine Treffen, nur das Notizbuch spricht sie an.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P034",
+  "verstanden": "sofort",
+  "gesamt": 6,
+  "empfehlen": 5,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": true,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "dagegen",
+  "bestes": [
+   "gipfelkarte_bergkette",
+   "sicherheit_ort_teilen",
+   "einladungslink"
+  ],
+  "bestes_text": "Die Bergkette mit einem Gipfel pro Treffen ist wie Strava, nur netter, und «Jemandem sagen, wo du bist» würde meine Eltern ein bisschen beruhigen.",
+  "stoert": [
+   "eltern_erlauben_nicht",
+   "kein_alterscheck",
+   "kein_melden",
+   "zu_wenig_leute"
+  ],
+  "stoert_text": "Kein Alterscheck und nichts zum Melden, da sagen meine Eltern sofort nein, wenn ich mit Fremden abmachen will.",
+  "verwirrend": [
+   {
+    "bild": "15-nach-einladen",
+    "was": "Der rote Punkt auf der weissen Linie, ich weiss nicht, ob das ich bin oder der Ort."
+   }
+  ],
+  "vergleich": "Wie Strava, nur dass man sich wirklich trifft, statt Kilometer zu vergleichen.",
+  "nutzen_wenn": "Wenn meine Eltern sehen könnten, dass die Leute echt und ungefähr in meinem Alter sind, und wenn es in Luzern mehr Lauftreffen gäbe.",
+  "zitat": "Ich würde es mit dir ausprobieren, wir laden einfach die Theatergruppe zum Joggen am See ein. Mit Fremden darf ich eh nicht.",
+  "begruendung": "Sie ist oft draussen, extrovertiert und mag Strava, darum gefällt ihr die Idee, aber mit 16 und strengen Eltern geht nur der Einladungslink an Leute, die sie schon kennt.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P035",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 6,
+  "empfehlen": 6,
+  "installieren": "ja",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "dagegen",
+  "bestes": [
+   "echte_treffen",
+   "einladungslink",
+   "ruhig_kein_stress"
+  ],
+  "bestes_text": "Weil ich neu bin und kaum jemanden kenne, finde ich echte Treffen gut.",
+  "stoert": [
+   "eltern_erlauben_nicht",
+   "fremde_treffen_unsicher",
+   "kein_alterscheck",
+   "zu_wenig_leute"
+  ],
+  "stoert_text": "Meine Eltern sind streng und Fremde treffen würden sie nie erlauben.",
+  "verwirrend": [
+   {
+    "bild": "08-umschau",
+    "was": "Die Zeichen unten sind ohne Wort."
+   },
+   {
+    "bild": "20-profil-anderer",
+    "was": "Ich kann einem Beispiel nicht schreiben."
+   }
+  ],
+  "vergleich": "Wie Snapchat, aber um echte Leute zu treffen.",
+  "nutzen_wenn": "Es müssten Leute in Wattwil sein und meine Eltern müssten es okay finden.",
+  "zitat": "Es ist gut, wenn man neu ist, aber meine Eltern würden mich nicht lassen.",
+  "begruendung": "Neu zugezogen, will Leute kennenlernen, aber strenge Eltern und kaum Treffen in der Nähe bremsen.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P036",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 5,
+  "empfehlen": 3,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "hinkommen_oev",
+   "echte_treffen"
+  ],
+  "bestes_text": "Es kennt sogar meine Haltestelle in Ems und zeigt mir den Weg mit dem Zug, das ist praktisch.",
+  "stoert": [
+   "wirkt_fuer_aeltere",
+   "freunde_nicht_drauf",
+   "beispiel_profile"
+  ],
+  "stoert_text": "Stricken in Thusis und Chorprobe, das machen Grosis, und von meiner Klasse ist niemand drauf.",
+  "verwirrend": [
+   {
+    "bild": "12-hinkommen",
+    "was": "Ich laufe ab Ems los, und dann steht «S2 ab Chur», das habe ich nicht verstanden."
+   },
+   {
+    "bild": "11-treffen-detail",
+    "was": "Die Buchstaben auf der weissen Linie über dem Kaffee, wofür sind die?"
+   }
+  ],
+  "vergleich": "Wie ein Discord-Server, aber für draussen, nur sind dort meine Kollegen und hier nicht.",
+  "nutzen_wenn": "Wenn es Kletter- oder Töffli-Treffen für Jüngere gäbe und ein paar aus meiner Klasse mitmachen würden.",
+  "zitat": "Die App weiss sogar, wie man von Ems nach Thusis kommt. Aber dort treffen sich nur Erwachsene zum Stricken.",
+  "begruendung": "Er wohnt dort, wo die Beispiel-Treffen sind, und findet das praktisch, aber mit 14 geht er nicht allein zu Erwachsenen und seine Freunde sind nicht dabei.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P037",
+  "verstanden": "sofort",
+  "gesamt": 7,
+  "empfehlen": 6,
+  "installieren": "ja",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": false,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "echte_treffen",
+   "einladungslink",
+   "hinkommen_oev"
+  ],
+  "bestes_text": "Ich kenne hier niemanden, und Treffen in Ilanz und Chur sind genau, was ich suche.",
+  "stoert": [
+   "beispiel_profile",
+   "zu_wenig_leute",
+   "keine_push",
+   "konto_aufwand"
+  ],
+  "stoert_text": "Fast alles sind Beispiele und ich kann ihnen nicht schreiben.",
+  "verwirrend": [
+   {
+    "bild": "21-chat",
+    "was": "Der Chat ist leer, ich weiss nicht, wer da reinschreiben soll."
+   }
+  ],
+  "vergleich": "Wie Meetup oder eine Wandergruppe auf Facebook, nur jünger und schöner.",
+  "nutzen_wenn": "Mehr echte Leute in Graubünden und etwas für Wandern in meinem Alter.",
+  "zitat": "Wenn du neu bist, wäre das was. Die meisten Leute sind noch erfunden, aber die Idee ist gut.",
+  "begruendung": "Neu zugezogen, Wandern und Graubünden passen, deshalb der höchste Wert; die vielen Beispiele bremsen.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P038",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 3,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "dagegen",
+  "bestes": [
+   "aussehen_linien"
+  ],
+  "bestes_text": "Die Linien sehen cool aus, fast wie ein Poster.",
+  "stoert": [
+   "braucht_zu_viel_planung",
+   "konto_aufwand",
+   "freunde_nicht_drauf",
+   "fremde_treffen_unsicher"
+  ],
+  "stoert_text": "Ich habe wegen Sport keine Zeit und Fremde treffen ist nichts für mich.",
+  "verwirrend": [
+   {
+    "bild": "13-einladen",
+    "was": "Zu viele Schritte, bis ein Treffen steht."
+   }
+  ],
+  "vergleich": "Wie BeReal, aber ohne den Alltag und mit mehr Aufwand.",
+  "nutzen_wenn": "Mehr Zeit und ein Freundeskreis, der es schon nutzt.",
+  "zitat": "Sieht ganz nett aus, aber meine Agenda ist voll.",
+  "begruendung": "Voller Vereinssport, introvertiert, strenge Eltern, hohe Bildschirmzeit auf BeReal und Insta: ignoriert es.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P039",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "dagegen",
+  "bestes": [
+   "notizbuch",
+   "aussehen_linien"
+  ],
+  "bestes_text": "Das Notizbuch, in das man reinzeichnen kann, und die gezeichneten Berge gefallen mir.",
+  "stoert": [
+   "eltern_erlauben_nicht",
+   "braucht_zu_viel_planung",
+   "anderes"
+  ],
+  "stoert_text": "Am Nachmittag hüte ich meine Geschwister, und meine Eltern lassen mich sicher nicht zu Fremden.",
+  "verwirrend": [
+   {
+    "bild": "19-ich",
+    "was": "Da steht 'Hier wächst deine Bergkette', aber ich sehe nur eine Kaffeetasse."
+   }
+  ],
+  "vergleich": "Wie Snapchat ohne Flammen, alles langsamer und ruhiger.",
+  "nutzen_wenn": "Wenn es Treffen gäbe, zu denen meine kleinen Geschwister mitkommen dürfen, zum Beispiel Fussball auf dem Pausenplatz.",
+  "zitat": "Das Notizbuch ist cool, aber zu einem Treffen komme ich eh nie.",
+  "begruendung": "Er mag das Zeichnerische, doch mit Betreuung am Nachmittag und strengen Eltern bleibt der eigentliche Zweck für ihn unerreichbar.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P040",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "notizbuch",
+   "ruhig_kein_stress"
+  ],
+  "bestes_text": "Das Notizbuch mit Leder ist eine schöne Idee.",
+  "stoert": [
+   "wirkt_fuer_aeltere",
+   "kein_melden",
+   "fremde_treffen_unsicher",
+   "woerter_unklar"
+  ],
+  "stoert_text": "Es gibt keinen Melden-Knopf, das finde ich nicht gut bei Fremden.",
+  "verwirrend": [
+   {
+    "bild": "19-ich",
+    "was": "Mit der Bergkette kann ich nichts anfangen."
+   }
+  ],
+  "vergleich": "Ähnlich wie Pinterest, nur mit Treffen.",
+  "nutzen_wenn": "Mehr aus meinem Alter in Basel, Pfadi vielleicht.",
+  "zitat": "Es hat ein Notizbuch, das ist schön, aber ich kenne niemanden da.",
+  "begruendung": "Vierzehnjährig und introvertiert, ein Notizbuch gefällt, aber sonst fehlen Sicherheit und Leute.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P041",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 3,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "dagegen",
+  "bestes": [
+   "keine_zahlen"
+  ],
+  "bestes_text": "Dass keine Zahlen bei Herzen sind, ist angenehm.",
+  "stoert": [
+   "fremde_treffen_unsicher",
+   "kein_alterscheck",
+   "eltern_erlauben_nicht",
+   "nichts_in_meiner_naehe"
+  ],
+  "stoert_text": "Mit Fremden treffen und kein Alterscheck, das ist mir nicht geheuer.",
+  "verwirrend": [
+   {
+    "bild": "03-konto",
+    "was": "Konto mit E-Mail für eine App, die ich noch nicht kenne."
+   }
+  ],
+  "vergleich": "Erinnert an Reddit mit Treffen, nur weniger Inhalt.",
+  "nutzen_wenn": "Online bleiben, ohne Treffen mit Fremden.",
+  "zitat": "Ich bleibe lieber bei Discord.",
+  "begruendung": "Introvertiert, online-affin, streng erzogen: Fremdentreffen ohne Alterscheck passen gar nicht.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P042",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 3,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "dagegen",
+  "bestes": [
+   "einladungslink",
+   "sicherheit_ort_teilen"
+  ],
+  "bestes_text": "Ein Fussballspiel ausschreiben und den Link in unsere Gruppe schicken, das wäre einfach.",
+  "stoert": [
+   "kein_melden",
+   "eltern_erlauben_nicht",
+   "wirkt_fuer_aeltere"
+  ],
+  "stoert_text": "Wenn mir jemand blöd schreibt, kann ich ihn nur sperren, aber nirgends melden.",
+  "verwirrend": [
+   {
+    "bild": "20-profil-anderer",
+    "was": "'Im Blick behalten' heisst wohl folgen, aber sicher war ich nicht."
+   },
+   {
+    "bild": "11-treffen-detail",
+    "was": "Bei 'Ich komm mit' steht 'findet nicht statt', wieso kann ich dann drücken?"
+   }
+  ],
+  "vergleich": "Wie Instagram mit Leuten aus Ilanz, nur dass die stricken und im Chor singen.",
+  "nutzen_wenn": "Wenn es einen Melden-Knopf und Leute in meinem Alter hätte, würde ich mal ein Fussball-Treffen machen.",
+  "zitat": "Man könnte easy ein Spiel ausschreiben und den Link in die Gruppe tun. Aber meine Eltern lassen mich da sicher nicht hin.",
+  "begruendung": "Gesellig und sogar in der Region mit Treffen, aber mit 15, strengen Eltern und ohne Melden-Knopf fühlt es sich nicht sicher genug an.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P043",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 3,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "egal",
+  "bestes": [
+   "ruhig_kein_stress",
+   "notizbuch"
+  ],
+  "bestes_text": "Es ist ruhig und niemand drängt, das passt mir.",
+  "stoert": [
+   "fremde_treffen_unsicher",
+   "zu_wenig_leute",
+   "konto_aufwand"
+  ],
+  "stoert_text": "Mit Fremden hingehen traue ich mich nicht, und erst recht nicht allein.",
+  "verwirrend": [
+   {
+    "bild": "11-treffen-detail",
+    "was": "Dieser Kreis mit den Buchstaben auf dem Berg, was bedeutet das?"
+   }
+  ],
+  "vergleich": "Wie Strava ohne Zahlen, aber ich müsste mich etwas trauen.",
+  "nutzen_wenn": "Wenn ein Kollege mitkäme und ich schauen könnte, wer sonst kommt.",
+  "zitat": "Ist ganz schön, aber ich würde es nie allein probieren.",
+  "begruendung": "Schüchtern: Idee gefällt, aber niemand dabei und Fremde sind eine Hürde.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P044",
+  "verstanden": "sofort",
+  "gesamt": 7,
+  "empfehlen": 6,
+  "installieren": "ja",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": true,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "hinkommen_oev",
+   "einladen_ein_satz",
+   "heute_noch"
+  ],
+  "bestes_text": "Dass es mir gleich zeigt, wie ich ab Ems mit Bus und Zug hinkomme, ist mega praktisch.",
+  "stoert": [
+   "wirkt_fuer_aeltere",
+   "beispiel_profile",
+   "keine_push"
+  ],
+  "stoert_text": "Die Treffen hier in der Gegend sind Stricken und Chorprobe von Beispiel-Leuten, nichts für jemanden mit 15.",
+  "verwirrend": [
+   {
+    "bild": "10-treffen",
+    "was": "Die Zahlen unter den Wochentagen, 2, 3, 3, habe ich erst nach einer Weile als Anzahl Treffen verstanden."
+   },
+   {
+    "bild": "05-rundgang",
+    "was": "Was ist «Abendlauf 4eawl»? Sieht aus wie ein Tippfehler."
+   }
+  ],
+  "vergleich": "Zuerst wie TikTok zum Durchwischen, dann merkt man, dass es ums Abmachen geht, und das kenne ich so noch nicht.",
+  "nutzen_wenn": "Wenn es Kletter- oder Bike-Treffen für Junge gäbe und mir die App Bescheid geben würde, wenn jemand bei meinem Treffen zusagt.",
+  "zitat": "Komm, wir laden einfach selber ein, ein Satz und fertig, und dann gehen wir zusammen bouldern. Allein zu den Erwachsenen dort gehe ich aber nicht.",
+  "begruendung": "Wohnt genau dort, wo die Beispiele sind, ist oft draussen und hat lockere Eltern, darum die höchsten Zahlen, aber ohne Gleichaltrige bleibt es bei ab und zu.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P045",
+  "verstanden": "sofort",
+  "gesamt": 6,
+  "empfehlen": 3,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "aussehen_linien",
+   "gipfelkarte_bergkette",
+   "kein_algorithmus"
+  ],
+  "bestes_text": "Optisch ist es wirklich schön, viel Weiss, feine Linien, nichts blinkt.",
+  "stoert": [
+   "icons_ohne_wort_unklar",
+   "nichts_in_meiner_naehe",
+   "nicht_im_store"
+  ],
+  "stoert_text": "Unten nur Zeichen ohne Wort, und im Emmental gibt es kein einziges Treffen.",
+  "verwirrend": [
+   {
+    "bild": "07-start-gerollt",
+    "was": "Das Haus mit der Weihnachtsbeleuchtung sieht aus wie Werbung oder ein KI-Bild."
+   },
+   {
+    "bild": "10-treffen",
+    "was": "Oben steht 'Das nächste Offene: Di 10:00', aber darunter sind zwei Treffen von heute."
+   }
+  ],
+  "vergleich": "Sieht aus wie ein schönes Pinterest-Board mit Kalender, nur fehlt der Inhalt für mich.",
+  "nutzen_wenn": "Wenn es in Langnau oder Bern etwas gäbe, Fitness oder einen Anime-Abend, und die Leiste unten beschriftet wäre.",
+  "zitat": "Vom Design her echt schön, ich mag die Linien. Aber im Emmental ist niemand, also bringt's mir nichts.",
+  "begruendung": "Als Mediamatikerin mit Pinterest-Auge gibt sie dem Aussehen viel, aber ohne Angebot in der Nähe und ohne WhatsApp im Alltag empfiehlt sie es kaum weiter.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P046",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 3,
+  "empfehlen": 1,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "egal",
+  "bestes": [
+   "notizbuch",
+   "ruhig_kein_stress"
+  ],
+  "bestes_text": "Das Notizbuch nur für mich ist eigentlich eine schöne Idee.",
+  "stoert": [
+   "fremde_treffen_unsicher",
+   "wirkt_fuer_aeltere",
+   "zu_brav_langweilig"
+  ],
+  "stoert_text": "Das Einzige in Thusis ist Stricken im Café am Bahnhof, und mich zu Fremden an einen Tisch setzen ist sowieso nicht meins.",
+  "verwirrend": [
+   {
+    "bild": "21-chat",
+    "was": "Ich wollte Jürg wegen seinem alten Bus schreiben, und dann hiess es, er sei nur ein Beispiel."
+   }
+  ],
+  "vergleich": "Wie ein Discord-Server für Treffen im echten Leben, nur ist mir Discord lieber, weil man nirgends hingehen muss.",
+  "nutzen_wenn": "Wenn es kleine Treffen mit zwei, drei Leuten in meinem Alter gäbe, etwa zusammen kochen, und ich nicht der einzige Neue wäre.",
+  "zitat": "Da ist ein Strickabend in Thusis drin, im Café am Bahnhof. Mehr muss ich dazu nicht sagen.",
+  "begruendung": "Introvertiert und lieber auf Discord, der Ortsbezug zu Thusis hilft nichts, wenn das Treffen dort Stricken mit Erwachsenen ist.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P047",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "egal",
+  "bestes": [
+   "ruhig_kein_stress",
+   "keine_zahlen"
+  ],
+  "bestes_text": "Es ist angenehm ruhig, bei den Herzen steht keine Zahl und nichts drängt mich zum Weiterscrollen.",
+  "stoert": [
+   "fremde_treffen_unsicher",
+   "gast_sperre_nervt",
+   "konto_aufwand"
+  ],
+  "stoert_text": "Nach ein paar Sekunden will es schon ein Konto, und allein zu Leuten gehen, die ich nicht kenne, mache ich sowieso nicht.",
+  "verwirrend": [
+   {
+    "bild": "03-konto",
+    "was": "Ich habe nur kurz geschaut, und schon kam «Konto erstellen», obwohl ich noch nicht wusste, worum es geht."
+   }
+  ],
+  "vergleich": "Erinnert an ein Anschlagbrett im Quartiertreff, nur mit schönen Fotos, und dort gehe ich auch nie hin.",
+  "nutzen_wenn": "Wenn ich im Gruppenchat schon mitlesen könnte, bevor ich zusage, und wenn es Theater- oder Unihockey-Sachen in Basel gäbe.",
+  "zitat": "Sieht schön ruhig aus, aber es geht halt ums Abmachen mit Fremden. Das ist nichts für mich.",
+  "begruendung": "Introvertiert und wenig am Handy, schrecken sie die Treffen mit Unbekannten und die schnelle Kontosperre ab, auch wenn ihr die ruhige Art gefällt.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P048",
+  "verstanden": "sofort",
+  "gesamt": 3,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "egal",
+  "bestes": [
+   "aussehen_linien"
+  ],
+  "bestes_text": "Die Linien auf den Bildern sehen ok aus.",
+  "stoert": [
+   "freunde_nicht_drauf",
+   "nicht_im_store",
+   "konto_aufwand",
+   "zu_brav_langweilig"
+  ],
+  "stoert_text": "Nicht im Store, Konto machen, und alle meine Leute sind auf WhatsApp.",
+  "verwirrend": [],
+  "vergleich": "Wie eine Wander-Webseite für Erwachsene, nichts, wofür ich TikTok verlasse.",
+  "nutzen_wenn": "Wenn jemand aus meiner Klasse mich einlädt, über einen Link.",
+  "zitat": "Brauch ich nicht. Wenn du mich einlädst, schau ich es an.",
+  "begruendung": "Zeit am Handy ist vorhanden, aber Wandern allein und Konto-Aufwand lohnen sich nicht.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P049",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 3,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": true,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "einladen_ein_satz",
+   "einladungslink"
+  ],
+  "bestes_text": "Einen Satz reinschreiben und es erkennt selber Zeit und Ort, das ist schon clever.",
+  "stoert": [
+   "konto_aufwand",
+   "nichts_in_meiner_naehe",
+   "zu_aehnlich_wie_andere"
+  ],
+  "stoert_text": "Meine Kollegen müssten alle zuerst ein Konto machen, nur um zu sehen, wann wir mit den Töffli losfahren, und das macht keiner.",
+  "verwirrend": [
+   {
+    "bild": "17-freund-link",
+    "was": "Wer meinen Link bekommt, sieht ohne Konto nicht mal Zeit und Ort, nur «Mo 7. Dez»."
+   },
+   {
+    "bild": "15-nach-einladen",
+    "was": "Mein Pingpong beim Schulhaus hat plötzlich ein Bild von einem Bergsee."
+   }
+  ],
+  "vergleich": "Wie eine WhatsApp-Gruppe mit Umfrage, nur mit einem Konto dazwischen.",
+  "nutzen_wenn": "Wenn Freunde den Link ohne Konto ganz sehen könnten und es in der Ostschweiz Töffli-Treffen gäbe.",
+  "zitat": "Ich hab dort mal eine Töffli-Ausfahrt eingetragen, ging schnell. Aber du musst dir ein Konto machen, sonst siehst du nicht mal, wann.",
+  "begruendung": "Extrovertiert und würde gern etwas organisieren, aber in Wil ist nichts und dass Freunde für den Link ein Konto brauchen, killt es für seine Kollegen.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P050",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 2,
+  "empfehlen": 1,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "einladen_ein_satz"
+  ],
+  "bestes_text": "Dass man nur einen Satz tippt und die App daraus ein Treffen macht, ist schlau.",
+  "stoert": [
+   "zu_brav_langweilig",
+   "wirkt_fuer_aeltere",
+   "braucht_zu_viel_planung"
+  ],
+  "stoert_text": "Werkzeug, Strickabend, ein Weihnachtshaus, das ist so brav, und nachmittags muss ich eh auf meine Geschwister schauen.",
+  "verwirrend": [
+   {
+    "bild": "01-gast-umschau",
+    "was": "Ich dachte, das ist so etwas wie TikTok, aber dann kam ein Foto von altem Werkzeug von einem Jürg."
+   }
+  ],
+  "vergleich": "Zum Wischen sieht es aus wie TikTok, fühlt sich aber an wie die Facebook-Gruppe von meiner Mutter.",
+  "nutzen_wenn": "Es müsste Anime- oder Serienabende in Emmen geben, mit Leuten in meinem Alter und nicht nur Beispielen.",
+  "zitat": "Das ist so eine Abmach-App für Erwachsene, mit Stricken und so. Nichts für uns.",
+  "begruendung": "Er ist selten draussen, hat nachmittags keine Zeit und seine Interessen kommen nicht vor, darum findet er die App langweilig, obwohl er gesellig ist.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P051",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 4,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "einladungslink",
+   "aussehen_fotos"
+  ],
+  "bestes_text": "Einladungslink per WhatsApp ist easy, und die Bilder sind gross.",
+  "stoert": [
+   "wirkt_fuer_aeltere",
+   "nichts_in_meiner_naehe",
+   "kein_alterscheck",
+   "zu_viel_text"
+  ],
+  "stoert_text": "Alles hat mit Tüchlein und Chor zu tun, in St. Gallen sehe ich nichts für mich.",
+  "verwirrend": [
+   {
+    "bild": "10-treffen",
+    "was": "Was machen die Kreise mit Buchstaben?"
+   }
+  ],
+  "vergleich": "Wie ein Event-Kalender, nicht wie Instagram, eher für Mami und Papi.",
+  "nutzen_wenn": "Wenn es Treffen für Leute in meinem Alter gäbe, zum Beispiel Mode oder Streetwear.",
+  "zitat": "Für Erwachsene. Ich würde es nur mit Kollegen probieren, wenn jemand hingeht.",
+  "begruendung": "Extrovertiert, aber 14 und kein Treffen passt, deshalb Neugier ohne Folgen.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P052",
+  "verstanden": "sofort",
+  "gesamt": 5,
+  "empfehlen": 3,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "aussehen_linien",
+   "aussehen_fotos"
+  ],
+  "bestes_text": "Der Look mit viel Weiss, schwarzer Schrift und den feinen Berglinien ist clean, fast wie ein Modemagazin.",
+  "stoert": [
+   "beispiel_profile",
+   "wirkt_fuer_aeltere",
+   "nichts_in_meiner_naehe"
+  ],
+  "stoert_text": "Das Design ist gut, aber drin sind altes Werkzeug und ein kitschiges Weihnachtshaus, das passt überhaupt nicht dazu.",
+  "verwirrend": [
+   {
+    "bild": "07-start-gerollt",
+    "was": "Das Weihnachtshaus sieht aus wie ein KI-Bild, ich wusste nicht, ob das Werbung ist."
+   }
+  ],
+  "vergleich": "Vom Stil her wie Pinterest, aber Pinterest zeigt mir Sachen, die mich interessieren, hier kommt einfach das Neueste von Fremden.",
+  "nutzen_wenn": "Basketball-Treffen auf einem Platz in Emmen oder Luzern, wo man einfach dazukommen kann, ohne viel reden zu müssen.",
+  "zitat": "Das Design ist echt schön, aber der Inhalt ist für Leute mit Schopf und Strickzeug. Für Basketball findest du da niemanden.",
+  "begruendung": "Als Modeinteressierter mag er den Stil, aber er ist introvertiert, die Inhalte passen nicht zu ihm und in Emmen gibt es keine Basketball-Treffen.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P053",
+  "verstanden": "sofort",
+  "gesamt": 5,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "hinkommen_oev",
+   "zeigen_bearbeiten"
+  ],
+  "bestes_text": "Der Weg mit dem Bus ist praktisch dabei.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "zu_wenig_leute",
+   "keine_push",
+   "beispiel_profile"
+  ],
+  "stoert_text": "In Bern hat es nichts und ich sehe nur Beispiele.",
+  "verwirrend": [
+   {
+    "bild": "12-hinkommen",
+    "was": "Ob die Zeiten stimmen, steht nicht fest."
+   }
+  ],
+  "vergleich": "Wie Pinterest mit einem Fahrplan.",
+  "nutzen_wenn": "Treffen in Köniz oder Bern und mehr echte Leute.",
+  "zitat": "Cool mit dem Weg, aber niemand ist wirklich da.",
+  "begruendung": "Hohe Bildschirmzeit, oft draussen, Agglomeration Bern, kaum etwas vor Ort: mässiges Interesse.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P054",
+  "verstanden": "nicht",
+  "gesamt": 2,
+  "empfehlen": 1,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "egal",
+  "bestes": [],
+  "bestes_text": "Ich finde nichts, was ich besonders mag.",
+  "stoert": [
+   "zu_viel_text",
+   "woerter_unklar",
+   "icons_ohne_wort_unklar",
+   "unklar_worum_es_geht"
+  ],
+  "stoert_text": "Zu viel Text und ich verstehe die Wörter nicht gleich.",
+  "verwirrend": [
+   {
+    "bild": "13-einladen",
+    "was": "Viel Text zum Lesen und Ausfüllen."
+   },
+   {
+    "bild": "12-hinkommen",
+    "was": "Zu viele kleine Sätze auf einmal."
+   }
+  ],
+  "vergleich": "Erinnert an nichts, TikTok ist viel einfacher.",
+  "nutzen_wenn": "Weniger Text, mehr Bilder und Video.",
+  "zitat": "Das ist mir zu viel zu lesen.",
+  "begruendung": "Legasthenie und wenig draussen: Textmenge und fehlende Wörter machen es unzugänglich.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P055",
+  "verstanden": "sofort",
+  "gesamt": 5,
+  "empfehlen": 5,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": true,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "wer_will_auch",
+   "einladen_ein_satz"
+  ],
+  "bestes_text": "Ich kann fragen, wer auch Lust hat, ohne etwas zu planen.",
+  "stoert": [
+   "zu_wenig_leute",
+   "wirkt_fuer_aeltere",
+   "freunde_nicht_drauf",
+   "nichts_in_meiner_naehe"
+  ],
+  "stoert_text": "Meine Kolleginnen sind nicht drauf und Wil ist nicht dabei.",
+  "verwirrend": [
+   {
+    "bild": "10-treffen",
+    "was": "Die ersten Treffen sind komisch alt."
+   }
+  ],
+  "vergleich": "Wie Snapchat-Karte mit Verabredungen, aber leer.",
+  "nutzen_wenn": "Wenn Freundinnen mitmachen würden, dann ein Wanderungs-Treffen.",
+  "zitat": "Ganz nett, aber ohne meine Kolleginnen brauche ich es nicht.",
+  "begruendung": "Extrovertiert und gern unterwegs, aber nichts in der Nähe und Freundinnen fehlen.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P056",
+  "verstanden": "sofort",
+  "gesamt": 5,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": true,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "heute_noch",
+   "einladen_ein_satz",
+   "einladungslink"
+  ],
+  "bestes_text": "Ein Satz schreiben, Link in den Gruppenchat, und wir spielen Pingpong, das ginge.",
+  "stoert": [
+   "zu_wenig_leute",
+   "keine_push",
+   "freunde_nicht_drauf"
+  ],
+  "stoert_text": "Ich wäre der Einzige in Uster und es gibt keine Meldung, wenn jemand zusagt.",
+  "verwirrend": [
+   {
+    "bild": "14-einladen-voll",
+    "was": "Wer kann das sehen, nur Freunde oder alle?"
+   }
+  ],
+  "vergleich": "Wie eine Mischung aus WhatsApp-Gruppe und Meetup, praktischer als BeReal.",
+  "nutzen_wenn": "Pushes und ein paar echte Leute aus Uster.",
+  "zitat": "Du schreibst einen Satz, schickst den Link und fertig. Aber wer kommt, ist die Frage.",
+  "begruendung": "Er ist draussen und kontaktfreudig, die Einladung per Link passt; ohne Freunde und Push bleibt es lauwarm.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P057",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 5,
+  "empfehlen": 3,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "dagegen",
+  "bestes": [
+   "ruhig_kein_stress",
+   "keine_zahlen",
+   "notizbuch"
+  ],
+  "bestes_text": "Es ist angenehm ruhig, keine Likes, und das Lederbuch mit einem Blatt pro Wanderung finde ich schön.",
+  "stoert": [
+   "fremde_treffen_unsicher",
+   "kein_alterscheck",
+   "eltern_erlauben_nicht"
+  ],
+  "stoert_text": "Es gibt keinen Alterscheck, also weiss ich nicht, ob bei einer Wanderung plötzlich ein 40-Jähriger dabei ist.",
+  "verwirrend": [
+   {
+    "bild": "11-treffen-detail",
+    "was": "'Ich komm mit' und darunter 'findet nicht statt', das habe ich nicht verstanden."
+   }
+  ],
+  "vergleich": "Ruhiger als Instagram, eher wie ein Tagebuch mit Wanderkalender.",
+  "nutzen_wenn": "Wenn ich mit meiner Freundin zu einer Wanderung könnte, bei der sicher nur Leute in unserem Alter sind.",
+  "zitat": "Mir gefällt, dass es so ruhig ist. Aber allein zu Fremden gehe ich sicher nicht, und meine Eltern würden es auch nicht erlauben.",
+  "begruendung": "Wandern und das stille Design passen zu ihr, doch als introvertierte 15-Jährige mit strengen Eltern kommt ein Treffen mit Unbekannten kaum in Frage.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P058",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 3,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "aussehen_fotos",
+   "kein_algorithmus"
+  ],
+  "bestes_text": "Sieht aufgeräumt aus, nicht so zugemüllt wie TikTok.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "beispiel_profile",
+   "wirkt_fuer_aeltere",
+   "konto_aufwand"
+  ],
+  "stoert_text": "Nichts in Wattwil, und die Profile sind alles Beispiele.",
+  "verwirrend": [
+   {
+    "bild": "08-umschau",
+    "was": "Das Dreieck unten sieht aus wie Video abspielen, nicht wie Umschau."
+   }
+  ],
+  "vergleich": "Wie ein Hipster-Instagram, aber leer.",
+  "nutzen_wenn": "Wenn Kollegen es nutzen und es Wanderungen im Toggenburg gäbe.",
+  "zitat": "Hübsch gemacht, aber es hat niemand von hier drin. Ich vergesse es.",
+  "begruendung": "Wandern passt etwas, aber nichts in der Nähe, keine Leute und keine Push.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P059",
+  "verstanden": "sofort",
+  "gesamt": 4,
+  "empfehlen": 3,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "einladungslink",
+   "heute_noch"
+  ],
+  "bestes_text": "Spontan etwas ausmachen per Link ist ok.",
+  "stoert": [
+   "braucht_zu_viel_planung",
+   "zu_wenig_leute",
+   "nichts_in_meiner_naehe",
+   "keine_push"
+  ],
+  "stoert_text": "Ich habe Training und Pfadi, meine Agenda ist voll, und es meldet sich nie.",
+  "verwirrend": [],
+  "vergleich": "Wie Doodle für Treffen, aber wir haben schon WhatsApp.",
+  "nutzen_wenn": "Wenn es sich in meine Agenda einbauen liesse und Pushes hätte.",
+  "zitat": "Gute Idee, aber ich habe keine Zeit. In der Pfadi läuft das eh über WhatsApp.",
+  "begruendung": "Er kennt das Organisieren aus der Pfadi, hat aber keinen freien Abend und kein Bedürfnis.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P060",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 2,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "ruhig_kein_stress",
+   "keine_zahlen"
+  ],
+  "bestes_text": "Niemand sieht, wie viele Herzen man hat, das nimmt Druck weg.",
+  "stoert": [
+   "fremde_treffen_unsicher",
+   "wirkt_fuer_aeltere",
+   "woerter_unklar"
+  ],
+  "stoert_text": "In Chur gibt's zwar Treffen, aber nur mit Erwachsenen, und allein zu Unbekannten traue ich mich nicht.",
+  "verwirrend": [
+   {
+    "bild": "02-gast-start",
+    "was": "Spuren, Einblicke, später noch Zurufe, ich musste raten, was was ist."
+   },
+   {
+    "bild": "14-einladen-voll",
+    "was": "Ich wusste nicht, ob dann alle sehen, dass ich beim Schulhaus Quader Pingpong spiele."
+   }
+  ],
+  "vergleich": "Wie TikTok in langsam, man wischt, aber es kommt nur Werkzeug und Kaffee.",
+  "nutzen_wenn": "Wenn es ein Tanz-Treffen nur für Junge in Chur gäbe und ich mit einer Kollegin zusammen hingehen könnte.",
+  "zitat": "Ist ruhig und nicht peinlich, das mag ich. Aber zu einem Treffen mit Leuten, die ich nicht kenne, gehe ich nicht.",
+  "begruendung": "Er wohnt zwar in Chur, wo es Treffen gibt, aber als sehr schüchterner 14-Jähriger ist ein echtes Treffen mit Fremden die grösste Hürde.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P061",
+  "verstanden": "sofort",
+  "gesamt": 7,
+  "empfehlen": 7,
+  "installieren": "ja",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "album_gemeinsam",
+   "aussehen_fotos",
+   "einladen_ein_satz"
+  ],
+  "bestes_text": "Ein gemeinsames Album nach einem Fotospaziergang, in das alle ihre Bilder tun, gefällt mir wirklich.",
+  "stoert": [
+   "zu_wenig_leute",
+   "album_spaeter_fuer_alle"
+  ],
+  "stoert_text": "In Basel ist kaum jemand drauf, und dass das Album nach einem Tag alle mit Konto sehen, ist bei Fotos von Leuten heikel.",
+  "verwirrend": [
+   {
+    "bild": "13-einladen",
+    "was": "Wieso soll ich für ein Treffen in Basel ein Bild von der Lenzerheide nehmen?"
+   }
+  ],
+  "vergleich": "Wie Instagram von früher, als es noch um Fotos ging, plus ein Kalender zum Abmachen.",
+  "nutzen_wenn": "Wenn in Basel ein paar echte Leute regelmässig Fotospaziergänge oder Kochabende machen würden.",
+  "zitat": "Komm, wir machen mal einen Fotospaziergang über inscunter, das Album danach ist ziemlich cool. Bis jetzt sind halt erst wenige aus Basel drauf.",
+  "begruendung": "Fotografie, Kochen, extrovertiert und mit lockeren Eltern trifft er fast genau den Zweck der App, Abzug gibt es für die leere Stadt und die Album-Regel.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P062",
+  "verstanden": "sofort",
+  "gesamt": 6,
+  "empfehlen": 5,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "wer_will_auch",
+   "echte_treffen",
+   "hinkommen_oev"
+  ],
+  "bestes_text": "Mit 'Erst fragen, wer auch will' könnte ich eine Biketour reinstellen, ohne dass es peinlich ist, wenn keiner kommt.",
+  "stoert": [
+   "beispiel_profile",
+   "wirkt_fuer_aeltere",
+   "keine_push"
+  ],
+  "stoert_text": "Das Einzige in Thusis ist ein Strick-Treffen im Café am Bahnhof, und das findet nicht mal statt.",
+  "verwirrend": [
+   {
+    "bild": "12-hinkommen",
+    "was": "Der Weg geht ab Domat/Ems, obwohl ich in Thusis wohne und das Café zehn Minuten von mir ist."
+   }
+  ],
+  "vergleich": "Wie ein Discord-Server für draussen, nur im Moment ziemlich leer.",
+  "nutzen_wenn": "Wenn mich die App informieren würde, sobald jemand in der Nähe eine Biketour ausschreibt, sonst vergesse ich sie.",
+  "zitat": "In Thusis gibt's grad nur ein Stricktreffen, haha. Aber wenn du mal biken willst, stell eine Idee rein, ab drei Leuten wird ein Treffen draus.",
+  "begruendung": "Er wohnt mitten im Gebiet der Beispiele, ist oft draussen und offen, aber das Angebot passt nicht zu einem 19-jährigen Biker, und ohne Benachrichtigung vergisst er die App.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P063",
+  "verstanden": "sofort",
+  "gesamt": 7,
+  "empfehlen": 5,
+  "installieren": "ja",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "echte_treffen",
+   "wer_will_auch",
+   "heute_noch"
+  ],
+  "bestes_text": "Es geht wirklich ums Treffen und nicht ums Scrollen, und «Heute noch» passt zu meinen freien Tagen unter der Woche.",
+  "stoert": [
+   "zu_wenig_leute",
+   "keine_push",
+   "beispiel_profile"
+  ],
+  "stoert_text": "Fast alle sind Beispiele, und weil sich die App nie meldet, merke ich nicht, wenn jemand bei meiner Idee mitmachen will.",
+  "verwirrend": [
+   {
+    "bild": "10-treffen",
+    "was": "Bei den kleinen Kreisen mit LC, MT, UD wusste ich zuerst nicht, dass das die Leute sind, die kommen."
+   }
+  ],
+  "vergleich": "Erinnert an die Pfadi-WhatsApp-Gruppe, wo jemand fragt, wer kommt, nur dass hier auch Fremde mitkommen können.",
+  "nutzen_wenn": "Wenn mehr echte Leute aus der Surselva drauf wären und ich eine Nachricht bekäme, sobald sich jemand anmeldet.",
+  "zitat": "Ich mach dort mal einen Kochabend und frag, wer will, ab drei Leuten findet er statt. Schau halt hie und da rein, die App meldet sich nämlich nicht.",
+  "begruendung": "Mit 19, Pfadi-Erfahrung und in Ilanz nahe an den Beispielen ist er offen für Fremde, aber unregelmässige Arbeitszeiten und fehlende Leute halten es bei ab und zu.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P064",
+  "verstanden": "sofort",
+  "gesamt": 5,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "anderes",
+   "hinkommen_oev"
+  ],
+  "bestes_text": "Das Werkzeug-Foto hat mir als Zimmermann gefallen, der Name ist Romanisch, und der Weg mit Bus und Bahn ist gut gelöst.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "zu_wenig_leute",
+   "keine_push"
+  ],
+  "stoert_text": "Von Disentis nach Thusis oder Chur bin ich über eine Stunde mit dem Zug unterwegs, für einen Strickabend fahre ich das nicht.",
+  "verwirrend": [
+   {
+    "bild": "10-treffen",
+    "was": "Oben auf der Linie steht «MR», ich wusste nicht, wer oder was das ist."
+   }
+  ],
+  "vergleich": "Wie die Veranstaltungen auf Facebook, nur schöner gemacht, aber hier oben in der Surselva ist halt nichts.",
+  "nutzen_wenn": "Wenn es in der Surselva Leute gäbe, die zum Kochen oder für einen Game-Abend abmachen.",
+  "zitat": "Heisst sogar auf Romanisch Begegnung, ganz lässig. Nur trifft man hier oben halt niemanden darüber.",
+  "begruendung": "Mit 19 hätte er keine Hemmungen, aber Disentis liegt weit weg von den Treffen, und seine Hobbys Gaming und Kochen kommen kaum vor.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P065",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 2,
+  "empfehlen": 1,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "dagegen",
+  "bestes": [
+   "lieder",
+   "zeigen_bearbeiten"
+  ],
+  "bestes_text": "Beim Posten Musik und Striche draufmachen geht, das ist das Einzige, was nach Creator-App aussieht.",
+  "stoert": [
+   "anderes",
+   "zu_brav_langweilig",
+   "eltern_erlauben_nicht"
+  ],
+  "stoert_text": "Keine Zahlen, keine Reichweite, keine Live-Videos, und meine Eltern würden mir Treffen mit Fremden sowieso verbieten.",
+  "verwirrend": [
+   {
+    "bild": "08-umschau",
+    "was": "Beim Herz steht keine Zahl, ich wusste nicht, ob mein Herz überhaupt angekommen ist."
+   }
+  ],
+  "vergleich": "Wie TikTok in Zeitlupe, ohne Zahlen und ohne Live, für mich eher langweilig.",
+  "nutzen_wenn": "Eigentlich müsste es eine andere App sein, mit Reichweite und Sachen rund ums Gamen.",
+  "zitat": "Das ist eher was für Leute, die wandern und stricken. Für Content bringt dir das null.",
+  "begruendung": "Gaming, Creator-Pläne und strenge Eltern zielen alle in eine andere Richtung als eine ruhige Treffen-App, darum fast ganz unten.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P066",
+  "verstanden": "sofort",
+  "gesamt": 1,
+  "empfehlen": 0,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "dagegen",
+  "bestes": [
+   "vertrauen_bestaetigt"
+  ],
+  "bestes_text": "Höchstens gut ist, dass man sieht, ob jemand wirklich schon an einem Treffen war.",
+  "stoert": [
+   "fremde_treffen_unsicher",
+   "kein_melden",
+   "kein_alterscheck",
+   "nichts_in_meiner_naehe"
+  ],
+  "stoert_text": "Ohne Alterscheck und ohne Melden-Knopf kann sich da jeder als 17 ausgeben, und den soll ich dann noch treffen.",
+  "verwirrend": [
+   {
+    "bild": "17-freund-link",
+    "was": "Ohne Konto sieht man nicht mal, wo das Treffen ist, aber meine E-Mail wollen sie zuerst."
+   }
+  ],
+  "vergleich": "Wie Instagram, wo dir Fremde schreiben können, nur dass man sie danach auch noch trifft.",
+  "nutzen_wenn": "Wenn ich nur Leute sehen würde, die ich schon kenne, und es einen echten Melden-Knopf gäbe.",
+  "zitat": "Ich treffe mich sicher nicht mit Leuten aus dem Internet, ich habe da schon Mist erlebt. Lass das lieber.",
+  "begruendung": "Nach einer schlechten Erfahrung mit Fremden online, introvertiert und mit strengen Eltern ist ein Treffen mit Unbekannten für ihn genau das Falsche.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P067",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 3,
+  "empfehlen": 1,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "dagegen",
+  "bestes": [
+   "keine_zahlen"
+  ],
+  "bestes_text": "Dass man nicht sieht, wie viele Herzen jemand hat, finde ich angenehm.",
+  "stoert": [
+   "fremde_treffen_unsicher",
+   "eltern_erlauben_nicht",
+   "wirkt_fuer_aeltere",
+   "icons_ohne_wort_unklar"
+  ],
+  "stoert_text": "Die Treffen in der Gegend sind von Erwachsenen, und dort würde ich nie allein hingehen, das erlauben meine Eltern auch nicht.",
+  "verwirrend": [
+   {
+    "bild": "01-gast-umschau",
+    "was": "Unten sind ein Dreieck, ein Berg und ein Kreis, ich musste alle antippen, um zu wissen, was dahinter ist."
+   }
+  ],
+  "vergleich": "Mit den Spuren ohne Zahlen ähnlich wie BeReal, aber BeReal habe ich mit meinen Kollegen, hier sind nur Fremde.",
+  "nutzen_wenn": "Wenn meine Klasse drauf wäre und es Treffen nur für Leute in meinem Alter gäbe.",
+  "zitat": "Ist so eine App, wo man sich mit Fremden trifft. Nichts für uns, glaube ich.",
+  "begruendung": "Mit 14, introvertiert und selten draussen ist ein Treffen mit fremden Erwachsenen für ihn kein Thema, auch wenn er mitten in der Beispielregion wohnt.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P068",
+  "verstanden": "sofort",
+  "gesamt": 6,
+  "empfehlen": 5,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "zeigen_bearbeiten",
+   "lieder",
+   "aussehen_linien"
+  ],
+  "bestes_text": "Beim Etwas zeigen mit Farben, Linien und Lied kann ich kreativ sein.",
+  "stoert": [
+   "zu_wenig_leute",
+   "beispiel_profile",
+   "keine_push",
+   "zu_aehnlich_wie_andere"
+  ],
+  "stoert_text": "Für Content ist zu wenig los und ohne Zahlen sehe ich nicht, ob es ankommt.",
+  "verwirrend": [
+   {
+    "bild": "14-einladen-voll",
+    "was": "Was passiert nach Einladen genau?"
+   }
+  ],
+  "vergleich": "Wie Instagram Stories, aber ohne Reichweite.",
+  "nutzen_wenn": "Mehr Leute und Tanz-Treffen in St. Gallen.",
+  "zitat": "Man kann schön gestalten, aber es schaut dir fast keiner zu.",
+  "begruendung": "Will Creator werden, geht gern zu Fremden, aber ohne Reichweite zählt es nicht.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P069",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 6,
+  "empfehlen": 5,
+  "installieren": "vielleicht",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "gipfelkarte_bergkette",
+   "aussehen_linien",
+   "kein_algorithmus"
+  ],
+  "bestes_text": "Die Bergkette als Bild für jeden Gipfel erinnert mich an Strava, nur schöner.",
+  "stoert": [
+   "eltern_erlauben_nicht",
+   "zu_wenig_leute",
+   "keine_push"
+  ],
+  "stoert_text": "Meine Eltern lassen mich nicht mit Fremden los und auch Links würden sie prüfen.",
+  "verwirrend": [
+   {
+    "bild": "19-ich",
+    "was": "Warum zeigt das Tal nur mir? Man liest es erst nach einer Weile."
+   }
+  ],
+  "vergleich": "Wie Strava mit Zeichnung statt Zahlen, schön ruhig.",
+  "nutzen_wenn": "Eltern müssten es ok finden, zum Beispiel wenn Treffen nur mit Leuten sind, die ich kenne.",
+  "zitat": "Die Bergkette ist cool. Aber ich müsste zuerst meine Eltern fragen, und es hat noch kaum jemand.",
+  "begruendung": "Draussen und gestalterisch, der Look passt gut; strenge Eltern und niemand Bekanntes bremsen.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P070",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 5,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "heute_noch",
+   "hinkommen_oev",
+   "ruhig_kein_stress"
+  ],
+  "bestes_text": "'Heute noch' passt zu mir, weil ich erst am selben Tag weiss, ob ich Energie habe.",
+  "stoert": [
+   "tal_druck",
+   "braucht_zu_viel_planung",
+   "zu_wenig_leute"
+  ],
+  "stoert_text": "Dass ein verpasstes Treffen als Tal in meiner Bergkette bleibt, finde ich mies, ich muss oft kurzfristig passen.",
+  "verwirrend": [
+   {
+    "bild": "15-nach-einladen",
+    "was": "Was der rote Punkt auf der Bergkurve bedeutet, habe ich nicht verstanden."
+   }
+  ],
+  "vergleich": "Wie eine WhatsApp-Gruppe zum Abmachen, nur mit schöneren Bildern und dem Weg dazu.",
+  "nutzen_wenn": "Wenn verpasste Treffen keine Spur hinterlassen würden und es kurze, gemütliche Sachen in Winterthur gäbe, zum Beispiel zusammen kochen.",
+  "zitat": "Für Tage, an denen es mir gut geht, wäre 'Heute noch' praktisch. Aber dass es ein Tal gibt, wenn man ein Treffen verpasst, muss echt nicht sein.",
+  "begruendung": "Gesellig und am Kochen interessiert, aber wegen der Krankheit unberechenbar, darum passen spontane Treffen, während das Tal für Verpasstes ihn unter Druck setzt.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P071",
+  "verstanden": "sofort",
+  "gesamt": 6,
+  "empfehlen": 5,
+  "installieren": "vielleicht",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "echte_treffen",
+   "einladen_ein_satz",
+   "wer_will_auch"
+  ],
+  "bestes_text": "«Erst fragen, wer auch will» finde ich gut, so kann ich schauen, ob jemand Lust auf Kochen hat.",
+  "stoert": [
+   "zu_wenig_leute",
+   "keine_push",
+   "beispiel_profile",
+   "nichts_in_meiner_naehe"
+  ],
+  "stoert_text": "In Winterthur sehe ich nichts, und ohne Push merke ich nicht, wer zusagt.",
+  "verwirrend": [
+   {
+    "bild": "13-einladen",
+    "was": "Die Zeichen unten haben keine Wörter, das nervt."
+   }
+  ],
+  "vergleich": "Wie Meetup, aber nicht so trocken; Snapchat läuft bei mir eher für Fussball.",
+  "nutzen_wenn": "Wenn drei, vier Leute aus Winterthur dabei wären.",
+  "zitat": "Du kannst einfach schreiben, was du machen willst. Es hat nur noch fast niemand.",
+  "begruendung": "Offen und gesellig, die Funktion «Erst fragen» passt; scheitert aber an leerer Umgebung.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P072",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "keine_zahlen",
+   "gipfelkarte_bergkette"
+  ],
+  "bestes_text": "Dass niemand Likes zählt, finde ich gut, und die Bergkette mit den Gipfeln ist eine schöne Idee.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "fremde_treffen_unsicher",
+   "zu_wenig_leute"
+  ],
+  "stoert_text": "In St. Gallen gibt es keine Treffen, und zu Leuten, die ich nicht kenne, würde ich nicht allein gehen.",
+  "verwirrend": [
+   {
+    "bild": "09-zurufe",
+    "was": "Was «Zurufe» sein sollen und wofür der Knopf «CLIP» ist, habe ich nicht verstanden."
+   }
+  ],
+  "vergleich": "Ein bisschen wie Strava, aber ohne Strecken und ohne meine Kollegen.",
+  "nutzen_wenn": "Wenn meine Skate-Kollegen drauf wären und wir uns damit beim Skatepark verabreden würden.",
+  "zitat": "Nett gemacht, aber in St. Gallen ist da niemand. Wir schreiben uns eh auf Snapchat, wann wir skaten gehen.",
+  "begruendung": "Er ist oft draussen und mag, dass nichts gezählt wird, aber mit 14 und introvertiert geht er nicht zu Fremden, und ohne Leute vor Ort fehlt der Grund.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P073",
+  "verstanden": "sofort",
+  "gesamt": 8,
+  "empfehlen": 8,
+  "installieren": "ja",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "einladen_ein_satz",
+   "wer_will_auch",
+   "echte_treffen"
+  ],
+  "bestes_text": "Ich schreibe einen Satz, schicke den Link rum, und wir spielen wirklich Basketball statt nur zu chatten.",
+  "stoert": [
+   "zu_wenig_leute",
+   "keine_push",
+   "icons_ohne_wort_unklar"
+  ],
+  "stoert_text": "In Basel ist fast nichts los, und weil sich die App nie meldet, vergesse ich sie nach ein paar Tagen.",
+  "verwirrend": [
+   {
+    "bild": "08-umschau",
+    "was": "Unten nur Zeichen, ich habe zuerst nicht gecheckt, dass der Berg die Treffen sind."
+   }
+  ],
+  "vergleich": "Fühlt sich an wie Bumble BFF ohne Swipen, es geht mehr ums Zusammen-etwas-Machen als ums Anschauen.",
+  "nutzen_wenn": "Wenn in Basel genug Leute drauf wären, dass am Abend wirklich etwas offen ist.",
+  "zitat": "Ich finde die Idee mega, schreib einfach 'Samstag Basketball' rein und schick mir den Link. Aber bis jetzt ist in Basel noch fast niemand.",
+  "begruendung": "Im Zwischenjahr mit Zeit, extrovertiert, gern draussen und in der Stadt, ist sie die ideale Nutzerin, doch fehlende Leute und keine Benachrichtigung halten sie von wöchentlicher Nutzung ab.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P074",
+  "verstanden": "nicht",
+  "gesamt": 2,
+  "empfehlen": 1,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "aussehen_fotos"
+  ],
+  "bestes_text": "Die Fotos sind gross und ruhig, das hat mir gefallen.",
+  "stoert": [
+   "unklar_worum_es_geht",
+   "gast_sperre_nervt",
+   "wirkt_fuer_aeltere"
+  ],
+  "stoert_text": "Nach Werkzeug und einem Haus mit Lichterketten wusste ich immer noch nicht, was die App will, und dann kam schon das Konto.",
+  "verwirrend": [
+   {
+    "bild": "07-start-gerollt",
+    "was": "Werkzeug, dann ein Haus mit Weihnachtslichtern, ich dachte, es sei eine Foto-App für Erwachsene."
+   },
+   {
+    "bild": "03-konto",
+    "was": "Das Kontofenster kam, bevor ich verstanden hatte, worum es geht."
+   }
+  ],
+  "vergleich": "Für mich sah es aus wie ein Pinterest-Board von jemandem, den ich nicht kenne.",
+  "nutzen_wenn": "Wenn am Anfang ein Satz stünde, was man hier macht, und es im Emmental überhaupt etwas gäbe.",
+  "zitat": "Keine Ahnung, irgendwas mit Fotos und Treffen. Ich hab's wieder zugemacht.",
+  "begruendung": "Introvertiert, im Emmental und mehr bei Mode und Gaming, darum hat sie die kurze Gastzeit nicht zum Verstehen genutzt und ist ausgestiegen.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P075",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 3,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "einladen_ein_satz",
+   "heute_noch"
+  ],
+  "bestes_text": "«Heute 18 Uhr tschutten» schreiben und alle in der Nähe sehen es, das wäre an sich praktisch.",
+  "stoert": [
+   "freunde_nicht_drauf",
+   "nichts_in_meiner_naehe",
+   "konto_aufwand",
+   "aussehen_langweilig"
+  ],
+  "stoert_text": "Keiner von meinen Kollegen ist drauf, in Winterthur läuft nichts, und so viel Weiss mit dünner Schrift sieht für mich aus wie eine Bank-App.",
+  "verwirrend": [
+   {
+    "bild": "09-zurufe",
+    "was": "«Zurufe» heisst einfach Kommentare? Warum schreibt man das nicht so."
+   }
+  ],
+  "vergleich": "Wie eine Snapchat-Gruppe zum Abmachen, nur mit mehr Schritten und ohne meine Leute.",
+  "nutzen_wenn": "Wenn halb Winterthur Fussball darüber abmachen würde, dann würde ich auch mit Fremden spielen gehen.",
+  "zitat": "Für Tschutten mit Fremden wäre das eigentlich nicht schlecht. Aber es ist ja niemand drauf, also lass.",
+  "begruendung": "Lockere Eltern und Fussball mit Fremden sind für ihn normal, aber ohne Leute in Winterthur und mit allen Kollegen im Snapchat hat die App keinen Grund.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P076",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 5,
+  "empfehlen": 3,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "ja",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "hinkommen_oev",
+   "wer_will_auch",
+   "aussehen_fotos"
+  ],
+  "bestes_text": "Dass es gleich den Weg mit Zug und Bus zeigt, finde ich für Wanderungen ohne Auto praktisch.",
+  "stoert": [
+   "anderes",
+   "beispiel_profile",
+   "nichts_in_meiner_naehe"
+  ],
+  "stoert_text": "Die grossen Fotos und das endlose Wischen fressen mein Datenvolumen, und dafür sind es dann Beispiele aus Graubünden.",
+  "verwirrend": [
+   {
+    "bild": "12-hinkommen",
+    "was": "Unten steht, die Zeiten seien nur ein Beispiel, wozu zeigt man sie dann auf die Minute genau?"
+   }
+  ],
+  "vergleich": "Die Spuren sind wie BeReal ohne Zeitdruck, und die Treffen wie ein Wanderverein im Handy.",
+  "nutzen_wenn": "Wenn die Bilder weniger Daten brauchen würden und es Wanderungen ab Zürich mit Leuten in meinem Alter gäbe.",
+  "zitat": "Mit dem Zugweg und so ist das noch gut gemacht für eine Wanderung. Aber nur im WLAN öffnen, sonst ist dein Abo leer.",
+  "begruendung": "Extrovertiert und mag die Idee vom Wandern, also offen für Fremde, aber mit knappem Datenvolumen und lauter Beispielen bleibt es beim Anschauen.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P077",
+  "verstanden": "sofort",
+  "gesamt": 5,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "einladen_ein_satz",
+   "einladungslink"
+  ],
+  "bestes_text": "Ein Satz, und schon stehen Was, Wann und Wo da, und den Link kann ich direkt ins Team schicken.",
+  "stoert": [
+   "zu_aehnlich_wie_andere",
+   "keine_push",
+   "nichts_in_meiner_naehe"
+  ],
+  "stoert_text": "Fürs Abmachen mit dem Team haben wir schon einen Gruppenchat, und ohne Benachrichtigung merkt niemand, wenn ich etwas ausschreibe.",
+  "verwirrend": [
+   {
+    "bild": "17-freund-link",
+    "was": "Meine Kollegin sieht ohne Konto nicht einmal Zeit und Ort, da kommt sicher die Frage, wann denn genau."
+   }
+  ],
+  "vergleich": "Wie Doodle oder eine Umfrage im Gruppenchat, nur mit einem schönen Bild dazu.",
+  "nutzen_wenn": "Wenn es im Toggenburg ein paar Leute gäbe, die spontan tschutten oder schwimmen gehen.",
+  "zitat": "Ich habe mal ein Treffen ausgeschrieben, das ging mega schnell. Aber du musst ein Konto machen, um überhaupt zu sehen, wann es ist.",
+  "begruendung": "Sportlich, extrovertiert und 18 würde sie selbst einladen und auch mit Fremden gehen, aber im Toggenburg ist niemand drauf und WhatsApp erledigt das Abmachen schon.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P078",
+  "verstanden": "sofort",
+  "gesamt": 6,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "aussehen_fotos",
+   "chat_verschluesselt",
+   "album_gemeinsam"
+  ],
+  "bestes_text": "Die Bildsprache ist sauber gestaltet, die Chats sind Ende-zu-Ende verschlüsselt, und ein gemeinsames Album nach einer Fotorunde wäre super.",
+  "stoert": [
+   "anderes",
+   "beispiel_profile",
+   "icons_ohne_wort_unklar",
+   "nicht_im_store"
+  ],
+  "stoert_text": "Die graue Schrift ist für meine Augen zu klein, und dass ausgerechnet die Fotorunde, die mich interessiert hätte, nur ein Beispiel ist, ist enttäuschend.",
+  "verwirrend": [
+   {
+    "bild": "20-profil-anderer",
+    "was": "In der Umschau steht bei Jürg «Fotorunde», auf dem Profil «Blaue Stunde in der Altstadt», ich weiss nicht, ob das dasselbe ist."
+   },
+   {
+    "bild": "21-chat",
+    "was": "Der Knopf «Schreiben» sieht ganz normal aus, und erst nach dem Tippen kommt, dass Jürg ein Beispiel ist."
+   }
+  ],
+  "vergleich": "Wie eine ruhigere Instagram-Version mit Fokus aufs Treffen, technisch sauber, aber als Web-App auf dem iPhone nicht ganz wie eine richtige App.",
+  "nutzen_wenn": "Grössere Schrift, Wörter unter den Zeichen und echte Fotowalks in der Ostschweiz.",
+  "zitat": "Gestalterisch echt gut gemacht, schau dir mal die Linien an. Nur sind da fast keine echten Leute, und die Schrift ist mini.",
+  "begruendung": "Als Mediamatiker und Fotograf schätzt er Design und Verschlüsselung, aber die kleine Schrift, die Beispiel-Profile und die Distanz zu Graubünden halten ihn ab.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P079",
+  "verstanden": "nicht",
+  "gesamt": 2,
+  "empfehlen": 0,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "aussehen_fotos"
+  ],
+  "bestes_text": "Die Landschaftsbilder sind schön, mehr hat mich nicht angesprochen.",
+  "stoert": [
+   "unklar_worum_es_geht",
+   "fremde_treffen_unsicher",
+   "nichts_in_meiner_naehe"
+  ],
+  "stoert_text": "Ich habe zuerst nicht kapiert, ob das eine Foto-App oder etwas zum Abmachen ist, und mit Fremden treffen will ich mich nicht.",
+  "verwirrend": [
+   {
+    "bild": "01-gast-umschau",
+    "was": "Ein Foto von Werkzeug und unten vier Zeichen ohne Text, ich wusste nicht, was ich hier soll."
+   },
+   {
+    "bild": "02-gast-start",
+    "was": "«13 neue Spuren» und dann «autorennen» und «Montagsmaschen», das ergab für mich keinen Sinn."
+   }
+  ],
+  "vergleich": "Fühlt sich an wie ein leeres Instagram von Leuten, die ich nicht kenne.",
+  "nutzen_wenn": "Vielleicht, wenn meine Tanzgruppe es benutzen würde, damit ich nicht allein irgendwohin muss.",
+  "zitat": "Keine Ahnung, was das genau ist. Ich glaube, das ist nichts für mich.",
+  "begruendung": "Introvertiert, 15 und im Emmental ohne Treffen, dazu ein verwirrender Einstieg, deshalb klickt sie schnell weg.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P080",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 6,
+  "empfehlen": 5,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "einladen_ein_satz",
+   "ruhig_kein_stress",
+   "wer_will_auch"
+  ],
+  "bestes_text": "Ein Satz und fertig, ohne zehn Felder auszufüllen, das schaffe sogar ich spontan.",
+  "stoert": [
+   "keine_push",
+   "tal_druck",
+   "nichts_in_meiner_naehe"
+  ],
+  "stoert_text": "Ohne Erinnerung vergesse ich das Treffen sicher, und dann habe ich ein Tal in meiner Bergkette, das ich mir nicht anschauen will.",
+  "verwirrend": [
+   {
+    "bild": "13-einladen",
+    "was": "Beim Bild «Lenzerheide» dachte ich zuerst, mein Treffen sei jetzt in Lenzerheide, den kleinen Satz darunter habe ich überlesen."
+   }
+  ],
+  "vergleich": "Wie eine Jam-Session-Gruppe im WhatsApp, nur ruhiger und ohne dass hundert Nachrichten aufpoppen.",
+  "nutzen_wenn": "Wenn sie mich vor einem Treffen erinnern würde und es in St. Gallen Leute zum Musik machen gäbe.",
+  "zitat": "Du kannst mit einem Satz eine Jam-Session ausschreiben, ziemlich einfach. Aber stell dir einen Wecker, die App sagt dir nichts.",
+  "begruendung": "Mit 19, lockeren Eltern und Musik als Hobby geht sie gern mit Fremden los und das kurze Einladen passt zu ihrem ADHS, aber fehlende Erinnerungen und keine Leute in St. Gallen bremsen.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P081",
+  "verstanden": "sofort",
+  "gesamt": 7,
+  "empfehlen": 6,
+  "installieren": "ja",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "echte_treffen",
+   "interessen_vielfalt",
+   "einladungslink"
+  ],
+  "bestes_text": "Dass sich Leute draussen wirklich treffen, ist besser als nur chatten.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "zu_wenig_leute",
+   "keine_push",
+   "beispiel_profile"
+  ],
+  "stoert_text": "Im Appenzell finde ich nichts und ich sehe nur Beispiele.",
+  "verwirrend": [
+   {
+    "bild": "13-einladen",
+    "was": "Wie läuft die Zusage ab?"
+   }
+  ],
+  "vergleich": "Wie Meetup, aber für Junge und schöner.",
+  "nutzen_wenn": "Mehr echte Treffen und etwas Theater in meiner Nähe.",
+  "zitat": "Cool, wenn viele mitmachen würden, ich würde Spieleabende machen.",
+  "begruendung": "Extrovertiert, oft draussen, offen für Neues: wohlwollend, aber zu wenig Inhalt in der Region.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P082",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 3,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "einladen_ein_satz"
+  ],
+  "bestes_text": "Ein Satz schreiben genügt, das ist unkompliziert.",
+  "stoert": [
+   "zu_brav_langweilig",
+   "freunde_nicht_drauf",
+   "nichts_in_meiner_naehe",
+   "wirkt_fuer_aeltere"
+  ],
+  "stoert_text": "Es wirkt brav und für Erwachsene, nicht wie TikTok.",
+  "verwirrend": [
+   {
+    "bild": "08-umschau",
+    "was": "Ich sehe nicht gleich, was Umschau ist."
+   }
+  ],
+  "vergleich": "Wie TikTok, aber ohne Spass und Tempo.",
+  "nutzen_wenn": "Meine Freundinnen müssten es nutzen und es müsste mehr passieren.",
+  "zitat": "Es wirkt ein bisschen langweilig, du kannst es ja ausprobieren.",
+  "begruendung": "Extrovertiert, lebt auf TikTok und Snap: braucht Tempo, dies wirkt brav.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P083",
+  "verstanden": "sofort",
+  "gesamt": 6,
+  "empfehlen": 6,
+  "installieren": "vielleicht",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "echte_treffen",
+   "album_gemeinsam",
+   "aussehen_linien"
+  ],
+  "bestes_text": "Offene Chorprobe und Fotoalbum danach, das ist, was ich in Bern suche.",
+  "stoert": [
+   "zu_wenig_leute",
+   "keine_push",
+   "beispiel_profile"
+  ],
+  "stoert_text": "Kaum echte Leute, und ich merke nicht, wenn jemand antwortet.",
+  "verwirrend": [
+   {
+    "bild": "09-zurufe",
+    "was": "Der Clip-Knopf, was ist das genau?"
+   }
+  ],
+  "vergleich": "Wie Meetup mit dem Look von BeReal, aber viel leerer als Discord.",
+  "nutzen_wenn": "Ein paar Leute aus Bern und Pushes.",
+  "zitat": "Mit Musik und Leuten treffen, ohne Likes. Aber im Moment ist fast niemand da.",
+  "begruendung": "Gesellig, Musik passt zu den Beispielen; Bern fehlt aber fast, deshalb nur Mittelfeld.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P084",
+  "verstanden": "sofort",
+  "gesamt": 8,
+  "empfehlen": 5,
+  "installieren": "ja",
+  "nutzung": "jede_woche",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "wer_will_auch",
+   "rueckblick",
+   "echte_treffen"
+  ],
+  "bestes_text": "Dass man zuerst fragen kann, wer auch will, nimmt mir die Angst, allein dazustehen.",
+  "stoert": [
+   "zu_wenig_leute",
+   "beispiel_profile",
+   "keine_push"
+  ],
+  "stoert_text": "Die meisten Profile sind Beispiele, und in Dietikon und Zürich ist fast nichts Echtes offen.",
+  "verwirrend": [
+   {
+    "bild": "21-chat",
+    "was": "Ich wollte Jürg schreiben, dann heisst es, er ist ein Beispiel, aber 'Ich komm mit' kann ich trotzdem drücken."
+   }
+  ],
+  "vergleich": "Erinnert an Meetup, aber persönlicher und schöner, nur im Moment fast leer.",
+  "nutzen_wenn": "Wenn es in der Region Zürich echte Fotospaziergänge oder einen Lesekreis mit Leuten in meinem Alter gäbe.",
+  "zitat": "Seit dem Schulwechsel kenne ich hier kaum jemanden, so etwas könnte echt helfen. Nur sind bis jetzt fast alles Beispiel-Profile.",
+  "begruendung": "Er hat seinen Freundeskreis verloren und sucht aktiv Anschluss, ist extrovertiert und fotografiert, darum hohe Note und wöchentliches Reinschauen, weiterempfehlen mag er eine fast leere App aber nur zurückhaltend.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P085",
+  "verstanden": "sofort",
+  "gesamt": 3,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "egal",
+  "bestes": [
+   "keine_zahlen"
+  ],
+  "bestes_text": "Keine Zahlen bei Herzen ist angenehm, mehr nicht.",
+  "stoert": [
+   "zu_brav_langweilig",
+   "wirkt_fuer_aeltere",
+   "freunde_nicht_drauf",
+   "keine_push"
+  ],
+  "stoert_text": "Das sieht aus wie für meine Eltern, und es gibt keinen Streak oder sonst etwas, wofür ich zurückkomme.",
+  "verwirrend": [
+   {
+    "bild": "07-start-gerollt",
+    "was": "Was sind Einblicke, was Spuren, ist das nicht dasselbe?"
+   }
+  ],
+  "vergleich": "Wie Instagram für Erwachsene, ohne Action.",
+  "nutzen_wenn": "Wenn es lustiger wäre, mit Kollegen und Videos.",
+  "zitat": "Langweilig, da ist niemand. Da bleib ich bei Snap.",
+  "begruendung": "Viel Bildschirmzeit, aber an Snapchat und BeReal gebunden, die App bietet ihr nichts Neues.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P086",
+  "verstanden": "nicht",
+  "gesamt": 3,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "egal",
+  "bestes": [
+   "ruhig_kein_stress"
+  ],
+  "bestes_text": "Es ist ruhig und nichts blinkt.",
+  "stoert": [
+   "unklar_worum_es_geht",
+   "nichts_in_meiner_naehe",
+   "icons_ohne_wort_unklar",
+   "konto_aufwand"
+  ],
+  "stoert_text": "Ich weiss nicht, was ich damit tun soll.",
+  "verwirrend": [
+   {
+    "bild": "06-start",
+    "was": "Die Spuren oben sind mir unklar."
+   }
+  ],
+  "vergleich": "Erinnert an Discord, nur ohne Server.",
+  "nutzen_wenn": "Wenn Freunde auf Discord dabei wären und es Snowboard gäbe.",
+  "zitat": "Ich glaube, es ist nichts für mich.",
+  "begruendung": "Vierzehnjährig, introvertiert, hohe Bildschirmzeit auf Discord: versteht den Zweck nicht, kein Anreiz.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P087",
+  "verstanden": "sofort",
+  "gesamt": 4,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "chat_verschluesselt",
+   "kein_algorithmus"
+  ],
+  "bestes_text": "Ende-zu-Ende-Verschlüsselung und ein Feed ohne Algorithmus sind technisch sympathisch.",
+  "stoert": [
+   "kein_melden",
+   "kein_alterscheck",
+   "keine_push",
+   "nicht_im_store"
+  ],
+  "stoert_text": "Treffen mit Fremden ohne Melden-Knopf und ohne Alterscheck, das wird schwierig, sobald echte Leute drauf sind.",
+  "verwirrend": [
+   {
+    "bild": "04-profil",
+    "was": "Ich habe einen Benutzernamen gewählt, und dann steht «@gast_4g7yg», das wirkt unfertig."
+   }
+  ],
+  "vergleich": "Erinnert an Meetup, das ich von Reddit kenne, nur kleiner und hübscher, aber als Web-App ohne Push merkt man nichts.",
+  "nutzen_wenn": "Ein Melden-Knopf, Push-Nachrichten und ein paar Gaming- oder LAN-Abende in der Ostschweiz.",
+  "zitat": "Technisch nicht schlecht gemacht, aber ohne Push vergisst du die App in einem Tag. Und in Appenzell ist eh nichts.",
+  "begruendung": "Als Informatiker sieht er die technischen Stärken, aber auch die fehlende Moderation und die fehlenden Benachrichtigungen, und draussen abmachen ist nicht sein Hobby.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P088",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 3,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "egal",
+  "bestes": [
+   "kein_algorithmus"
+  ],
+  "bestes_text": "Dass nichts für mich sortiert wird, ist ganz okay.",
+  "stoert": [
+   "zu_brav_langweilig",
+   "wirkt_fuer_aeltere",
+   "freunde_nicht_drauf",
+   "aussehen_langweilig"
+  ],
+  "stoert_text": "Es sieht ein bisschen altbacken aus, wie für Erwachsene.",
+  "verwirrend": [
+   {
+    "bild": "08-umschau",
+    "was": "Das Hammerbild hat mich nicht angesprochen."
+   }
+  ],
+  "vergleich": "Wie Snapchat, aber langweiliger.",
+  "nutzen_wenn": "Mehr aus Ems und mehr Autos, Töffli.",
+  "zitat": "Naja, vielleicht für ältere Leute.",
+  "begruendung": "Introvertiert, Autos und Töffli, wohnt in Ems wo Treffen sind, aber Look und Alter passen nicht.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P089",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 3,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "aussehen_fotos",
+   "einladungslink"
+  ],
+  "bestes_text": "Die Bilder sind schön und den Link kann man einfach teilen.",
+  "stoert": [
+   "wirkt_fuer_aeltere",
+   "eltern_erlauben_nicht",
+   "kein_alterscheck",
+   "nichts_in_meiner_naehe"
+  ],
+  "stoert_text": "Keine Treffen für Tanzen oder Unihockey in Appenzell, und meine Eltern würden mich nicht mit Fremden gehen lassen.",
+  "verwirrend": [
+   {
+    "bild": "10-treffen",
+    "was": "Die Woche oben, was wähle ich da aus?"
+   }
+  ],
+  "vergleich": "Wie Instagram, aber mit Terminen, und die sind für Grosse.",
+  "nutzen_wenn": "Wenn meine Kolleginnen mitmachen und es Treffen für unter 16 gäbe.",
+  "zitat": "Schaut ok aus, aber es sind alles Erwachsene. Meine Eltern würden gleich Nein sagen.",
+  "begruendung": "Extrovertiert, aber 14, ländlich und kein Treffen für sie; Eltern würden bremsen.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P090",
+  "verstanden": "sofort",
+  "gesamt": 4,
+  "empfehlen": 3,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "kein_algorithmus",
+   "aussehen_fotos"
+  ],
+  "bestes_text": "Es ist ruhig und hat keine Werbung wie TikTok.",
+  "stoert": [
+   "zu_wenig_leute",
+   "konto_aufwand",
+   "freunde_nicht_drauf",
+   "beispiel_profile"
+  ],
+  "stoert_text": "Zürich hat ein, zwei Treffen, sonst ist es leer und ich muss ein Konto machen.",
+  "verwirrend": [
+   {
+    "bild": "08-umschau",
+    "was": "Ich wusste nicht, dass man hier hoch und runter wischt."
+   }
+  ],
+  "vergleich": "Wie Pinterest mit Terminen, aber nicht so lebendig wie Discord.",
+  "nutzen_wenn": "Wenn Kolleginnen aus der Lehre es hätten und es Pferdesachen gäbe.",
+  "zitat": "Schön gemacht, aber nichts los. Vielleicht später.",
+  "begruendung": "Zürich ist erwähnt, aber nichts Passendes; wenig Neues zu den vorhandenen Apps.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P091",
+  "verstanden": "sofort",
+  "gesamt": 6,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "hinkommen_oev",
+   "sicherheit_ort_teilen",
+   "echte_treffen"
+  ],
+  "bestes_text": "«Jemandem sagen, wo du bist» finde ich gut, das machen wir in der Pfadi auch immer so.",
+  "stoert": [
+   "beispiel_profile",
+   "wirkt_fuer_aeltere",
+   "icons_ohne_wort_unklar"
+  ],
+  "stoert_text": "In Ems und Umgebung gibt es Stricken und Chor von Beispiel-Profilen, und unten musste ich raten, was der Berg und der Kreis sind.",
+  "verwirrend": [
+   {
+    "bild": "12-hinkommen",
+    "was": "Ab Domat/Ems zehn Minuten zu Fuss und dann die S2 ab Chur, das geht so nicht, auch wenn dort steht, es sei nur ein Beispiel."
+   }
+  ],
+  "vergleich": "Wie Instagram ohne Likes plus ein Ausflugsplaner, angenehm, aber noch leer.",
+  "nutzen_wenn": "Wenn es Theater- oder Jugendtreffen in Chur gäbe und ein paar Leute aus meiner Pfadi drauf wären.",
+  "zitat": "Die App ist eigentlich durchdacht, mit dem Zugweg und so. Aber momentan gehst du dort mit Beispiel-Leuten stricken.",
+  "begruendung": "Wohnt mitten in der Beispielregion und schätzt Planung und Sicherheit aus der Pfadi, aber die Treffen sind nicht für ihr Alter, also gute Note und trotzdem nur ein Versuch.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P092",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 3,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "egal",
+  "bestes": [
+   "gipfelkarte_bergkette"
+  ],
+  "bestes_text": "Die Bergkette, die mit jedem Treffen wächst, ist eine schöne Idee.",
+  "stoert": [
+   "nichts_in_meiner_naehe",
+   "fremde_treffen_unsicher",
+   "konto_aufwand"
+  ],
+  "stoert_text": "Im Toggenburg ist nichts, und ein Konto, nur um mit Fremden abzumachen, ist mir zu viel Aufwand.",
+  "verwirrend": [
+   {
+    "bild": "13-einladen",
+    "was": "'Eine Zahl von 1 bis 11', wieso genau 11?"
+   }
+  ],
+  "vergleich": "Die Bergkette erinnert an Strava, aber dort zählt mein Training, hier nur Treffen, an die ich nicht gehe.",
+  "nutzen_wenn": "Wenn es Reit- oder Fitness-Treffen im Toggenburg gäbe, bei denen ich schon jemanden kenne.",
+  "zitat": "Ist nicht so meins, ich gehe nicht zu Treffen mit Fremden. Die Bergkette ist aber herzig.",
+  "begruendung": "Introvertiert, selten draussen und auf dem Land ohne Angebot, mag sie höchstens das Fortschrittsbild, wie sie es von Strava kennt.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P093",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 3,
+  "installieren": "nein",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "heute_noch",
+   "einladen_ein_satz"
+  ],
+  "bestes_text": "«Heute noch» passt, weil ich als Köchin selten im Voraus weiss, wann ich frei habe.",
+  "stoert": [
+   "braucht_zu_viel_planung",
+   "zu_wenig_leute",
+   "wirkt_fuer_aeltere"
+  ],
+  "stoert_text": "Die Treffen sind am Abend, genau wenn ich in der Küche stehe, und in Basel sehe ich kaum etwas.",
+  "verwirrend": [
+   {
+    "bild": "10-treffen",
+    "was": "Ich habe gesucht, wie ich nur Basel anzeigen kann, und erst spät die Lupe rechts gesehen."
+   }
+  ],
+  "vergleich": "Wie ein Kalender mit Instagram-Bildern, ganz nett, aber nicht für meine Arbeitszeiten.",
+  "nutzen_wenn": "Wenn es an meinen freien Tagen am Morgen oder Nachmittag Bike-Touren in der Region Basel gäbe.",
+  "zitat": "Die Idee ist okay, aber um 18 Uhr stehe ich am Herd. Wenn es mal spontan eine Velotour gibt, schaue ich vielleicht rein.",
+  "begruendung": "Mit unregelmässigen Arbeitszeiten in der Küche passt geplantes Abmachen schlecht, nur das Spontane spricht sie etwas an.",
+  "_gruppe": 3
+ },
+ {
+  "id": "P094",
+  "verstanden": "nicht",
+  "gesamt": 2,
+  "empfehlen": 1,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "aussehen_fotos"
+  ],
+  "bestes_text": "Die grossen Bilder sehen gut aus.",
+  "stoert": [
+   "gast_sperre_nervt",
+   "unklar_worum_es_geht",
+   "icons_ohne_wort_unklar",
+   "keine_push"
+  ],
+  "stoert_text": "Nach ein paar Bildern Werkzeug wollte es schon ein Konto, und ich wusste noch gar nicht, wofür die App ist.",
+  "verwirrend": [
+   {
+    "bild": "01-gast-umschau",
+    "was": "Ein Bild mit Werkzeug und darunter 'Nächstes: Fotorunde', ich habe nicht gecheckt, was das miteinander zu tun hat."
+   },
+   {
+    "bild": "03-konto",
+    "was": "Plötzlich kam 'Damit du mitkommen kannst', aber mitkommen wohin?"
+   }
+  ],
+  "vergleich": "Wie Insta-Reels, nur dass nach zwei Bildern Schluss ist und es ein Konto will.",
+  "nutzen_wenn": "Wenn man ohne Konto länger schauen könnte und die App mich erinnern würde, wenn Kollegen snowboarden gehen.",
+  "zitat": "Hab's kurz angeschaut, dann wollte es ein Konto, dann hab ich's zugemacht.",
+  "begruendung": "Mit 14 und ADHS entscheidet er in Sekunden, und die Gastsperre kommt, bevor er verstanden hat, worum es geht, also hat die App bei ihm kaum eine Chance.",
+  "_gruppe": 1
+ },
+ {
+  "id": "P095",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 5,
+  "empfehlen": 5,
+  "installieren": "vielleicht",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "echte_treffen",
+   "ruhig_kein_stress",
+   "hinkommen_oev"
+  ],
+  "bestes_text": "Neu hier kenne ich niemanden, da finde ich echte Treffen gut.",
+  "stoert": [
+   "zu_wenig_leute",
+   "nichts_in_meiner_naehe",
+   "unklar_worum_es_geht",
+   "keine_push"
+  ],
+  "stoert_text": "In Emmen ist nichts los und es hat wenig echte Leute.",
+  "verwirrend": [
+   {
+    "bild": "04-profil",
+    "was": "Was soll ich bei «Ein Satz» schreiben?"
+   }
+  ],
+  "vergleich": "Wie ein Treffen-Forum, aber ruhiger.",
+  "nutzen_wenn": "Echte Treffen in Luzern, dann gehe ich mit.",
+  "zitat": "Ist okay, wenn man neu ist, aber es hat noch kaum jemanden.",
+  "begruendung": "Neu zugezogen, introvertiert, locker: Interesse da, aber zu wenig vor Ort.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P096",
+  "verstanden": "sofort",
+  "gesamt": 5,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "hinkommen_oev",
+   "sicherheit_ort_teilen",
+   "vertrauen_bestaetigt"
+  ],
+  "bestes_text": "Dass man sagen kann, wo man ist, und bestätigt wird, wer da war.",
+  "stoert": [
+   "wirkt_fuer_aeltere",
+   "nichts_in_meiner_naehe",
+   "kein_melden",
+   "zu_wenig_leute"
+  ],
+  "stoert_text": "Es hat kein Melden und nichts in meiner Nähe in Baden.",
+  "verwirrend": [
+   {
+    "bild": "12-hinkommen",
+    "was": "Die App schickt nichts selbst, das muss ich machen."
+   }
+  ],
+  "vergleich": "Wie Strava, nur mit Treffen statt Zahlen.",
+  "nutzen_wenn": "Mehr Leute in Baden, etwa für Skaten.",
+  "zitat": "Wenn du mitkommst, schauen wir es an.",
+  "begruendung": "Introvertiert, Schicht im Spital, praktisch denkend: mag Sicherheit, aber wenig vor Ort.",
+  "_gruppe": 4
+ },
+ {
+  "id": "P097",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "fragen_nach",
+  "bestes": [
+   "notizbuch",
+   "album_gemeinsam"
+  ],
+  "bestes_text": "Das Lederbuch mit einem Blatt pro Treffen gefällt mir als Leseratte, das ist mal was anderes.",
+  "stoert": [
+   "woerter_unklar",
+   "freunde_nicht_drauf",
+   "zu_wenig_leute"
+  ],
+  "stoert_text": "Spuren, Einblicke, Zurufe, Im Blick behalten, das klingt wie ein Gedichtband, und von meinen Leuten ist niemand drauf.",
+  "verwirrend": [
+   {
+    "bild": "06-start",
+    "was": "Den Unterschied zwischen Spuren oben und Einblicken unten habe ich erst im Rundgang verstanden."
+   },
+   {
+    "bild": "20-profil-anderer",
+    "was": "«Im Blick behalten» klingt fast ein bisschen unheimlich, heisst aber offenbar einfach folgen."
+   }
+  ],
+  "vergleich": "Wie eine ruhige Instagram-Version mit Treffen, aber TikTok und Snapchat sind halt dort, wo alle sind.",
+  "nutzen_wenn": "Wenn meine Kletterkolleginnen drauf wären und es in Luzern Treffen für Junge gäbe.",
+  "zitat": "Das Notizbuch ist herzig, aber alles heisst so komisch. Und es ist halt niemand drauf, den wir kennen.",
+  "begruendung": "Extrovertiert, aber selten draussen und mit dem Freundeskreis auf Snapchat, darum findet sie Details nett, nutzt die App aber nicht.",
+  "_gruppe": 2
+ },
+ {
+  "id": "P098",
+  "verstanden": "nach_einer_weile",
+  "gesamt": 4,
+  "empfehlen": 4,
+  "installieren": "vielleicht",
+  "nutzung": "einmal_ausprobieren",
+  "selbst_einladen": false,
+  "mit_fremden": "nur_mit_freund",
+  "eltern": "egal",
+  "bestes": [
+   "notizbuch",
+   "echte_treffen",
+   "lieder"
+  ],
+  "bestes_text": "Das Notizbuch mit Fotos und das Lied beim Posten gefallen mir.",
+  "stoert": [
+   "zu_wenig_leute",
+   "nichts_in_meiner_naehe",
+   "konto_aufwand"
+  ],
+  "stoert_text": "Ich sehe niemanden aus Wil, und für ein Notizbuch allein lohnt sich das Konto nicht.",
+  "verwirrend": [
+   {
+    "bild": "19-ich",
+    "was": "Das Lederbuch ist hübsch, aber ich verstehe nicht, wofür ich es brauche."
+   }
+  ],
+  "vergleich": "Wie Pinterest und ein Tagebuch zusammen, aber ohne meine Leute.",
+  "nutzen_wenn": "Wenn es Wil-Treffen gäbe und Freundinnen mitmachen würden.",
+  "zitat": "Das Notizbuch ist süss. Aber es ist niemand da, den ich kenne.",
+  "begruendung": "Mag das Gestalterische, aber mit mittlerer Kontaktfreude und leerer Gegend bleibt es beim Test.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P099",
+  "verstanden": "sofort",
+  "gesamt": 2,
+  "empfehlen": 2,
+  "installieren": "nein",
+  "nutzung": "gar_nicht",
+  "selbst_einladen": false,
+  "mit_fremden": "nein",
+  "eltern": "egal",
+  "bestes": [
+   "ruhig_kein_stress"
+  ],
+  "bestes_text": "Gut, dass es nicht nervt.",
+  "stoert": [
+   "zu_brav_langweilig",
+   "nichts_in_meiner_naehe",
+   "freunde_nicht_drauf",
+   "keine_push"
+  ],
+  "stoert_text": "Ich bin nach der Arbeit müde, will nicht nach Graubünden und es ist langweilig.",
+  "verwirrend": [],
+  "vergleich": "Wie ein Katalog für Wanderer, nichts für mich.",
+  "nutzen_wenn": "Ich glaube nichts; vielleicht wenn Kolleginnen aus dem Spital es nutzen.",
+  "zitat": "Nein, nichts für mich. Ich bin nach der Schicht froh, wenn ich zuhause bin.",
+  "begruendung": "Selten draussen, viel Bildschirm, müde nach der Arbeit, keine Anziehung.",
+  "_gruppe": 5
+ },
+ {
+  "id": "P100",
+  "verstanden": "sofort",
+  "gesamt": 7,
+  "empfehlen": 6,
+  "installieren": "ja",
+  "nutzung": "ab_und_zu",
+  "selbst_einladen": true,
+  "mit_fremden": "ja",
+  "eltern": "egal",
+  "bestes": [
+   "album_gemeinsam",
+   "einladungslink",
+   "echte_treffen"
+  ],
+  "bestes_text": "Dass man nach dem Klettern ein gemeinsames Album hat und alle ihre Fotos reinladen, finde ich richtig cool.",
+  "stoert": [
+   "zu_wenig_leute",
+   "freunde_nicht_drauf",
+   "keine_push"
+  ],
+  "stoert_text": "Im Moment sind fast nur Beispiel-Leute drauf und keine meiner Kolleginnen, und ohne Push vergesse ich nachzuschauen.",
+  "verwirrend": [
+   {
+    "bild": "02-gast-start",
+    "was": "Oben stand «Di» über «Mo», obwohl heute Montag war, das hat mich kurz verwirrt."
+   }
+  ],
+  "vergleich": "Mit den Spuren wie BeReal, nur dass es um echte Treffen geht statt um ein Foto am Tag.",
+  "nutzen_wenn": "Wenn ein paar Leute aus der Region Luzern drauf wären, die klettern gehen und mit denen man sich verabreden kann.",
+  "zitat": "Komm, wir laden die anderen per Link zum Klettern ein, dann haben wir nachher alle Fotos im gleichen Album. Wenn es nicht klappt, haben wir es halt probiert.",
+  "begruendung": "Extrovertiert, oft draussen, lockere Eltern und BeReal-Nutzerin, darum gefällt ihr die App am meisten, aber ohne Leute und ohne Push bleibt es bei ab und zu.",
+  "_gruppe": 3
+ }
+]

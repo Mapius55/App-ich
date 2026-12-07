@@ -1,0 +1,2474 @@
+[
+ {
+  "id": "P001",
+  "name": "Luis",
+  "alter": 19,
+  "geschlecht": "männlich",
+  "wohnort": "Winterthur",
+  "wohnart": "Stadt",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "oft",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Snowboard/Ski",
+   "Fussball"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": "will Content Creator werden"
+ },
+ {
+  "id": "P002",
+  "name": "Nils",
+  "alter": 15,
+  "geschlecht": "männlich",
+  "wohnort": "Köniz",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Sek",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "BeReal",
+   "Reddit",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Basketball",
+   "Theater"
+  ],
+  "eltern": "locker",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P003",
+  "name": "Sara",
+  "alter": 17,
+  "geschlecht": "weiblich",
+  "wohnort": "Luzern",
+  "wohnart": "Stadt",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "manchmal",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "tief",
+  "apps": [
+   "Discord",
+   "Pinterest",
+   "Snapchat",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Fitness",
+   "Autos/Töffli"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P004",
+  "name": "Jana",
+  "alter": 15,
+  "geschlecht": "weiblich",
+  "wohnort": "Bern",
+  "wohnart": "Stadt",
+  "taetigkeit": "Gymnasium",
+  "draussen": "manchmal",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "Pinterest",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Skaten",
+   "Klettern"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P005",
+  "name": "Alina",
+  "alter": 18,
+  "geschlecht": "weiblich",
+  "wohnort": "St. Gallen",
+  "wohnart": "Stadt",
+  "taetigkeit": "FMS",
+  "draussen": "manchmal",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Musik machen",
+   "Klettern"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P006",
+  "name": "Emma",
+  "alter": 14,
+  "geschlecht": "weiblich",
+  "wohnort": "Entlebuch",
+  "wohnart": "Land",
+  "taetigkeit": "Sek",
+  "draussen": "oft",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Pinterest",
+   "TikTok",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Theater",
+   "Biken"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P007",
+  "name": "Mia",
+  "alter": 14,
+  "geschlecht": "weiblich",
+  "wohnort": "Baden",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Sek",
+  "draussen": "oft",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Pinterest",
+   "Snapchat",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Autos/Töffli",
+   "Biken"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": "trägt Brille, braucht grosse Schrift"
+ },
+ {
+  "id": "P008",
+  "name": "Alina",
+  "alter": 19,
+  "geschlecht": "weiblich",
+  "wohnort": "Basel",
+  "wohnart": "Stadt",
+  "taetigkeit": "Lehre Zimmerei",
+  "draussen": "selten",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Discord",
+   "Instagram",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Fotografie",
+   "Tanzen"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": "queer und vorsichtig, wem er/sie sich zeigt"
+ },
+ {
+  "id": "P009",
+  "name": "Luca",
+  "alter": 19,
+  "geschlecht": "männlich",
+  "wohnort": "Chur",
+  "wohnart": "Stadt",
+  "taetigkeit": "Zwischenjahr",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Snapchat",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Autos/Töffli",
+   "Schwimmen"
+  ],
+  "eltern": "streng",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P010",
+  "name": "Lina",
+  "alter": 17,
+  "geschlecht": "weiblich",
+  "wohnort": "Thusis",
+  "wohnart": "Land",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Discord",
+   "Snapchat",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Kochen",
+   "Snowboard/Ski"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P011",
+  "name": "Noemi",
+  "alter": 14,
+  "geschlecht": "weiblich",
+  "wohnort": "Chur",
+  "wohnart": "Stadt",
+  "taetigkeit": "Sek",
+  "draussen": "selten",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "BeReal",
+   "Instagram",
+   "Snapchat",
+   "TikTok"
+  ],
+  "hobbys": [
+   "Autos/Töffli",
+   "Fotografie"
+  ],
+  "eltern": "streng",
+  "telefon": "iPhone",
+  "besonderheit": "Legasthenie, liest ungern lange Texte"
+ },
+ {
+  "id": "P012",
+  "name": "Jana",
+  "alter": 18,
+  "geschlecht": "weiblich",
+  "wohnort": "Baden",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Coiffeur/-euse",
+  "draussen": "oft",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Twitch",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Serien",
+   "Fotografie"
+  ],
+  "eltern": "streng",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P013",
+  "name": "Flurin",
+  "alter": 14,
+  "geschlecht": "männlich",
+  "wohnort": "Luzern",
+  "wohnart": "Stadt",
+  "taetigkeit": "Gymnasium",
+  "draussen": "selten",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Serien",
+   "Kochen"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P014",
+  "name": "Luis",
+  "alter": 17,
+  "geschlecht": "männlich",
+  "wohnort": "Langnau i.E.",
+  "wohnart": "Land",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "BeReal",
+   "Pinterest",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Basketball",
+   "Schwimmen"
+  ],
+  "eltern": "streng",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P015",
+  "name": "Liam",
+  "alter": 15,
+  "geschlecht": "männlich",
+  "wohnort": "Disentis",
+  "wohnart": "Land",
+  "taetigkeit": "Sek",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "tief",
+  "apps": [
+   "Snapchat",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Schwimmen",
+   "Autos/Töffli"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P016",
+  "name": "Seraina",
+  "alter": 18,
+  "geschlecht": "weiblich",
+  "wohnort": "Domat/Ems",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Detailhandel",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "tief",
+  "apps": [
+   "Discord",
+   "Instagram",
+   "Pinterest",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Basketball",
+   "Musik machen"
+  ],
+  "eltern": "streng",
+  "telefon": "iPhone",
+  "besonderheit": "sehr knappes Datenvolumen"
+ },
+ {
+  "id": "P017",
+  "name": "Sara",
+  "alter": 17,
+  "geschlecht": "weiblich",
+  "wohnort": "Chur",
+  "wohnart": "Stadt",
+  "taetigkeit": "Lehre Polymechanik",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "Twitch",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Autos/Töffli",
+   "Pfadi/Jubla"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": "queer und vorsichtig, wem er/sie sich zeigt"
+ },
+ {
+  "id": "P018",
+  "name": "Leonie",
+  "alter": 19,
+  "geschlecht": "weiblich",
+  "wohnort": "Disentis",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Coiffeur/-euse",
+  "draussen": "oft",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Fotografie",
+   "Skaten"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P019",
+  "name": "Lea",
+  "alter": 14,
+  "geschlecht": "weiblich",
+  "wohnort": "Entlebuch",
+  "wohnart": "Land",
+  "taetigkeit": "Gymnasium",
+  "draussen": "selten",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Discord",
+   "Snapchat",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Gaming",
+   "Snowboard/Ski"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": "will Content Creator werden"
+ },
+ {
+  "id": "P020",
+  "name": "Elias",
+  "alter": 14,
+  "geschlecht": "männlich",
+  "wohnort": "Uster",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Sek",
+  "draussen": "selten",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Reddit",
+   "Snapchat",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Pfadi/Jubla",
+   "Anime"
+  ],
+  "eltern": "locker",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P021",
+  "name": "Kenan",
+  "alter": 18,
+  "geschlecht": "männlich",
+  "wohnort": "Ilanz",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Mediamatik",
+  "draussen": "oft",
+  "sozial": "mittel",
+  "bildschirmzeit": "tief",
+  "apps": [
+   "BeReal",
+   "Snapchat",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Kochen",
+   "Pfadi/Jubla"
+  ],
+  "eltern": "streng",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P022",
+  "name": "Samuel",
+  "alter": 17,
+  "geschlecht": "männlich",
+  "wohnort": "Disentis",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Kauffrau/-mann",
+  "draussen": "selten",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "Snapchat",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Theater",
+   "Reiten"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": "will Content Creator werden"
+ },
+ {
+  "id": "P023",
+  "name": "Seraina",
+  "alter": 17,
+  "geschlecht": "weiblich",
+  "wohnort": "Appenzell",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Logistik",
+  "draussen": "manchmal",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "Twitch",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Snowboard/Ski",
+   "Serien"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P024",
+  "name": "Aylin",
+  "alter": 16,
+  "geschlecht": "weiblich",
+  "wohnort": "Emmen",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "oft",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "tief",
+  "apps": [
+   "Instagram",
+   "Snapchat",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Reiten",
+   "Snowboard/Ski"
+  ],
+  "eltern": "locker",
+  "telefon": "Android",
+  "besonderheit": "viel Sport im Verein, Agenda voll"
+ },
+ {
+  "id": "P025",
+  "name": "Ronja",
+  "alter": 17,
+  "geschlecht": "weiblich",
+  "wohnort": "Köniz",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Fotografie",
+   "Pfadi/Jubla"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": "queer und vorsichtig, wem er/sie sich zeigt"
+ },
+ {
+  "id": "P026",
+  "name": "Andrin",
+  "alter": 14,
+  "geschlecht": "männlich",
+  "wohnort": "Basel",
+  "wohnart": "Stadt",
+  "taetigkeit": "Sek",
+  "draussen": "manchmal",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "tief",
+  "apps": [
+   "Discord",
+   "Snapchat",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Snowboard/Ski",
+   "Skaten"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P027",
+  "name": "Jonas",
+  "alter": 15,
+  "geschlecht": "männlich",
+  "wohnort": "Bern",
+  "wohnart": "Stadt",
+  "taetigkeit": "Sek",
+  "draussen": "oft",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "Snapchat",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Snowboard/Ski",
+   "Autos/Töffli"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P028",
+  "name": "Seraina",
+  "alter": 18,
+  "geschlecht": "weiblich",
+  "wohnort": "Disentis",
+  "wohnart": "Land",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Schwimmen",
+   "Reiten"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": "will Content Creator werden"
+ },
+ {
+  "id": "P029",
+  "name": "Arian",
+  "alter": 17,
+  "geschlecht": "männlich",
+  "wohnort": "Entlebuch",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Koch/Köchin",
+  "draussen": "manchmal",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "Snapchat",
+   "Twitch",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Reiten",
+   "Klettern"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P030",
+  "name": "Jana",
+  "alter": 16,
+  "geschlecht": "weiblich",
+  "wohnort": "Baden",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Coiffeur/-euse",
+  "draussen": "oft",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "Pinterest",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Unihockey",
+   "Kochen"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P031",
+  "name": "Lina",
+  "alter": 17,
+  "geschlecht": "weiblich",
+  "wohnort": "Köniz",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "FMS",
+  "draussen": "oft",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Discord",
+   "Snapchat",
+   "Strava",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Skaten",
+   "Kochen"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": "queer und vorsichtig, wem er/sie sich zeigt"
+ },
+ {
+  "id": "P032",
+  "name": "Andrin",
+  "alter": 18,
+  "geschlecht": "männlich",
+  "wohnort": "Wattwil",
+  "wohnart": "Land",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "manchmal",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "tief",
+  "apps": [
+   "Instagram",
+   "Snapchat",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Basketball",
+   "Klettern"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": "chronisch krank, oft wenig Energie"
+ },
+ {
+  "id": "P033",
+  "name": "Noemi",
+  "alter": 17,
+  "geschlecht": "weiblich",
+  "wohnort": "Entlebuch",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Detailhandel",
+  "draussen": "selten",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Pinterest",
+   "Snapchat",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Fitness",
+   "Lesen"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": "trägt Brille, braucht grosse Schrift"
+ },
+ {
+  "id": "P034",
+  "name": "Ronja",
+  "alter": 16,
+  "geschlecht": "weiblich",
+  "wohnort": "Luzern",
+  "wohnart": "Stadt",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "oft",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Pinterest",
+   "Strava",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Theater",
+   "Fitness"
+  ],
+  "eltern": "streng",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P035",
+  "name": "Seraina",
+  "alter": 16,
+  "geschlecht": "weiblich",
+  "wohnort": "Wattwil",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Landwirtschaft",
+  "draussen": "oft",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "TikTok",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Tanzen",
+   "Fotografie"
+  ],
+  "eltern": "streng",
+  "telefon": "iPhone",
+  "besonderheit": "neu zugezogen, kennt noch kaum jemanden"
+ },
+ {
+  "id": "P036",
+  "name": "Luis",
+  "alter": 14,
+  "geschlecht": "männlich",
+  "wohnort": "Domat/Ems",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Sek",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Discord",
+   "Pinterest",
+   "Snapchat",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Klettern",
+   "Autos/Töffli"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P037",
+  "name": "Gian",
+  "alter": 16,
+  "geschlecht": "männlich",
+  "wohnort": "Ilanz",
+  "wohnart": "Land",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "manchmal",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Discord",
+   "Instagram",
+   "Pinterest",
+   "Snapchat",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Wandern",
+   "Tanzen"
+  ],
+  "eltern": "locker",
+  "telefon": "Android",
+  "besonderheit": "neu zugezogen, kennt noch kaum jemanden"
+ },
+ {
+  "id": "P038",
+  "name": "Joel",
+  "alter": 18,
+  "geschlecht": "männlich",
+  "wohnort": "Baden",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Detailhandel",
+  "draussen": "oft",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "BeReal",
+   "Instagram",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Mode",
+   "Fotografie"
+  ],
+  "eltern": "streng",
+  "telefon": "Android",
+  "besonderheit": "viel Sport im Verein, Agenda voll"
+ },
+ {
+  "id": "P039",
+  "name": "Arian",
+  "alter": 16,
+  "geschlecht": "männlich",
+  "wohnort": "Uster",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Koch/Köchin",
+  "draussen": "oft",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Snapchat",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Fussball",
+   "Zeichnen"
+  ],
+  "eltern": "streng",
+  "telefon": "iPhone",
+  "besonderheit": "kümmert sich nachmittags um jüngere Geschwister"
+ },
+ {
+  "id": "P040",
+  "name": "Mattia",
+  "alter": 14,
+  "geschlecht": "männlich",
+  "wohnort": "Basel",
+  "wohnart": "Stadt",
+  "taetigkeit": "Gymnasium",
+  "draussen": "manchmal",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "BeReal",
+   "Instagram",
+   "Pinterest",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Pfadi/Jubla",
+   "Reiten"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P041",
+  "name": "Lara",
+  "alter": 17,
+  "geschlecht": "weiblich",
+  "wohnort": "Dietikon",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Elektroinstallation",
+  "draussen": "manchmal",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Discord",
+   "Instagram",
+   "Reddit",
+   "Snapchat",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Serien",
+   "Reiten"
+  ],
+  "eltern": "streng",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P042",
+  "name": "Sascha",
+  "alter": 15,
+  "geschlecht": "nonbinär",
+  "wohnort": "Ilanz",
+  "wohnart": "Land",
+  "taetigkeit": "Sek",
+  "draussen": "manchmal",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "tief",
+  "apps": [
+   "Instagram",
+   "Reddit",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Fussball",
+   "Gaming"
+  ],
+  "eltern": "streng",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P043",
+  "name": "Levin",
+  "alter": 18,
+  "geschlecht": "männlich",
+  "wohnort": "Luzern",
+  "wohnart": "Stadt",
+  "taetigkeit": "Lehre Detailhandel",
+  "draussen": "manchmal",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Discord",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Biken",
+   "Wandern"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": "sehr schüchtern"
+ },
+ {
+  "id": "P044",
+  "name": "Anja",
+  "alter": 15,
+  "geschlecht": "weiblich",
+  "wohnort": "Domat/Ems",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Sek",
+  "draussen": "oft",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Reddit",
+   "TikTok",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Klettern",
+   "Biken"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P045",
+  "name": "Luana",
+  "alter": 18,
+  "geschlecht": "weiblich",
+  "wohnort": "Langnau i.E.",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Mediamatik",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Pinterest",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Fitness",
+   "Anime"
+  ],
+  "eltern": "streng",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P046",
+  "name": "Leon",
+  "alter": 18,
+  "geschlecht": "männlich",
+  "wohnort": "Thusis",
+  "wohnart": "Land",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "manchmal",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Discord",
+   "Snapchat",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Kochen",
+   "Autos/Töffli"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P047",
+  "name": "Céline",
+  "alter": 18,
+  "geschlecht": "weiblich",
+  "wohnort": "Basel",
+  "wohnart": "Stadt",
+  "taetigkeit": "Zwischenjahr",
+  "draussen": "manchmal",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "tief",
+  "apps": [
+   "Discord",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Unihockey",
+   "Theater"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P048",
+  "name": "Liam",
+  "alter": 17,
+  "geschlecht": "männlich",
+  "wohnort": "Winterthur",
+  "wohnart": "Stadt",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "manchmal",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Wandern",
+   "Reiten"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P049",
+  "name": "Fabio",
+  "alter": 16,
+  "geschlecht": "männlich",
+  "wohnort": "Wil SG",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Coiffeur/-euse",
+  "draussen": "oft",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Discord",
+   "TikTok",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Autos/Töffli",
+   "Serien"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P050",
+  "name": "Yannick",
+  "alter": 15,
+  "geschlecht": "männlich",
+  "wohnort": "Emmen",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Sek",
+  "draussen": "selten",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "BeReal",
+   "Instagram",
+   "Snapchat",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Anime",
+   "Serien"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": "kümmert sich nachmittags um jüngere Geschwister"
+ },
+ {
+  "id": "P051",
+  "name": "Jonas",
+  "alter": 14,
+  "geschlecht": "männlich",
+  "wohnort": "St. Gallen",
+  "wohnart": "Stadt",
+  "taetigkeit": "Sek",
+  "draussen": "manchmal",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "TikTok",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Mode",
+   "Wandern"
+  ],
+  "eltern": "locker",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P052",
+  "name": "Luis",
+  "alter": 16,
+  "geschlecht": "männlich",
+  "wohnort": "Emmen",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Detailhandel",
+  "draussen": "oft",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Discord",
+   "Pinterest",
+   "TikTok",
+   "Twitch",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Mode",
+   "Basketball"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P053",
+  "name": "Mattia",
+  "alter": 16,
+  "geschlecht": "männlich",
+  "wohnort": "Köniz",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Detailhandel",
+  "draussen": "oft",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Pinterest",
+   "TikTok",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Schwimmen",
+   "Tanzen"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P054",
+  "name": "Selina",
+  "alter": 15,
+  "geschlecht": "weiblich",
+  "wohnort": "Basel",
+  "wohnart": "Stadt",
+  "taetigkeit": "Gymnasium",
+  "draussen": "selten",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Strava",
+   "TikTok",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Pfadi/Jubla",
+   "Anime"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": "Legasthenie, liest ungern lange Texte"
+ },
+ {
+  "id": "P055",
+  "name": "Selina",
+  "alter": 18,
+  "geschlecht": "weiblich",
+  "wohnort": "Wil SG",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "jobbt",
+  "draussen": "selten",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "Snapchat",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Wandern",
+   "Snowboard/Ski"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P056",
+  "name": "Samuel",
+  "alter": 15,
+  "geschlecht": "männlich",
+  "wohnort": "Uster",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Sek",
+  "draussen": "oft",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "BeReal",
+   "Snapchat",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Fitness",
+   "Zeichnen"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P057",
+  "name": "Anja",
+  "alter": 15,
+  "geschlecht": "weiblich",
+  "wohnort": "Luzern",
+  "wohnart": "Stadt",
+  "taetigkeit": "Gymnasium",
+  "draussen": "manchmal",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "Pinterest",
+   "Twitch",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Theater",
+   "Wandern"
+  ],
+  "eltern": "streng",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P058",
+  "name": "Dario",
+  "alter": 18,
+  "geschlecht": "männlich",
+  "wohnort": "Wattwil",
+  "wohnart": "Land",
+  "taetigkeit": "FMS",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Snapchat",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Mode",
+   "Wandern"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P059",
+  "name": "Andrin",
+  "alter": 19,
+  "geschlecht": "männlich",
+  "wohnort": "Wil SG",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Logistik",
+  "draussen": "manchmal",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "TikTok"
+  ],
+  "hobbys": [
+   "Basketball",
+   "Pfadi/Jubla"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": "viel Sport im Verein, Agenda voll"
+ },
+ {
+  "id": "P060",
+  "name": "Nico",
+  "alter": 14,
+  "geschlecht": "männlich",
+  "wohnort": "Chur",
+  "wohnart": "Stadt",
+  "taetigkeit": "Sek",
+  "draussen": "oft",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Lesen",
+   "Tanzen"
+  ],
+  "eltern": "locker",
+  "telefon": "Android",
+  "besonderheit": "sehr schüchtern"
+ },
+ {
+  "id": "P061",
+  "name": "Nico",
+  "alter": 18,
+  "geschlecht": "männlich",
+  "wohnort": "Basel",
+  "wohnart": "Stadt",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "selten",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "tief",
+  "apps": [
+   "Instagram",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Fotografie",
+   "Kochen"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P062",
+  "name": "Liam",
+  "alter": 19,
+  "geschlecht": "männlich",
+  "wohnort": "Thusis",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Koch/Köchin",
+  "draussen": "oft",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Discord",
+   "Instagram",
+   "Snapchat",
+   "Twitch",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Biken",
+   "Fitness"
+  ],
+  "eltern": "locker",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P063",
+  "name": "Levin",
+  "alter": 19,
+  "geschlecht": "männlich",
+  "wohnort": "Ilanz",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Koch/Köchin",
+  "draussen": "oft",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Discord",
+   "Instagram",
+   "Snapchat",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Pfadi/Jubla",
+   "Kochen"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P064",
+  "name": "Elias",
+  "alter": 19,
+  "geschlecht": "männlich",
+  "wohnort": "Disentis",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Zimmerei",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Gaming",
+   "Kochen"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P065",
+  "name": "Anja",
+  "alter": 18,
+  "geschlecht": "weiblich",
+  "wohnort": "Zürich",
+  "wohnart": "Stadt",
+  "taetigkeit": "jobbt",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "TikTok",
+   "Twitch",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Gaming",
+   "Biken"
+  ],
+  "eltern": "streng",
+  "telefon": "Android",
+  "besonderheit": "will Content Creator werden"
+ },
+ {
+  "id": "P066",
+  "name": "Tim",
+  "alter": 17,
+  "geschlecht": "männlich",
+  "wohnort": "Langnau i.E.",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Landwirtschaft",
+  "draussen": "manchmal",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "Twitch",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Fitness",
+   "Fotografie"
+  ],
+  "eltern": "streng",
+  "telefon": "Android",
+  "besonderheit": "hatte schon eine schlechte Erfahrung mit Fremden online"
+ },
+ {
+  "id": "P067",
+  "name": "Robin",
+  "alter": 14,
+  "geschlecht": "männlich",
+  "wohnort": "Domat/Ems",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Gymnasium",
+  "draussen": "selten",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "BeReal",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Unihockey",
+   "Klettern"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P068",
+  "name": "Sascha",
+  "alter": 19,
+  "geschlecht": "nonbinär",
+  "wohnort": "St. Gallen",
+  "wohnart": "Stadt",
+  "taetigkeit": "Lehre Zimmerei",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "Snapchat",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Tanzen",
+   "Pfadi/Jubla"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": "will Content Creator werden"
+ },
+ {
+  "id": "P069",
+  "name": "Luca",
+  "alter": 16,
+  "geschlecht": "männlich",
+  "wohnort": "Köniz",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "oft",
+  "sozial": "mittel",
+  "bildschirmzeit": "tief",
+  "apps": [
+   "BeReal",
+   "Strava",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Zeichnen",
+   "Mode"
+  ],
+  "eltern": "streng",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P070",
+  "name": "Luis",
+  "alter": 16,
+  "geschlecht": "männlich",
+  "wohnort": "Winterthur",
+  "wohnart": "Stadt",
+  "taetigkeit": "Lehre Koch/Köchin",
+  "draussen": "selten",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "Snapchat",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Kochen",
+   "Biken"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": "chronisch krank, oft wenig Energie"
+ },
+ {
+  "id": "P071",
+  "name": "Ladina",
+  "alter": 19,
+  "geschlecht": "weiblich",
+  "wohnort": "Winterthur",
+  "wohnart": "Stadt",
+  "taetigkeit": "Lehre Informatik",
+  "draussen": "manchmal",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Snapchat",
+   "TikTok",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Kochen",
+   "Fussball"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P072",
+  "name": "Robin",
+  "alter": 14,
+  "geschlecht": "männlich",
+  "wohnort": "St. Gallen",
+  "wohnart": "Stadt",
+  "taetigkeit": "Sek",
+  "draussen": "oft",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "tief",
+  "apps": [
+   "Instagram",
+   "Snapchat",
+   "Strava",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Theater",
+   "Skaten"
+  ],
+  "eltern": "locker",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P073",
+  "name": "Luana",
+  "alter": 19,
+  "geschlecht": "weiblich",
+  "wohnort": "Basel",
+  "wohnart": "Stadt",
+  "taetigkeit": "Zwischenjahr",
+  "draussen": "oft",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "TikTok",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Tanzen",
+   "Basketball"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P074",
+  "name": "Sara",
+  "alter": 15,
+  "geschlecht": "weiblich",
+  "wohnort": "Langnau i.E.",
+  "wohnart": "Land",
+  "taetigkeit": "Gymnasium",
+  "draussen": "oft",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Discord",
+   "Snapchat",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Mode",
+   "Gaming"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P075",
+  "name": "Dario",
+  "alter": 16,
+  "geschlecht": "männlich",
+  "wohnort": "Winterthur",
+  "wohnart": "Stadt",
+  "taetigkeit": "Lehre Detailhandel",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Discord",
+   "Snapchat",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Fussball",
+   "Mode"
+  ],
+  "eltern": "locker",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P076",
+  "name": "Joel",
+  "alter": 17,
+  "geschlecht": "männlich",
+  "wohnort": "Zürich",
+  "wohnart": "Stadt",
+  "taetigkeit": "Lehre Zimmerei",
+  "draussen": "selten",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "BeReal",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Autos/Töffli",
+   "Wandern"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": "sehr knappes Datenvolumen"
+ },
+ {
+  "id": "P077",
+  "name": "Malea",
+  "alter": 18,
+  "geschlecht": "weiblich",
+  "wohnort": "Wattwil",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Kauffrau/-mann",
+  "draussen": "oft",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Discord",
+   "Strava",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Fussball",
+   "Schwimmen"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P078",
+  "name": "Flurin",
+  "alter": 17,
+  "geschlecht": "männlich",
+  "wohnort": "Wattwil",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Mediamatik",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Discord",
+   "Snapchat",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Reiten",
+   "Fotografie"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": "trägt Brille, braucht grosse Schrift"
+ },
+ {
+  "id": "P079",
+  "name": "Malea",
+  "alter": 15,
+  "geschlecht": "weiblich",
+  "wohnort": "Langnau i.E.",
+  "wohnart": "Land",
+  "taetigkeit": "Gymnasium",
+  "draussen": "manchmal",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "TikTok",
+   "Twitch",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Tanzen",
+   "Musik machen"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P080",
+  "name": "Sara",
+  "alter": 19,
+  "geschlecht": "weiblich",
+  "wohnort": "St. Gallen",
+  "wohnart": "Stadt",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "oft",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Discord",
+   "Instagram",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Unihockey",
+   "Musik machen"
+  ],
+  "eltern": "locker",
+  "telefon": "Android",
+  "besonderheit": "ADHS"
+ },
+ {
+  "id": "P081",
+  "name": "Luis",
+  "alter": 18,
+  "geschlecht": "männlich",
+  "wohnort": "Appenzell",
+  "wohnart": "Land",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "oft",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "Pinterest",
+   "Twitch",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Theater",
+   "Anime"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P082",
+  "name": "Sara",
+  "alter": 15,
+  "geschlecht": "weiblich",
+  "wohnort": "Winterthur",
+  "wohnart": "Stadt",
+  "taetigkeit": "Gymnasium",
+  "draussen": "manchmal",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Discord",
+   "Snapchat",
+   "TikTok",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Basketball",
+   "Schwimmen"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P083",
+  "name": "Emma",
+  "alter": 18,
+  "geschlecht": "weiblich",
+  "wohnort": "Bern",
+  "wohnart": "Stadt",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "manchmal",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Discord",
+   "Snapchat",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Musik machen",
+   "Anime"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P084",
+  "name": "Nils",
+  "alter": 18,
+  "geschlecht": "männlich",
+  "wohnort": "Dietikon",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "FMS",
+  "draussen": "manchmal",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Pinterest",
+   "Snapchat",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Lesen",
+   "Fotografie"
+  ],
+  "eltern": "streng",
+  "telefon": "Android",
+  "besonderheit": "hat nach Schulwechsel den alten Freundeskreis verloren"
+ },
+ {
+  "id": "P085",
+  "name": "Anja",
+  "alter": 15,
+  "geschlecht": "weiblich",
+  "wohnort": "Wattwil",
+  "wohnart": "Land",
+  "taetigkeit": "Sek",
+  "draussen": "selten",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "BeReal",
+   "Instagram",
+   "Snapchat",
+   "TikTok"
+  ],
+  "hobbys": [
+   "Skaten",
+   "Biken"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P086",
+  "name": "Noa",
+  "alter": 14,
+  "geschlecht": "nonbinär",
+  "wohnort": "Luzern",
+  "wohnart": "Stadt",
+  "taetigkeit": "Sek",
+  "draussen": "oft",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Discord",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Snowboard/Ski",
+   "Autos/Töffli"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P087",
+  "name": "Mattia",
+  "alter": 19,
+  "geschlecht": "männlich",
+  "wohnort": "Appenzell",
+  "wohnart": "Land",
+  "taetigkeit": "Lehre Informatik",
+  "draussen": "selten",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "Reddit",
+   "Snapchat",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Gaming",
+   "Serien"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P088",
+  "name": "Kenan",
+  "alter": 17,
+  "geschlecht": "männlich",
+  "wohnort": "Domat/Ems",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Zimmerei",
+  "draussen": "manchmal",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Discord",
+   "Snapchat",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Autos/Töffli",
+   "Tanzen"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P089",
+  "name": "Lara",
+  "alter": 14,
+  "geschlecht": "weiblich",
+  "wohnort": "Appenzell",
+  "wohnart": "Land",
+  "taetigkeit": "Sek",
+  "draussen": "selten",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "TikTok",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Tanzen",
+   "Unihockey"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P090",
+  "name": "Lina",
+  "alter": 17,
+  "geschlecht": "weiblich",
+  "wohnort": "Zürich",
+  "wohnart": "Stadt",
+  "taetigkeit": "Lehre Elektroinstallation",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Discord",
+   "Pinterest",
+   "Twitch",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Reiten",
+   "Serien"
+  ],
+  "eltern": "locker",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P091",
+  "name": "Lea",
+  "alter": 18,
+  "geschlecht": "weiblich",
+  "wohnort": "Domat/Ems",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Logistik",
+  "draussen": "manchmal",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Pfadi/Jubla",
+   "Theater"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P092",
+  "name": "Seraina",
+  "alter": 17,
+  "geschlecht": "weiblich",
+  "wohnort": "Wattwil",
+  "wohnart": "Land",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "selten",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "tief",
+  "apps": [
+   "Instagram",
+   "Snapchat",
+   "Strava",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Reiten",
+   "Fitness"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P093",
+  "name": "Emma",
+  "alter": 18,
+  "geschlecht": "weiblich",
+  "wohnort": "Basel",
+  "wohnart": "Stadt",
+  "taetigkeit": "Lehre Koch/Köchin",
+  "draussen": "selten",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Discord",
+   "Instagram",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Serien",
+   "Biken"
+  ],
+  "eltern": "locker",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P094",
+  "name": "Liam",
+  "alter": 14,
+  "geschlecht": "männlich",
+  "wohnort": "Wil SG",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Gymnasium",
+  "draussen": "oft",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "Reddit",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Serien",
+   "Snowboard/Ski"
+  ],
+  "eltern": "locker",
+  "telefon": "iPhone",
+  "besonderheit": "ADHS"
+ },
+ {
+  "id": "P095",
+  "name": "Nico",
+  "alter": 18,
+  "geschlecht": "männlich",
+  "wohnort": "Emmen",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Zimmerei",
+  "draussen": "oft",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Snapchat",
+   "TikTok",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Anime",
+   "Schwimmen"
+  ],
+  "eltern": "locker",
+  "telefon": "Android",
+  "besonderheit": "neu zugezogen, kennt noch kaum jemanden"
+ },
+ {
+  "id": "P096",
+  "name": "Sara",
+  "alter": 19,
+  "geschlecht": "weiblich",
+  "wohnort": "Baden",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Fachfrau/-mann Gesundheit",
+  "draussen": "oft",
+  "sozial": "introvertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Strava",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Basketball",
+   "Skaten"
+  ],
+  "eltern": "normal",
+  "telefon": "Android",
+  "besonderheit": null
+ },
+ {
+  "id": "P097",
+  "name": "Lea",
+  "alter": 17,
+  "geschlecht": "weiblich",
+  "wohnort": "Emmen",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Gymnasium/Kanti",
+  "draussen": "selten",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Snapchat",
+   "TikTok",
+   "WhatsApp"
+  ],
+  "hobbys": [
+   "Klettern",
+   "Lesen"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P098",
+  "name": "Jana",
+  "alter": 18,
+  "geschlecht": "weiblich",
+  "wohnort": "Wil SG",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Zimmerei",
+  "draussen": "selten",
+  "sozial": "mittel",
+  "bildschirmzeit": "mittel",
+  "apps": [
+   "Instagram",
+   "Snapchat",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Musik machen",
+   "Kochen"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P099",
+  "name": "Joel",
+  "alter": 19,
+  "geschlecht": "männlich",
+  "wohnort": "Zürich",
+  "wohnart": "Stadt",
+  "taetigkeit": "Lehre Fachfrau/-mann Gesundheit",
+  "draussen": "selten",
+  "sozial": "mittel",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "Instagram",
+   "Snapchat",
+   "TikTok",
+   "Twitch"
+  ],
+  "hobbys": [
+   "Skaten",
+   "Fitness"
+  ],
+  "eltern": "normal",
+  "telefon": "iPhone",
+  "besonderheit": null
+ },
+ {
+  "id": "P100",
+  "name": "Mia",
+  "alter": 16,
+  "geschlecht": "weiblich",
+  "wohnort": "Emmen",
+  "wohnart": "Agglomeration",
+  "taetigkeit": "Lehre Logistik",
+  "draussen": "oft",
+  "sozial": "extrovertiert",
+  "bildschirmzeit": "hoch",
+  "apps": [
+   "BeReal",
+   "WhatsApp",
+   "YouTube"
+  ],
+  "hobbys": [
+   "Serien",
+   "Klettern"
+  ],
+  "eltern": "locker",
+  "telefon": "Android",
+  "besonderheit": null
+ }
+]
