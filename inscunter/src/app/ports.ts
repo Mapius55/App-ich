@@ -146,7 +146,10 @@ export interface Remote {
   /** Kommende Ideen («Wer will auch?»), Felder wie in der Datenbank, mit den Menschen dazu. */
   ideas(): Promise<{ list: Record<string, unknown>[]; users: Record<string, unknown>[] }>;
   /** Ein Treffen über einen Einladungslink, auch für einen Gast (dann ohne genauen Ort). */
-  meetup(id: string): Promise<Partial<Snapshot>>;
+  meetup(id: string, schluessel?: string): Promise<Partial<Snapshot>>;
+  /** «Nur deine Leute»: ohne Konto mit dem Vornamen zusagen. Der Schlüssel bleibt auf dem Gerät. */
+  zusagenMitLink(id: string, vorname: string): Promise<{ schluessel: string; name: string }>;
+  absagenMitLink(id: string, schluessel: string): Promise<boolean>;
   /** Das Album eines Treffens. `open`: Alle mit Konto sehen es schon. `inside`: Ich war dabei und darf dazulegen. */
   album(id: string): Promise<{ list: Record<string, unknown>[]; open: boolean; inside: boolean; count: number; users: Record<string, unknown>[] }>;
   /** Vertrauen: wie viele bestätigt haben, dass jemand dabei war, und ob ich diesen Menschen gesperrt habe. */

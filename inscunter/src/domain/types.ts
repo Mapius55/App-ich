@@ -100,6 +100,12 @@ export interface Meetup {
   fuer?: Altersgruppe;
   /** Nur für deine Leute: sichtbar für wer einlädt, wer zusagt und wer den Link hat. Nie in der Woche anderer. */
   privat?: boolean;
+  /** Bei «Nur deine Leute»: wer über den Link ohne Konto zugesagt hat (nur Vornamen) */
+  gaeste?: string[];
+  /** Offene Runde: wie viele Zugesagte dort noch niemanden kennen (nur die Zahl, vom Server) */
+  neuHier?: number;
+  /** Ich habe über den Link ohne Konto zugesagt (dieses Gerät hat den Schlüssel) */
+  ichGast?: boolean;
 }
 
 /** Die Strecke am Schluss eines Reels: eine Linie ohne Karte, mit drei Zahlen. */

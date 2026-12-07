@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { AppContext } from "../../app/actions";
 import type { Id, LineForm, Meetup, Page } from "../../domain/types";
 import { ME } from "../../domain/types";
-import { FUER_WORT, fuerSatz, isUpcoming, placesLeft, placesLine } from "../../domain/rules";
+import { FUER_WORT, fuerSatz, isUpcoming, neuHierSatz, placesLeft, placesLine, shortName } from "../../domain/rules";
 import { MIN, WEEKDAYS, addDays, dayKey, fmtDay, fmtRelDay, fmtStamp, fmtTime, fmtWhen, startOfDay, weekdayIndex } from "../../domain/time";
 import { answerAfter, cancelMeetup, join, leave, setStop, toggleSaveMeetup } from "../../app/actions";
 import { rufeAus, rufeEin, rufeStand } from "../../app/rufe";
@@ -14,6 +14,7 @@ import type { RufeLage } from "../../app/ports";
 import { DEFAULT_STOP } from "../../app/state";
 import { myPages, upcomingMeetups } from "../../app/world";
 import { ideenOf, nochFehlen, type Idea, type IdeenState } from "../../app/ideen";
+import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusagenMitLink } from "../../app/linkgast";
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch } from "../z";
@@ -70,7 +71,7 @@ export const LINK_MUSTER = /^#treffen-([A-Za-z0-9_~-]{3,60})$/;
 
 /** «3 kommen schon»: wie viele zugesagt haben, ohne Namen. */
 const kommenZahl = (m: Meetup) => {
-  const n = m.attendeeIds.length;
+  const n = m.attendeeIds.length + (m.gaeste?.length ?? 0);
   return n <= 1 ? "noch niemand sonst" : `${n} kommen schon`;
 };
 
@@ -230,7 +231,8 @@ export function Woche() {
               const tb = RE - 8 - 56 - 12 - tx;
               return (
                 feld(R, y - 36, BR, 72, 22, AB.SOFT) +
-                zeitKachel(m, R + 8, y - 28, fmtTime(wann), m.privat ? "Link" : m.fuer ? FUER_WORT[m.fuer] : "") +
+                // Runde 4: «14–17» unter «14:00» las sich wie eine Uhrzeit. Darum «U18» und «18+».
+                zeitKachel(m, R + 8, y - 28, fmtTime(wann), m.privat ? "Nur ihr" : m.fuer === "u18" ? "U18" : m.fuer === "ab18" ? "18+" : "") +
                 AB.t(tx, y - 3, kuerzen(m.title, "text", tb, true), "text", { stark: true }) +
                 AB.t(tx, y + 16, zweite ? `${kuerzen(zweite, "klein", tb - breite(` · ${frei} frei`, "klein"))} · ${frei} frei` : `${frei} frei`, "klein", { fill: zeigtJetzt ? INK : INK2 }) +
                 AB.bild(stillOf(m.cover), RE - 8 - 56, y - 28, 56, 56, { r: 14 }) +
@@ -330,6 +332,50 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
   // Wer zugesagt hat, kann absagen. Wer einlädt, sagt das ganze Treffen ab: mit einer Rückfrage, weil es für alle wegfällt.
   const meins = !!m && m.hostId === ME;
   const absagen = dabei && kommt;
+  // «Nur deine Leute» über den Link: Ein Gast sagt mit dem Vornamen zu, ganz ohne Konto (Befund Runde 4).
+  const linkGast = gast && !!m?.privat && kommt && !!app.remote;
+  const [gastStand, setGastStand] = useState(0);
+  const meineLinkZusage = useMemo(() => (linkGast ? linkZusage(id) : undefined), [linkGast, id, gastStand, m]);
+  const [nameFrage, setNameFrage] = useState(false);
+  const [gastName, setGastName] = useState(() => letzterVorname());
+  const [gastLaeuft, setGastLaeuft] = useState(false);
+  const gastZusagen = async () => {
+    if (gastLaeuft) return;
+    if (!gastName.trim()) return app.notice.say("Schreib zuerst deinen Vornamen.");
+    setGastLaeuft(true);
+    const ok = await zusagenMitLink(app, id, gastName);
+    setGastLaeuft(false);
+    if (!ok) return;
+    setNameFrage(false);
+    setGastStand((x) => x + 1);
+    app.notice.say(`Du bist dabei, ${gastName.trim().split(" ")[0]}. Der Treffpunkt steht jetzt da.`);
+  };
+  const gastAbsagen = async () => {
+    if (await absagenMitLink(app, id)) {
+      setGastStand((x) => x + 1);
+      app.notice.say("Abgesagt.");
+    }
+  };
+  const gastAbsageB = Math.ceil(breite("Absagen", "text", true));
+  const gastgeber = m ? shortName(w.users[m.hostId]?.name ?? "") || "Jemand" : "";
+  // Runde 4: «Wenn meine Eltern sehen, dass es nur unsere Leute sind.» Ein Satz für daheim, mit Ort, Zeit und wer kommt.
+  const elternSagen = async () => {
+    if (!m) return;
+    const beginn = new Date(m.start), ende = new Date(beginn.getTime() + m.durationMin * MIN);
+    const wer = [gastgeber, ...(m.gaeste ?? []).filter((x) => x !== meineLinkZusage?.name)].join(", ");
+    const text = `Ich bin ${fmtDay(beginn)} ab ${fmtTime(beginn)} bei «${m.title}»${m.place ? `, ${m.place}` : ""}. Mit ${wer}. Nur wir sehen dieses Treffen. Zurück etwa ${fmtTime(ende)}.`;
+    try {
+      if (typeof navigator.share === "function") return await navigator.share({ text });
+    } catch (e) {
+      if ((e as Error)?.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      app.notice.say("Kopiert. Schick es deinen Eltern.");
+    } catch {
+      app.notice.say(text);
+    }
+  };
   // Nachrichten gibt es nur mit dem Server: Die Beispiel-Welt auf dem Gerät hat niemanden, der antwortet.
   const inRunde = !!m && !gast && !!app.remote && !m.sample && (dabei || meins);
   // Das Album: sobald das Treffen begonnen hat. Wer dabei war, sieht und füllt es; sonst niemand.
@@ -349,8 +395,15 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
   const meldbar = !!m && !gast && !!app.remote && !meins;
   const PX = teilbar ? RE - 52 : RE - 12;
   // Bei «Nur deine Leute» steht das Teilen gross auf dem Foto: Der Link ist der einzige Weg hinein.
-  const linkPille = teilbar && !!m?.privat;
+  const elternPille = gast && !!m?.privat && kommt && !!app.remote && !!(m && linkZusage(m.id));
+  const linkPille = teilbar && !!m?.privat && !elternPille;
+  const ELTERN_B = Math.ceil(breite("Eltern Bescheid", "klein", true)) + 44;
   const LINK_B = Math.ceil(breite("Link teilen", "klein", true)) + 50;
+  // Runde 4: Die Kürzel auf der Linie las niemand als «Wer kommt». Darum steht es als Wort auf dem Foto.
+  const kommenN = m ? m.attendeeIds.length + (m.gaeste?.length ?? 0) : 0;
+  const kommenWort = `${kommenN} ${kommenN === 1 ? "kommt" : "kommen"}`;
+  const kommenPille = !!m && !linkPille && !elternPille && kommenN > 0;
+  const KOMMEN_B = Math.ceil(breite(kommenWort, "klein", true)) + 44;
 
   const html = useSzene(() => {
     if (!m) return AB.t(R + NACH_ZURUECK, M.rubrikY, "Treffen", "rubrik", { fill: INK3 }) + AB.t(R, 112, "Dieses Treffen gibt es nicht mehr.", "titel");
@@ -359,7 +412,16 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
     const y = M.hauptY + dy;
     const art = marke(R, 524 + dy, m.group.split(" · ")[0] || artFarbe(m).name, { bg: artFarbe(m).bg, fg: artFarbe(m).fg });
     const artMarke = art.svg, artMarkeB = art.b;
-    const haupt = !kommt
+    const haupt = linkGast
+      ? meineLinkZusage
+        ? knopf(y, "Du bist dabei", `Als ${meineLinkZusage.name} · ohne Konto`, { breit: NEBEN_ZEICHEN })
+        : nameFrage
+          ? feld(RE - 112, y - 24, 112, 48, 24, RED) +
+            AB.t(RE - 56, y + 5, gastLaeuft ? "…" : "Zusagen", "text", { fill: WHITE, stark: true, anchor: "middle" })
+          : voll
+            ? AB.ring(R + 16, y, 14.8, { c: AB.GRAU }) + AB.t(R + 48, y - 3, "Voll", "titel", { fill: INK3 }) + AB.t(R + 48, y + 15, "Kein Platz mehr frei.", "klein", { fill: INK3 })
+            : kapsel(R, y, RE - 44 - R, "Ich komm mit", "ohne Konto")
+      : !kommt
       ? album
         ? knopf(y, "Album", dabei ? "Leg deine Fotos dazu." : "Fotos von denen, die dabei waren.", { zeichen: "foto", breit: NEBEN_ZEICHEN })
         : AB.t(R, y + 6, "Das Treffen ist vorbei.", "titel", { fill: INK3 })
@@ -376,6 +438,8 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       artMarke +
       // «Nur deine Leute»: Wer es sieht, hat den Link. Gleich daneben lässt er sich weitergeben.
       (m.privat ? marke(R + artMarkeB + 6, 524 + dy, "Nur deine Leute", { bg: WHITE, fg: INK }).svg : "") +
+      (kommenPille ? feld(RE - KOMMEN_B, 518 + dy, KOMMEN_B, 34, 17, WHITE) + AB.t(RE - KOMMEN_B + 16, 540 + dy, kommenWort, "klein", { fill: INK, stark: true }) + AB.ikon("weiter", RE - 18, 535 + dy, 12, { c: INK, w: 1.8 }) : "") +
+      (elternPille ? feld(RE - ELTERN_B, 518 + dy, ELTERN_B, 34, 17, WHITE) + AB.t(RE - ELTERN_B + 16, 540 + dy, "Eltern Bescheid", "klein", { fill: INK, stark: true }) + AB.ikon("weiter", RE - 18, 535 + dy, 12, { c: INK, w: 1.8 }) : "") +
       (linkPille ? feld(RE - LINK_B, 518 + dy, LINK_B, 34, 17, WHITE) + AB.ikon("hinaus", RE - LINK_B + 20, 535 + dy, 16, { c: INK }) + AB.t(RE - LINK_B + 34, 540 + dy, "Link teilen", "klein", { fill: INK, stark: true }) : "") +
       AB.t(R + NACH_ZURUECK, M.rubrikY, kuerzen(`${m.sample ? "Beispiel · " : ""}${m.fuer ? FUER_WORT[m.fuer] + " · " : ""}${m.group}`, "rubrik", BR - 40 - NACH_ZURUECK), "rubrik", { fill: WHITE }) +
       (teilbar ? AB.ikon("hinaus", RE - 10, M.rubrikY - 4, 20, { c: WHITE }) : "") +
@@ -383,20 +447,24 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       (frisch ? `<g class="zieht">${AB.zug(d)}</g>` : AB.zug(d)) +
       andere.map((pid, i) => kommtNach(frisch, 0.2 + i * 0.05, farbKopf(pid, w.users[pid]?.name, g.start + i * g.schritt, yAt(d, g.start + i * g.schritt) - 15, 10, gast))).join("") +
       (dabei ? kommtNach(frisch, 0.2 + andere.length * 0.05, dot(g.start + andere.length * g.schritt, yAt(d, g.start + andere.length * g.schritt) - 15, 10, RED, "ich" + m.id)) : "") +
-      AB.t(R, 592 + dy, kuerzen(m.title, "titel", BR - (absagen ? absageB + 20 : 0)), "titel") +
+      AB.t(R, 592 + dy, kuerzen(m.title, "titel", BR - (absagen ? absageB + 20 : meineLinkZusage ? gastAbsageB + 20 : 0)), "titel") +
       (absagen ? AB.t(RE, 592 + dy, absageWort, "text", { stark: true, anchor: "end" }) : "") +
+      (meineLinkZusage ? AB.t(RE, 592 + dy, "Absagen", "text", { stark: true, anchor: "end" }) : "") +
       AB.t(R, 628 + dy, fmtWhen(wann), "zahl") +
-      AB.t(R, 654 + dy, kuerzen(gast ? `${m.region} · ${kommenZahl(m)}` : m.place, "text", BR, true), "text", { stark: true }) +
-      (gast || sicher
-        ? AB.t(R, 674 + dy, gast ? kuerzen("Treffpunkt und Namen siehst du mit Konto.", "klein", BR) : "Das Treffen fällt dann für alle weg.", "klein", { fill: sicher ? INK : INK3, stark: sicher })
+      AB.t(R, 654 + dy, kuerzen(linkGast && !(meineLinkZusage && m.place) ? `${gastgeber} lädt dich ein · ${kommenZahl(m)}` : gast && !(meineLinkZusage && m.place) ? [m.region, kommenZahl(m)].filter(Boolean).join(" · ") : m.place, "text", BR, true), "text", { stark: true }) +
+      (linkGast && meineLinkZusage
+        ? AB.t(R, 674 + dy, kuerzen(`Es kommen: ${[gastgeber, ...(m.gaeste ?? [])].join(", ")}`, "klein", BR), "klein", { fill: INK3 })
+        : (gast && !meineLinkZusage) || sicher
+        ? AB.t(R, 674 + dy, gast ? kuerzen(linkGast ? (nameFrage ? "Nur dein Vorname, kein Konto nötig." : "Den Treffpunkt siehst du, sobald du zusagst.") : "Treffpunkt und Namen siehst du mit Konto.", "klein", BR) : "Das Treffen fällt dann für alle weg.", "klein", { fill: sicher ? INK : INK3, stark: sicher })
         : // Was man wissen muss, steht ganz da: höchstens zwei Zeilen, erst die zweite wird gekürzt.
-          zweiZeilen(m.facts || (meins && kommt ? (m.privat ? "Du lädst ein. Nur wer den Link hat, sieht es." : `Du lädst ein. ${placesLine(m)}.`) : "")).map((z, i) => AB.t(R, 674 + i * 17 + dy, z, "klein", { fill: INK3 })).join("")) +
+          // Runde 4: Wer schüchtern ist, will wissen, ob andere auch allein kommen. Das steht zuerst.
+          zweiZeilen([neuHierSatz(m), m.facts || (meins && kommt ? (m.privat ? "Du lädst ein. Nur wer den Link hat, sieht es." : `Du lädst ein. ${placesLine(m)}.`) : "")].filter(Boolean).join(" ")).map((z, i) => AB.t(R, 674 + i * 17 + dy, z, "klein", { fill: INK3 })).join("")) +
       haupt +
       // Wer zugesagt hat, ist in der Runde: die Sprechblase daneben führt in ihr Gespräch.
       (inRunde ? AB.ikon("blase", RE - 68, y, 24) : "") +
-      AB.ikon("merken", RE - 12, y, 24, { voll: gemerkt })
+      (linkGast ? "" : AB.ikon("merken", RE - 12, y, 24, { voll: gemerkt }))
     );
-  }, [m, gast, dabei, kommt, voll, fremd, s.alter, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde, teilbar, album, frisch, meldbar, PX, linkPille, LINK_B]);
+  }, [m, gast, dabei, kommt, voll, fremd, s.alter, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde, teilbar, album, frisch, meldbar, PX, linkPille, LINK_B, kommenPille, kommenWort, KOMMEN_B, linkGast, meineLinkZusage, nameFrage, gastLaeuft, gastAbsageB, gastgeber, elternPille, ELTERN_B]);
 
   const mit = () => {
     const r = join(app, id);
@@ -414,7 +482,21 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       <h1 className="vorlesen">{m ? `${m.title}. ${m.sample ? "Beispiel-Treffen zum Ausprobieren, es findet nicht echt statt. " : ""}${fmtWhen(new Date(m.start))}. ${gast ? `${m.region}, ${kommenZahl(m)}. Den genauen Treffpunkt siehst du mit Konto.` : `${m.place}. ${m.facts}`}` : "Treffen"}</h1>
       <Szene html={html} h={H} />
       <Zurueck hell={!!m} />
-      {m && kommt && (dabei || !voll) && (
+      {linkGast && !meineLinkZusage && !nameFrage && !voll && <Tipp x={R - 4} y={M.hauptY + dy - 28} w={RE - 44 - R + 8} label={`Ich komm mit, ohne Konto. ${placesLine(m!)}`} onTap={() => setNameFrage(true)} />}
+      {linkGast && !meineLinkZusage && nameFrage && (
+        <>
+          <Feld x={R} y={M.hauptY + dy - 24} w={BR - 124} h={48} wert={gastName} onWert={(v) => setGastName(v.slice(0, 30))} label="Dein Vorname" leer="Dein Vorname" art="feld--stark" max={30} onLos={() => void gastZusagen()} />
+          <Tipp x={RE - 116} y={M.hauptY + dy - 28} w={120} h={56} label="Zusagen" onTap={() => void gastZusagen()} />
+        </>
+      )}
+      {linkGast && meineLinkZusage && (
+        <>
+          <Tipp x={R - 4} y={M.hauptY + dy - 28} w={RE - 44 - R + 8} label="Du bist dabei. Ein Konto machen, für Chat und Album" onTap={() => nav.tun(() => { if (join(app, id) === "dabei") linkZusageAufloesen(app, id); })} />
+          <Tipp x={RE - gastAbsageB - 12} y={592 + dy - 34} w={gastAbsageB + 20} label="Absagen: Du kommst doch nicht" onTap={() => void gastAbsagen()} />
+
+        </>
+      )}
+      {!linkGast && m && kommt && (dabei || !voll) && (
         <Tipp x={R - 4} y={M.hauptY + dy - 28} w={RE - 44 - R + 8} label={dabei ? "Hinkommen. Du bist dabei." : fremd && m.fuer ? `Nur ${FUER_WORT[m.fuer]}. ${fuerSatz(m.fuer, s.alter)}` : `Ich komm mit. ${placesLine(m)}`} onTap={() => (dabei ? nav.push({ k: "hinkommen", id }) : nav.tun(mit))} />
       )}
       {absagen && (
@@ -438,10 +520,12 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
         />
       )}
       {m && !gast && andereZahl > 0 && <Tipp x={g0 - 28} y={leuteY - 28} w={Math.max(56, andereZahl * gSchritt + 30)} h={56} label={`Wer kommt: ${andereZahl === 1 ? "eine Person" : `${andereZahl} Leute`} ansehen`} onTap={() => nav.open({ k: "dabei", meetupId: id })} />}
-      {m && <Tipp cx={RE - 12} cy={M.hauptY + dy} label="Treffen merken" an={gemerkt} onTap={() => nav.tun(() => toggleSaveMeetup(app, id))} />}
+      {m && !linkGast && <Tipp cx={RE - 12} cy={M.hauptY + dy} label="Treffen merken" an={gemerkt} onTap={() => nav.tun(() => toggleSaveMeetup(app, id))} />}
       {inRunde && <Tipp cx={RE - 68} cy={M.hauptY + dy} label="Gespräch der Runde" onTap={() => nav.open({ k: "gespraech", key: `t:${id}` })} />}
       {album && <Tipp x={R - 8} y={M.hauptY + dy - 28} w={BR - 100} label={dabei ? "Album. Leg deine Fotos dazu." : "Album ansehen"} onTap={() => nav.open({ k: "album", meetupId: id })} />}
       {teilbar && <Tipp cx={RE - 10} cy={M.rubrikY - 4} label="Einladungslink teilen" onTap={() => void teilen()} />}
+      {kommenPille && <Tipp x={RE - KOMMEN_B - 4} y={513 + dy} w={KOMMEN_B + 8} h={44} label={`Wer kommt: ${kommenWort}`} onTap={() => (gast ? nav.tun(() => undefined) : nav.open({ k: "dabei", meetupId: id }))} />}
+      {elternPille && <Tipp x={RE - ELTERN_B - 4} y={513 + dy} w={ELTERN_B + 8} h={44} label="Eltern Bescheid sagen: Ort, Zeit und wer kommt als Text teilen" onTap={() => void elternSagen()} />}
       {linkPille && <Tipp x={RE - LINK_B - 4} y={513 + dy} w={LINK_B + 8} h={44} label="Link teilen: Nur wer ihn hat, sieht dieses Treffen." onTap={() => void teilen()} />}
       {meldbar && m && <Tipp cx={PX} cy={M.rubrikY - 4} label="Mehr: Treffen melden" onTap={() => nav.open({ k: "melden", art: "treffen", sache: m.id, wen: m.hostId, was: "Treffen" })} />}
     </div>

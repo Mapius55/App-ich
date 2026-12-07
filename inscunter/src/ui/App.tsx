@@ -21,6 +21,7 @@ import { Start } from "./screens/Start";
 import { StoryAnsicht } from "./screens/Story";
 import { Danach, Hinkommen, LINK_MUSTER, Treffen, Woche } from "./screens/Treffen";
 import { nachgeladen } from "../app/sync";
+import { linkZusage } from "../app/linkgast";
 
 interface Eintrag {
   key: number;
@@ -224,9 +225,11 @@ function Innen() {
       const id = t[1];
       history.replaceState(null, "", location.pathname + location.search);
       const zeigen = () => nav.zeigeTreffen(id);
-      if (stand.current.w.meetups[id] || !app.remote) return zeigen();
+      // Wer über den Link ohne Konto zugesagt hat, zeigt seinen Schlüssel: Dann kommt der Treffpunkt mit.
+      const schluessel = linkZusage(id)?.schluessel;
+      if ((stand.current.w.meetups[id] && !schluessel) || !app.remote) return zeigen();
       void app.remote
-        .meetup(id)
+        .meetup(id, schluessel)
         .then((teil) => {
           if (!Array.isArray(teil.meetups) || teil.meetups.length === 0) return app.notice.say("Dieses Treffen gibt es nicht mehr.");
           nachgeladen(app, { meetups: teil.meetups, users: Array.isArray(teil.users) ? teil.users : [] });

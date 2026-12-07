@@ -400,7 +400,9 @@ export function WerKommt({ meetupId }: { meetupId: Id }) {
     }
   };
   const zweite = (u: User) => (m && u.id === m.hostId ? (vorbei ? "hat eingeladen" : "lädt ein") : u.about || u.region);
-  const h = Math.max(LISTE_H, leute.length * 64);
+  // Wer über den Link ohne Konto zugesagt hat, steht mit dem Vornamen darunter.
+  const gaeste = m?.gaeste ?? [];
+  const h = Math.max(LISTE_H, (leute.length + gaeste.length) * 64);
   const zeilen = useSzene(
     () =>
       leute
@@ -418,8 +420,19 @@ export function WerKommt({ meetupId }: { meetupId: Id }) {
             (i < leute.length - 1 ? AB.haar(R + 52, y + 32, RE) : "")
           );
         })
+        .join("") +
+      gaeste
+        .map((name, j) => {
+          const y = 32 + (leute.length + j) * 64;
+          return (
+            dot(R + 20, y, 20, AB.SOFT, `gast${j}`) +
+            AB.t(R + 20, y + 6, name.trim().charAt(0).toUpperCase() || "?", "titel", { anchor: "middle", fill: INK2 }) +
+            AB.t(R + 52, y - 4, kuerzen(name, "titel", BR - 52), "titel") +
+            AB.t(R + 52, y + 15, "über den Link, ohne Konto", "klein", { fill: INK3 })
+          );
+        })
         .join(""),
-    [leute, m?.hostId, blobs, bestaetigen, bestaetigt, vorbei],
+    [leute, gaeste, m?.hostId, blobs, bestaetigen, bestaetigt, vorbei],
   );
   const fest = useSzene(
     () =>

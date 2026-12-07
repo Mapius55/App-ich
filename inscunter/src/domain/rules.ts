@@ -142,8 +142,15 @@ export function firstUnseen(row: StoryRow, seen: Id[]): number {
 
 // ---------- Treffen ----------
 
+/** «Wer ist auch neu?» Erst ab zwei, sonst verrät die Zahl zu viel über eine einzelne Person. */
+export function neuHierSatz(m: Pick<Meetup, "neuHier" | "attendeeIds" | "privat">): string {
+  const n = m.neuHier ?? 0;
+  if (m.privat || n < 2) return "";
+  return n >= m.attendeeIds.length ? `Hier kennt sich noch niemand. ${n} kommen neu dazu.` : `${n} kennen hier noch niemanden.`;
+}
+
 export function placesLeft(m: Meetup): number {
-  return Math.max(0, m.capacity - m.attendeeIds.length);
+  return Math.max(0, m.capacity - m.attendeeIds.length - (m.gaeste?.length ?? 0));
 }
 
 /** «Noch 2 Plätze», «Noch 1 Platz», «Voll» */

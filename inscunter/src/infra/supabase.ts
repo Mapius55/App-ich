@@ -271,10 +271,22 @@ export function createRemote(url: string, key: string, home: string): Remote {
       const d = data as { ideen?: unknown; users?: unknown };
       return { list: Array.isArray(d.ideen) ? d.ideen : [], users: Array.isArray(d.users) ? d.users : [] };
     },
-    async meetup(id) {
-      const { data, error } = await sb.rpc("treffen_holen", { m: id });
+    async meetup(id, schluessel) {
+      const { data, error } = await sb.rpc("treffen_holen", schluessel ? { m: id, schluessel } : { m: id });
       if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
       return data as Partial<Snapshot>;
+    },
+    async zusagenMitLink(id, vorname) {
+      const { data, error } = await sb.rpc("zusagen_mit_link", { mid: id, vorname });
+      if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
+      const d = data as { schluessel?: unknown; name?: unknown };
+      if (typeof d.schluessel !== "string") throw vonDaten({});
+      return { schluessel: d.schluessel, name: typeof d.name === "string" ? d.name : vorname };
+    },
+    async absagenMitLink(id, schluessel) {
+      const { data, error } = await sb.rpc("absagen_mit_link", { mid: id, schluessel });
+      if (error) throw vonDaten(error);
+      return data === true;
     },
     async album(id) {
       const { data, error } = await sb.rpc("album_holen", { m: id });

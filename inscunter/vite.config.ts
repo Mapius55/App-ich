@@ -26,8 +26,8 @@ function thema(src: string): string {
   muss(
     "const INK = '#1B2A3A', INK2 = '#3D5670', INK3 = '#5D7186', RED = '#E2553F', HAIR = '#D6DFE7', WHITE = '#FFFFFF', NIGHT = '#0B1826';",
     `const THEMEN = {
-  hell: { INK: '#121316', INK2: '#3B3E44', INK3: '#5B6069', RED: '#E8452B', HAIR: '#E3E4E8', GRUND: '#FFFFFF', FLAECHE: '#FFFFFF', SOFT: '#F0F1F4', GRAU: '#8A8F98', LICHT: '#F0A01C' },
-  dunkel: { INK: '#F4F6F8', INK2: '#CDD5DE', INK3: '#9DA9B6', RED: '#FF5F43', HAIR: '#383B40', GRUND: '#18191B', FLAECHE: '#25272A', SOFT: '#33363A', GRAU: '#767F8A', LICHT: '#FFC44D' },
+  hell: { INK: '#121316', INK2: '#3B3E44', INK3: '#4C5058', RED: '#E8452B', HAIR: '#E3E4E8', GRUND: '#FFFFFF', FLAECHE: '#FFFFFF', SOFT: '#F0F1F4', GRAU: '#8A8F98', LICHT: '#F0A01C' },
+  dunkel: { INK: '#F4F6F8', INK2: '#CDD5DE', INK3: '#B4BEC9', RED: '#FF5F43', HAIR: '#383B40', GRUND: '#18191B', FLAECHE: '#25272A', SOFT: '#33363A', GRAU: '#767F8A', LICHT: '#FFC44D' },
 };
 /** Tinte auf Papier (Notizbuch): bleibt in beiden Modi dunkel. */
 const TINTE = { INK: '#1B2A3A', INK2: '#3D5670', INK3: '#4E6378' };

@@ -189,7 +189,7 @@ export function Start() {
   const lage = useMemo(() => {
     const alle = andere.flatMap((r) => r.stories);
     const neu = alle.filter((x) => !s.seenStories.includes(x.id)).length;
-    const von = titel?.story ? `${shortName(w.users[titel.reihe.authorId]?.name ?? "")} · ${seit(titel.story.at, now)}` : "";
+    const von = titel?.story ? `${shortName(w.users[titel.reihe.authorId]?.name ?? "")}${w.users[titel.reihe.authorId]?.sample ? " · Beispiel" : ""} · ${seit(titel.story.at, now)}` : "";
     // Ein Gast weiss noch nicht, wofür die App ist (Befund Runde 1: «Foto-App oder Laden?»). Oben steht es in einem Satz.
     // Runde 2: «Zusammen raus» war zu ungenau. Jetzt steht da, was man hier tut und für wen.
     // Runde 3: «ab 14» liess 18- und 19-Jährige an eine Schüler-App denken. Die Altersgruppen sagen es besser.
@@ -269,7 +269,7 @@ export function Start() {
           const tag = dayDiff(wann, now) > 6 ? fmtDay(wann) : gross(fmtRelDay(wann, now));
           const marken = [m.sample ? "Beispiel" : "", m.privat ? "Nur ihr" : "", m.fuer ? FUER_WORT[m.fuer] : ""].filter(Boolean);
           return hochKarte(m, kx(i), 0, KW, KH, {
-            tag: kuerzen(gast ? m.region : [tag, m.region].filter(Boolean).join(" · "), "klein", KW - 32, true),
+            tag: kuerzen(gast ? m.region : [tag, m.region || m.place.split(",")[0]].filter(Boolean).join(" · "), "klein", KW - 32, true),
             zeit: kuerzen(gast ? tag : fmtTime(wann), "zahl", KW - 32),
             leute: m.attendeeIds.slice(0, 4).map((id) => w.users[id]),
             rechts: dabei ? "Du kommst" : frei === 0 ? "voll" : `${frei} frei`,

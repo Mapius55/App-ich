@@ -3,11 +3,11 @@
 
 :root {
   color-scheme: light dark;
-  --grund: #FFFFFF; --flaeche: #FFFFFF; --ink: #121316; --ink2: #3B3E44; --ink3: #5B6069; --hair: #E3E4E8; --soft: #F0F1F4; --rot: #E8452B; --licht: #F0A01C;
+  --grund: #FFFFFF; --flaeche: #FFFFFF; --ink: #121316; --ink2: #3B3E44; --ink3: #4C5058; --hair: #E3E4E8; --soft: #F0F1F4; --rot: #E8452B; --licht: #F0A01C;
   --rahmen: #E3E9EE; --schatten: rgba(11, 24, 38, .28); --leuchten: 0;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --grund: #18191B; --flaeche: #25272A; --ink: #F4F6F8; --ink2: #CDD5DE; --ink3: #9DA9B6; --hair: #383B40; --soft: #33363A; --rot: #FF5F43; --licht: #FFC44D; --rahmen: #0F1011; --schatten: rgba(0, 0, 0, .6); --leuchten: 1; }
+  :root { --grund: #18191B; --flaeche: #25272A; --ink: #F4F6F8; --ink2: #CDD5DE; --ink3: #B4BEC9; --hair: #383B40; --soft: #33363A; --rot: #FF5F43; --licht: #FFC44D; --rahmen: #0F1011; --schatten: rgba(0, 0, 0, .6); --leuchten: 1; }
 }
 
 html, body, #root { margin: 0; height: 100%; }
@@ -63,9 +63,9 @@ body {
 .leiste { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
 .leiste .tipp { pointer-events: auto; }
 /* Die Leiste als schwebende Glas-Kapsel: verwischt, was darunter liegt, mit feinem Rand und weichem Schatten. */
-.leiste-glas { position: absolute; border-radius: 31px; background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); border: 1px solid rgba(255, 255, 255, .7); box-shadow: 0 10px 30px rgba(10, 12, 16, .14), 0 1px 0 rgba(10, 12, 16, .04); }
-.leiste-glas--foto { background: rgba(18, 19, 22, .38); border-color: rgba(255, 255, 255, .18); box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
-@media (prefers-color-scheme: dark) { .leiste-glas { background: rgba(44, 46, 50, .7); border-color: rgba(255, 255, 255, .1); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); } }
+.leiste-glas { position: absolute; border-radius: 31px; background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); border: 1px solid rgba(255, 255, 255, .7); box-shadow: 0 10px 30px rgba(10, 12, 16, .14), 0 1px 0 rgba(10, 12, 16, .04); }
+.leiste-glas--foto { background: rgba(18, 19, 22, .6); border-color: rgba(255, 255, 255, .18); box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+@media (prefers-color-scheme: dark) { .leiste-glas { background: rgba(44, 46, 50, .9); border-color: rgba(255, 255, 255, .1); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); } }
 /* Weniger Durchsicht und mehr Kontrast, wenn das Gerät es so will. */
 @media (prefers-reduced-transparency: reduce) { .leiste-glas { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--flaeche); } .leiste-glas--foto { background: #1E1F22; } }
 @media (prefers-contrast: more) { .leiste-glas { border-color: var(--ink); } }

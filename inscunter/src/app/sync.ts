@@ -344,6 +344,9 @@ export function splitSnapshot(roh: Snapshot): { world: World; mine: Mine | null 
       sample: raw.sample === true,
       fuer: raw.fuer === "u18" || raw.fuer === "ab18" ? raw.fuer : undefined,
       privat: raw.privat === true ? true : undefined,
+      gaeste: raw.privat === true && list(raw.gaeste).length ? list(raw.gaeste).map((x) => str(x, 30)).filter(Boolean).slice(0, 20) : undefined,
+      ichGast: raw.ich_dabei === true ? true : undefined,
+      neuHier: num(raw.neu_hier) > 0 ? Math.min(99, Math.round(num(raw.neu_hier))) : undefined,
     };
   };
 

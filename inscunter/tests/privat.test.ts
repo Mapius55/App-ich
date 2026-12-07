@@ -5,6 +5,7 @@ import { createContext, createMeetup, register, type AppContext } from "../src/a
 import type { Remote, Snapshot } from "../src/app/ports";
 import { createStore } from "../src/app/store";
 import { splitSnapshot } from "../src/app/sync";
+import { neuHierSatz, placesLeft } from "../src/domain/rules";
 import { buildSeed } from "../src/data/seed";
 import { createHasher } from "../src/infra/passwort";
 import { createMemoryPersistence } from "../src/infra/persistence";
@@ -74,5 +75,23 @@ describe("Nur deine Leute", () => {
     expect(world.meetups.t_a.privat).toBe(true);
     expect(world.meetups.t_b.privat).toBeUndefined();
     expect(world.meetups.t_c.privat).toBeUndefined();
+  });
+
+  it("zählt, wer ohne Konto über den Link zugesagt hat, und liest die Namen nur bei privaten", () => {
+    const treffen = (id: string, privat: boolean) => ({ id, host: "u-2", title: "Pingpong", start: NOW.toISOString(), capacity: 4, with: ["u-2"], missed: [], privat, gaeste: ["Mia", "Noah"], neu_hier: 3 });
+    const snap: Snapshot = { now: NOW.toISOString(), me: null, users: [{ id: "u-2", username: "lea", name: "Lea", region: "Chur", followers: 0 }], reels: [], stories: [], meetups: [treffen("t_p", true), treffen("t_o", false)], comments: [], mine: null };
+    const { world } = splitSnapshot(snap);
+    expect(world.meetups.t_p.gaeste).toEqual(["Mia", "Noah"]);
+    expect(world.meetups.t_o.gaeste).toBeUndefined();
+    expect(placesLeft(world.meetups.t_p)).toBe(1);
+    expect(placesLeft(world.meetups.t_o)).toBe(3);
+    expect(world.meetups.t_o.neuHier).toBe(3);
+  });
+
+  it("sagt, wer hier noch niemanden kennt, erst ab zwei und nie bei privaten", () => {
+    expect(neuHierSatz({ neuHier: 1, attendeeIds: ["a", "b", "c"] })).toBe("");
+    expect(neuHierSatz({ neuHier: 2, attendeeIds: ["a", "b", "c"] })).toBe("2 kennen hier noch niemanden.");
+    expect(neuHierSatz({ neuHier: 3, attendeeIds: ["a", "b", "c"] })).toContain("Hier kennt sich noch niemand");
+    expect(neuHierSatz({ neuHier: 3, attendeeIds: ["a", "b", "c"], privat: true })).toBe("");
   });
 });
