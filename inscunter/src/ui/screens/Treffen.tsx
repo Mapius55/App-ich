@@ -285,17 +285,18 @@ export function Woche() {
               const m = g.m, f = artFarbe(m), wann = new Date(m.start), band = g.weg ? WK.fband : WK.band, sy = BODEN - band;
               const bild = stillOf(m.cover);
               const dabei = m.attendeeIds.includes(ME);
-              const r = g.weg ? 11 : 14;
+              // Runde 16 (simuliert): «Gesichter auf dem Gipfel winzig», «leere Kreise nur, wenn man will». Etwas grösser, und nur ein freier Platz.
+              const r = g.weg ? 11 : 15;
               const leute = m.attendeeIds.filter((pid) => pid !== ME).slice(0, (g.weg ? 2 : 3) - (dabei ? 1 : 0));
               const kreise = [
                 ...(dabei ? [(px: number, py: number) => dot(px, py, r + 2, GRUND, `${id}iw`) + dot(px, py, r, RED, `${id}i`) + AB.t(px, py + 4, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" })] : []),
                 ...leute.map((pid, j) => (px: number, py: number) => dot(px, py, r + 2, GRUND, `${id}w${j}`) + (gast ? farbKopf(pid, undefined, px, py, r, true) : gesicht(w.users[pid], px, py, { r }))),
-                ...Array.from({ length: Math.min(placesLeft(m), g.weg ? 1 : 2) }, () => (px: number, py: number) => freierPlatz(px, py, r - 1)),
+                ...Array.from({ length: Math.min(placesLeft(m), 1) }, () => (px: number, py: number) => freierPlatz(px, py, r - 1)),
               ];
               const fuer = m.privat ? "Nur ihr" : m.fuer === "u18" ? "U18" : m.fuer === "ab18" ? "18+" : "";
-              const mk = fuer ? marke(0, 0, fuer, { bg: "#0B0C0E", fg: WHITE }) : null;
               const ort = g.weg ? m.region : gast ? m.region : m.place.split(",")[0] || m.region;
-              const wo = [m.sample ? "Beispiel" : "", ort].filter(Boolean).join(" · ");
+              // Runde 16 (simuliert): «U18 nicht als graue Marke mitten im Foto». Für wen es ist, steht jetzt unten bei Ort und «Beispiel».
+              const wo = [fuer, m.sample ? "Beispiel" : "", ort].filter(Boolean).join(" · ");
               const zeit = zeigtJetzt ? inZeit(wann, now) : fmtTime(wann);
               // Runde 14 (simuliert): «schon auf dem Berg zeigen, ob dort auch andere neu sind». Erst ab zwei (neuHierSatz).
               const neuN = !g.weg && !m.privat && !dabei && (m.neuHier ?? 0) >= 2 ? (m.neuHier ?? 0) : 0;
@@ -311,8 +312,7 @@ export function Woche() {
                   `<path d="${schneegrenze(g.cx, g.hw, BODEN, sy)}" fill="${f.bg}"/>` +
                   "</g>" +
                   reihe(kreise, r - 1) +
-                  (mk ? marke(g.cx - mk.b / 2, sy - 40, fuer, { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
-                  (nk ? marke(g.cx - nk.b / 2, sy - (mk ? 66 : 40), neuWort, { bg: "#FFFFFF", fg: "#0B0C0E", opacity: 0.94 }).svg : "") +
+                  (nk ? marke(g.cx - nk.b / 2, sy - 40, neuWort, { bg: "#FFFFFF", fg: "#0B0C0E", opacity: 0.94 }).svg : "") +
                   (g.weg
                     ? ((zl: string[]) =>
                         AB.t(g.cx, BODEN - 62 - (zl.length - 1) * 16, zeit, "titel", { fill: f.fg, anchor: "middle" }) +
