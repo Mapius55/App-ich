@@ -152,7 +152,7 @@ export function Ich() {
           ? AB.kette(KOPF - 34 + ab, { seed: 7, n: d.gipfel, taeler: d.taeler, lichter: grenze(d.lichter * 4, 6, 34) })
           : // Noch kein Treffen: Die Bergkette steht gestrichelt da, als Umriss dessen, was kommt.
             `<g opacity="0.7" stroke-dasharray="5 6">${AB.kette(KOPF - 34 + ab, { seed: 7, n: 3, taeler: [], lichter: 0 })}</g>` +
-            AB.t(M.B / 2, KOPF - 104 + ab, "Noch flach. Das ändert sich draussen.", "klein", { fill: WHITE, anchor: "middle", stark: true }))) +
+            AB.t(M.B / 2, KOPF - 104 + ab, "Hier wachsen deine Berge.", "klein", { fill: WHITE, anchor: "middle", stark: true }))) +
       portrait +
       AB.t(nx, Y + 462 + ab, kuerzen(shortName(s.me.name) || "Du", "kopf", RE - nx - 110), "kopf") +
       AB.t(nx, Y + 482 + ab, kuerzen(zweite, "klein", RE - nx), "klein", { fill: INK3 }) +
