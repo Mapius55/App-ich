@@ -101,3 +101,19 @@ export function peopleMet(w: World, userId: Id, now: Date): number {
   }
   return ids.size;
 }
+
+/**
+ * Der Rückblick am Sonntag: die Treffen dieser Woche (ab Montag), bei denen ich war, und wen ich dort sah.
+ * «Neu» ist, wen ich vor dieser Woche bei keinem Treffen sah. Ohne Treffen gibt es keinen Rückblick: kein schlechtes Gewissen.
+ */
+export function wochenRueckblick(w: World, now: Date): { runden: Meetup[]; leute: Id[]; neu: Id[] } | null {
+  if (now.getDay() !== 0) return null;
+  const montag = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6).getTime();
+  const vorbei = pastMeetups(w, now).filter((m) => m.attendeeIds.includes(ME) && !(m.missedIds ?? []).includes(ME));
+  const runden = vorbei.filter((m) => Date.parse(m.start) >= montag).sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
+  if (runden.length === 0) return null;
+  const frueher = new Set<Id>();
+  for (const m of vorbei) if (Date.parse(m.start) < montag) for (const id of m.attendeeIds) frueher.add(id);
+  const leute = [...new Set(runden.flatMap((m) => m.attendeeIds))].filter((id) => id !== ME);
+  return { runden, leute, neu: leute.filter((id) => !frueher.has(id)) };
+}

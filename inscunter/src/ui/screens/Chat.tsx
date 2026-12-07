@@ -9,7 +9,7 @@ import { fmtAgo } from "../../domain/time";
 import { chatOf, MAX_TEXT, type ChatState } from "../../app/chat";
 import type { ChatMessage, Conversation } from "../../app/ports";
 import { Blatt, Feld, Szene, Tipp, useApp, useAppState, useBlattHoehe, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, breite, dot, gesicht, kuerzen, umbruch } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, gesicht, kuerzen, umbruch } from "../z";
 
 const TOP = 92;
 const ZH = 72;
@@ -50,7 +50,7 @@ export function Gespraeche() {
 
   const zeilen = useSzene(() => {
     if (chat.status === "neu_anmelden")
-      return AB.t(R, 28, "Melde dich einmal neu an.", "titel") + AB.t(R, 50, "Mit deinem Passwort öffnen sich deine Nachrichten", "klein", { fill: INK3 }) + AB.t(R, 68, "auf diesem Gerät.", "klein", { fill: INK3 });
+      return AB.t(R, 28, "Melde dich einmal neu an.", "titel") + AB.t(R, 50, "Mit deinem Passwort öffnen sich deine Gespräche", "klein", { fill: INK3 }) + AB.t(R, 68, "auf diesem Gerät.", "klein", { fill: INK3 });
     if (chat.status !== "bereit") return AB.t(R, 28, "Einen Moment …", "text", { fill: INK3 });
     if (chat.list.length === 0)
       return AB.t(R, 28, "Noch keine Gespräche.", "titel") + AB.t(R, 50, "Sag bei einem Treffen zu: Dann bist du in seiner Runde.", "klein", { fill: INK3 });
@@ -68,17 +68,17 @@ export function Gespraeche() {
           AB.t(R + 58, y - 4, kuerzen(titel, "titel", BR - 120), "titel") +
           AB.t(R + 58, y + 16, kuerzen(zeile, "klein", BR - 96, ungelesen), "klein", { fill: ungelesen ? INK : INK3, stark: ungelesen }) +
           (l ? AB.t(RE, y - 4, fmtAgo(new Date(l.at), now), "klein", { fill: INK3, anchor: "end" }) : "") +
-          (ungelesen ? dot(RE - 10, y + 12, 10, RED, "u" + g.key) + AB.t(RE - 10, y + 16, g.unread > 9 ? "9+" : String(g.unread), "klein", { fill: WHITE, anchor: "middle", stark: true }) : "") +
+          (ungelesen ? dot(RE - 4, y + 12, 4, INK, "u" + g.key) : "") +
           (i < chat.list.length - 1 ? AB.haar(R + 58, y + 36, RE) : "")
         );
       })
       .join("");
   }, [chat, w.users, now, ich]);
   const hoch = Math.max(LISTE_H, 36 + chat.list.length * ZH);
-  const fest = useSzene(() => AB.t(M.B / 2, 54, "Nachrichten", "titel", { anchor: "middle" }) + AB.t(M.B / 2, 76, VERSCHLUESSELT, "klein", { fill: INK3, anchor: "middle" }), []);
+  const fest = useSzene(() => AB.t(M.B / 2, 54, "Gespräche", "titel", { anchor: "middle" }) + AB.t(M.B / 2, 76, VERSCHLUESSELT, "klein", { fill: INK3, anchor: "middle" }), []);
 
   return (
-    <Blatt top={TOP} onClose={nav.close} label="Nachrichten">
+    <Blatt top={TOP} onClose={nav.close} label="Gespräche">
       {(zu) => (
         <>
           <Szene html={fest} h={96} />
@@ -187,6 +187,7 @@ export function Gespraech({ schluessel }: { schluessel: string }) {
 
   const letzte = offen?.list[offen.list.length - 1];
   const darf = !!offen && offen.allowed && chat.status === "bereit";
+  const erste = !!offen && offen.list.some((m) => m.from === ich);
   const fest = useSzene(
     () =>
       AB.ikon("zu", R + 12, 54, 20, { w: 2 }) +
@@ -196,9 +197,9 @@ export function Gespraech({ schluessel }: { schluessel: string }) {
       (darf
         ? AB.flaeche(R, FY - 24, BR - 56, 48, SOFT, { r: 24, amp: 0.5 }) + dot(RE - 20, FY, 20, text.trim() ? INK : AB.GRAU, "senden") + AB.ikon("hoch", RE - 20, FY, 18, { c: WHITE, w: 2.4 })
         : offen && !offen.laedt
-          ? AB.t(R, FY - 4, treffen ? "Schreiben kann, wer zugesagt hat." : "Schreiben geht, wenn ihr in einer Runde wart", "klein", { fill: INK3 }) + (treffen ? "" : AB.t(R, FY + 14, "oder euch gegenseitig folgt.", "klein", { fill: INK3 }))
+          ? AB.t(R, FY - 4, treffen ? "Schreiben kann, wer zugesagt hat." : erste ? "Deine erste Nachricht ist da." : "Schreiben geht hier gerade nicht.", "klein", { fill: INK3 }) + (treffen || !erste ? "" : AB.t(R, FY + 14, kuerzen(`Weiter geht es, wenn ${titel} antwortet.`, "klein", BR), "klein", { fill: INK3 }))
           : ""),
-    [titel, letzte?.at, now, darf, offen?.laedt, text.trim() === "", FY, treffen],
+    [titel, letzte?.at, now, darf, offen?.laedt, text.trim() === "", FY, treffen, erste],
   );
 
   const senden = () => {
@@ -219,15 +220,15 @@ export function Gespraech({ schluessel }: { schluessel: string }) {
       {(zu) => (
         <>
           <Szene html={fest} h={h} />
-          <Tipp cx={R + 12} cy={54} label="Zurück zu den Nachrichten" onTap={() => zu(() => nav.open({ k: "gespraeche" }))} />
-          <Tipp x={R + 48} y={26} w={BR - 96} h={56} label={treffen ? `${titel}: Treffen ansehen` : `${titel}: Profil ansehen`} onTap={() => zu(zumTitel)} />
+          <Tipp cx={R + 12} cy={54} label="Zurück zu den Gesprächen" onTap={() => zu(() => nav.open({ k: "gespraeche" }))} />
+          <Tipp x={R + 48} y={26} w={BR - 96} h={56} label={treffen ? `${titel}: Treffen ansehen` : `${titel}: Steckbrief ansehen`} onTap={() => zu(zumTitel)} />
           <div
             className="rolle"
             ref={rolle}
             style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}
             onScroll={(e) => e.currentTarget.scrollTop < 40 && void chatOf(app).older()}
             role="log"
-            aria-label="Nachrichten"
+            aria-label="Gespräche"
             aria-live="polite"
           >
             <div className="inhalt" style={{ height: lage.h }}>

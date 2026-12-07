@@ -116,7 +116,21 @@ export function nachgeladen(app: AppContext, teil: Teil): void {
     app.sync.extra[f] = [...(app.sync.extra[f] ?? []).filter((r) => !ids.has(String(r.id))), ...neu].slice(-EXTRA_MAX);
   }
   // Nur die Welt der anderen: Der Stand, an dem das hängt, kann älter sein als das Eigene auf dem Gerät.
-  if (app.sync.snap) applySnapshot(app, app.sync.snap, app.sync.seq, false);
+  const snap = app.sync.snap;
+  if (!snap) return;
+  applySnapshot(app, snap, app.sync.seq, false);
+  // Treffen, die ich selbst ausgerichtet habe oder bei denen ich war, gehören zum Eigenen. Nur dazu, nie weg:
+  // So erscheint ein altes Treffen aus einem Link sofort, ohne dass ein älterer Stand Eigenes überschreibt.
+  const s = app.store.getState();
+  if (!s.account || s.account.id !== snap.me || !teil.meetups?.length) return;
+  const { mine } = splitSnapshot(vereinen({ ...snap, meetups: [] }, { meetups: teil.meetups, users: teil.users }));
+  if (!mine) return;
+  app.store.update((st) => {
+    const da = new Set(st.meetups.map((m) => m.id));
+    const dazu = mine.meetups.filter((m) => !da.has(m.id));
+    const joined = [...new Set([...st.joined, ...mine.joined])];
+    return dazu.length === 0 && joined.length === st.joined.length ? st : { ...st, meetups: [...st.meetups, ...dazu], joined };
+  });
 }
 
 // ---------- Vom Server in die Sprache der App ----------

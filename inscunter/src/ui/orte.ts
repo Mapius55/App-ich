@@ -42,9 +42,10 @@ const abo = (l: () => void) => {
   hoerer.add(l);
   return () => hoerer.delete(l);
 };
-const mitWort = () => !kenntAlle(zahl);
+// Unter den Zeichen der Leiste steht nie ein Wort (Entscheid 8. Dez 2026). Die Namen hören Vorleser weiterhin.
+const mitWort = () => false;
 
-/** Stehen die Wörter noch unter den Zeichen? */
+/** Stehen die Wörter noch unter den Zeichen? Nein: immer nur das Zeichen. */
 export function useMitWort(): boolean {
   return useSyncExternalStore(abo, mitWort, mitWort);
 }

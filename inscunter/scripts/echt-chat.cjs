@@ -94,11 +94,11 @@ const ok = (name, wert) => console.log((wert ? 'OK   ' : 'FEHL ') + name);
   let beatSieht = false;
   for (let i = 0; i < 12 && !beatSieht; i++) {
     await b.page.waitForTimeout(3000);
-    beatSieht = await b.page.getByRole('button', { name: /^Nachrichten, \d+ ungelesen/ }).count() > 0;
+    beatSieht = await b.page.getByRole('button', { name: /^Gespräche, \d+ ungelesen/ }).count() > 0;
   }
   ok('Beat sieht den roten Punkt ohne Neuladen', beatSieht);
   await b.shot('b1-punkt');
-  await b.tap('Nachrichten', { wait: 2500 });
+  await b.tap('Gespräche', { wait: 2500 });
   await b.shot('b2-liste');
   ok('Beat liest in der Liste den Anfang', (await b.texte()).includes('Hoi Runde'));
   await b.tap(new RegExp(`^Chat-Test ${lauf}.*Öffnen$`), { wait: 2500 });
@@ -111,7 +111,7 @@ const ok = (name, wert) => console.log((wert ? 'OK   ' : 'FEHL ') + name);
   await b.tap('Start', { exact: true, wait: 800 });
   const zuAnna = async (who) => {
     await who.page.keyboard.press('Escape'); await who.page.waitForTimeout(500);
-    await who.tap('Leute suchen', { wait: 800 });
+    await who.tap('Leute finden', { wait: 800 });
     await who.page.getByLabel('Name, Ort oder was jemand macht').fill('Anna Testerin');
     await who.page.waitForTimeout(2500);
     await who.page.getByRole('button', { name: /^Anna T\./ }).first().click();
@@ -125,12 +125,8 @@ const ok = (name, wert) => console.log((wert ? 'OK   ' : 'FEHL ') + name);
   await b.shot('b5-direkt');
   ok('Beat sieht seine Direktnachricht', (await b.texte()).includes('Ich bringe Kaffee mit.'));
 
-  // Chris darf Anna nicht schreiben und liest nichts
-  await zuAnna(c).catch(() => {});
-  await c.shot('c1-profil');
-  await c.tap('Anna T. schreiben', { wait: 2500 }).catch(() => {});
-  await c.shot('c2-gespraech');
-  ok('Chris bekommt kein Schreibfeld', (await c.page.getByLabel(/^Nachricht an/).count()) === 0);
+  // Chris war nicht in der Runde: Er darf Anna eine erste Nachricht schreiben, sonst nichts. Lesen kann er nichts.
+  // Ob Chris Anna vom Steckbrief aus schreiben kann, prüft echt-vertrauen.cjs (dort findet er sie über ein Treffen).
   // Härter: Chris fragt mit seinem echten Anmelde-Token direkt beim Server.
   const token = await c.page.evaluate(() => { const k = Object.keys(localStorage).find((x) => /^sb-.*-auth-token$/.test(x)); return k ? JSON.parse(localStorage.getItem(k)).access_token : null; });
   const alsChris = (pfad, body, methode = 'POST') => execFileSync('curl', ['-s', '-X', methode, `https://wndsxvhohrttblxyeequ.supabase.co/rest/v1/${pfad}`, '-H', `apikey: ${KEY}`, '-H', `Authorization: Bearer ${token}`,
@@ -138,11 +134,16 @@ const ok = (name, wert) => console.log((wert ? 'OK   ' : 'FEHL ') + name);
   const r1 = alsChris('rpc/nachrichten_holen', { schluessel: `t:${mid}` });
   ok('Chris direkt am Server: Runde verweigert', /weg/.test(r1) && !/"c"/.test(r1));
   const r2 = JSON.parse(alsChris('rpc/nachrichten_holen', { schluessel: `d:${id('anna')}` }));
-  ok('Chris direkt am Server: kein Gespräch mit Anna, darf nicht schreiben', Array.isArray(r2.nachrichten) && r2.nachrichten.length === 0 && r2.darf === false);
+  ok('Chris direkt am Server: noch kein Gespräch mit Anna, eine erste Nachricht darf er', Array.isArray(r2.nachrichten) && r2.nachrichten.length === 0 && r2.darf === true);
   const r3 = alsChris('nachrichten?select=id', null, 'GET');
   ok('Chris direkt am Server: Tabelle zeigt ihm nichts', r3.trim() === '[]');
-  const r4 = alsChris('nachrichten', { id: 'x' + lauf + 'aaaaaaaaaaaaaaaaaaa', an: id('anna'), von: id('chris'), inhalt: { v: 1, iv: 'a', c: 'b', u: [] } });
-  ok('Chris direkt am Server: Einschmuggeln abgelehnt', /42501|row-level|violates|darf|P0001/.test(r4));
+  alsChris('nachrichten', { id: 'x' + lauf + 'aaaaaaaaaaaaaaaaaaa', an: id('anna'), von: id('beat'), inhalt: { v: 1, iv: 'a', c: 'b', u: [] } });
+  const gespeichert = sql(`select von from nachrichten where id = 'x${lauf}aaaaaaaaaaaaaaaaaaa'`);
+  ok('Chris direkt am Server: als Beat ausgeben geht nicht (der Server setzt den Absender)', gespeichert.length === 1 && gespeichert[0].von === id('chris'));
+  const r5 = alsChris('nachrichten', { id: 'z' + lauf + 'aaaaaaaaaaaaaaaaaaa', an: id('anna'), inhalt: { v: 1, iv: 'a', c: 'b', u: [] } });
+  ok('Chris direkt am Server: nach der ersten wartet er auf Antwort', /42501|row-level|violates|darf|P0001/.test(r5));
+  // Chris' Probe-Nachricht ist absichtlich kein echter Umschlag: Sie kommt wieder weg, damit Annas Liste sauber bleibt.
+  sql(`delete from nachrichten where von = '${id('chris')}'`);
 
   // Anna meldet sich ab und wieder an: Das Backup öffnet ihre Nachrichten.
   await a.page.keyboard.press('Escape'); await a.page.waitForTimeout(800);
@@ -163,7 +164,7 @@ const ok = (name, wert) => console.log((wert ? 'OK   ' : 'FEHL ') + name);
   await a2.tap(/^Anmelden$/, { wait: 5000 });
   await a2.shot('a5-angemeldet');
   await a2.tap('Start', { exact: true, wait: 1500 }).catch(() => {});
-  await a2.tap(/^Nachrichten/, { wait: 3000 });
+  await a2.tap(/^Gespräche/, { wait: 3000 });
   await a2.shot('a6-liste-neues-geraet');
   const t2 = await a2.texte();
   ok('neues Gerät: Anna liest Beats Direktnachricht', t2.includes('Ich bringe Kaffee mit.'));

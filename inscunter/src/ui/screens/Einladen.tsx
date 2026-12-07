@@ -9,7 +9,7 @@ import { createMeetup } from "../../app/actions";
 import { IDEE_AB, ideenOf } from "../../app/ideen";
 import { ME } from "../../domain/types";
 import { Feld, Heim, Szene, Tipp, useApp, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK3, K3, M, R, RE, breite, k3x, kuerzen, stillOf } from "../z";
+import { AB, BR, INK, INK3, K3, M, R, RE, breite, k3x, kuerzen, stillOf, knopf } from "../z";
 
 const BEISPIEL = "Zum Beispiel: Samstag früh Skitour auf den Dreibündenstein. Wir treffen uns 6:42 bei der Talstation Brambrüesch, zurück gegen Mittag.";
 
@@ -83,7 +83,7 @@ export function Einladen() {
       AB.rubrik("EINLADEN", { fill: INK3 }) +
       AB.t(RE, M.rubrikY + 2, "Abbrechen", "text", { stark: true, anchor: "end" }) +
       (gerollt ? AB.haar(0, OBEN, M.B) : "") +
-      AB.knopf(
+      knopf(
         M.hauptOhneY + dy,
         laeuft ? "Einen Moment …" : fragen ? "Fragen, wer will" : "Einladen",
         !fertig ? "Zuerst fehlt noch etwas oben." : fragen ? `Ab ${IDEE_AB} Leuten wird es ein Treffen.` : "Dann steht dein Treffen unter «Treffen».",

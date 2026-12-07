@@ -11,7 +11,7 @@ import { DEFAULT_STOP } from "../../app/state";
 import { myPages, upcomingMeetups } from "../../app/world";
 import { ideenOf, nochFehlen, type Idea, type IdeenState } from "../../app/ideen";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt } from "../z";
+import { AB, BR, INK, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN } from "../z";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -114,7 +114,7 @@ export function Woche() {
       AB.t(R, KOPF + 40, zeigtJetzt ? "HEUTE NOCH · NÄCHSTE 3 STD." : "OFFEN IN DEINER GEGEND", "rubrik", { fill: zeigtJetzt ? INK : INK3 }) +
       // Was in den nächsten drei Stunden beginnt, steht oben rechts: ein Tipp, und nur das ist zu sehen.
       (bald.length > 0
-        ? (zeigtJetzt ? "" : dot(BALD_X - baldB - 10, KOPF + 36, 4, RED, "bald")) + AB.t(BALD_X, KOPF + 40, baldWort, "klein", { stark: true, anchor: "end" })
+        ? (zeigtJetzt ? "" : dot(BALD_X - baldB - 10, KOPF + 36, 4, INK, "bald")) + AB.t(BALD_X, KOPF + 40, baldWort, "klein", { stark: true, anchor: "end" })
         : "") +
       AB.ikon("lupe", RE - 12, KOPF + 36, 24) +
       tage
@@ -128,7 +128,7 @@ export function Woche() {
         })
         .join("") +
       AB.haar(R, LISTE, RE) +
-      AB.knopf(M.hauptY + dy, "Selbst einladen", "Oder frag erst, wer auch will.", { zeichen: "plus" })
+      knopf(M.hauptY + dy, "Selbst einladen", "Oder frag erst, wer auch will.", { zeichen: "plus" })
     );
   }, [kopf, meins, tage, tag, gast, now, dy, ab, blobs, w.users, bald.length, zeigtJetzt, baldWort, baldB]);
 
@@ -153,7 +153,7 @@ export function Woche() {
                   (gast ? "" : AB.t(96, y - 3, fmtTime(wann), "titel")) +
                   AB.t(tx, y - 3, kuerzen(x.title, "text", RE - tx - kb - 12, true), "text", { stark: true }) +
                   AB.t(tx, y + 16, kuerzen(`${zuSatz} · ${wer}`, "klein", RE - tx - kb - 12), "klein", { fill: INK3 }) +
-                  (knopf ? (dabei ? AB.ikon("haken", RE - kb + 8, y - 8, 16) : "") + AB.t(RE, y - 3, knopf, "text", { stark: true, anchor: "end", fill: dabei ? INK3 : RED }) : "") +
+                  (knopf ? (dabei ? AB.ikon("haken", RE - kb + 8, y - 8, 16) : "") + AB.t(RE, y - 3, knopf, "text", { stark: true, anchor: "end", fill: dabei ? INK3 : INK }) : "") +
                   trenn
                 );
               }
@@ -295,13 +295,13 @@ export function Treffen({ id }: { id: Id }) {
     const y = M.hauptY + dy;
     const haupt = !kommt
       ? album
-        ? AB.knopf(y, "Album", dabei ? "Leg deine Fotos dazu. Alle aus der Runde sehen sie." : "Fotos und Videos von denen, die dabei waren.", { zeichen: "foto" })
+        ? knopf(y, "Album", dabei ? "Leg deine Fotos dazu." : "Fotos von denen, die dabei waren.", { zeichen: "foto", breit: NEBEN_ZEICHEN })
         : AB.t(R, y + 6, "Das Treffen ist vorbei.", "titel", { fill: INK3 })
       : dabei
-        ? AB.knopf(y, "Hinkommen", m.sample ? "Du bist dabei. Beispiel: findet nicht statt." : "Du bist dabei.")
+        ? knopf(y, "Hinkommen", m.sample ? "Beispiel: findet nicht statt." : "Du bist dabei.", { breit: NEBEN_ZEICHEN })
         : voll
           ? AB.ring(R + 16, y, 14.8, { c: AB.GRAU }) + AB.t(R + 48, y - 3, "Voll", "titel", { fill: INK3 }) + AB.t(R + 48, y + 15, "Kein Platz mehr frei.", "klein", { fill: INK3 })
-          : dot(R + 16, y, 16, RED, "ab" + m.title) + AB.t(R + 48, y - 3, "Ich komm mit", "titel") + AB.t(R + 48, y + 15, m.sample ? "Beispiel: findet nicht statt." : placesLine(m), "klein", { fill: INK3 });
+          : dot(R + 16, y, 16, RED, "ab" + m.title) + AB.t(R + 48, y - 3, "Ich komm mit", "titel") + AB.t(R + 48, y + 15, kuerzen(m.sample ? "Beispiel: findet nicht statt." : placesLine(m), "klein", NEBEN_ZEICHEN), "klein", { fill: INK3 });
     return (
       AB.kopfbild(stillOf(m.cover), 556 + dy, AB.dach() + AB.hauch(396 + dy, 560 + dy, 0, 0.3)) +
       AB.t(R + NACH_ZURUECK, M.rubrikY, kuerzen(`${m.sample ? "Beispiel · " : ""}${m.group}`.toUpperCase(), "rubrik", BR - 40 - NACH_ZURUECK), "rubrik", { fill: WHITE }) +
@@ -444,7 +444,7 @@ export function Hinkommen({ id }: { id: Id }) {
       AB.t(R, 778 + o, "Sicher unterwegs", "klein", { fill: INK3 }) +
       AB.t(R, 798 + o, "Jemandem sagen, wo du bist", "text", { stark: true }) +
       AB.ikon("hinaus", RE - 9, 793 + o, 18) +
-      AB.t(R, 817 + o, "Ort und Zeit, als Nachricht. Die App schickt nichts selbst.", "klein", { fill: INK3 })
+      AB.t(R, 817 + o, "Ort und Zeit, als Text. Die App schickt nichts selbst.", "klein", { fill: INK3 })
     );
   }, [m, s.stop, aendert, w.users]);
 
@@ -475,7 +475,7 @@ export function Hinkommen({ id }: { id: Id }) {
               }}
             />
             <Verweis x={R} y={668 - WEG} w={BR} h={44} href="https://www.sbb.ch/de" label="Im Fahrplan der SBB öffnen, in einem neuen Fenster" />
-            <Tipp x={R - 8} y={764 - WEG} w={BR + 16} h={60} label="Jemandem sagen, wo du bist: Ort und Zeit als Nachricht teilen" onTap={() => void sagen()} />
+            <Tipp x={R - 8} y={764 - WEG} w={BR + 16} h={60} label="Jemandem sagen, wo du bist: Ort und Zeit als Text teilen" onTap={() => void sagen()} />
           </div>
         </div>
       )}
@@ -529,7 +529,7 @@ export function Danach({ id }: { id: Id }) {
       AB.bild(bild, R, 608 + dy, 56, 56) +
       AB.t(96, 632 + dy, satzAus(page, RE - 96) || kuerzen(m.title, "text", RE - 96, true), "text", { stark: true }) +
       AB.t(96, 651 + dy, "Kommt in dein Notizbuch.", "klein", { fill: INK3 }) +
-      AB.knopf(M.hauptOhneY - M.tipp + dy, "Gern wieder", wer) +
+      knopf(M.hauptOhneY - M.tipp + dy, "Gern wieder", wer) +
       AB.ring(R + 16, M.hauptOhneY + dy, 14.8) +
       AB.t(R + 48, M.hauptOhneY + 6 + dy, "Nichts sagen", "titel", { weight: M.gewicht.normal })
     );

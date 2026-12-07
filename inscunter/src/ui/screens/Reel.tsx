@@ -170,7 +170,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
   const sy = (i: number) => M.spalte.ys[i] + dy / 2;
 
   return (
-    <section className="reel" style={{ height: H }} aria-label={`Beitrag von ${name}: ${reel.caption}`} inert={!aktiv}>
+    <section className="reel" style={{ height: H }} aria-label={`Einblick von ${name}: ${reel.caption}`} inert={!aktiv}>
       {nah && (
         <div className="bilder" ref={bilder} onScroll={(e) => setAkt(Math.round(e.currentTarget.scrollLeft / M.B))} onClick={tipp}>
           {reel.slides.map((m, i) => (
@@ -189,18 +189,18 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
       <Zeichen x={M.spalte.x} y={sy(1)} aus={BLASE[0]} an={BLASE[1]} ist={geschrieben} />
       <Zeichen x={M.spalte.x} y={sy(2)} aus={MERKEN[0]} an={MERKEN[1]} ist={gemerkt} />
 
-      <Tipp x={RE - M.zeichen.mittel / 2 - M.tipp / 2} y={M.oben} label="Leute suchen" onTap={() => nav.open({ k: "suche" })} />
-      {eigen && <Tipp cx={MEHR_X} cy={M.rubrikY} label="Mehr zu deinem Beitrag: entfernen" onTap={() => nav.open({ k: "beitrag", reelId: reel.id })} />}
+      <Tipp x={RE - M.zeichen.mittel / 2 - M.tipp / 2} y={M.oben} label="Leute finden" onTap={() => nav.open({ k: "suche" })} />
+      {eigen && <Tipp cx={MEHR_X} cy={M.rubrikY} label="Mehr zu deinem Einblick: entfernen" onTap={() => nav.open({ k: "beitrag", reelId: reel.id })} />}
       {hatTon && <Tipp x={R + M.zeichen.mittel / 2 - M.tipp / 2} y={M.oben} w={lied ? M.tipp + 4 + breite(lied, "klein") : M.tipp} label={`${reel.song ? `Lied: ${reel.song.title}. ` : ""}${laut ? "Ton ausschalten" : "Ton einschalten"}`} an={laut} onTap={() => ton.setze(!laut)} />}
       <Tipp cx={M.spalte.x} cy={sy(0)} label="Herz" an={herz} onTap={() => nav.tun(() => toggleLike(app, reel.id))} />
-      <Tipp cx={M.spalte.x} cy={sy(1)} label={geschrieben ? "Kommentare lesen und schreiben" : "Kommentar schreiben"} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
+      <Tipp cx={M.spalte.x} cy={sy(1)} label={geschrieben ? "Zurufe lesen und schreiben" : "Zuruf schreiben"} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
       <Tipp cx={M.spalte.x} cy={sy(2)} label="Merken" an={gemerkt} onTap={() => nav.tun(() => toggleSave(app, reel.id))} />
-      <Tipp cx={R + 20} cy={M.autorY + dy} label={`Profil von ${name}`} onTap={zumMenschen} />
+      <Tipp cx={R + 20} cy={M.autorY + dy} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
       <Tipp
         x={R + 48}
         y={M.autorY + dy - M.tipp / 2}
         w={Math.max(120, pfeilX + 14 - (R + 48))}
-        label={next ? `${name}. ${nextLine(next)}. Treffen ansehen` : `Profil von ${name}`}
+        label={next ? `${name}. ${nextLine(next)}. Treffen ansehen` : `Steckbrief von ${name}`}
         onTap={() => (next ? nav.zeigeTreffen(next.id) : zumMenschen())}
       />
     </section>
@@ -268,7 +268,7 @@ export function Entdecken({ aktiv, ziel, onWechsel }: Props) {
 
   return (
     <div className="ansicht ansicht--nacht">
-      <h1 className="vorlesen">Entdecken</h1>
+      <h1 className="vorlesen">Umschau</h1>
       <div className="feed" ref={feed} onScroll={rollt}>
         {reels.map((r, i) => (
           <ReelBild key={r.id} reel={r} aktiv={aktiv && i === index} nah={Math.abs(i - index) <= 1} />

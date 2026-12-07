@@ -59,12 +59,15 @@ const aufraeumen = () => {
 
   // Ein Treffen, das vor einer Stunde zu Ende ging. Anna und Beat waren dabei, Chris nicht.
   const mid = `albumtest-${lauf}`, titel = `Velotour ${lauf}`;
-  sql(`insert into meetups (id, host, title, short, runde, start, duration_min, place, region, capacity) values ('${mid}', '${id('anna')}', '${titel}', 'Velotour', 'Test', now() - interval '3 hours', 120, 'Bahnhof', 'Chur', 6);
+  const angelegt = sql(`insert into meetups (id, host, title, short, runde, start, duration_min, place, region, capacity) values ('${mid}', '${id('anna')}', '${titel}', 'Velotour', 'Test', now() - interval '3 hours', 120, 'Bahnhof', 'Chur', 6);
        insert into attendance (meetup_id, user_id) values ('${mid}', '${id('anna')}'), ('${mid}', '${id('beat')}');`);
+  if (!Array.isArray(angelegt)) console.log('ANLEGEN', JSON.stringify(angelegt).slice(0, 300));
+  ok('Treffen auf dem Server', sql(`select count(*)::int n from meetups where id = '${mid}'`)[0].n === 1);
 
   const zumAlbum = async (who) => {
     await who.page.goto(BASIS + `#treffen-${mid}`); await who.page.waitForSelector('.buehne'); await who.page.waitForTimeout(3500);
-    await who.tap(/^Album/, { wait: 3000 });
+    try { await who.tap(/^Album/, { wait: 3000 }); }
+    catch (e) { await who.shot('album-fehlt'); console.log('TEXTE', (await who.texte()).slice(0, 600)); throw e; }
   };
 
   await zumAlbum(a);
@@ -94,7 +97,7 @@ const aufraeumen = () => {
   ok('die geladene Datei ist ein ganzes Bild', groesse > 20000);
   await kacheln.nth(0).click(); await kacheln.nth(2).click();
   await b.page.waitForTimeout(400);
-  await b.tap(/^Daraus einen Beitrag schneiden/, { wait: 2500 });
+  await b.tap(/^Daraus einen Einblick schneiden/, { wait: 2500 });
   await b.shot('b3-schnitt');
   ok('«Schneiden» öffnet den Schnitt mit den Bildern', (await b.page.locator('.ansicht').last().innerText().catch(() => '')).length >= 0 && (await b.texte()).match(/Wort|Linie|Kreis/) !== null);
 

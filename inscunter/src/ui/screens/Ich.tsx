@@ -10,14 +10,15 @@ import { addPage } from "../../app/actions";
 import { myHistory, myPages, myUpcoming, peopleMet, reelsOf } from "../../app/world";
 import { Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { useAuswahl } from "../bild";
-import { AB, BR, INK3, K3, M, R, RE, WHITE, bildnis, grenze, k3x, kuerzen, stillOf } from "../z";
+import { teileGipfel } from "../gipfelkarte";
+import { AB, BR, INK3, K3, M, R, RE, WHITE, bildnis, grenze, k3x, kuerzen, stillOf, knopf } from "../z";
 
 /** Das Bild oben, solange jemand noch keines gewählt hat: eine Landschaft ohne Menschen, damit niemand denkt, das sei er. */
 const LEER_BILD = "media/r10.jpg";
 type Reiter = "buch" | "beitraege" | "gemerkt";
 const REITER: { k: Reiter; wort: string }[] = [
   { k: "buch", wort: "Notizbuch" },
-  { k: "beitraege", wort: "Beiträge" },
+  { k: "beitraege", wort: "Einblicke" },
   { k: "gemerkt", wort: "Gemerkt" },
 ];
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
@@ -52,7 +53,7 @@ export function Ich() {
 
   const gemerkt = useMemo(
     () => [
-      ...s.saved.map((id) => w.reels.find((r) => r.id === id)).filter((r) => !!r).map((r) => ({ id: r.id, bild: stillOf(r.slides[0]), treffen: "", wort: `Beitrag: ${r.caption}`, auf: () => nav.zeigeReel(r.id) })),
+      ...s.saved.map((id) => w.reels.find((r) => r.id === id)).filter((r) => !!r).map((r) => ({ id: r.id, bild: stillOf(r.slides[0]), treffen: "", wort: `Einblick: ${r.caption}`, auf: () => nav.zeigeReel(r.id) })),
       ...s.savedMeetups.map((id) => w.meetups[id]).filter((m) => !!m).map((m) => ({ id: m.id, bild: stillOf(m.cover), treffen: fmtDay(new Date(m.start)), wort: `Treffen: ${m.title}`, auf: () => nav.zeigeTreffen(m.id) })),
     ],
     [s.saved, s.savedMeetups, w, nav],
@@ -78,6 +79,7 @@ export function Ich() {
       portrait +
       AB.t(nx, 462 + ab, kuerzen(shortName(s.me.name) || "Du", "kopf", RE - nx - 110), "kopf") +
       AB.t(nx, 482 + ab, kuerzen(zweite, "klein", RE - nx), "klein", { fill: INK3 }) +
+      (d.gipfel ? AB.ikon("hinaus", RE - 10, M.rubrikY - 4, 20, { c: WHITE, rand: true }) : "") +
       AB.t(RE, 462 + ab, "Bearbeiten", "text", { stark: true, anchor: "end" }) +
       REITER.map((r, i) => AB.t(R + (i + 0.5) * drittel, 524 + ab, r.wort, "text", i === an ? { stark: true, anchor: "middle" } : { fill: INK3, anchor: "middle" })).join("") +
       AB.haar(R, 538 + ab, RE) +
@@ -94,7 +96,7 @@ export function Ich() {
         AB.t(R, 574 + ab, "NOCH LEER", "rubrik", { fill: INK3 }) +
         AB.t(R, 600 + ab, "Dein Notizbuch", "titel") +
         AB.t(R, 620 + ab, kuerzen("Ein Blatt je Treffen, und freie dazu.", "klein", breit), "klein", { fill: INK3 }) +
-        AB.knopf(M.hauptY + dy, "Aufschlagen", "Das erste Blatt beginnen.") +
+        knopf(M.hauptY + dy, "Aufschlagen", "Das erste Blatt beginnen.") +
         AB.buchZu(RE - BUCH_KLEIN, 552 + dy, BUCH_KLEIN, buchArt(0))
       );
     }
@@ -105,7 +107,7 @@ export function Ich() {
       AB.t(R, 574 + ab, d.pages.length > 1 ? `ZULETZT · ${d.pages.length} BLÄTTER` : "ZULETZT", "rubrik", { fill: INK3 }) +
       AB.t(R, 600 + ab, kuerzen(letzte.title, "titel", breit), "titel") +
       AB.t(R, 620 + ab, kuerzen(`${wann}${namen.length ? ` · mit ${namen.join(", ")}` : ""}`, "klein", breit), "klein", { fill: INK3 }) +
-      AB.knopf(M.hauptY + dy, "Aufschlagen", "Nur du siehst hinein.") +
+      knopf(M.hauptY + dy, "Aufschlagen", "Nur du siehst hinein.") +
       AB.buchZu(RE - BUCH_KLEIN, 552 + dy, BUCH_KLEIN, buchArt(d.pages.length))
     );
   }, [letzte, d.pages.length, w, dy, ab, s.account]);
@@ -113,7 +115,7 @@ export function Ich() {
   const kacheln = useSzene(
     () =>
       gemerkt.length === 0
-        ? AB.t(R, 46, "Noch nichts gemerkt.", "titel") + AB.t(R, 66, "Das Zeichen dafür steht rechts am Beitrag", "klein", { fill: INK3 }) + AB.t(R, 84, "und beim Treffen.", "klein", { fill: INK3 })
+        ? AB.t(R, 46, "Noch nichts gemerkt.", "titel") + AB.t(R, 66, "Das Zeichen dafür steht rechts am Einblick", "klein", { fill: INK3 }) + AB.t(R, 84, "und beim Treffen.", "klein", { fill: INK3 })
         : gemerkt
             .map((g, i) => {
               const x = k3x(i % 3), y = 12 + Math.floor(i / 3) * 124, tr = !!g.treffen;
@@ -130,10 +132,10 @@ export function Ich() {
   const beitraege = useSzene(
     () =>
       eigene.length === 0
-        ? AB.t(R, 46, "Noch kein Beitrag.", "titel") +
+        ? AB.t(R, 46, "Noch kein Einblick.", "titel") +
           AB.t(R, 66, "Ein Foto oder Video mit einem Satz.", "klein", { fill: INK3 }) +
           AB.t(R, 84, "Er bleibt, bis du ihn entfernst.", "klein", { fill: INK3 }) +
-          AB.knopf(M.hauptY + dy - LISTE, "Zeigen", "Foto oder Video wählen.")
+          knopf(M.hauptY + dy - LISTE, "Zeigen", "Foto oder Video wählen.")
         : eigene
             .map((r, i) => {
               const x = k3x(i % 3), y = 12 + Math.floor(i / 3) * 124;
@@ -148,11 +150,25 @@ export function Ich() {
     if (blatt) nav.zeigeNotiz(blatt.id, "buch");
   };
   const offen = !!letzte || !!s.account;
+  const [teilt, setTeilt] = useState(false);
+  const gipfelTeilen = async () => {
+    if (teilt) return;
+    setTeilt(true);
+    try {
+      const wie = await teileGipfel({ name: shortName(s.me.name), gipfel: d.gipfel, leute: d.lichter });
+      if (wie === "geladen") app.notice.say("Deine Gipfelkarte ist geladen. Die Täler sind nicht drauf.");
+    } catch {
+      app.notice.say("Die Karte liess sich nicht zeichnen. Versuch es noch einmal.");
+    } finally {
+      setTeilt(false);
+    }
+  };
 
   return (
     <div className="ansicht">
       <h1 className="vorlesen">{`Ich: ${shortName(s.me.name).replace(/\.$/, "")}, ${d.gipfel} Treffen bisher`}</h1>
       <Szene html={kopf} h={H} />
+      {d.gipfel > 0 && <Tipp cx={RE - 10} cy={M.rubrikY - 4} label="Gipfelkarte teilen: deine Bergkette als Bild, ohne Täler" onTap={() => void gipfelTeilen()} className="tipp--oben" />}
       <Tipp x={RE - 100} y={462 + ab - 36} w={108} label="Bearbeiten" onTap={() => nav.open({ k: "ich" })} />
       {REITER.map((r, i) => (
         <Tipp key={r.k} x={R + i * drittel} y={490 + ab} w={drittel} h={56} label={r.wort} an={reiter === r.k} onTap={() => setReiter(r.k)} />
@@ -175,7 +191,7 @@ export function Ich() {
             <Szene html={beitraege} h={eh} />
             {eigene.length === 0 && <Tipp x={R - 8} y={M.hauptY + dy - LISTE - 28} w={220} label="Zeigen: Foto oder Video wählen" onTap={zeigen.oeffne} />}
             {eigene.map((r, i) => (
-              <Tipp key={r.id} x={k3x(i % 3)} y={12 + Math.floor(i / 3) * 124} w={K3} h={116} label={`Dein Beitrag: ${r.caption}. Gross ansehen`} onTap={() => nav.zeigeReel(r.id)} />
+              <Tipp key={r.id} x={k3x(i % 3)} y={12 + Math.floor(i / 3) * 124} w={K3} h={116} label={`Dein Einblick: ${r.caption}. Gross ansehen`} onTap={() => nav.zeigeReel(r.id)} />
             ))}
           </div>
         </div>

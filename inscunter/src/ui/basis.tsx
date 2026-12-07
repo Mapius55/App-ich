@@ -215,7 +215,7 @@ export function BuehneRahmen({ children }: { children: ReactNode }) {
             <dl className="neben-tasten">
               <div>
                 <dt>↑ ↓</dt>
-                <dd>nächster Beitrag</dd>
+                <dd>nächster Einblick</dd>
               </div>
               <div>
                 <dt>← →</dt>
@@ -589,7 +589,7 @@ export const LEISTE = { ...M.leiste, ...M.leiste.vier };
 
 export const ORTE: { zeichen: "haus" | "spiel" | "berg" | "kreis"; name: string }[] = [
   { zeichen: "haus", name: "Start" },
-  { zeichen: "spiel", name: "Entdecken" },
+  { zeichen: "spiel", name: "Umschau" },
   { zeichen: "berg", name: "Treffen" },
   { zeichen: "kreis", name: "Ich" },
 ];

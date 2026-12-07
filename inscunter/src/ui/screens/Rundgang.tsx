@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { setTourDone } from "../../app/actions";
 import { LEISTE, ORT, Szene, Tipp, useApp, useBuehne, useNav, useRuhig, useSzene } from "../basis";
-import { AB, INK, INK2, INK3, M, R, RE, WHITE, dot, type ZeichenName } from "../z";
+import { AB, INK, INK2, INK3, M, R, RE, WHITE, dot, type ZeichenName, knopf } from "../z";
 import { heim, useHeim, type HeimWeg } from "../heim";
 import { PLUS_X } from "./Start";
 import { WORT_HUB, useMitWort } from "../orte";
@@ -22,11 +22,11 @@ interface Schritt {
 }
 
 const SCHRITTE: Schritt[] = [
-  { ort: ORT.start, zeichen: "haus", titel: "Start", zeilen: ["Was heute los ist: Stories, die nächsten", "Treffen und Beiträge aus deiner Gegend."] },
-  { ort: ORT.entdecken, zeichen: "spiel", titel: "Entdecken", zeilen: ["Ein Beitrag füllt den ganzen Bildschirm.", "Nach oben wischen bringt den nächsten."] },
+  { ort: ORT.start, zeichen: "haus", titel: "Start", zeilen: ["Was heute los ist: Spuren, die nächsten", "Treffen und Einblicke aus deiner Gegend."] },
+  { ort: ORT.entdecken, zeichen: "spiel", titel: "Umschau", zeilen: ["Ein Einblick füllt den ganzen Bildschirm.", "Nach oben wischen bringt den nächsten."] },
   { ort: ORT.treffen, zeichen: "berg", titel: "Treffen", zeilen: ["Deine Woche. Sag zu, wo du mitkommst,", "oder lade selbst ein: Ein Satz genügt."] },
   { ort: ORT.ich, zeichen: "kreis", titel: "Ich", zeilen: ["Jedes Treffen wird ein Gipfel in deiner", "Bergkette. Hier liegt auch dein Notizbuch."] },
-  { ort: ORT.start, zeichen: "plus", titel: "Zeigen", zeilen: ["Mit dem Plus zeigst du Fotos und Videos:", "als Beitrag oder als Story für 24 Stunden."], oben: true },
+  { ort: ORT.start, zeichen: "plus", titel: "Zeigen", zeilen: ["Mit dem Plus zeigst du Fotos und Videos:", "als Einblick oder als Spur für 24 Stunden."], oben: true },
 ];
 
 /** Der letzte Schritt im Browser: je nach Gerät ein anderer Weg auf den Home-Bildschirm. */
@@ -117,7 +117,7 @@ export function Rundgang() {
       AB.t(R + 8, y + 72, sch.titel, "kopf") +
       AB.t(R + 8, y + 100, sch.zeilen[0], "text", { fill: INK2 }) +
       AB.t(R + 8, y + 120, sch.zeilen[1], "text", { fill: INK2 }) +
-      `<g transform="translate(8 0)">${AB.knopf(y + 164, ablegen ? "Ablegen" : letzter ? "Los" : "Weiter", undefined, { zeichen: letzter ? "haken" : "weiter" })}</g>` +
+      `<g transform="translate(8 0)">${knopf(y + 164, ablegen ? "Ablegen" : letzter ? "Los" : "Weiter", undefined, { zeichen: letzter ? "haken" : "weiter" })}</g>` +
       (ablegen ? AB.t(RE - 8, y + 170, "Später", "text", { fill: INK3, anchor: "end" }) : letzter ? "" : AB.t(RE - 8, y + 170, "Überspringen", "text", { fill: INK3, anchor: "end" }))
     );
   }, [sch, schritte, i, teil, letzter, ablegen, H, dy, mitWort]);

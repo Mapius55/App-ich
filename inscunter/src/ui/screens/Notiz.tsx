@@ -10,7 +10,7 @@ import { addPage, newId, removePage, savePage } from "../../app/actions";
 import { myPages } from "../../app/world";
 import { Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
 import { aufnehmen, beschreibung } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, breite, dot, formOf, grenze, stillOf, yAt } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, breite, dot, formOf, grenze, stillOf, yAt } from "../z";
 import { BUCH_KLEIN, buchArt } from "./Ich";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
@@ -134,7 +134,7 @@ function Seite({ page, stelle, anzahl, zu, nachbar, neu, weg }: SeiteProps) {
       werkzeug(WX(2), "stift", "Stift", stift) +
       werkzeug(WX(3), "plus", "Blatt") +
       (frei
-        ? AB.t(RE, Y - 3, sicher ? "Wirklich entfernen?" : "Blatt entfernen", "klein", { stark: true, anchor: "end", fill: sicher ? RED : INK }) +
+        ? AB.t(RE, Y - 3, sicher ? "Wirklich entfernen?" : "Blatt entfernen", "klein", { stark: true, anchor: "end", fill: INK }) +
           AB.t(RE, Y + 15, sicher ? "Es ist dann weg." : "Nur du siehst es.", "klein", { fill: INK2, anchor: "end" })
         : (page.shown ? dot(RE - 10, Y, 9, INK, "gezeigt") : AB.ring(RE - 10, Y, 9)) +
           AB.t(RE - 30, Y - 3, "Der Runde zeigen", "klein", { stark: true, anchor: "end" }) +

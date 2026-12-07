@@ -36,6 +36,8 @@ interface Lage {
 }
 
 let zaehler = 10;
+/** Bis wann ein Sprung im Verlauf von der App selbst kommt (nicht von einem Link). */
+let eigenesZurueckBis = 0;
 const eintrag = (view: View, rein: Eintrag["rein"] = ""): Eintrag => ({ key: ++zaehler, view, rein });
 // Die App beginnt auf «Start». Die Reihenfolge ist die der Leiste (ORT).
 const ANFANG: Lage = {
@@ -211,10 +213,14 @@ function Innen() {
   const wert = useMemo<Nav>(() => ({ ...nav, tab: lage.tab, sheet, entwurf, entwurfAls }), [nav, lage.tab, sheet, entwurf, entwurfAls]);
 
   // Ein Einladungslink («#treffen-<Kennung>»): Die App öffnet das Treffen. Kennt sie es noch nicht, fragt sie den Server.
+  // Beim Start liest die App den Link einmal; danach nur, wenn er sich ändert. Ein Ortswechsel öffnet das Treffen nicht erneut.
+  const linkGelesen = useRef(false);
   useEffect(() => {
     const oeffnen = () => {
       const t = LINK_MUSTER.exec(location.hash);
       if (!t) return;
+      // Geht die App selbst im Verlauf zurück, landet sie vielleicht auf dem Eintrag des Links: Das ist kein neuer Link.
+      if (Date.now() < eigenesZurueckBis) return history.replaceState(null, "", location.pathname + location.search);
       const id = t[1];
       history.replaceState(null, "", location.pathname + location.search);
       const zeigen = () => nav.zeigeTreffen(id);
@@ -228,7 +234,10 @@ function Innen() {
         })
         .catch(() => app.notice.say("Das Treffen lässt sich gerade nicht laden. Versuch es noch einmal."));
     };
-    oeffnen();
+    if (!linkGelesen.current) {
+      linkGelesen.current = true;
+      oeffnen();
+    }
     window.addEventListener("hashchange", oeffnen);
     return () => window.removeEventListener("hashchange", oeffnen);
   }, [app, nav]);
@@ -305,6 +314,7 @@ function Innen() {
       } else if (tiefe === 0 && marke.current) {
         marke.current = false;
         stumm.current = true;
+        eigenesZurueckBis = Date.now() + 1000;
         window.history.back();
       }
     } catch {

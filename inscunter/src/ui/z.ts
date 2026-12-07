@@ -154,3 +154,14 @@ export function kuerzen(s: string, art: Art, max: number, stark = false): string
 
 /** Punkte je Tag in der Wochenzeile, Lichter unter der Bergkette und Ähnliches: ganze Zahl in Grenzen. */
 export const grenze = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+/** Rechts in derselben Zeile wie ein Knopf stehen oft zwei Zeichen (Gespräch, Merken): So viel Platz bleibt dem Text daneben. */
+export const NEBEN_ZEICHEN = BR - 48 - 92;
+/**
+ * Der Knopf unten, mit Wort und Satz darunter. Beide werden gekürzt, bevor sie an etwas anderes stossen:
+ * Text läuft nie unter ein Zeichen.
+ */
+export function knopf(y: number, label: string, sub?: string, o: Parameters<typeof AB.knopf>[3] & { breit?: number } = {}): string {
+  const breit = o.breit ?? BR - 48;
+  return AB.knopf(y, kuerzen(label, "titel", breit, true), sub ? kuerzen(sub, "klein", breit) : sub, o);
+}

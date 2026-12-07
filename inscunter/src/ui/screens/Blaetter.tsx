@@ -16,7 +16,7 @@ import { prepareImage } from "../../infra/media";
 import { Blatt, Feld, ORT, Szene, Tipp, Verweis, useApp, useAppState, useBlattHoehe, useBlobs, useNav, useNow, useSzene, useWorld } from "../basis";
 import { HEIM_SATZ, heim, useHeim } from "../heim";
 import { aufnehmen, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch } from "../z";
 
 const SOFT = AB.SOFT;
 
@@ -122,7 +122,7 @@ export function Kommentare({ reelId }: { reelId: Id }) {
   );
   const fest = useSzene(
     () =>
-      AB.t(M.B / 2, 54, "Kommentare", "titel", { anchor: "middle" }) +
+      AB.t(M.B / 2, 54, "Zurufe", "titel", { anchor: "middle" }) +
       AB.haar(0, 410, M.B) +
       AB.flaeche(R, FY - 24, 290, 48, SOFT, { r: 24, amp: 0.5 }) +
       AB.rahmen(258, FY - 12, 44, 24, { r: 12, amp: 0.3, ecke: 0.4 }) +
@@ -148,7 +148,7 @@ export function Kommentare({ reelId }: { reelId: Id }) {
   };
 
   return (
-    <Blatt top={TOP} onClose={nav.close} label="Kommentare" mitTastatur>
+    <Blatt top={TOP} onClose={nav.close} label="Zurufe" mitTastatur>
       {(zu) => (
         <>
           <Szene html={fest} h={516} />
@@ -166,7 +166,7 @@ export function Kommentare({ reelId }: { reelId: Id }) {
             </div>
           </div>
           {hinweis && <p className="zeile" style={{ left: R, top: 386, width: BR }}>{hinweis}</p>}
-          <Feld x={R + 20} y={FY - 24} w={206} wert={text} onWert={setText} label="Kommentar" leer="Schreib etwas …" max={280} onFertig={senden} />
+          <Feld x={R + 20} y={FY - 24} w={206} wert={text} onWert={setText} label="Zuruf" leer="Schreib etwas …" max={280} onFertig={senden} />
           <input ref={datei} className="datei" type="file" accept="video/*" onChange={schleife} tabIndex={-1} aria-hidden="true" />
           <Tipp cx={280} cy={FY} label="Clip: eigenes kurzes Video anhängen, zwei Sekunden, ohne Ton" onTap={() => datei.current?.click()} />
           <Tipp cx={RE - 20} cy={FY} label={text.trim() ? "Senden" : "Senden: zuerst etwas schreiben"} onTap={senden} />
@@ -190,15 +190,15 @@ export function EigenerBeitrag({ reelId }: { reelId: Id }) {
   const reel = w.reels.find((r) => r.id === reelId);
   const html = useSzene(
     () =>
-      AB.t(M.B / 2, 54, "Dein Beitrag", "titel", { anchor: "middle" }) +
+      AB.t(M.B / 2, 54, "Dein Einblick", "titel", { anchor: "middle" }) +
       AB.t(R, 106, sicher ? "Wirklich entfernen" : "Entfernen", "titel") +
-      AB.t(R, 125, sicher ? "Tippe noch einmal. Das lässt sich nicht zurückholen." : "Er verschwindet für alle, mit Herzen und Kommentaren.", "klein", { fill: INK3 }) +
+      AB.t(R, 125, sicher ? "Tippe noch einmal. Das lässt sich nicht zurückholen." : "Er verschwindet für alle, mit Herzen und Zurufen.", "klein", { fill: INK3 }) +
       AB.haar(R, 144, RE) +
       AB.t(R, 178, "Behalten", "titel"),
     [sicher],
   );
   return (
-    <Blatt top={604} onClose={nav.close} label="Dein Beitrag">
+    <Blatt top={604} onClose={nav.close} label="Dein Einblick">
       {(zu) => (
         <>
           <Szene html={html} h={240} />
@@ -207,12 +207,12 @@ export function EigenerBeitrag({ reelId }: { reelId: Id }) {
             y={80}
             w={BR + 16}
             h={60}
-            label={sicher ? "Wirklich entfernen: Das lässt sich nicht zurückholen" : "Beitrag entfernen"}
+            label={sicher ? "Wirklich entfernen: Das lässt sich nicht zurückholen" : "Einblick entfernen"}
             onTap={() => {
               if (!sicher) return setSicher(true);
               zu(() => {
                 if (reel) deleteReel(app, reel.id);
-                app.notice.say("Beitrag entfernt.");
+                app.notice.say("Einblick entfernt.");
               });
             }}
           />
@@ -278,7 +278,7 @@ export function Suche() {
     () =>
       AB.t(M.B / 2, 54, "Leute", "titel", { anchor: "middle" }) +
       (rubrik && leute.length > 0 ? AB.t(R, 92, rubrik, "rubrik", { fill: INK3 }) : "") +
-      AB.t(R, 376, "Gefunden wird, wer einen Beitrag zeigt", "klein", { fill: INK3 }) +
+      AB.t(R, 376, "Gefunden wird, wer einen Einblick zeigt", "klein", { fill: INK3 }) +
       AB.t(R, 394, "oder mit dir draussen war.", "klein", { fill: INK3 }) +
       AB.flaeche(R, FY - 24, BR, 48, SOFT, { r: 24, amp: 0.5 }) +
       AB.ikon("lupe", R + 26, FY, 18, { c: INK2 }),
@@ -286,7 +286,7 @@ export function Suche() {
   );
 
   return (
-    <Blatt top={TOP} onClose={nav.close} label="Leute suchen" mitTastatur>
+    <Blatt top={TOP} onClose={nav.close} label="Leute finden" mitTastatur>
       {(zu) => (
         <>
           <Szene html={fest} h={516} />
@@ -370,7 +370,7 @@ export function WerKommt({ meetupId }: { meetupId: Id }) {
   const fest = useSzene(
     () =>
       AB.t(M.B / 2, 54, vorbei ? "Wer dabei war" : "Wer kommt", "titel", { anchor: "middle" }) +
-      (bestaetigen ? AB.t(M.B / 2, 72, "Bestätige, wer wirklich da war. Es zählt im Profil.", "klein", { fill: INK3, anchor: "middle" }) : ""),
+      (bestaetigen ? AB.t(M.B / 2, 72, "Bestätige, wer wirklich da war. Es zählt im Steckbrief.", "klein", { fill: INK3, anchor: "middle" }) : ""),
     [vorbei, bestaetigen],
   );
   return (
@@ -382,7 +382,7 @@ export function WerKommt({ meetupId }: { meetupId: Id }) {
             <div className="inhalt" style={{ height: h }}>
               <Szene html={zeilen} h={h} />
               {leute.map((u, i) => (
-                <Tipp key={u.id} x={R} y={i * 64} w={BR - (bestaetigen ? 100 : 0)} h={64} label={`${shortName(u.name)}, ${zweite(u)}. Profil ansehen`} onTap={() => zu(() => nav.push({ k: "profil", userId: u.id }))} />
+                <Tipp key={u.id} x={R} y={i * 64} w={BR - (bestaetigen ? 100 : 0)} h={64} label={`${shortName(u.name)}, ${zweite(u)}. Steckbrief ansehen`} onTap={() => zu(() => nav.push({ k: "profil", userId: u.id }))} />
               ))}
               {bestaetigen &&
                 bestaetigt &&
@@ -632,7 +632,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
     }
     const ich = w.users[ME];
     return (
-      AB.t(R, 54, "DEIN PROFIL", "rubrik", { fill: INK3 }) +
+      AB.t(R, 54, "DEIN STECKBRIEF", "rubrik", { fill: INK3 }) +
       AB.t(R, 88, server ? "So sehen dich die anderen." : "So zeigt dich die App.", "kopf") +
       (bildnis(ich, R + 28, PROFIL.bild, 28) || dot(R + 28, PROFIL.bild, 28, SOFT, "pb") + AB.ikon("foto", R + 28, PROFIL.bild, 22, { c: INK2, w: 1.9 })) +
       AB.t(R + 72, PROFIL.bild - 4, ich?.avatar ? "Profilbild ändern" : "Profilbild wählen", "titel") +
@@ -652,7 +652,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
         nav.close();
       }}
       fest={!weglegbar}
-      label={modus === "profil" ? "Dein Profil" : modus === "neu" ? "Konto erstellen" : modus === "name" ? "Benutzername wählen" : "Anmelden"}
+      label={modus === "profil" ? "Dein Steckbrief" : modus === "neu" ? "Konto erstellen" : modus === "name" ? "Benutzername wählen" : "Anmelden"}
       mitTastatur
       grund={0.45}
     >
@@ -817,7 +817,7 @@ export function IchBlatt() {
     const zeile = (y: number, a: string, b: string, pfeil = true, strich = true) =>
       AB.t(R, y - 4, a, "titel") + AB.t(R, y + 15, kuerzen(b, "klein", BR - 24), "klein", { fill: INK3 }) + (pfeil ? AB.ikon("weiter", RE - 6, y, 12, { w: 1.8 }) : "") + (strich ? AB.haar(R, y + ZH / 2, RE) : "");
     return (
-      zeile(ys[0], "Zeigen", zeigen.stand || stand || "Fotos oder Videos wählen: als Beitrag oder Story.") +
+      zeile(ys[0], "Zeigen", zeigen.stand || stand || "Fotos oder Videos wählen: als Einblick oder Spur.") +
       zeile(ys[1], "Bild oben ändern", "Das Foto über deiner Bergkette.") +
       zeile(ys[2], "Rundgang ansehen", "Noch einmal kurz durch die vier Orte.") +
       zeile(ys[3], "Bildnachweise", "Woher die Fotos der Beispielwelt sind.") +
@@ -867,7 +867,7 @@ export function IchBlatt() {
             <div className="rolle" style={{ left: 0, top: REIHEN, width: M.B, height: hoehe - REIHEN }}>
               <div className="inhalt" style={{ height: reihenH }}>
                 <Szene html={zeilen} h={reihenH} />
-                <Tipp x={R} y={ys[0] - ZH / 2} w={BR} h={ZH} label="Zeigen: Fotos oder Videos wählen, als Beitrag oder Story" onTap={zeigen.oeffne} />
+                <Tipp x={R} y={ys[0] - ZH / 2} w={BR} h={ZH} label="Zeigen: Fotos oder Videos wählen, als Einblick oder Spur" onTap={zeigen.oeffne} />
                 <Tipp x={R} y={ys[1] - ZH / 2} w={BR} h={ZH} label="Bild oben ändern" onTap={() => foto.current?.click()} />
                 <Tipp x={R} y={ys[2] - ZH / 2} w={BR} h={ZH} label="Rundgang ansehen" onTap={() => zu(() => setTourDone(app, false))} />
                 <Tipp x={R} y={ys[3] - ZH / 2} w={BR} h={ZH} label="Bildnachweise" onTap={() => zu(() => nav.open({ k: "nachweise" }))} />
@@ -975,9 +975,9 @@ export function Neues() {
     const echt = (id: Id) => id !== ME && !!w.users[id] && !w.users[id].sample;
     const reelBild = new Map(w.reels.map((r) => [r.id, r.slides[0]]));
     const alle: Neu[] = [
-      ...w.reels.filter((r) => echt(r.authorId)).map((r): Neu => ({ key: `r${r.id}`, table: "reels", id: r.id, wer: r.authorId, art: r.slides.length > 1 ? `Beitrag, ${r.slides.length} Bilder` : "Beitrag", text: r.caption || (r.song ? `Lied: ${r.song.title}` : "Ohne Satz"), at: r.takenAt, bild: r.slides[0], auf: () => nav.zeigeReel(r.id) })),
-      ...w.stories.filter((x) => echt(x.authorId)).map((x): Neu => ({ key: `s${x.id}`, table: "stories", id: x.id, wer: x.authorId, art: "Story", text: x.song ? `Lied: ${x.song.title}` : "24 Stunden zu sehen", at: x.at, bild: x.media, auf: () => nav.zeigeStory(x.authorId) })),
-      ...w.comments.filter((c) => echt(c.fromId)).map((c): Neu => ({ key: `c${c.id}`, table: "comments", id: c.id, wer: c.fromId, art: "Kommentar", text: c.text, at: c.at, bild: reelBild.get(c.reelId), auf: () => nav.zeigeReel(c.reelId) })),
+      ...w.reels.filter((r) => echt(r.authorId)).map((r): Neu => ({ key: `r${r.id}`, table: "reels", id: r.id, wer: r.authorId, art: r.slides.length > 1 ? `Einblick, ${r.slides.length} Bilder` : "Einblick", text: r.caption || (r.song ? `Lied: ${r.song.title}` : "Ohne Satz"), at: r.takenAt, bild: r.slides[0], auf: () => nav.zeigeReel(r.id) })),
+      ...w.stories.filter((x) => echt(x.authorId)).map((x): Neu => ({ key: `s${x.id}`, table: "stories", id: x.id, wer: x.authorId, art: "Spur", text: x.song ? `Lied: ${x.song.title}` : "24 Stunden zu sehen", at: x.at, bild: x.media, auf: () => nav.zeigeStory(x.authorId) })),
+      ...w.comments.filter((c) => echt(c.fromId)).map((c): Neu => ({ key: `c${c.id}`, table: "comments", id: c.id, wer: c.fromId, art: "Zuruf", text: c.text, at: c.at, bild: reelBild.get(c.reelId), auf: () => nav.zeigeReel(c.reelId) })),
       ...Object.values(w.meetups).filter((m) => !m.sample && echt(m.hostId)).map((m): Neu => ({ key: `m${m.id}`, table: "meetups", id: m.id, wer: m.hostId, art: "Treffen", text: `${m.title} · ${fmtDay(new Date(m.start))}`, at: m.start, bild: m.cover, auf: () => nav.zeigeTreffen(m.id) })),
     ];
     // Ein Treffen steht mit seinem Beginn in der Liste: Liegt er vorn, gilt «jetzt».
@@ -1001,7 +1001,7 @@ export function Neues() {
                 AB.t(R + 60, y - 12, kuerzen(`${shortName(u?.name ?? "")} · ${n.art}`, "klein", BR - 60 - 88, true), "klein", { stark: true }) +
                 AB.t(R + 60, y + 6, kuerzen(n.text, "klein", BR - 60 - 88), "klein", { fill: INK2 }) +
                 AB.t(R + 60, y + 24, kuerzen(`@${u?.username ?? ""} · ${wann}`, "klein", BR - 60 - 88), "klein", { fill: INK3 }) +
-                AB.t(RE, y + 6, ab ? "Wirklich?" : "Entfernen", "klein", { stark: true, anchor: "end", fill: ab ? RED : INK }) +
+                AB.t(RE, y + 6, ab ? "Wirklich?" : "Entfernen", "klein", { stark: true, anchor: "end", fill: INK }) +
                 (i < liste.length - 1 ? AB.haar(R + 60, y + ZH / 2, RE) : "")
               );
             })

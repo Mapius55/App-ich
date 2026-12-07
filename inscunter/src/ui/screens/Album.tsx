@@ -183,7 +183,7 @@ export function Album({ meetupId }: { meetupId: Id }) {
                 y={h - UNTEN}
                 w={138}
                 h={UNTEN - 8}
-                label={`Daraus einen Beitrag schneiden${gewaehlt.length > SLIDES_MAX ? `: die ersten ${SLIDES_MAX}` : ""}`}
+                label={`Daraus einen Einblick schneiden${gewaehlt.length > SLIDES_MAX ? `: die ersten ${SLIDES_MAX}` : ""}`}
                 onTap={() => zu(() => nav.bearbeite(gewaehlt.slice(0, SLIDES_MAX).map((x) => x.media)))}
               />
             </>

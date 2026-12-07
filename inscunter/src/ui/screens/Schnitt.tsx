@@ -15,7 +15,7 @@ import { Blatt, Feld, Heim, NACH_ZURUECK, ORT, Szene, Tipp, Zurueck, useApp, use
 import { Bild, faerben } from "../bild";
 import { FARBEN, Vorlagen, teilHtml, useBildMass, wortX } from "../teile";
 import { probe, useLied } from "../ton";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, breite, dot, grenze, kuerzen, rememberBlob, tonOf, umbruch, type ZeichenName } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, grenze, kuerzen, rememberBlob, tonOf, umbruch, type ZeichenName, knopf } from "../z";
 
 type Art = Part["kind"];
 /** Was gesetzt wird und zu den drei Teilen zählt. Striche mit dem Stift zählen für sich. */
@@ -119,8 +119,8 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
   const html = useSzene(
     () =>
       AB.t(R, 54, "ZEIGEN", "rubrik", { fill: INK3 }) +
-      AB.t((R + mitte) / 2, 96, "Beitrag", "text", beitrag ? { stark: true, anchor: "middle" } : { fill: INK3, anchor: "middle" }) +
-      AB.t((mitte + RE) / 2, 96, "Story", "text", beitrag ? { fill: INK3, anchor: "middle" } : { stark: true, anchor: "middle" }) +
+      AB.t((R + mitte) / 2, 96, "Einblick", "text", beitrag ? { stark: true, anchor: "middle" } : { fill: INK3, anchor: "middle" }) +
+      AB.t((mitte + RE) / 2, 96, "Spur", "text", beitrag ? { fill: INK3, anchor: "middle" } : { stark: true, anchor: "middle" }) +
       AB.haar(R, 110, RE) +
       (beitrag ? AB.strecke(R, 110, mitte, 110, { w: 2.4, wackel: 0.4 }) : AB.strecke(mitte, 110, RE, 110, { w: 2.4, wackel: 0.4 })) +
       (beitrag
@@ -129,7 +129,7 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
           AB.t(RE, 150, satz.length >= CAPTION_MAX ? `Voll: ${CAPTION_MAX} Zeichen` : `${satz.length} von ${CAPTION_MAX}`, "klein", satz.length >= CAPTION_MAX ? { stark: true, anchor: "end" } : { fill: INK3, anchor: "end" }) +
           AB.flaeche(R, 166, BR, 56, AB.SOFT, { r: 28, amp: 0.5, seed: "g4" })
         : AB.t(R, 150, "24 Stunden zu sehen.", "titel") +
-          AB.t(R, 176, "Deine Story steht oben auf «Start», im Kreis", "text", { fill: INK2 }) +
+          AB.t(R, 176, "Deine Spur steht oben auf «Start», im Kreis", "text", { fill: INK2 }) +
           AB.t(R, 196, "mit deinem Bild. Danach ist sie weg.", "text", { fill: INK2 })) +
       // Zwei Zeilen über dem Knopf: der Hinweis, oder warum es eben nicht ging. Der Entwurf bleibt dann, wie er ist.
       (fehler
@@ -138,12 +138,12 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
             .map((z, i) => AB.t(R, 250 + i * 18, z, "klein", { stark: true }))
             .join("")
         : beitrag
-          ? AB.t(R, 250, "Wer einen Beitrag zeigt, den findet die Suche.", "klein", { stark: true }) + AB.t(R, 268, "Bis dahin findet dich dort niemand.", "klein", { fill: INK3 })
-          : AB.t(R, 250, bilder > 1 ? `Jedes der ${bilder} Bilder wird eine eigene Story.` : "Ohne Satz: Was du sagen willst, steht im Bild.", "klein", { fill: INK3 })) +
+          ? AB.t(R, 250, "Wer einen Einblick zeigt, den findet die Suche.", "klein", { stark: true }) + AB.t(R, 268, "Bis dahin findet dich dort niemand.", "klein", { fill: INK3 })
+          : AB.t(R, 250, bilder > 1 ? `Jedes der ${bilder} Bilder wird eine eigene Spur.` : "Ohne Satz: Was du sagen willst, steht im Bild.", "klein", { fill: INK3 })) +
       (laeuft !== null
-        ? AB.knopf(322, "Lädt hoch …", laeuft || "Einen Moment.", { fill: AB.GRAU })
-        : AB.knopf(322, fehler ? "Noch einmal" : "Zeigen", beitrag ? (gut ? "Auf «Start» und «Entdecken»." : "Zuerst fehlt der Satz.") : "Oben auf «Start».", { fill: gut ? INK : AB.GRAU }) +
-          AB.t(RE, 327, sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", { stark: true, anchor: "end", fill: sicher ? RED : INK })),
+        ? knopf(322, "Lädt hoch …", laeuft || "Einen Moment.", { fill: AB.GRAU })
+        : knopf(322, fehler ? "Noch einmal" : "Zeigen", beitrag ? (gut ? "Auf «Start» und «Umschau»." : "Zuerst fehlt der Satz.") : "Oben auf «Start».", { fill: gut ? INK : AB.GRAU, breit: RE - breite(sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", true) - 16 - (R + 48) }) +
+          AB.t(RE, 327, sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", { stark: true, anchor: "end", fill: INK })),
     [satz.length, gut, sicher, beitrag, bilder, mitte, laeuft, fehler],
   );
   return (
@@ -163,9 +163,9 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
           <>
             <Szene html={html} h={438} />
             <p className="vorlesen" role="status">{laeuft !== null ? `Lädt hoch. ${laeuft}` : fehler}</p>
-            {frei && <Tipp x={R} y={62} w={BR / 2} h={56} label="Als Beitrag zeigen: Er bleibt" an={beitrag} onTap={() => setArt("beitrag")} />}
-            {frei && <Tipp x={mitte} y={62} w={BR / 2} h={56} label="Als Story zeigen: 24 Stunden zu sehen" an={!beitrag} onTap={() => setArt("story")} />}
-            {beitrag && frei && <Feld x={R + 24} y={170} w={BR - 48} wert={satz} onWert={(v) => setSatz(clampCaption(v))} label={`Ein Satz zum Beitrag, höchstens ${CAPTION_MAX} Zeichen${satz.length >= CAPTION_MAX ? ". Der Satz ist voll." : ""}`} leer="Zum Beispiel: Kaffee um zehn, oben." max={CAPTION_MAX} onFertig={() => void los()} />}
+            {frei && <Tipp x={R} y={62} w={BR / 2} h={56} label="Als Einblick zeigen: Er bleibt" an={beitrag} onTap={() => setArt("beitrag")} />}
+            {frei && <Tipp x={mitte} y={62} w={BR / 2} h={56} label="Als Spur zeigen: 24 Stunden zu sehen" an={!beitrag} onTap={() => setArt("story")} />}
+            {beitrag && frei && <Feld x={R + 24} y={170} w={BR - 48} wert={satz} onWert={(v) => setSatz(clampCaption(v))} label={`Ein Satz zum Einblick, höchstens ${CAPTION_MAX} Zeichen${satz.length >= CAPTION_MAX ? ". Der Satz ist voll." : ""}`} leer="Zum Beispiel: Kaffee um zehn, oben." max={CAPTION_MAX} onFertig={() => void los()} />}
             {beitrag && !frei && <Szene html={AB.t(R + 24, 199, kuerzen(satz, "text", BR - 48), "text")} h={438} />}
             {frei && <Tipp x={R - 8} y={322 - 28} w={200} label={fehler ? "Noch einmal zeigen" : "Zeigen"} onTap={() => void los()} />}
             {frei && <Tipp x={RE - 150} y={322 - 28} w={158} label={sicher ? "Wirklich verwerfen: Bilder und Vorlagen gehen verloren" : "Verwerfen"} onTap={() => (sicher ? zu(onVerwerfen) : setSicher(true))} />}
@@ -645,7 +645,7 @@ export function Schnitt() {
     if (art === "story") {
       // Jedes Bild wird eine eigene Story, in der gewählten Reihenfolge. Was schon oben ist, geht bei einem zweiten Versuch nicht noch einmal hoch.
       for (let i = gezeigt.current; i < slides.length; i++) {
-        melde(slides.length > 1 ? `Story ${i + 1} von ${slides.length}` : "");
+        melde(slides.length > 1 ? `Spur ${i + 1} von ${slides.length}` : "");
         const r = await postStory(app, { media: fertig[i], parts: alle[i], song: lied });
         if (!r.ok) return { fehler: r.error };
         gezeigt.current = i + 1;
@@ -746,7 +746,7 @@ export function Schnitt() {
         />
       )}
       <Zurueck hell label="Verwerfen: zurück, ohne zu zeigen" onTap={verwerfen} />
-      <Tipp x={RE - 76} y={M.rubrikY - 30} w={84} label="Fertig: als Beitrag oder Story zeigen" onTap={() => setBlatt(true)} />
+      <Tipp x={RE - 76} y={M.rubrikY - 30} w={84} label="Fertig: als Einblick oder Spur zeigen" onTap={() => setBlatt(true)} />
       {werk === "filter" &&
         LOOKS.map((l, i) => (
           <Tipp key={l.id} cx={LX(i)} y={OBEN - 22} w={BR / LOOKS.length} h={56} label={`Farbstimmung ${l.name}`} an={l.id === look} onTap={() => setStimmung((a) => slides.map((_, j) => (j === bild ? l.id : (a[j] ?? ""))))} />

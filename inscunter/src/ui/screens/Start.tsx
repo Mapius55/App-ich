@@ -10,7 +10,7 @@ import { ME } from "../../domain/types";
 import { firstUnseen, nextLine, nextMeetupOf, placesLeft, shortName, storyRows } from "../../domain/rules";
 import { MONTHS_SHORT, WEEKDAYS, dayDiff, fmtAgo, fmtDay, fmtRelDay, fmtTime, weekdayIndex } from "../../domain/time";
 import { toggleLike, toggleSave } from "../../app/actions";
-import { upcomingMeetups } from "../../app/world";
+import { upcomingMeetups, wochenRueckblick } from "../../app/world";
 import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { beschreibung, useAuswahl } from "../bild";
@@ -79,7 +79,7 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
   if (!author) return null;
   const zumMenschen = () => (author.id === ME ? nav.go(ORT.ich) : nav.push({ k: "profil", userId: author.id }));
   return (
-    <article className="beitrag" style={{ top: y, height: PH }} aria-label={`Beitrag von ${name}: ${reel.caption}`}>
+    <article className="beitrag" style={{ top: y, height: PH }} aria-label={`Einblick von ${name}: ${reel.caption}`}>
       <div className="post-bilder" style={{ left: R, top: 0, width: BR, height: IH, clipPath: `path('${schnitt}')` }} onScroll={(e) => setAkt(Math.round(e.currentTarget.scrollLeft / BR))} role="group" aria-label={n > 1 ? `${n} Bilder von ${name}, zur Seite rollen` : `Bild von ${name}`} tabIndex={n > 1 ? 0 : -1}>
         {reel.slides.map((m, i) => (
           <div className="post-bild" key={i}>
@@ -94,16 +94,16 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
       <Zeichen x={xs} y={ys[1]} aus={BLASE[0]} an={BLASE[1]} ist={geschrieben} />
       <Zeichen x={xs} y={ys[2]} aus={MERKEN[0]} an={MERKEN[1]} ist={gemerkt} />
 
-      <Tipp x={R} y={0} w={BR - 56} h={IH} label={`Beitrag von ${name} gross ansehen: ${reel.caption}`} onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" />
-      <Tipp x={RE - 56} y={0} w={56} h={IH - 174} label="Beitrag gross ansehen" onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" stumm />
-      <Tipp cx={xs} cy={ys[0]} label={`Herz für den Beitrag von ${name}`} an={herz} onTap={() => nav.tun(() => toggleLike(app, reel.id))} />
-      <Tipp cx={xs} cy={ys[1]} label={`${geschrieben ? "Kommentare lesen und schreiben" : "Kommentar schreiben"} zum Beitrag von ${name}`} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
-      <Tipp cx={xs} cy={ys[2]} label={`Beitrag von ${name} merken`} an={gemerkt} onTap={() => nav.tun(() => toggleSave(app, reel.id))} />
-      <Tipp cx={R + 18} cy={AY} label={`Profil von ${name}`} onTap={zumMenschen} />
+      <Tipp x={R} y={0} w={BR - 56} h={IH} label={`Einblick von ${name} gross ansehen: ${reel.caption}`} onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" />
+      <Tipp x={RE - 56} y={0} w={56} h={IH - 174} label="Einblick gross ansehen" onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" stumm />
+      <Tipp cx={xs} cy={ys[0]} label={`Herz für den Einblick von ${name}`} an={herz} onTap={() => nav.tun(() => toggleLike(app, reel.id))} />
+      <Tipp cx={xs} cy={ys[1]} label={`${geschrieben ? "Kommentare lesen und schreiben" : "Kommentar schreiben"} zum Einblick von ${name}`} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
+      <Tipp cx={xs} cy={ys[2]} label={`Einblick von ${name} merken`} an={gemerkt} onTap={() => nav.tun(() => toggleSave(app, reel.id))} />
+      <Tipp cx={R + 18} cy={AY} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
       {next ? (
         <Tipp x={R + 46} y={AY - 28} w={BR - 46} h={56} label={`${nextLine(next)}. Treffen ansehen`} onTap={() => nav.zeigeTreffen(next.id)} />
       ) : (
-        <Tipp x={R + 46} y={AY - 28} w={BR - 46} h={56} label={`Profil von ${name}`} onTap={zumMenschen} />
+        <Tipp x={R + 46} y={AY - 28} w={BR - 46} h={56} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
       )}
     </article>
   );
@@ -150,7 +150,10 @@ export function Start() {
   const titelbild = stillOf(titel ? titel.story?.media : meine?.stories[0]?.media) || stillOf(reels[0]?.slides[0]) || stillOf(karten[0]?.cover);
 
   const treffenEnde = karten.length ? ZY0 + (karten.length - 1) * ZH + 36 : TREFFEN_Y + 44;
-  const beitraegeY = treffenEnde + 44, erster = beitraegeY + 20;
+  // Sonntags: die Woche in zwei Zeilen. Nur wer bei einem Treffen war, sieht sie.
+  const woche = useMemo(() => (gast ? null : wochenRueckblick(w, now)), [gast, w, now]);
+  const RB_Y = treffenEnde + 44, RB_H = 86;
+  const beitraegeY = treffenEnde + 44 + (woche ? RB_H : 0), erster = beitraegeY + 20;
   const ende = erster + reels.length * PH;
   const h = Math.max(H, ende + 40 + (M.H - M.leiste.oben) + 24);
   // Ein Gast liest zuerst, wie die App heisst. Wer ein Konto hat, weiss es: Dort steht «Heute».
@@ -161,9 +164,9 @@ export function Start() {
     const alle = andere.flatMap((r) => r.stories);
     const neu = alle.filter((x) => !s.seenStories.includes(x.id)).length;
     const von = titel?.story ? `${shortName(w.users[titel.reihe.authorId]?.name ?? "")} · ${seit(titel.story.at, now)}` : "";
-    if (neu > 0) return { gross: `${zahlwort(neu)} neue ${neu === 1 ? "Story" : "Stories"}`, klein: von };
+    if (neu > 0) return { gross: `${zahlwort(neu)} neue ${neu === 1 ? "Spur" : "Spuren"}`, klein: von };
     if (alle.length > 0) return { gross: "Alles gesehen", klein: von };
-    return { gross: "Noch still heute", klein: meine ? "Zu sehen ist nur deine Story." : "Zeig, was bei dir los ist." };
+    return { gross: "Noch still heute", klein: meine ? "Zu sehen ist nur deine Spur." : "Zeig, was bei dir los ist." };
   }, [andere, titel, meine, s.seenStories, w.users, now]);
 
   const bild = useSzene(() => {
@@ -203,6 +206,27 @@ export function Start() {
     );
   }, [andere, meine, gast, w.users, blobs]);
 
+  const rueckblick = useMemo(() => {
+    if (!woche) return "";
+    const y = RB_Y + 38, k = woche.leute.slice(0, 5), tx = R + (k.length ? 14 + (k.length - 1) * 20 + 24 : 0);
+    const gesichter = k
+      .map((id, i) => {
+        const u = w.users[id], x = R + 14 + i * 20;
+        return dot(x, y, 16, WHITE, `rbw${id}`) + (bildnis(u, x, y, 14) || gesicht(u, x, y, { r: 14, fill: INK, ink: WHITE }));
+      })
+      .join("");
+    const n = woche.runden.length, l = woche.leute.length;
+    const namen = woche.neu.map((id) => (w.users[id]?.name ?? "").trim().split(/\s+/)[0]).filter(Boolean);
+    const neu = namen.length === 0 ? "Lauter bekannte Gesichter." : namen.length <= 2 ? `Neu dabei: ${namen.join(" und ")}` : `Neu dabei: ${namen.slice(0, 2).join(", ")} und ${namen.length - 2} weitere`;
+    return (
+      AB.t(R, RB_Y, "DEINE WOCHE", "rubrik", { fill: INK3 }) +
+      gesichter +
+      AB.t(tx, y - 3, kuerzen(`${n === 1 ? "1 Treffen" : `${n} Treffen`} · ${l === 1 ? "1 Mensch" : `${l} Menschen`}`, "text", RE - tx - 20, true), "text", { stark: true }) +
+      AB.t(tx, y + 16, kuerzen(neu, "klein", RE - tx - 20), "klein", { fill: INK2 }) +
+      AB.ikon("weiter", RE - 6, y, 12, { w: 1.8, c: INK3 })
+    );
+  }, [woche, RB_Y, w.users]);
+
   const text = useSzene(() => {
     const zeilen = karten
       .map((m, i) => {
@@ -226,16 +250,17 @@ export function Start() {
       (karten.length > 1 ? AB.strecke(LX, ZY0, LX, ZY0 + (karten.length - 1) * ZH, { w: M.strich.klein, c: INK, spitz: [false, false] }) : "") +
       zeilen +
       (karten.length === 0 ? AB.t(R, TREFFEN_Y + 32, "Gerade steht nichts an.", "text", { fill: INK3 }) : "") +
-      AB.t(R, beitraegeY, "BEITRÄGE", "rubrik", { fill: INK3 }) +
+      rueckblick +
+      AB.t(R, beitraegeY, "EINBLICKE", "rubrik", { fill: INK3 }) +
       (reels.length === 0 ? AB.t(R, erster + 20, "Noch hat niemand etwas gezeigt.", "text", { fill: INK3 }) : AB.t(M.B / 2, ende + 12, alleDa && reels.length >= w.reels.length ? "Das ist alles." : "Mehr kommt …", "klein", { fill: INK3, anchor: "middle" }))
     );
-  }, [karten, gast, now, reels.length, beitraegeY, erster, ende, alleDa, w.reels.length]);
+  }, [karten, gast, now, reels.length, beitraegeY, erster, ende, alleDa, w.reels.length, rueckblick, blobs]);
 
   // Der Kopf: Über dem Foto stehen nur die zwei Zeichen, weiss mit dunklem Rand. Ist das Foto weg, steht die Rubrik auf Weiss.
   // Nachrichten nur mit Konto. Ein roter Punkt, solange etwas ungelesen ist.
   const neu = chat.unread > 0;
   const zeichen = (c: string, rand: boolean) =>
-    (gast ? "" : AB.ikon("blase", BLASE_X, M.rubrikY, M.zeichen.mittel, { c, rand }) + (neu ? dot(BLASE_X + 10, M.rubrikY - 10, 5, RED, "neu") : "")) +
+    (gast ? "" : AB.ikon("blase", BLASE_X, M.rubrikY, M.zeichen.mittel, { c, rand }) + (neu ? dot(BLASE_X + 10, M.rubrikY - 10, 5, INK, "neu") : "")) +
     AB.ikon("plus", PLUS_X, M.rubrikY, M.zeichen.mittel, { c, rand }) +
     AB.ikon("lupe", RE - 12, M.rubrikY, M.zeichen.mittel, { c, rand });
   const kopfHell = useSzene(() => zeichen(titelbild ? WHITE : INK, !!titelbild), [titelbild, gast, neu]);
@@ -244,11 +269,11 @@ export function Start() {
 
   return (
     <div className="ansicht">
-      <h1 className="vorlesen">Start. Stories von heute, die nächsten Treffen und Beiträge</h1>
+      <h1 className="vorlesen">Start. Spuren von heute, die nächsten Treffen und Einblicke</h1>
       {/* Plus und Lupe stehen zuerst im Dokument: Die Tabulatortaste erreicht sie vor den Beiträgen. Gezeichnet sind sie weiter unten. */}
-      <Tipp cx={PLUS_X} cy={M.rubrikY} label="Zeigen: Fotos oder Videos wählen, als Beitrag oder Story" onTap={() => (gast ? nav.tun(() => undefined) : zeigen.oeffne())} className="tipp--oben" />
-      <Tipp cx={RE - 12} cy={M.rubrikY} label="Leute suchen" onTap={() => nav.open({ k: "suche" })} className="tipp--oben" />
-      {!gast && <Tipp cx={BLASE_X} cy={M.rubrikY} label={neu ? `Nachrichten, ${chat.unread} ungelesen` : "Nachrichten"} onTap={() => nav.open({ k: "gespraeche" })} className="tipp--oben" />}
+      <Tipp cx={PLUS_X} cy={M.rubrikY} label="Zeigen: Fotos oder Videos wählen, als Einblick oder Spur" onTap={() => (gast ? nav.tun(() => undefined) : zeigen.oeffne())} className="tipp--oben" />
+      <Tipp cx={RE - 12} cy={M.rubrikY} label="Leute finden" onTap={() => nav.open({ k: "suche" })} className="tipp--oben" />
+      {!gast && <Tipp cx={BLASE_X} cy={M.rubrikY} label={neu ? `Gespräche, ${chat.unread} ungelesen` : "Gespräche"} onTap={() => nav.open({ k: "gespraeche" })} className="tipp--oben" />}
       <div className="rolle" style={{ left: 0, top: 0, width: M.B, height: H }} onScroll={(e) => {
           const el = e.currentTarget;
           setGerollt(el.scrollTop > HB - FWEISS - KOPF + 12);
@@ -259,9 +284,9 @@ export function Start() {
         <div className="inhalt" style={{ height: h }}>
           <Szene html={bild} h={HB + 8} />
           <Szene html={text} h={h} />
-          {titel && <Tipp x={0} y={M.oben + 40} w={M.B} h={FOBEN - M.oben - 40} label={`Story von ${shortName(w.users[titel.reihe.authorId]?.name ?? "")} ansehen`} onTap={() => nav.zeigeStory(titel.reihe.authorId)} />}
+          {titel && <Tipp x={0} y={M.oben + 40} w={M.B} h={FOBEN - M.oben - 40} label={`Spur von ${shortName(w.users[titel.reihe.authorId]?.name ?? "")} ansehen`} onTap={() => nav.zeigeStory(titel.reihe.authorId)} />}
 
-          <div className="quer" style={{ left: 0, top: FOBEN, width: M.B, height: FHOCH }} role="group" aria-label="Stories">
+          <div className="quer" style={{ left: 0, top: FOBEN, width: M.B, height: FHOCH }} role="group" aria-label="Spuren">
             <div className="inhalt" style={{ width: Math.max(M.B, reiheB) }}>
               <Szene html={menschen} h={FHOCH} w={Math.max(M.B, reiheB)} />
               <Tipp
@@ -269,11 +294,11 @@ export function Start() {
                 y={0}
                 w={FSCHRITT}
                 h={FHOCH}
-                label={meine ? "Deine Story ansehen" : "Eine Story zeigen: Foto oder Video wählen, 24 Stunden zu sehen"}
+                label={meine ? "Deine Spur ansehen" : "Eine Spur zeigen: Foto oder Video wählen, 24 Stunden zu sehen"}
                 onTap={() => (meine ? nav.zeigeStory(ME) : gast ? nav.tun(() => undefined) : story.oeffne())}
               />
               {andere.map((r, k) => (
-                <Tipp key={r.authorId} cx={fx(k + 1)} y={0} w={FSCHRITT} h={FHOCH} label={`Story von ${shortName(w.users[r.authorId]?.name ?? "")}${r.seen ? ", schon gesehen" : ""}`} onTap={() => nav.zeigeStory(r.authorId)} />
+                <Tipp key={r.authorId} cx={fx(k + 1)} y={0} w={FSCHRITT} h={FHOCH} label={`Spur von ${shortName(w.users[r.authorId]?.name ?? "")}${r.seen ? ", schon gesehen" : ""}`} onTap={() => nav.zeigeStory(r.authorId)} />
               ))}
             </div>
           </div>
@@ -289,6 +314,17 @@ export function Start() {
               onTap={() => nav.zeigeTreffen(m.id)}
             />
           ))}
+
+          {woche && (
+            <Tipp
+              x={R - 8}
+              y={RB_Y + 6}
+              w={BR + 16}
+              h={RB_H - 16}
+              label={`Deine Woche: ${woche.runden.length} Treffen, ${woche.leute.length} Menschen, ${woche.neu.length} neu. Zum letzten Treffen und seinem Album`}
+              onTap={() => nav.zeigeTreffen(woche.runden[0].id)}
+            />
+          )}
 
           {reels.map((r, i) => (
             <Beitrag key={r.id} reel={r} y={erster + i * PH} />
