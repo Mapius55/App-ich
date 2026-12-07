@@ -8,7 +8,7 @@
 import { memo, useMemo, useState } from "react";
 import type { Meetup, Reel, User } from "../../domain/types";
 import { ME } from "../../domain/types";
-import { FUER_WORT, nextLine, nextMeetupOf, placesLeft, shortName, storyRows } from "../../domain/rules";
+import { FUER_WORT, firstUnseen, nextLine, nextMeetupOf, placesLeft, shortName, storyRows } from "../../domain/rules";
 import { MONTHS_SHORT, WEEKDAYS, dayDiff, fmtAgo, fmtDay, fmtRelDay, fmtTime, weekdayIndex } from "../../domain/time";
 import { toggleLike, toggleSave } from "../../app/actions";
 import { upcomingMeetups, wochenRueckblick } from "../../app/world";
@@ -21,11 +21,11 @@ import { BLASE, HERZ, MERKEN, Zeichen } from "./Reel";
 
 /** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
 const KOPF = 96;
-/** Menschen auf der Linie: das Bild, das Weiss dahinter, der Schritt zum nächsten. */
-const FR = 23, FWEISS = 31, FSCHRITT = 68, FX = R + FWEISS;
+/** Spuren an der Schnur: halbe Breite und Höhe eines Fotos, der Schritt zum nächsten, wo die Schnur hängt. */
+const SPUR_HW = 33, SPUR_H = 82, FSCHRITT = 80, FX = R + SPUR_HW + 2, SCHNUR_Y = 12;
 /** Die Reihe der Menschen rollt zur Seite. Oben steht kein Foto mehr (Runde 6, simuliert: «See und Schilf wie aus
- *  einer Bilddatenbank»): gleich unter dem Satz sitzen die Leute. FY ist die Höhe der Gesichter in der Reihe. */
-const FOBEN = 150, FHOCH = 96, FY = 36, NAME_DY = 85;
+ *  einer Bilddatenbank»): gleich unter dem Satz hängen die Spuren an einer Schnur. */
+const FOBEN = 146, FHOCH = 128, NAME_DY = SCHNUR_Y + SPUR_H + 26;
 /**
  * Die nächsten Treffen als Bergreihe (Runde 6, simuliert: «jedes Treffen so gross wie oben im Treffen, mit den Leuten
  * drauf»). Jeder Berg trägt die Farbe seiner Art und wird höher, je mehr Leute kommen. Die Leute sitzen auf dem Gipfel.
@@ -184,7 +184,7 @@ export function Start() {
   const meine = !gast && reihen[0]?.authorId === ME ? reihen[0] : undefined;
   const andere = meine ? reihen.slice(1) : reihen;
   const fx = (i: number) => FX + i * FSCHRITT;
-  const reiheB = fx(andere.length) + FWEISS + R;
+  const reiheB = fx(andere.length) + SPUR_HW + R;
   // Beim ersten Öffnen zeichnet sich die Linie und die Berge steigen auf; danach steht alles still.
   const frisch = useEinmal("start", true, 1600);
   const karten = useMemo(() => {
@@ -224,7 +224,8 @@ export function Start() {
       const mit = mein.attendeeIds.filter((id) => id !== ME).map((id) => (w.users[id]?.name ?? "").trim().split(/\s+/)[0]).filter(Boolean);
       return { gross: `${gross(fmtRelDay(wann, now))} um ${fmtTime(wann)}`, klein: mit.length ? `${mein.title} mit ${mit.slice(0, 2).join(" und ")}${mit.length > 2 ? " und weiteren" : ""}` : mein.title };
     }
-    return { gross: "Wer kommt mit raus?", klein: meine ? "Deine Spur ist zu sehen." : "Mach ab oder sag bei einem Berg zu." };
+    // Runde 6 (simuliert): «Wer kommt mit raus?» war stillen Leuten zu direkt. Jetzt steht da, was läuft, ohne Aufforderung.
+    return { gross: "Diese Woche draussen", klein: meine ? "Deine Spur hängt oben an der Schnur." : "Schau rein, sag zu, wenn du magst." };
   }, [karten, meine, w.users, now, gast]);
 
   const bild = useSzene(
@@ -236,49 +237,66 @@ export function Start() {
   );
 
   const menschen = useSzene(() => {
-    const ich = w.users[ME], y = FY;
-    const weiss = (x: number, k: string) => dot(x, y, FWEISS, GRUND, `fw${k}`);
-    // Befund (simuliert): Die Kreise mit Ring wirkten wie bei Instagram; eigen war nur die Linie. Darum sitzen die
-    // Menschen jetzt als Gipfel auf einer Linie, die sich beim Öffnen zeichnet. Kein Ring: Wer noch Neues hat, steht
-    // kräftig da und die Linie zu ihm ist kräftig; wer gesehen ist, wird blasser.
-    const tal = (k: string) => y + FR + 6 + (hash(k) % 7);
-    const P: [number, number][] = [[-8, tal("anfang")], [fx(0), y]];
-    andere.forEach((r, k) => {
-      const a = fx(k), b = fx(k + 1);
-      P.push([(a + b) / 2 + ((hash(r.authorId) % 9) - 4), tal(r.authorId)], [b, y]);
-    });
-    const ende = fx(andere.length);
-    P.push([ende + FSCHRITT / 2, tal("ende")], [ende + FSCHRITT + 40, y + FR + 2]);
+    // Runde 6 (simuliert): Auch mit Linie lasen sich die runden Gesichter als Story-Kreise wie bei Instagram. Jetzt hängen
+    // die Spuren als kleine Fotos an einer gezeichneten Schnur, wer sie zeigte, steht klein unten an der Ecke.
+    // Gesehene werden blasser. Beim ersten Öffnen zieht sich die Schnur und die Fotos schwingen kurz.
+    const ich = w.users[ME];
+    const haken = (k: number) => fx(k);
+    const P: [number, number][] = [[-8, SCHNUR_Y + 6]];
+    for (let k = 0; k <= andere.length; k++) {
+      if (k > 0) P.push([(haken(k - 1) + haken(k)) / 2, SCHNUR_Y + 7 + (hash(String(k)) % 4)]);
+      P.push([haken(k), SCHNUR_Y]);
+    }
+    const ende = haken(andere.length);
+    P.push([ende + FSCHRITT / 2, SCHNUR_Y + 8], [ende + FSCHRITT + 40, SCHNUR_Y + 4]);
     const d = "M" + P.map(([px, py]) => `${px.toFixed(1)} ${py.toFixed(1)}`).join("L");
-    const linie =
-      frisch
-        ? `<mask id="tag-linie" maskUnits="userSpaceOnUse" x="-20" y="0" width="${ende + FSCHRITT + 80}" height="${FHOCH}"><path class="tag-zug" d="${d}" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></mask>` +
-          `<g mask="url(#tag-linie)">${AB.zieh(d, { w: 1.8, c: INK2, wackel: 0.5, schritt: 3 })}</g>`
-        : AB.zieh(d, { w: 1.8, c: INK2, wackel: 0.5, schritt: 3 });
-    const du =
-      linie +
-      weiss(fx(0), "du") +
-      (gast ? dot(fx(0), y, FR, AB.SOFT, "du") + AB.ikon("kreis", fx(0), y, 20, { c: INK3, w: 1.9 }) : bildnis(ich, fx(0), y, FR) || gesicht(ich, fx(0), y, { r: FR, fill: AB.SOFT, ink: INK })) +
-      // Rot heisst «du» (Regel 8): Hier zeigst du selbst etwas.
-      (meine ? "" : dot(fx(0) + 18, y + 18, 11.5, WHITE, "du-r") + dot(fx(0) + 18, y + 18, 9.5, RED, "du-p") + AB.ikon("plus", fx(0) + 18, y + 18, 11, { c: WHITE, w: 1.9 })) +
-      AB.t(fx(0), NAME_DY, "Du", "klein", { anchor: "middle", fill: INK2 });
+    const schnur = frisch
+      ? `<mask id="tag-linie" maskUnits="userSpaceOnUse" x="-20" y="0" width="${ende + FSCHRITT + 80}" height="${FHOCH}"><path class="tag-zug" d="${d}" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></mask>` +
+        `<g mask="url(#tag-linie)">${AB.zieh(d, { w: 1.6, c: INK2, wackel: 0.5, schritt: 3 })}</g>`
+      : AB.zieh(d, { w: 1.6, c: INK2, wackel: 0.5, schritt: 3 });
+    // Ein Foto an der Schnur: leicht schräg, mit einer Klammer oben.
+    const karte = (k: number, key: string, innen: string, blass = false) => {
+      const x = haken(k), winkel = ((hash(key) % 7) - 3) * 1.2;
+      return (
+        `<g transform="rotate(${winkel.toFixed(1)} ${x} ${SCHNUR_Y})"><g class="${frisch ? "spur-haengt--neu" : ""}" style="animation-delay:${(0.25 + k * 0.06).toFixed(2)}s"${blass ? ' opacity="0.5"' : ""}>` +
+        innen +
+        `<rect x="${x - 3}" y="${SCHNUR_Y - 5}" width="6" height="12" rx="1.5" fill="${INK2}"/>` +
+        "</g></g>"
+      );
+    };
+    const rahmen = (x: number) => `<rect x="${x - SPUR_HW}" y="${SCHNUR_Y + 2}" width="${2 * SPUR_HW}" height="${SPUR_H}" rx="6" fill="${WHITE}"/>`;
+    const foto = (x: number, src: string, seed: string) =>
+      rahmen(x) + AB.bild(src, x - SPUR_HW + 3, SCHNUR_Y + 5, 2 * SPUR_HW - 6, SPUR_H - 6, { r: 4, amp: 0, ecke: 0, seed });
+    const du = (() => {
+      const x = haken(0);
+      const eigenes = meine ? stillOf(meine.stories[meine.stories.length - 1]?.media) : "";
+      const innen = eigenes
+        ? foto(x, eigenes, "spdu")
+        : `<rect x="${x - SPUR_HW}" y="${SCHNUR_Y + 2}" width="${2 * SPUR_HW}" height="${SPUR_H}" rx="6" fill="none" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="5 5"/>` +
+          dot(x, SCHNUR_Y + 2 + SPUR_H / 2, 16, RED, "du-p") +
+          AB.ikon("plus", x, SCHNUR_Y + 2 + SPUR_H / 2, 16, { c: WHITE, w: 2.4 });
+      const ecke = !gast && eigenes ? dot(x - SPUR_HW + 4, SCHNUR_Y + SPUR_H, 13, GRUND, "du-w") + (bildnis(ich, x - SPUR_HW + 4, SCHNUR_Y + SPUR_H, 11) || gesicht(ich, x - SPUR_HW + 4, SCHNUR_Y + SPUR_H, { r: 11 })) : "";
+      return karte(0, "du", innen + ecke) + AB.t(x, NAME_DY, "Du", "klein", { anchor: "middle", fill: INK2 });
+    })();
     return (
+      schnur +
       du +
       andere
         .map((r, k) => {
-          const u = w.users[r.authorId], x = fx(k + 1);
-          const foto = stillOf(u?.avatar) || stillOf(u?.photo);
+          const u = w.users[r.authorId], x = haken(k + 1);
+          const st = r.stories[firstUnseen(r, gesehenBeimStart)] ?? r.stories[r.stories.length - 1];
+          const src = stillOf(st?.media) || stillOf(u?.avatar) || stillOf(u?.photo);
+          const innen = src ? foto(x, src, `sp${r.authorId}`) : rahmen(x) + `<rect x="${x - SPUR_HW + 3}" y="${SCHNUR_Y + 5}" width="${2 * SPUR_HW - 6}" height="${SPUR_H - 6}" rx="4" fill="${AB.SOFT}"/>`;
+          const ex = x - SPUR_HW + 4, ey = SCHNUR_Y + SPUR_H;
+          const ecke = dot(ex, ey, 13, GRUND, `spw${r.authorId}`) + (gast ? farbKopf(u?.id, undefined, ex, ey, 11, true) : gesicht(u, ex, ey, { r: 11 }));
           return (
-            weiss(x, r.authorId) +
-            `<g${r.seen ? ' opacity="0.5"' : ""}>` +
-            (foto ? AB.bild(foto, x - FR, y - FR, 2 * FR, 2 * FR, { r: FR, amp: 0.5, ecke: 0.6, seed: `sb${r.authorId}` }) : gesicht(u, x, y, { r: FR, fill: AB.SOFT, ink: INK })) +
-            "</g>" +
+            karte(k + 1, r.authorId, innen + ecke, r.seen) +
             AB.t(x, NAME_DY, kuerzen(u ? u.name.trim().split(/\s+/)[0] : "", "klein", FSCHRITT - 6, !r.seen), "klein", { anchor: "middle", fill: r.seen ? INK3 : INK, stark: !r.seen })
           );
         })
         .join("")
     );
-  }, [andere, meine, gast, w.users, blobs, frisch]);
+  }, [andere, meine, gast, w.users, blobs, frisch, gesehenBeimStart]);
 
   const rueckblick = useMemo(() => {
     if (!woche) return "";

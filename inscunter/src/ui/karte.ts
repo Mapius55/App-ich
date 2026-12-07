@@ -113,9 +113,12 @@ export function hochKarte(
 /** Die Zeitkachel einer Zeile in der Woche: farbig nach Art, die Zeit gross darin. */
 export function zeitKachel(m: Pick<Meetup, "group" | "title" | "short">, x: number, y: number, zeit: string, unter = ""): string {
   const f = artFarbe(m);
+  // Runde 6 (simuliert): Die farbigen Kästen lasen sich wie Abfahrtszeiten. Jetzt ist jede Zeit ein kleiner Berg in der
+  // Farbe ihrer Art, wie die Bergreihe auf «Start».
+  const w = 64, h = 56;
   return (
-    feld(x, y, 64, 56, 16, f.bg) +
-    AB.t(x + 32, y + (unter ? 27 : 34), zeit, "titel", { fill: f.fg, anchor: "middle" }) +
-    (unter ? AB.t(x + 32, y + 45, unter, "klein", { fill: f.fg2, anchor: "middle", stark: true }) : "")
+    `<path d="M${x} ${y + h - 12}L${x} ${y + 22}C${x + w * 0.16} ${y + 18} ${x + w * 0.3} ${y + 2} ${x + w * 0.4} ${y}C${x + w * 0.5} ${y + 2} ${x + w * 0.58} ${y + 13} ${x + w * 0.68} ${y + 13}C${x + w * 0.76} ${y + 13} ${x + w * 0.8} ${y + 7} ${x + w * 0.86} ${y + 7}C${x + w * 0.93} ${y + 7} ${x + w * 0.97} ${y + 14} ${x + w} ${y + 17}L${x + w} ${y + h - 12}Q${x + w} ${y + h} ${x + w - 12} ${y + h}L${x + 12} ${y + h}Q${x} ${y + h} ${x} ${y + h - 12}Z" fill="${f.bg}"/>` +
+    AB.t(x + 32, y + (unter ? 36 : 41), zeit, "titel", { fill: f.fg, anchor: "middle" }) +
+    (unter ? AB.t(x + 32, y + 51, unter, "klein", { fill: f.fg2, anchor: "middle", stark: true }) : "")
   );
 }

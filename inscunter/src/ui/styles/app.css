@@ -224,3 +224,8 @@ body {
 .berg--neu { animation: steigtAuf .6s cubic-bezier(.2, .9, .3, 1) backwards; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes steigtAuf { from { transform: translateY(40px) scaleY(.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .berg--neu { animation: blende .2s linear backwards; } }
+
+/* Start: Die Spuren hängen an einer Schnur und schwingen beim ersten Öffnen kurz aus. */
+.spur-haengt--neu { animation: schwingt 1s cubic-bezier(.3, 1.4, .5, 1) backwards; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes schwingt { 0% { transform: rotate(-7deg) translateY(-6px); opacity: 0; } 30% { opacity: 1; } 60% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .spur-haengt--neu { animation: blende .2s linear backwards; } }
