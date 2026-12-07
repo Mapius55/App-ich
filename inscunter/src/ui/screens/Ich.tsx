@@ -12,7 +12,8 @@ import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, useAuswahl } from "../bild";
 import { teileGipfel } from "../gipfelkarte";
-import { AB, BR, INK3, K3, M, R, RE, WHITE, bildnis, grenze, k3x, kuerzen, stillOf, knopf } from "../z";
+import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, WHITE, bildnis, grenze, k3x, kuerzen, stillOf, knopf } from "../z";
+import { feld } from "../karte";
 
 /** Das Bild oben, solange jemand noch keines gewählt hat: eine Landschaft ohne Menschen, damit niemand denkt, das sei er. */
 const LEER_BILD = "media/r10.jpg";
@@ -93,9 +94,10 @@ export function Ich() {
       AB.t(nx, 482 + ab, kuerzen(zweite, "klein", RE - nx), "klein", { fill: INK3 }) +
       (d.gipfel ? AB.ikon("hinaus", RE - 10, M.rubrikY - 4, 20, { c: WHITE, rand: true }) : "") +
       AB.t(RE, 462 + ab, "Bearbeiten", "text", { stark: true, anchor: "end" }) +
-      REITER.map((r, i) => AB.t(R + (i + 0.5) * drittel, 524 + ab, r.wort, "text", i === an ? { stark: true, anchor: "middle" } : { fill: INK3, anchor: "middle" })).join("") +
-      AB.haar(R, 538 + ab, RE) +
-      AB.strecke(R + an * drittel, 538 + ab, R + (an + 1) * drittel, 538 + ab, { w: 2.4, wackel: 0.4 })
+      // Die Reiter als Pillen wie die Tage unter «Treffen»: der gewählte gefüllt.
+      feld(R, 500 + ab, BR, 42, 21, AB.SOFT) +
+      feld(R + an * drittel + 3, 503 + ab, drittel - 6, 36, 18, INK) +
+      REITER.map((r, i) => AB.t(R + (i + 0.5) * drittel, 526 + ab, r.wort, "text", i === an ? { stark: true, anchor: "middle", fill: GRUND } : { fill: INK2, stark: true, anchor: "middle" })).join("")
     );
   }, [s.me, s.account, w.users, d, reiter, drittel, ab, blobs]);
 

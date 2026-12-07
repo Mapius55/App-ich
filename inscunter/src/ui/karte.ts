@@ -35,6 +35,9 @@ const ARTEN: [keyof typeof F, RegExp][] = [
   ["sport", /lauf|renn|kart|kletter|boulder|fussball|kick|basket|skat|velo|pumptrack|pingpong|unihockey|volley|yoga|wander|hinauf|draussen|hund|sport|tour/],
 ];
 
+/** «Stimmt», «erledigt»: dasselbe Grün wie Sport, mit weissem Haken darauf. */
+export const GRUEN = F.sport.bg;
+
 /** Die Farbe eines Treffens nach seiner Art: zuerst die Rubrik («Schnee · …»), dann der Titel. */
 export function artFarbe(m: Pick<Meetup, "group" | "title" | "short">): ArtFarbe {
   const quelle = `${m.group.split(" · ")[0]} ${m.short}`.toLowerCase();

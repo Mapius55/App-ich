@@ -10,7 +10,8 @@ import { IDEE_AB, ideenOf } from "../../app/ideen";
 import { ME } from "../../domain/types";
 import { Feld, Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { MOMENT, useAuswahl } from "../bild";
-import { AB, BR, INK, INK3, K3, M, R, RE, breite, k3x, kuerzen, stillOf, knopf, wartetSatz } from "../z";
+import { AB, BR, INK, INK2, INK3, K3, M, R, RE, WHITE, breite, dot, k3x, kuerzen, stillOf, knopf, wartetSatz } from "../z";
+import { GRUEN, feld } from "../karte";
 
 /** Passt kein Foto zum Ort, nimmt die App freie Landschaften statt Privatem aus fremden Einblicken.
  *  Sie heissen nach dem, was man sieht, nicht nach ihrem Ort: Sonst meint man, das Treffen sei dort (Befund Runde 1). */
@@ -109,7 +110,7 @@ export function Einladen() {
 
   const html = useSzene(
     () =>
-      AB.rubrik("Einladen", { fill: INK3 }) +
+      AB.t(R, M.rubrikY + 4, "Einladen", "titel") +
       AB.t(RE, M.rubrikY + 2, "Abbrechen", "text", { stark: true, anchor: "end" }) +
       (gerollt ? AB.haar(0, OBEN, M.B) : "") +
       knopf(
@@ -122,18 +123,20 @@ export function Einladen() {
   );
 
   const bogen = useSzene(() => {
-    const z = (y: number, a: string, da: boolean) => AB.t(R, y + 5, a, "klein", { fill: INK3 }) + (da ? AB.ikon("haken", RE - 9, y, 18) : AB.ring(RE - 10, y, 7, { w: M.strich.klein, c: AB.GRAU })) + AB.haar(R, y + 28, RE);
+    // Was, Wann, Wo: je eine Karte. Was stimmt, bekommt einen grünen Haken (Befund Dezember 2026: Striche wirkten wie ein Amtsformular).
+    const ok = (y: number) => dot(RE - 10, y, 12, GRUEN, `ok${y}`) + AB.ikon("haken", RE - 10, y, 14, { c: WHITE, w: 2.4 });
+    const z = (y: number, a: string, da: boolean) => feld(R - 12, y - 23, BR + 24, 46, 16, AB.SOFT) + AB.t(R, y + 5, a, "klein", { fill: INK2, stark: true }) + (da ? ok(y) : AB.ring(RE - 10, y, 8, { w: M.strich.klein, c: AB.GRAU }));
     return (
       AB.flaeche(R, 88 + o, BR, 112, AB.SOFT) +
       AB.ikon("mikro", RE - 22, 181 + o, 18) +
-      AB.t(R, 232 + o, "Daraus gemacht · stimmt es?", "rubrik", { fill: INK3 }) +
+      AB.t(R, 232 + o, "Daraus gemacht · stimmt es?", "titel") +
       z(264 + o, "Was", gut.was) +
       z(320 + o, "Wann", gut.wann) +
       z(376 + o, "Wo", gut.wo) +
       AB.t(R, 438 + o, "Wie viele können mit?", "titel", { fill: fragen ? INK3 : INK }) +
       AB.t(R, 457 + o, fragen ? "Bei einer Idee zählt die App selbst." : zurZahl, "klein", { fill: INK3 }) +
-      (fragen ? "" : gut.zahl ? AB.ikon("haken", RE - 9, 442 + o, 18) : AB.ring(RE - 10, 442 + o, 9)) +
-      AB.t(R, 500 + o, vonAndern.length ? "Ein Bild dazu · Fotos vom Ort" : "Ein Bild dazu", "rubrik", { fill: INK3 }) +
+      (fragen ? "" : gut.zahl ? ok(442 + o) : AB.ring(RE - 10, 442 + o, 9)) +
+      AB.t(R, 500 + o, vonAndern.length ? "Ein Bild dazu · Fotos vom Ort" : "Ein Bild dazu", "titel") +
       fotos
         .map((f, i) =>
           (f.m
@@ -146,16 +149,16 @@ export function Einladen() {
       (auswahl.stand === MOMENT ? wartetSatz(R, 694 + o, MOMENT, "klein", { fill: INK }) : AB.t(R, 694 + o, auswahl.stand || (gewaehlt?.art === "eigen" ? "Dein Foto. Alle sehen es bei der Einladung." : vomOrt ? "Foto vom Ort, nicht von diesem Treffen." : "Ein freies Bild, es zeigt nicht deinen Ort."), "klein", { stark: true })) +
       AB.t(R, 712 + o, gewaehlt?.art === "eigen" ? "Tipp nochmals darauf für ein anderes." : vomOrt ? "Mit Namen, und nur, wenn es erlaubt wurde." : "Lieber ein eigenes? Tipp auf «Eigenes Foto».", "klein", { fill: INK3 }) +
       (kannFragen
-        ? AB.haar(R, FRAGE - 22 + o, RE) +
+        ? feld(R - 12, FRAGE - 28 + o, BR + 24, 58, 18, AB.SOFT) +
           AB.t(R, FRAGE + o, "Erst fragen, wer auch will", "titel") +
           AB.t(R, FRAGE + 19 + o, `Eine Idee in der Woche. Ab ${IDEE_AB} Leuten ein Treffen.`, "klein", { fill: INK3 }) +
-          (fragen ? AB.ikon("haken", RE - 9, FRAGE + 4 + o, 18) : AB.ring(RE - 10, FRAGE + 4 + o, 9))
+          (fragen ? ok(FRAGE + 4 + o) : AB.ring(RE - 10, FRAGE + 4 + o, 9))
         : "") +
       (s.alter
-        ? AB.haar(R, GRUPPE - 22 + o, RE) +
+        ? feld(R - 12, GRUPPE - 28 + o, BR + 24, 58, 18, AB.SOFT) +
           AB.t(R, GRUPPE + o, s.alter === "u18" ? "Nur 14 bis 17" : "Nur ab 18", "titel", { fill: mitGruppe ? INK : INK3 }) +
           AB.t(R, GRUPPE + 19 + o, !mitGruppe ? "Eine Idee ist für alle ab 14." : s.alter === "u18" ? "Erwachsene sehen weder Ort noch Namen." : "Wer unter 18 ist, sieht es nicht.", "klein", { fill: INK3 }) +
-          (mitGruppe ? (nurGruppe ? AB.ikon("haken", RE - 9, GRUPPE + 4 + o, 18) : AB.ring(RE - 10, GRUPPE + 4 + o, 9)) : "")
+          (mitGruppe ? (nurGruppe ? ok(GRUPPE + 4 + o) : AB.ring(RE - 10, GRUPPE + 4 + o, 9)) : "")
         : "")
     );
   }, [gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, gewaehlt, vonAndern, auswahl.stand, o, blobs, fragen, kannFragen, s.alter, nurGruppe, mitGruppe, GRUPPE]);
