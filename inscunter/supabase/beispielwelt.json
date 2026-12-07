@@ -6700,7 +6700,7 @@
   {
    "id": "bw-s-01",
    "von": "livia.stucki",
-   "bild": "b143",
+   "bild": "b103",
    "vor_std": 1.2,
    "wort": "see heute spiegelglatt",
    "treffen": "bw-t-seebad"
@@ -6708,9 +6708,9 @@
   {
    "id": "bw-s-02",
    "von": "chiara.zala",
-   "bild": "b144",
+   "bild": "b140",
    "vor_std": 2.5,
-   "wort": "zmorge mit himbeeren"
+   "wort": "zmorge mit den mädels ☕"
   },
   {
    "id": "bw-s-03",
@@ -6722,16 +6722,16 @@
   {
    "id": "bw-s-04",
    "von": "remo.camenisch",
-   "bild": "b146",
+   "bild": "b051",
    "vor_std": 4.0,
-   "wort": null
+   "wort": "fotorunde im ersten schnee"
   },
   {
    "id": "bw-s-05",
    "von": "rahel.ammann",
-   "bild": "b147",
+   "bild": "b098",
    "vor_std": 5.2,
-   "wort": null
+   "wort": "letzte runde vor dem znacht 🛹"
   },
   {
    "id": "bw-s-06",
@@ -6743,9 +6743,9 @@
   {
    "id": "bw-s-07",
    "von": "sandro.mani",
-   "bild": "b149",
+   "bild": "b102",
    "vor_std": 7.4,
-   "wort": null
+   "wort": "früh raus aufs wasser"
   },
   {
    "id": "bw-s-08",
@@ -6757,9 +6757,9 @@
   {
    "id": "bw-s-09",
    "von": "annina.mengelt",
-   "bild": "b151",
+   "bild": "b114",
    "vor_std": 10.1,
-   "wort": null
+   "wort": "juna und ich, nebel unter uns"
   },
   {
    "id": "bw-s-10",
@@ -6771,9 +6771,9 @@
   {
    "id": "bw-s-11",
    "von": "noah.luethi",
-   "bild": "b153",
+   "bild": "b029",
    "vor_std": 13.0,
-   "wort": null
+   "wort": "alle oben 🙌"
   },
   {
    "id": "bw-s-12",
@@ -6807,9 +6807,9 @@
   {
    "id": "bw-s-16",
    "von": "jael.schmid",
-   "bild": "b108",
+   "bild": "b105",
    "vor_std": 5.8,
-   "wort": null
+   "wort": "rhein, kalt aber gut"
   },
   {
    "id": "bw-s-17",
@@ -6821,9 +6821,9 @@
   {
    "id": "bw-s-18",
    "von": "leon.baumann",
-   "bild": "b155",
+   "bild": "b015",
    "vor_std": 12.2,
-   "wort": null
+   "wort": "noch kurz ans wasser mit dem velo"
   }
  ]
 }

@@ -1024,24 +1024,24 @@ on conflict (id) do update set reel_id = excluded.reel_id, author = excluded.aut
 
 delete from public.stories where sample;
 insert into public.stories (id, author, media, parts, at, meetup_id, sample) values
-  ('bw-s-01', '0b5e17e0-0000-4000-8000-000000000041', '{"kind":"photo","url":"b143.jpg","credit":"b143"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"see heute spiegelglatt","align":"links"}]'::jsonb, now() - make_interval(mins => 72), 'bw-t-seebad', true),
-  ('bw-s-02', '0b5e17e0-0000-4000-8000-000000000029', '{"kind":"photo","url":"b144.jpg","credit":"b144"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"zmorge mit himbeeren","align":"links"}]'::jsonb, now() - make_interval(mins => 150), null, true),
+  ('bw-s-01', '0b5e17e0-0000-4000-8000-000000000041', '{"kind":"photo","url":"b103.jpg","credit":"b103"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"see heute spiegelglatt","align":"links"}]'::jsonb, now() - make_interval(mins => 72), 'bw-t-seebad', true),
+  ('bw-s-02', '0b5e17e0-0000-4000-8000-000000000029', '{"kind":"photo","url":"b140.jpg","credit":"b140"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"zmorge mit den mädels ☕","align":"links"}]'::jsonb, now() - make_interval(mins => 150), null, true),
   ('bw-s-03', '0b5e17e0-0000-4000-8000-000000000006', '{"kind":"photo","url":"b145.jpg","credit":"b145"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"endlich feierabend","align":"links"}]'::jsonb, now() - make_interval(mins => 186), null, true),
-  ('bw-s-04', '0b5e17e0-0000-4000-8000-000000000018', '{"kind":"photo","url":"b146.jpg","credit":"b146"}'::jsonb, null, now() - make_interval(mins => 240), null, true),
-  ('bw-s-05', '0b5e17e0-0000-4000-8000-000000000033', '{"kind":"photo","url":"b147.jpg","credit":"b147"}'::jsonb, null, now() - make_interval(mins => 312), null, true),
+  ('bw-s-04', '0b5e17e0-0000-4000-8000-000000000018', '{"kind":"photo","url":"b051.jpg","credit":"b051"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"fotorunde im ersten schnee","align":"links"}]'::jsonb, now() - make_interval(mins => 240), null, true),
+  ('bw-s-05', '0b5e17e0-0000-4000-8000-000000000033', '{"kind":"photo","url":"b098.jpg","credit":"b098"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"letzte runde vor dem znacht 🛹","align":"links"}]'::jsonb, now() - make_interval(mins => 312), null, true),
   ('bw-s-06', '0b5e17e0-0000-4000-8000-000000000030', '{"kind":"photo","url":"b148.jpg","credit":"b148"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"meine haare am montag","align":"links"}]'::jsonb, now() - make_interval(mins => 390), null, true),
-  ('bw-s-07', '0b5e17e0-0000-4000-8000-000000000046', '{"kind":"photo","url":"b149.jpg","credit":"b149"}'::jsonb, null, now() - make_interval(mins => 444), null, true),
+  ('bw-s-07', '0b5e17e0-0000-4000-8000-000000000046', '{"kind":"photo","url":"b102.jpg","credit":"b102"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"früh raus aufs wasser","align":"links"}]'::jsonb, now() - make_interval(mins => 444), null, true),
   ('bw-s-08', '0b5e17e0-0000-4000-8000-000000000016', '{"kind":"photo","url":"b150.jpg","credit":"b150"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"Endlich über dem Nebel","align":"links"}]'::jsonb, now() - make_interval(mins => 528), null, true),
-  ('bw-s-09', '0b5e17e0-0000-4000-8000-000000000044', '{"kind":"photo","url":"b151.jpg","credit":"b151"}'::jsonb, null, now() - make_interval(mins => 606), null, true),
+  ('bw-s-09', '0b5e17e0-0000-4000-8000-000000000044', '{"kind":"photo","url":"b114.jpg","credit":"b114"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"juna und ich, nebel unter uns","align":"links"}]'::jsonb, now() - make_interval(mins => 606), null, true),
   ('bw-s-10', '0b5e17e0-0000-4000-8000-000000000024', '{"kind":"photo","url":"b152.jpg","credit":"b152"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"Übezeit, Handy weg","align":"links"}]'::jsonb, now() - make_interval(mins => 690), null, true),
-  ('bw-s-11', '0b5e17e0-0000-4000-8000-000000000013', '{"kind":"photo","url":"b153.jpg","credit":"b153"}'::jsonb, null, now() - make_interval(mins => 780), null, true),
+  ('bw-s-11', '0b5e17e0-0000-4000-8000-000000000013', '{"kind":"photo","url":"b029.jpg","credit":"b029"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"alle oben 🙌","align":"links"}]'::jsonb, now() - make_interval(mins => 780), null, true),
   ('bw-s-12', '0b5e17e0-0000-4000-8000-000000000026', '{"kind":"photo","url":"b154.jpg","credit":"b154"}'::jsonb, null, now() - make_interval(mins => 912), null, true),
   ('bw-s-13', '0b5e17e0-0000-4000-8000-000000000007', '{"kind":"photo","url":"b155.jpg","credit":"b155"}'::jsonb, null, now() - make_interval(mins => 1020), null, true),
   ('bw-s-14', '0b5e17e0-0000-4000-8000-000000000023', '{"kind":"photo","url":"b156.jpg","credit":"b156"}'::jsonb, null, now() - make_interval(mins => 1158), null, true),
   ('bw-s-15', '0b5e17e0-0000-4000-8000-000000000051', '{"kind":"photo","url":"b097.jpg","credit":"b097"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"unterwegs zur halle 🏀","align":"links"}]'::jsonb, now() - make_interval(mins => 126), 'bw-t-basket-zh', true),
-  ('bw-s-16', '0b5e17e0-0000-4000-8000-000000000055', '{"kind":"photo","url":"b108.jpg","credit":"b108"}'::jsonb, null, now() - make_interval(mins => 348), null, true),
+  ('bw-s-16', '0b5e17e0-0000-4000-8000-000000000055', '{"kind":"photo","url":"b105.jpg","credit":"b105"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"rhein, kalt aber gut","align":"links"}]'::jsonb, now() - make_interval(mins => 348), null, true),
   ('bw-s-17', '0b5e17e0-0000-4000-8000-000000000068', '{"kind":"photo","url":"b092.jpg","credit":"b092"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"prüfung vorbei, endlich","align":"links"}]'::jsonb, now() - make_interval(mins => 564), null, true),
-  ('bw-s-18', '0b5e17e0-0000-4000-8000-000000000053', '{"kind":"photo","url":"b155.jpg","credit":"b155"}'::jsonb, null, now() - make_interval(mins => 732), null, true);
+  ('bw-s-18', '0b5e17e0-0000-4000-8000-000000000053', '{"kind":"photo","url":"b015.jpg","credit":"b015"}'::jsonb, '[{"kind":"wort","at":0,"x":24,"y":644,"text":"noch kurz ans wasser mit dem velo","align":"links"}]'::jsonb, now() - make_interval(mins => 732), null, true);
 
 -- ---------- Was nicht mehr im Satz steht ----------
 
