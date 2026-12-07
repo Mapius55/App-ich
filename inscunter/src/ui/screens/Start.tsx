@@ -15,22 +15,21 @@ import { upcomingMeetups, wochenRueckblick } from "../../app/world";
 import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, hash, kuerzen, stillOf, GRUND, HAIR, yAt, kopf as farbKopf } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, stillOf, GRUND, HAIR, yAt, kopf as farbKopf } from "../z";
 import { artFarbe, feld, marke, schneegrenze } from "../karte";
 import { KAPSEL_B, KAPSEL_H, Kapsel } from "./Reel";
 
 /** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
 const KOPF = 96;
-/** Spuren als Zettel: halbe Breite eines Fotos und der Schritt zum nächsten. */
-const SPUR_HW = 33, FSCHRITT = 80, FX = R + SPUR_HW + 2;
-/** Die Reihe der Menschen rollt zur Seite. Oben steht kein Foto mehr (Runde 6, simuliert: «See und Schilf wie aus
- *  einer Bilddatenbank»): gleich unter dem Satz hängen die Spuren an einer Schnur. */
-const FOBEN = 146, FHOCH = 128;
+/** Gleich unter dem Satz kommt das Panorama der nächsten Treffen. Runde 12 (simuliert): Jede eigene Reihe für Spuren
+ *  las sich als Story-Leiste, ob Zettel, Kreis oder Dreieck. Jetzt gibt es keine Reihe mehr: Eine Spur steht als Foto
+ *  im Berg des Treffens, zu dem ihr Mensch kommt. Was zu keinem Treffen gehört, steht als kleiner Hügel am Ende. */
+const FOBEN = 146;
 /**
  * Die nächsten Treffen als Bergreihe (Runde 6, simuliert: «jedes Treffen so gross wie oben im Treffen, mit den Leuten
  * drauf»). Jeder Berg trägt die Farbe seiner Art und wird höher, je mehr Leute kommen. Die Leute sitzen auf dem Gipfel.
  */
-const TREFFEN_Y = FOBEN + FHOCH + 40, KY = TREFFEN_Y + 4, BERG_H = 236, BODEN = BERG_H - 2, HW = 100, BSCHRITT = 176, KARTEN = 8;
+const TREFFEN_Y = FOBEN + 40, KY = TREFFEN_Y + 4, BERG_H = 280, BODEN = BERG_H - 2, HW = 100, BSCHRITT = 176, KARTEN = 8;
 const bx = (i: number) => R + HW + i * BSCHRITT;
 /** Der Grat eines Bergs (offen) und seine Fläche (geschlossen). */
 function grat(cx: number, h: number): string {
@@ -40,12 +39,28 @@ function grat(cx: number, h: number): string {
   return `M${cx - HW} ${BODEN}C${cx - HW * 0.8} ${h6} ${cx - HW * 0.42} ${top} ${cx} ${top}C${cx + HW * 0.42} ${top} ${cx + HW * 0.8} ${h6} ${cx + HW} ${BODEN}`;
 }
 // Runde 11: Die Berge auf Start waren «nur Farbe mit Text». Jetzt höher, oben mit dem Foto des Treffens wie in der Woche.
-const bergHoehe = (n: number) => 180 + Math.min(n, 6) * 4;
+const bergHoehe = (n: number) => 196 + Math.min(n, 6) * 5;
 const SCHNEE = BODEN - 112;
+/** Spuren ohne Treffen: kleine Hügel aus ihrem Foto, hinten im Panorama. */
+const SHW = 54, SSCHRITT = 120, SHOCH = 132;
+function spurHuegel(cx: number, src: string, wort: string, blass: boolean, seed: string, k: number, neu: boolean): string {
+  const top = BODEN - SHOCH, h6 = BODEN - SHOCH * 0.62;
+  const d = `M${cx - SHW} ${BODEN}C${cx - SHW * 0.8} ${h6} ${cx - SHW * 0.42} ${top} ${cx} ${top}C${cx + SHW * 0.42} ${top} ${cx + SHW * 0.8} ${h6} ${cx + SHW} ${BODEN}Z`;
+  const mk = marke(0, 0, wort, { bg: "#FFFFFF", fg: "#0B0C0E" });
+  return (
+    `<g class="${neu ? "berg berg--neu" : "berg"}" style="animation-delay:${(0.3 + 0.06 * k).toFixed(2)}s"${blass ? ' opacity="0.55"' : ""}>` +
+    `<defs><clipPath id="sh${seed}"><path d="${d}"/></clipPath></defs>` +
+    `<g clip-path="url(#sh${seed})"><path d="${d}" fill="${AB.SOFT}"/>` +
+    (src ? AB.bild(src, cx - SHW, top, 2 * SHW, SHOCH, { r: 0, amp: 0, ecke: 0, seed: "shb" + seed }) : "") +
+    "</g>" +
+    marke(cx - mk.b / 2, BODEN - 34, wort, { bg: "#FFFFFF", fg: "#0B0C0E", opacity: 0.92 }).svg +
+    "</g>"
+  );
+}
 
 /** Der erste Berg: selbst abmachen, mit den eigenen Leuten. Er ist dunkel, wo die anderen farbig sind; auf dem Gipfel du. */
 function abmachBerg(): string {
-  const cx = bx(0), d = grat(cx, 166), gy = yAt(d, cx);
+  const cx = bx(0), d = grat(cx, 190), gy = yAt(d, cx);
   return (
     `<path d="${d}Z" fill="${INK}"/>` +
     dot(cx, gy - 18, 22, GRUND, "abm-w") +
@@ -61,7 +76,7 @@ function abmachBerg(): string {
 function berg(
   m: Meetup,
   i: number,
-  o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; frei: number; bild: string; marke: string; dabei: boolean; gast: boolean; neu: boolean },
+  o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; frei: number; bild: string; spur: string; spurNeu: boolean; marke: string; dabei: boolean; gast: boolean; neu: boolean },
 ): string {
   const f = artFarbe(m), cx = bx(i), hoch = bergHoehe(m.attendeeIds.length), d = grat(cx, hoch), top = BODEN - hoch;
   const sitz: ((x: number, y: number, k: number) => string)[] = o.leute.map((u, k) => (x, y) =>
@@ -83,6 +98,7 @@ function berg(
   const mehr = o.mehr > 0 && c ? AB.t(xs[c - 1] + 22, yAt(d, xs[c - 1]) - 8, `+${o.mehr}`, "klein", { fill: INK2, stark: true }) : "";
   const unten = o.dabei ? "Du kommst" : o.frei === 0 ? "voll" : leer ? "" : `${o.frei} frei`;
   const mk = o.marke ? marke(0, 0, o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.4 }) : null;
+  const sp = o.spur ? marke(0, 0, o.spur, { bg: "#FFFFFF", fg: "#0B0C0E" }) : null;
   return (
     `<g class="${o.neu ? "berg berg--neu" : "berg"}" style="animation-delay:${(0.08 * i).toFixed(2)}s">` +
     `<defs><clipPath id="bk${m.id}"><path d="${d}Z"/></clipPath></defs>` +
@@ -91,7 +107,8 @@ function berg(
     (o.bild ? AB.bild(o.bild, cx - HW, top, 2 * HW, SCHNEE - top + 14, { r: 0, amp: 0, ecke: 0, seed: "bb" + m.id }) : "") +
     `<path d="${schneegrenze(cx, HW, BODEN, SCHNEE)}" fill="${f.bg}"/>` +
     "</g>" +
-    (mk ? marke(cx - mk.b / 2, SCHNEE - 30, o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
+    (sp ? marke(cx - sp.b / 2, SCHNEE - 30, o.spur, o.spurNeu ? { bg: "#FFFFFF", fg: "#0B0C0E", opacity: 0.94 } : { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
+    (mk ? marke(cx - mk.b / 2, SCHNEE - (sp ? 56 : 30), o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
     AB.t(cx, BODEN - 90, o.tag, "klein", { fill: f.fg2, stark: true, anchor: "middle" }) +
     AB.t(cx, BODEN - 58, o.zeit, "zahl", { fill: f.fg, anchor: "middle" }) +
     AB.t(cx, BODEN - 34, kuerzen(m.title, "text", 2 * HW - 40, true), "text", { fill: f.fg, stark: true, anchor: "middle" }) +
@@ -199,15 +216,12 @@ export function Start() {
   const gast = !s.account;
   const chat = useChat();
   const zeigen = useAuswahl((slides) => nav.bearbeite(slides));
-  const story = useAuswahl((slides) => nav.bearbeite(slides, "story"));
 
   // Die Reihenfolge der Menschen bleibt, solange man hier ist: Was man eben ansah, springt nicht ans Ende.
   const [gesehenBeimStart] = useState(s.seenStories);
   const reihen = useMemo(() => storyRows(w.stories, gast ? null : ME, gesehenBeimStart, now), [w.stories, gast, gesehenBeimStart, now]);
   const meine = !gast && reihen[0]?.authorId === ME ? reihen[0] : undefined;
   const andere = meine ? reihen.slice(1) : reihen;
-  const fx = (i: number) => FX + i * FSCHRITT;
-  const reiheB = fx(andere.length) + SPUR_HW + R;
   // Beim ersten Öffnen zeichnet sich die Linie und die Berge steigen auf; danach steht alles still.
   const frisch = useEinmal("start", true, 1600);
   const karten = useMemo(() => {
@@ -216,6 +230,24 @@ export function Start() {
     // Erst die eigenen, dann echte, zuletzt Beispiele.
     return [...kommende.filter((m) => m.attendeeIds.includes(ME)), ...offen.filter((m) => !m.sample), ...offen.filter((m) => m.sample)].slice(0, KARTEN);
   }, [w, now]);
+  // Jede Spur steht im Berg des ersten Treffens, zu dem ihr Mensch kommt; was übrig bleibt, wird ein kleiner Hügel.
+  const spuren = useMemo(() => {
+    const frei = [...(meine ? [meine] : []), ...andere];
+    const proBerg = new Map<string, typeof frei>();
+    for (const m of karten) {
+      const hier = frei.filter((r) => m.attendeeIds.includes(r.authorId)).sort((a, b) => Number(a.seen) - Number(b.seen));
+      if (!hier.length) continue;
+      proBerg.set(m.id, hier);
+      for (const r of hier) frei.splice(frei.indexOf(r), 1);
+    }
+    return { proBerg, rest: frei };
+  }, [karten, meine, andere]);
+  const spurBild = (r: (typeof andere)[number]) => {
+    const st = r.stories[firstUnseen(r, gesehenBeimStart)] ?? r.stories[r.stories.length - 1];
+    const u = w.users[r.authorId];
+    return stillOf(st?.media) || stillOf(u?.avatar) || stillOf(u?.photo);
+  };
+  const vorname = (id: string) => (id === ME ? "Du" : (w.users[id]?.name ?? "").trim().split(/\s+/)[0]);
   // Endlos, aber nicht alles auf einmal: Die Seite zeigt immer zwanzig mehr, wenn man unten ankommt.
   const [zahl, setZahl] = useState(20);
   const [unten, setUnten] = useState(false);
@@ -226,7 +258,8 @@ export function Start() {
 
   // Der erste Berg ist immer «Mit deinen Leuten»: Wer niemanden kennt in der App, macht mit seinen eigenen Leuten ab.
   const treffenEnde = KY + BERG_H;
-  const reiheK = bx(karten.length) + HW + R;
+  const hx = (k: number) => bx(karten.length) + HW + 24 + SHW + k * SSCHRITT;
+  const reiheK = spuren.rest.length ? hx(spuren.rest.length - 1) + SHW + R : bx(karten.length) + HW + R;
   // Sonntags: die Woche in einer Karte. Nur wer bei einem Treffen war, sieht sie.
   const woche = useMemo(() => (gast ? null : wochenRueckblick(w, now)), [gast, w, now]);
   const RB_Y = treffenEnde + 58, RB_H = 112;
@@ -238,7 +271,7 @@ export function Start() {
 
   // Was oben gross steht. Runde 6 (simuliert): «17 neue Spuren» las sich wie ein Zähler. Jetzt steht oben, was als
   // Nächstes mit deinen Leuten ansteht, sonst eine Frage. Ein Gast liest, wofür die App ist (Runden 1 bis 3).
-  const stand = zeigen.stand || story.stand;
+  const stand = zeigen.stand;
   const lage = useMemo(() => {
     if (gast) return { gross: "Raus mit deinen Leuten", klein: "Per Link abmachen. Nur ihr seht es." };
     const mein = karten.find((m) => m.attendeeIds.includes(ME));
@@ -248,7 +281,7 @@ export function Start() {
       return { gross: `${gross(fmtRelDay(wann, now))} um ${fmtTime(wann)}`, klein: mit.length ? `${mein.title} mit ${mit.slice(0, 2).join(" und ")}${mit.length > 2 ? " und weiteren" : ""}` : mein.title };
     }
     // Runde 6 (simuliert): «Wer kommt mit raus?» war stillen Leuten zu direkt. Jetzt steht da, was läuft, ohne Aufforderung.
-    return { gross: "Diese Woche draussen", klein: meine ? "Deine Spur steht oben bei den anderen." : "Schau rein, sag zu, wenn du magst." };
+    return { gross: "Diese Woche draussen", klein: meine ? "Deine Spur steht bei den anderen in den Bergen." : "Schau rein, sag zu, wenn du magst." };
   }, [karten, meine, w.users, now, gast]);
 
   const bild = useSzene(
@@ -259,48 +292,6 @@ export function Start() {
     [heute, lage, stand],
   );
 
-  const menschen = useSzene(() => {
-    // Runde 11 (simuliert): Runde Fotos am Grat lasen sich immer noch als Story-Kreise. Jetzt ist jede Spur selbst ein
-    // kleiner Gipfel aus ihrem Foto; nebeneinander ergeben sie eine Kette. Gesehene sind niedriger und blasser,
-    // der Vorname steht unten am Fuss. Ganz links «Du»: ein gestrichelter Gipfel mit Plus, oder die eigene Spur.
-    const breit = Math.max(M.B, reiheB), FUSS = 100, PHW = 46;
-    const gipfel = (x: number, h: number) => {
-      const top = FUSS - h, m = FUSS - h * 0.55;
-      return `M${x - PHW} ${FUSS}C${x - PHW * 0.55} ${m} ${x - PHW * 0.22} ${top} ${x} ${top}C${x + PHW * 0.22} ${top} ${x + PHW * 0.55} ${m} ${x + PHW} ${FUSS}Z`;
-    };
-    const hoehe = (k: number, blass: boolean) => (blass ? 62 : 84 + (hash("g" + k) % 3) * 6);
-    const auf = (k: number, inhalt: string) =>
-      frisch ? `<g class="berg--neu" style="animation-delay:${(0.1 + k * 0.06).toFixed(2)}s">${inhalt}</g>` : inhalt;
-    const name = (k: number, wort: string, an: boolean) =>
-      AB.t(fx(k), FUSS + 19, kuerzen(wort, "klein", FSCHRITT - 8, an), "klein", { anchor: "middle", fill: an ? INK : INK3, stark: an });
-    const fotoGipfel = (k: number, src: string, seed: string, blass: boolean) => {
-      const x = fx(k), h = hoehe(k, blass), d = gipfel(x, h);
-      return auf(
-        k,
-        `<g${blass ? ' opacity="0.5"' : ""}><defs><clipPath id="sg${seed}"><path d="${d}"/></clipPath></defs>` +
-          `<g clip-path="url(#sg${seed})"><path d="${d}" fill="${AB.SOFT}"/>` +
-          (src ? AB.bild(src, x - PHW, FUSS - h, 2 * PHW, h, { r: 0, amp: 0, ecke: 0, seed: "sb" + seed }) : "") +
-          `</g><path d="${d}" fill="none" stroke="${GRUND}" stroke-width="3"/></g>`,
-      );
-    };
-    const eigenes = meine ? stillOf(meine.stories[meine.stories.length - 1]?.media) : "";
-    const du = eigenes
-      ? fotoGipfel(0, eigenes, "du", false)
-      : ((x: number, d: string) =>
-          auf(0, `<path d="${d}" fill="${AB.SOFT}" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="5 4"/>` + dot(x, FUSS - 46, 15, RED, "du-p") + AB.ikon("plus", x, FUSS - 46, 15, { c: WHITE, w: 2.4 })))(fx(0), gipfel(fx(0), 84));
-    // Von rechts nach links gezeichnet: So liegt jeder Gipfel über seinem rechten Nachbarn, wie eine Kette von vorne.
-    const kette = andere
-      .map((r, k) => {
-        const u = w.users[r.authorId];
-        const st = r.stories[firstUnseen(r, gesehenBeimStart)] ?? r.stories[r.stories.length - 1];
-        const src = stillOf(st?.media) || stillOf(u?.avatar) || stillOf(u?.photo);
-        return fotoGipfel(k + 1, src, r.authorId, r.seen);
-      })
-      .reverse()
-      .join("");
-    const namen = andere.map((r, k) => name(k + 1, (w.users[r.authorId]?.name ?? "").trim().split(/\s+/)[0], !r.seen)).join("");
-    return AB.haar(0, FUSS, breit, INK3) + kette + du + name(0, "Du", !!eigenes) + namen;
-  }, [andere, meine, gast, w.users, blobs, frisch, gesehenBeimStart, reiheB]);
 
   const rueckblick = useMemo(() => {
     if (!woche) return "";
@@ -334,21 +325,25 @@ export function Start() {
           const tag = dayDiff(wann, now) > 6 ? fmtDay(wann) : gross(fmtRelDay(wann, now));
           const marken = [m.sample ? "Beispiel" : "", m.privat ? "Nur ihr" : "", m.fuer ? FUER_WORT[m.fuer] : ""].filter(Boolean);
           const andere = m.attendeeIds.filter((id) => id !== ME);
+          const sp = spuren.proBerg.get(m.id) ?? [];
           return berg(m, j + 1, {
             tag: kuerzen(gast ? m.region : [tag, m.region || m.place.split(",")[0]].filter(Boolean).join(" · "), "klein", 2 * HW - 40, true),
             zeit: kuerzen(gast ? tag : fmtTime(wann), "zahl", 2 * HW - 30),
             leute: andere.slice(0, 3).map((id) => w.users[id]),
             mehr: Math.max(0, andere.length - 3),
             frei,
-            bild: stillOf(m.cover),
+            bild: sp.length ? spurBild(sp[0]) || stillOf(m.cover) : stillOf(m.cover),
+            spur: sp.length ? `Spur · ${vorname(sp[0].authorId)}${sp.length > 1 ? ` +${sp.length - 1}` : ""}` : "",
+            spurNeu: sp.some((r) => !r.seen),
             marke: marken[0] ?? "",
             dabei,
             gast,
             neu: frisch,
           });
         })
-        .join(""),
-    [karten, gast, now, w.users, blobs, frisch],
+        .join("") +
+      spuren.rest.map((r, k) => spurHuegel(hx(k), spurBild(r), vorname(r.authorId), r.seen, r.authorId, k, frisch)).join(""),
+    [karten, gast, now, w.users, blobs, frisch, spuren, gesehenBeimStart],
   );
 
   const text = useSzene(() => {
@@ -373,7 +368,7 @@ export function Start() {
 
   return (
     <div className="ansicht">
-      <h1 className="vorlesen">Start. Spuren von heute, die nächsten Treffen und Einblicke</h1>
+      <h1 className="vorlesen">Start. Die nächsten Treffen mit den Spuren von heute, dann Einblicke</h1>
       {/* Plus und Lupe stehen zuerst im Dokument: Die Tabulatortaste erreicht sie vor den Beiträgen. Gezeichnet sind sie weiter unten. */}
       <Tipp cx={PLUS_X} cy={M.rubrikY} label="Zeigen: Fotos oder Videos wählen, als Einblick oder Spur" onTap={() => (gast ? nav.tun(() => undefined) : zeigen.oeffne())} className="tipp--oben" />
       <Tipp cx={RE - 12} cy={M.rubrikY} label="Leute finden" onTap={() => nav.open({ k: "suche" })} className="tipp--oben" />
@@ -390,26 +385,9 @@ export function Start() {
           <Szene html={bild} h={FOBEN} />
           <Szene html={text} h={h} />
 
-          <div className="quer" style={{ left: 0, top: FOBEN, width: M.B, height: FHOCH }} role="group" aria-label="Spuren">
-            <div className="inhalt" style={{ width: Math.max(M.B, reiheB) }}>
-              <Szene html={menschen} h={FHOCH} w={Math.max(M.B, reiheB)} />
-              <Tipp
-                cx={fx(0)}
-                y={0}
-                w={FSCHRITT}
-                h={FHOCH}
-                label={meine ? "Deine Spur ansehen" : "Eine Spur zeigen: Foto oder Video wählen, 24 Stunden zu sehen"}
-                onTap={() => (meine ? nav.zeigeStory(ME) : gast ? nav.tun(() => undefined) : story.oeffne())}
-              />
-              {andere.map((r, k) => (
-                <Tipp key={r.authorId} cx={fx(k + 1)} y={0} w={FSCHRITT} h={FHOCH} label={`Spur von ${shortName(w.users[r.authorId]?.name ?? "")}${r.seen ? ", schon gesehen" : ""}`} onTap={() => nav.zeigeStory(r.authorId)} />
-              ))}
-            </div>
-          </div>
-
           {karten.length > 0 && <Tipp x={RE - 64} y={TREFFEN_Y - 34} w={72} h={48} label="Alle Treffen ansehen" onTap={() => nav.go(ORT.treffen)} />}
           {(
-            <div className="quer" style={{ left: 0, top: KY, width: M.B, height: BERG_H }} role="group" aria-label="Bald: die nächsten Treffen, zur Seite wischen">
+            <div className="quer" style={{ left: 0, top: KY, width: M.B, height: BERG_H }} role="group" aria-label="Bald: die nächsten Treffen und Spuren von heute, zur Seite wischen">
               <div className="inhalt" style={{ width: Math.max(M.B, reiheK) }}>
                 <Szene html={bald} h={BERG_H} w={Math.max(M.B, reiheK)} />
                 <Tipp x={bx(0) - BSCHRITT / 2} y={0} w={BSCHRITT} h={BERG_H} label="Mit deinen Leuten abmachen: ein Satz, dann ein Link in euren Chat. Nur ihr seht das Treffen." onTap={() => nav.tun(() => nav.push({ k: "einladen" }))} />
@@ -423,6 +401,17 @@ export function Start() {
                     label={`${m.sample ? "Beispiel: " : ""}${m.title}, ${gast ? fmtDay(new Date(m.start)) : `${fmtDay(new Date(m.start))}, ${fmtTime(new Date(m.start))}`}, ${m.region}${m.fuer ? `, nur ${FUER_WORT[m.fuer]}` : ""}, ${m.attendeeIds.includes(ME) ? "du kommst mit" : placesLeft(m) === 1 ? "noch 1 Platz" : `noch ${placesLeft(m)} Plätze`}`}
                     onTap={() => nav.zeigeTreffen(m.id)}
                   />
+                ))}
+                {karten.map((m, i) => {
+                  const sp = spuren.proBerg.get(m.id);
+                  if (!sp) return null;
+                  const top = BODEN - bergHoehe(m.attendeeIds.length);
+                  return (
+                    <Tipp key={"spur" + m.id} x={bx(i + 1) - 70} y={top} w={140} h={SCHNEE - top} label={`Spur von ${vorname(sp[0].authorId)} ansehen${sp.length > 1 ? `, und ${sp.length - 1} weitere` : ""}`} onTap={() => nav.zeigeStory(sp[0].authorId)} />
+                  );
+                })}
+                {spuren.rest.map((r, k) => (
+                  <Tipp key={"rest" + r.authorId} cx={hx(k)} y={BODEN - SHOCH} w={SSCHRITT} h={SHOCH} label={`${r.authorId === ME ? "Deine Spur" : `Spur von ${vorname(r.authorId)}`}${r.seen ? ", schon gesehen" : ""}`} onTap={() => nav.zeigeStory(r.authorId)} />
                 ))}
               </div>
             </div>
@@ -446,7 +435,6 @@ export function Start() {
       <Szene html={kopfHell} h={KOPF + 2} style={{ opacity: gerollt ? 0 : 1 }} className="kopf-weich" />
       <Szene html={kopfFest} h={KOPF + 2} style={{ opacity: gerollt ? 1 : 0 }} className="kopf-weich" />
       {zeigen.feld}
-      {story.feld}
       {stand && (
         // Der Satz steht unter den zwei Zeilen auf dem Foto, nicht darauf. Ist das Foto weggerollt, steht er unter dem Kopf.
         <p className="zeile zeile--marke" style={{ left: R, top: gerollt ? KOPF + 8 : 120, maxWidth: BR }} role="status">
