@@ -15,8 +15,8 @@ import { myPages, upcomingMeetups } from "../../app/world";
 import { ideenOf, nochFehlen, type Idea, type IdeenState } from "../../app/ideen";
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, HAIR, kopf as farbKopf, kapsel, umbruch } from "../z";
-import { feld, zeitKachel } from "../karte";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch } from "../z";
+import { artFarbe, feld, marke, zeitKachel } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -362,6 +362,8 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
           : kapsel(R, y, RE - 44 - R, "Ich komm mit", m.sample ? "Beispiel" : `${placesLeft(m)} frei`);
     return (
       AB.kopfbild(stillOf(m.cover), 556 + dy, AB.dach() + AB.hauch(396 + dy, 560 + dy, 0, 0.3)) +
+      // Die Art in ihrer Farbe, unten auf dem Foto: dieselbe Farbe wie die Karte auf Start und in der Woche.
+      marke(R, 524 + dy, m.group.split(" · ")[0] || artFarbe(m).name, { bg: artFarbe(m).bg, fg: artFarbe(m).fg }).svg +
       AB.t(R + NACH_ZURUECK, M.rubrikY, kuerzen(`${m.sample ? "Beispiel · " : ""}${m.fuer ? FUER_WORT[m.fuer] + " · " : ""}${m.group}`, "rubrik", BR - 40 - NACH_ZURUECK), "rubrik", { fill: WHITE }) +
       (teilbar ? AB.ikon("hinaus", RE - 10, M.rubrikY - 4, 20, { c: WHITE }) : "") +
       (meldbar ? [-7, 0, 7].map((d, i) => dot(PX + d, M.rubrikY - 4, 2.4, WHITE, `tp${i}`)).join("") : "") +
@@ -462,7 +464,7 @@ const RUF: Record<RufeLage, [string, string]> = {
 
 /** Ein Schalter wie im Telefon: an ist die Spur rot und der Knopf rechts. */
 function schalter(x: number, y: number, an: boolean): string {
-  return AB.flaeche(x, y - 14, 46, 28, an ? RED : HAIR, { r: 14 }) + `<circle cx="${an ? x + 32 : x + 14}" cy="${y + 1}" r="11.5" fill="#000000" fill-opacity="0.14"/><circle cx="${an ? x + 32 : x + 14}" cy="${y}" r="11" fill="#FFFFFF"/>`;
+  return AB.flaeche(x, y - 14, 46, 28, an ? RED : AB.GRAU, { r: 14 }) + `<circle cx="${an ? x + 32 : x + 14}" cy="${y + 1}" r="11.5" fill="#000000" fill-opacity="0.14"/><circle cx="${an ? x + 32 : x + 14}" cy="${y}" r="11" fill="#FFFFFF"/>`;
 }
 
 export function Hinkommen({ id, neu }: { id: Id; neu?: boolean }) {
@@ -481,7 +483,7 @@ export function Hinkommen({ id, neu }: { id: Id; neu?: boolean }) {
   // Unter dem Bild liegt der Weg in einer Rolle: Im niedrigen Fenster lässt er sich schieben, statt hinter der Leiste zu enden.
   // Die Zeilen unter dem Weg beginnen gleich nach seinem Ende: Ohne Umsteigen ist er kürzer, dann rücken sie nach.
   const K = (m?.way ? 438 : 364) + 64 - 566;
-  const WEG = 190, WEG_H = LEISTE.oben + dy - WEG, wegH = Math.max(WEG_H, 993 + K - WEG + 40);
+  const WEG = 190, WEG_H = LEISTE.oben + dy - WEG, wegH = Math.max(WEG_H, 1008 + K - WEG + 40);
 
   // Aufs Telefon: Rufe eine Stunde vorher, und wenn dir jemand schreibt (Web Push).
   const mitKonto = !!s.account && !!app.remote && !!app.rufe;
@@ -571,27 +573,27 @@ export function Hinkommen({ id, neu }: { id: Id; neu?: boolean }) {
       (fahrt ? kommtNach(frisch, 0.1, stop(364 + o, `bis ${fmtTime(ankunft)}`, `an ${fahrt.to}`, `zum Beispiel mit ${fahrt.line} · dann etwa ${fahrt.wait} Min. bis zum Treffpunkt`)) : "") +
       kommtNach(frisch, 0.2, stop(ende + o, fmtTime(beginn), m.place.split(",")[0], namen.length ? `mit ${namen.join(" und ")}` : "") +
         andere.map((x, i) => farbKopf(x, w.users[x]?.name, RE - 8 - (andere.length - 1 - i) * 22, ende - 4 + o, 8)).join("")) +
-      AB.haar(R, 566 + K + o, RE) +
+      feld(R - 12, 574 + K + o, BR + 24, 72, 20, AB.SOFT) +
       AB.t(R, 594 + K + o, "Deine Haltestelle", "klein", { fill: INK2 }) +
       (aendert ? "" : AB.t(R, 614 + K + o, eigenerHalt ? kuerzen(s.stop, "text", BR - 80, true) : "Noch keiner", "text", { stark: true, fill: eigenerHalt ? INK : INK3 })) +
       AB.t(RE, 614 + K + o, aendert ? "Fertig" : eigenerHalt ? "Ändern" : "Setzen", "text", { stark: true, anchor: "end" }) +
       AB.t(R, 633 + K + o, eigenerHalt ? "Nur die App kennt ihn." : "Deine Haltestelle. Dann sucht der Fahrplan ab dort.", "klein", { fill: INK2 }) +
-      AB.haar(R, 654 + K + o, RE) +
+      feld(R - 12, 662 + K + o, BR + 24, 80, 20, AB.SOFT) +
       AB.t(R, 682 + K + o, "Verbindung", "klein", { fill: INK2 }) +
       AB.t(R, 702 + K + o, `Im Fahrplan: an bis ${fmtTime(ankunft)}`, "text", { stark: true }) +
       AB.ikon("hinaus", RE - 9, 697 + K + o, 18) +
       AB.t(R, 730 + K + o, kuerzen(`nach ${ziel} · öffnet search.ch`, "klein", BR), "klein", { fill: INK2 }) +
-      AB.haar(R, 750 + K + o, RE) +
+      feld(R - 12, 758 + K + o, BR + 24, 72, 20, AB.SOFT) +
       AB.t(R, 778 + K + o, "Sicher unterwegs", "klein", { fill: INK2 }) +
       AB.t(R, 798 + K + o, "Jemandem sagen, wo du bist", "text", { stark: true }) +
       AB.ikon("hinaus", RE - 9, 793 + K + o, 18) +
       AB.t(R, 817 + K + o, "Ort und Zeit, als Text. Die App schickt nichts selbst.", "klein", { fill: INK2 }) +
-      AB.haar(R, 838 + K + o, RE) +
+      feld(R - 12, 846 + K + o, BR + 24, 72, 20, AB.SOFT) +
       AB.t(R, 866 + K + o, "Aufs Telefon", "klein", { fill: INK2 }) +
       AB.t(R, 886 + K + o, RUF[rufLage][0], "text", { stark: true, fill: rufLage === "an" || rufLage === "aus" ? INK : INK3 }) +
       (rufLage === "an" || rufLage === "aus" ? schalter(RE - 46, 881 + K + o, rufLage === "an") : AB.ikon("weiter", RE - 9, 881 + K + o, 16, { w: 1.8 })) +
       AB.t(R, 905 + K + o, kuerzen(RUF[rufLage][1], "klein", BR - 56), "klein", { fill: INK2 }) +
-      AB.haar(R, 926 + K + o, RE) +
+      feld(R - 12, 934 + K + o, BR + 24, 74, 20, AB.SOFT) +
       AB.t(R, 954 + K + o, "Erinnerung", "klein", { fill: INK2 }) +
       AB.t(R, 974 + K + o, "In den Kalender", "text", { stark: true }) +
       AB.ikon("weiter", RE - 9, 969 + K + o, 16, { w: 1.8 }) +

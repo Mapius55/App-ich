@@ -9,7 +9,8 @@ import { join, toggleFollow } from "../../app/actions";
 import { loadProfile } from "../../app/sync";
 import { pastMeetups, peopleMet, reelsOf } from "../../app/world";
 import { Szene, Tipp, Zurueck, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK3, K3, M, R, RE, RED, WHITE, breite, dot, grenze, hash, k3x, kuerzen, stillOf, GRUND, HAIR, umbruch, kapsel } from "../z";
+import { AB, BR, INK, INK3, K3, M, R, RE, RED, breite, dot, grenze, hash, k3x, kuerzen, stillOf, GRUND, HAIR, umbruch, kapsel } from "../z";
+import { artFarbe, feld } from "../karte";
 
 export function Profil({ userId }: { userId: Id }) {
   const app = useApp();
@@ -111,19 +112,21 @@ export function Profil({ userId }: { userId: Id }) {
           : AB.flaeche(schreibX, by, schreibB, 40, AB.SOFT, { r: 20, amp: 0.4, ecke: 0.5 }) + AB.t(schreibX + schreibB / 2, by + 26, schreibWort, "text", { stark: true, anchor: "middle" })
         : "");
     if (next) {
-      const wann = new Date(next.start);
+      const wann = new Date(next.start), f = artFarbe(next);
+      // Die Karte trägt die Farbe der Art, wie auf Start und in der Woche. Das Foto steht rechts.
       s2 +=
-        AB.t(R, 534 + OY, "Nächstes offenes Treffen", "rubrik", { fill: INK3 }) +
-        AB.bild(stillOf(next.cover), R, 546 + OY, BR, 84, { ueber: AB.decke(R - 4, 542 + OY, BR + 8, 92) }) +
-        AB.t(R + 16, 586 + OY, gast ? fmtDay(wann) : fmtWhen(wann), "titel", { fill: WHITE }) +
-        AB.t(R + 16, 606 + OY, kuerzen(next.title, "klein", BR - 32), "klein", { fill: WHITE }) +
+        AB.t(R, 534 + OY, "Nächstes offenes Treffen", "titel") +
+        feld(R, 546 + OY, BR, 84, 22, f.bg) +
+        AB.bild(stillOf(next.cover), RE - 8 - 68, 554 + OY, 68, 68, { r: 16 }) +
+        AB.t(R + 16, 584 + OY, kuerzen(gast ? fmtDay(wann) : fmtWhen(wann), "titel", BR - 32 - 76), "titel", { fill: f.fg }) +
+        AB.t(R + 16, 606 + OY, kuerzen(next.title, "klein", BR - 32 - 76, true), "klein", { fill: f.fg2, stark: true }) +
         (!dabei && frei > 0
           ? kapsel(R, 658 + OY, BR, "Ich komm mit", `${frei} von ${next.capacity} frei`)
           : (dabei ? dot(R + 12, 658 + OY, 12, RED, "pf") : AB.ring(R + 12, 658 + OY, 11, { c: AB.GRAU })) +
             AB.t(R + 36, 664 + OY, dabei ? "Du kommst mit" : "Voll", "titel", { fill: dabei ? INK : INK3 }) +
             AB.t(RE, 663 + OY, `${frei} von ${next.capacity} frei`, "klein", { fill: INK3, anchor: "end" }));
     }
-    s2 += AB.t(R, ry, "Einblicke", "rubrik", { fill: INK3 });
+    s2 += AB.t(R, ry, "Einblicke", "titel");
     s2 += d.reels.length === 0 ? AB.t(R, ry + 34, "Noch kein Einblick.", "text", { fill: INK3 }) : d.reels.map((r, i) => AB.bild(stillOf(r.slides[0]), k3x(i % 3), ry + 12 + Math.floor(i / 3) * 104, K3, 96)).join("");
     if (vertrauen) {
       s2 +=

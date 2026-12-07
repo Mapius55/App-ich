@@ -248,7 +248,7 @@ export function Start() {
           const tag = dayDiff(wann, now) > 6 ? fmtDay(wann) : gross(fmtRelDay(wann, now));
           const marken = [m.sample ? "Beispiel" : "", m.fuer ? FUER_WORT[m.fuer] : ""].filter(Boolean);
           return hochKarte(m, kx(i), 0, KW, KH, {
-            tag: kuerzen(gast ? m.region : `${tag} · ${m.region}`, "klein", KW - 32, true),
+            tag: kuerzen(gast ? m.region : [tag, m.region].filter(Boolean).join(" · "), "klein", KW - 32, true),
             zeit: kuerzen(gast ? tag : fmtTime(wann), "zahl", KW - 32),
             leute: m.attendeeIds.slice(0, 4).map((id) => w.users[id]),
             rechts: dabei ? "Du kommst" : frei === 0 ? "voll" : `${frei} frei`,
