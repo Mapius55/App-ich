@@ -32,7 +32,7 @@ const ARTEN: [keyof typeof F, RegExp][] = [
   ["spiel", /spiel|gamen|gaming|anime|mario|fifa|jass|programm|code/],
   ["essen", /essen|koch|back|kaffee|fondue|zmorge|latte|pizza|grill/],
   ["kreativ", /foto|zeichn|töpfer|werkstatt|kleider|vintage|lesen|bücher|lernen|basteln|nähen/],
-  ["sport", /lauf|renn|kart|kletter|boulder|fussball|kick|basket|skat|velo|pumptrack|pingpong|unihockey|volley|yoga|wander|hinauf|draussen|hund|sport|tour/],
+  ["sport", /lauf|renn|kart|kletter|boulder|fussball|kick|basket|skat|velo|bike|biken|töff|pumptrack|pingpong|unihockey|volley|yoga|wander|hinauf|draussen|hund|sport|tour/],
 ];
 
 /** «Stimmt», «erledigt»: dasselbe Grün wie Sport, mit weissem Haken darauf. */

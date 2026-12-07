@@ -145,8 +145,9 @@ export function Woche() {
 
   // Die Masse der Kette: Im niedrigen Fenster werden die Berge flacher, nie schmaler.
   const RH = M.hauptY + dy - 36 - WK.oben, BODEN = RH - 46;
-  // Runde 9: Über den Bergen blieb ein leerer Streifen. Sie reichen jetzt fast bis unter die Woche im Kleinen.
-  const k = Math.min(1, (BODEN - 48) / 410), HOCH = (h: number) => Math.min(h * k, BODEN - 48);
+  // Runde 9 und 13: Über den Bergen blieb ein leerer Streifen. Sie reichen jetzt fast bis unter die Woche im Kleinen;
+  // wer mehr Leute hat, ist immer noch höher, nur der Abstand ist kleiner.
+  const k = (BODEN - 40) / 410, HOCH = (h: number) => Math.min(h * k, BODEN - 40);
   const lage = useMemo(() => {
     let x = R;
     const reihe = quelle.map((t) => {
@@ -154,15 +155,15 @@ export function Woche() {
       let wegX: number | null = null;
       const setze = (g: Gipfel) => (gipfel.push(g), (x = g.cx + g.hw - WK.ueber));
       for (const z of t.nah) {
-        if (istTreffen(z)) setze({ art: "treffen", m: z, weg: false, cx: x + WK.hw, hw: WK.hw, h: HOCH(356 + Math.min(z.attendeeIds.length, 6) * 9) });
-        else setze({ art: "idee", i: z, cx: x + WK.ihw, hw: WK.ihw, h: HOCH(326 + Math.min(z.joined.length, 4) * 10) });
+        if (istTreffen(z)) setze({ art: "treffen", m: z, weg: false, cx: x + WK.hw, hw: WK.hw, h: HOCH(382 + Math.min(z.attendeeIds.length, 6) * 4.6) });
+        else setze({ art: "idee", i: z, cx: x + WK.ihw, hw: WK.ihw, h: HOCH(352 + Math.min(z.joined.length, 4) * 8) });
       }
       if (t.weg.length) {
         if (gipfel.length) x += 22;
         wegX = x;
-        for (const m of t.weg) setze({ art: "treffen", m, weg: true, cx: x + WK.fhw, hw: WK.fhw, h: HOCH(282 + Math.min(m.attendeeIds.length, 6) * 9) });
+        for (const m of t.weg) setze({ art: "treffen", m, weg: true, cx: x + WK.fhw, hw: WK.fhw, h: HOCH(310 + Math.min(m.attendeeIds.length, 6) * 6) });
       }
-      if (!gipfel.length) setze({ art: "leer", cx: x + WK.lhw, hw: WK.lhw, h: HOCH(262) });
+      if (!gipfel.length) setze({ art: "leer", cx: x + WK.lhw, hw: WK.lhw, h: HOCH(290) });
       const x1 = x + WK.ueber;
       x = x1 + WK.luecke;
       return { d: t.d, x0, x1, gipfel, wegX, nah: t.nah.length, weg: t.weg.length };

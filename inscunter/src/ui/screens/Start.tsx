@@ -15,9 +15,9 @@ import { upcomingMeetups, wochenRueckblick } from "../../app/world";
 import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, stillOf, GRUND, HAIR, yAt, kopf as farbKopf } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, TINTE, WHITE, bildnis, breite, dot, gesicht, hash, kuerzen, stillOf, umbruch, GRUND, HAIR, yAt, kopf as farbKopf } from "../z";
 import { artFarbe, feld, marke, schneegrenze } from "../karte";
-import { KAPSEL_B, KAPSEL_H, Kapsel } from "./Reel";
+import { Zeichen } from "./Reel";
 
 /** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
 const KOPF = 96;
@@ -173,7 +173,21 @@ function berg(
   );
 }
 /** Ein Beitrag: das Bild, der Satz, wer es war und was als Nächstes kommt. Dieselbe Reihenfolge wie auf dem Reel. */
-const IH = 420, AY = IH + 66, PH = IH + 136;
+/**
+ * Ein Einblick ist ein Blatt aus dem Notizbuch (Runde 13, simuliert: «Standardkarte mit Stockfoto»; das Notizbuch war das
+ * stärkste Bild). Das Foto ist eingeklebt, der Satz steht von Hand daneben, wer es war unten. Die drei Zeichen stehen in
+ * Tinte auf dem Papier, nicht in einer Kapsel auf dem Bild.
+ */
+const FX = R + 12, FY = 22, FB = BR - 24, FH = 360, SATZ_Y = FY + FH + 38, ZEILE = 27, AY = SATZ_Y + 2 * ZEILE + 40, PH = AY + 54;
+const ZW = 50, zx = (k: number) => RE - 10 - ZW / 2 - (2 - k) * ZW, ZY = SATZ_Y - 6;
+const SATZ_B = zx(0) - ZW / 2 - FX - 6;
+const T1 = TINTE.INK, T2 = TINTE.INK2, T3 = TINTE.INK3;
+const PM = M.tipp / 2;
+const pz = (name: "blase" | "merken" | "berg", o: Record<string, unknown> = {}) => AB.ikon(name, PM, PM, 26, { c: T1, w: M.strich.zeichen, ...o });
+const P_GIPFEL = [pz("berg"), pz("berg") + `<g class="landet">${dot(PM - 3.25, PM - 13.2, 5.4, RED, "pg")}</g>`];
+const P_BLASE = [pz("blase"), pz("blase", { punkte: true })];
+const P_MERKEN = [pz("merken"), pz("merken", { voll: true })];
+const SCHRAEG = [-0.8, 0.6, -0.4, 0.9];
 export const PLUS_X = RE - 12 - 56;
 const BLASE_X = PLUS_X - 56;
 
@@ -200,60 +214,69 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
   const nameZeile = author?.sample ? `${name} · Beispiel` : name;
   const herz = s.liked.includes(reel.id), gemerkt = s.saved.includes(reel.id);
   const geschrieben = w.comments.some((c) => c.reelId === reel.id);
-  const weiter = next ? kuerzen(nextLine(next), "klein", BR - 48 - 20) : "";
-  const schnitt = useMemo(() => AB.schnitt(0, 0, BR, IH, { seed: reel.id }), [reel.id]);
-  // Die Kapsel liegt unten rechts im Bild, die Punkte der Bilder unten links auf derselben Höhe.
-  const ky = IH - 12 - KAPSEL_H / 2;
+  const weiter = next ? kuerzen(nextLine(next), "klein", BR - 60 - 20) : "";
+  // Jedes Blatt liegt ein wenig anders, das Foto darauf schief dagegen.
+  const schraeg = SCHRAEG[hash(reel.id) % SCHRAEG.length], fotoSchraeg = -1.4 * schraeg;
+  const ky = FY + FH - 18;
 
   const html = useSzene(() => {
     const wann = seit(reel.takenAt, now), wo = author?.region ?? "";
+    const zeilen = umbruch(reel.caption, "titel", SATZ_B).slice(0, 3);
+    if (umbruch(reel.caption, "titel", SATZ_B).length > 3) zeilen[2] = kuerzen(zeilen[2] + " …", "titel", SATZ_B);
     return (
-      (reel.slides[akt]?.kind === "video" ? AB.ikon("spiel", R + 24, 24, 18, { c: WHITE, rand: true, voll: true }) : "") +
+      // Das Klebeband oben über dem Foto.
+      AB.band(FX + FB / 2, FY + 2, 76, 20, -schraeg * 2, "eb" + reel.id) +
+      (reel.slides[akt]?.kind === "video" ? AB.ikon("spiel", FX + 22, FY + 30, 18, { c: WHITE, rand: true, voll: true }) : "") +
       // Ein Lied liegt darüber: Zu hören ist es, wenn der Beitrag gross geöffnet ist.
-      (reel.song ? AB.ikon("note", R + (reel.slides[akt]?.kind === "video" ? 50 : 24), 24, 18, { c: WHITE, rand: true }) : "") +
-      (n > 1 ? AB.weg(n, akt, { y: ky, mitte: R + 18 + ((n - 1) * 14) / 2 }) : "") +
-      AB.t(R, IH + 28, kuerzen(reel.caption, "text", BR), "text") +
-      // Wer es war und was als Nächstes kommt: wie auf dem Reel, der Kreis führt zum Menschen, die Zeile zum Treffen.
-      gesicht(author, R + 18, AY, { r: 18, fill: AB.SOFT, ink: INK }) +
-      AB.t(R + 48, AY + (weiter || wo ? -4 : 6), kuerzen(nameZeile, "titel", BR - 48 - (weiter ? breite(wann, "klein") + 12 : 0)), "titel") +
+      (reel.song ? AB.ikon("note", FX + (reel.slides[akt]?.kind === "video" ? 48 : 22), FY + 30, 18, { c: WHITE, rand: true }) : "") +
+      (n > 1 ? AB.weg(n, akt, { y: ky, mitte: FX + 16 + ((n - 1) * 14) / 2 }) : "") +
+      // Liniertes Papier unter dem Satz, der Satz von Hand.
+      [0, 1, 2].map((k) => AB.strecke(R + 4, SATZ_Y + 8 + k * ZEILE, RE - 4, SATZ_Y + 8 + k * ZEILE, { w: 1, c: "#D5DCE4", wackel: 0.3 })).join("") +
+      zeilen.map((z, k) => AB.hand(FX + 2, SATZ_Y + k * ZEILE, z, { size: 20, rot: -0.6, fill: T1 })).join("") +
+      // Wer es war und was als Nächstes kommt: der Kreis führt zum Menschen, die Zeile zum Treffen.
+      gesicht(author, R + 26, AY, { r: 18, fill: "#EEF1F4", ink: T1 }) +
+      AB.t(R + 54, AY + (weiter || wo ? -4 : 6), kuerzen(nameZeile, "text", BR - 60 - breite(wann, "klein") - 16, true), "text", { fill: T1, stark: true }) +
+      AB.t(RE - 8, AY - 4, wann, "klein", { fill: T3, anchor: "end" }) +
       (weiter
-        ? AB.t(RE, AY - 4, wann, "klein", { fill: INK3, anchor: "end" }) + AB.t(R + 48, AY + 15, weiter, "klein", { fill: INK2 }) + AB.ikon("weiter", R + 48 + breite(weiter, "klein") + 9, AY + 10.5, 12, { w: 1.8, c: INK2 })
-        : AB.t(R + 48, AY + 15, kuerzen([wann, wo].filter(Boolean).join(" · "), "klein", BR - 48), "klein", { fill: INK3 }))
+        ? AB.t(R + 54, AY + 15, weiter, "klein", { fill: T2 }) + AB.ikon("weiter", R + 54 + breite(weiter, "klein") + 9, AY + 10.5, 12, { w: 1.8, c: T2 })
+        : wo ? AB.t(R + 54, AY + 15, kuerzen(wo, "klein", BR - 60), "klein", { fill: T3 }) : "")
     );
-  }, [author, name, nameZeile, reel, akt, n, weiter, now, blobs]);
+  }, [author, name, nameZeile, reel, akt, n, weiter, now, blobs, schraeg]);
 
   if (!author) return null;
   const zumMenschen = () => (author.id === ME ? nav.go(ORT.ich) : nav.push({ k: "profil", userId: author.id }));
+  const zeichen: [string[], boolean, string, () => void][] = [
+    [P_GIPFEL, herz, `Gipfel setzen beim Einblick von ${name}`, () => nav.tun(() => toggleLike(app, reel.id))],
+    [P_BLASE, geschrieben, `${geschrieben ? "Antworten lesen und schreiben" : "Antworten"} zum Einblick von ${name}`, () => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))],
+    [P_MERKEN, gemerkt, `Einblick von ${name} merken`, () => nav.tun(() => toggleSave(app, reel.id))],
+  ];
   return (
     <article className="beitrag" style={{ top: y, height: PH }} aria-label={`Einblick von ${name}: ${reel.caption}`}>
-      <div className="post-bilder" style={{ left: R, top: 0, width: BR, height: IH, clipPath: `path('${schnitt}')` }} onScroll={(e) => setAkt(Math.round(e.currentTarget.scrollLeft / BR))} role="group" aria-label={n > 1 ? `${n} Bilder von ${name}, zur Seite rollen` : `Bild von ${name}`} tabIndex={n > 1 ? 0 : -1}>
-        {reel.slides.map((m, i) => (
-          <div className="post-bild" key={i}>
-            {/* Ohne Datei bleibt die Fläche ruhig: kein Zeichen für ein kaputtes Bild. */}
-            {stillOf(m) && <img className="voll" src={stillOf(m)} alt={beschreibung(m)} loading="lazy" draggable={false} />}
-          </div>
-        ))}
+      <div className="papier" style={{ left: R - 6, top: 6, width: BR + 12, height: PH - 22, transform: `rotate(${schraeg}deg)` }} aria-hidden="true" />
+      <div className="eingeklebt" style={{ left: FX, top: FY, width: FB, height: FH, transform: `rotate(${fotoSchraeg}deg)` }}>
+        <div className="post-bilder" style={{ left: 0, top: 0, width: FB, height: FH }} onScroll={(e) => setAkt(Math.round(e.currentTarget.scrollLeft / FB))} role="group" aria-label={n > 1 ? `${n} Bilder von ${name}, zur Seite rollen` : `Bild von ${name}`} tabIndex={n > 1 ? 0 : -1}>
+          {reel.slides.map((m, i) => (
+            <div className="post-bild" key={i}>
+              {/* Ohne Datei bleibt die Fläche ruhig: kein Zeichen für ein kaputtes Bild. */}
+              {stillOf(m) && <img className="voll" src={stillOf(m)} alt={beschreibung(m)} loading="lazy" draggable={false} />}
+            </div>
+          ))}
+        </div>
+        <div className="post-schleier" style={{ left: 0, top: 0, width: FB, height: FH }} />
       </div>
-      <div className="post-schleier" style={{ left: R, top: 0, width: BR, height: IH, clipPath: `path('${schnitt}')` }} />
       <Szene html={html} h={PH} />
-      <Tipp x={R} y={0} w={BR} h={IH - KAPSEL_H - 20} label={`Einblick von ${name} gross ansehen: ${reel.caption}`} onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" />
-      <Tipp x={R} y={IH - KAPSEL_H - 20} w={BR - KAPSEL_B - 8} h={KAPSEL_H + 20} label="Einblick gross ansehen" onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" stumm />
-      <Kapsel
-        rechts={RE - 8}
-        y={ky}
-        herz={herz}
-        geschrieben={geschrieben}
-        gemerkt={gemerkt}
-        labels={[`Gipfel setzen beim Einblick von ${name}`, `${geschrieben ? "Antworten lesen und schreiben" : "Antworten"} zum Einblick von ${name}`, `Einblick von ${name} merken`]}
-        onHerz={() => nav.tun(() => toggleLike(app, reel.id))}
-        onAntworten={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))}
-        onMerken={() => nav.tun(() => toggleSave(app, reel.id))}
-      />
-      <Tipp cx={R + 18} cy={AY} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
+      <Tipp x={FX} y={FY} w={FB} h={FH} label={`Einblick von ${name} gross ansehen: ${reel.caption}`} onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" />
+      {zeichen.map(([bild, ist, label, tun], k) => (
+        <span key={k}>
+          <Zeichen x={zx(k)} y={ZY} aus={bild[0]} an={bild[1]} ist={ist} />
+          <Tipp x={zx(k) - ZW / 2} y={ZY - PM} w={ZW} h={M.tipp} label={label} an={k === 1 ? undefined : ist} onTap={tun} />
+        </span>
+      ))}
+      <Tipp cx={R + 26} cy={AY} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
       {next ? (
-        <Tipp x={R + 46} y={AY - 28} w={BR - 46} h={56} label={`${nextLine(next)}. Treffen ansehen`} onTap={() => nav.zeigeTreffen(next.id)} />
+        <Tipp x={R + 52} y={AY - 28} w={BR - 52} h={56} label={`${nextLine(next)}. Treffen ansehen`} onTap={() => nav.zeigeTreffen(next.id)} />
       ) : (
-        <Tipp x={R + 46} y={AY - 28} w={BR - 46} h={56} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
+        <Tipp x={R + 52} y={AY - 28} w={BR - 52} h={56} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
       )}
     </article>
   );

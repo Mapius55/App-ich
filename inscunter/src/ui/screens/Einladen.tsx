@@ -29,7 +29,9 @@ const FREI: Record<string, { m: Media; wer: string }[]> = {
   Treffen: [frei("b087", "Lichtergasse"), frei("b140", "Café")],
 };
 /** Zum Antippen, solange noch nichts dasteht: ein Wort genügt für den Anfang. Im Winter Schlitteln statt Baden. */
-const ANFAENGE = ["Pingpong", "Gamen", "Kochen", "Tanzen", "Schlitteln"];
+const ANFAENGE = ["Gamen", "Biken", "Kochen", "Baden", "Basketball", "Tanzen", "Fotos", "Schlitteln"];
+/** Die Wörter stehen in zwei Reihen zu vier. */
+const ANF_PRO = 4, ANF_ZEILE = 74;
 
 const BEISPIEL = "Zum Beispiel: Freitag um 17 Uhr Pingpong beim Schulhaus, danach eine Glace. Schläger hat es genug.";
 
@@ -119,7 +121,7 @@ export function Einladen() {
   // Der Bogen liegt in einer Rolle zwischen der Rubrik und dem Knopf: Im niedrigen Fenster lässt er sich schieben,
   // der Knopf «Einladen» bleibt unten stehen. Alle Höhen in der Rolle: wie im Heft, weniger OBEN.
   // Runde 11 (simuliert): «Zu viel auf einmal, wie ein Formular.» Zahl und Bild kommen erst, wenn etwas dasteht.
-  const PRIVAT = offen ? 750 : 566;
+  const PRIVAT = offen ? 750 : 566 + ANF_ZEILE;
   const FRAGE = PRIVAT + 62;
   const GRUPPE = kannFragen ? FRAGE + 62 : FRAGE;
   // Runde 6 (simuliert): «Was, Wann, Wo als drei graue Zeilen mit ‹fehlt noch› wirkt wie ein Formular.» Unter dem Satz
@@ -132,7 +134,7 @@ export function Einladen() {
     return `M${BCX - BHW} ${b}C${BCX - BHW * 0.8} ${h6} ${BCX - BHW * 0.42} ${t} ${BCX} ${t}C${BCX + BHW * 0.42} ${t} ${BCX + BHW * 0.8} ${h6} ${BCX + BHW} ${b}`;
   };
   const bergF = gut.was ? artFarbe({ group: "", title: wasWert, short: "" }) : null;
-  const OBEN = 84, BOGEN = (offen ? 724 : 540) + V + 62 * (1 + (kannFragen ? 1 : 0) + (s.alter ? 1 : 0)) - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
+  const OBEN = 84, BOGEN = (offen ? 724 : 540 + ANF_ZEILE) + V + 62 * (1 + (kannFragen ? 1 : 0) + (s.alter ? 1 : 0)) - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
 
   const html = useSzene(
     () =>
@@ -149,9 +151,9 @@ export function Einladen() {
   );
 
   // Kleine Hügel zum Antippen, je in der Farbe ihrer Art; das Wort steht darunter.
-  const ANF_B = BR / ANFAENGE.length, anfX = (i: number) => R + ANF_B * (i + 0.5), ANF_Y = 486;
+  const ANF_B = BR / ANF_PRO, anfX = (i: number) => R + ANF_B * ((i % ANF_PRO) + 0.5), ANF_Y = 486, anfY = (i: number) => ANF_Y + Math.floor(i / ANF_PRO) * ANF_ZEILE;
   const anfaenge = ANFAENGE.map((wort, i) => {
-    const x = anfX(i), f = artFarbe({ group: "", title: wort, short: "" }), b = ANF_Y + o, hw = ANF_B / 2 - 6, h = 40;
+    const x = anfX(i), f = artFarbe({ group: "", title: wort, short: "" }), b = anfY(i) + o, hw = ANF_B / 2 - 8, h = 36;
     return (
       `<path d="M${x - hw} ${b}C${x - hw * 0.7} ${b - h * 0.62} ${x - hw * 0.4} ${b - h} ${x} ${b - h}C${x + hw * 0.4} ${b - h} ${x + hw * 0.7} ${b - h * 0.62} ${x + hw} ${b}Z" fill="${f.bg}"/>` +
       AB.t(x, b + 18, wort, "klein", { anchor: "middle", stark: true })
@@ -315,7 +317,7 @@ export function Einladen() {
           {kannFragen && <Tipp x={R - 8} y={FRAGE + V - 22 + o} w={BR + 16} h={52} an={fragen} label={`Erst fragen, wer auch will. Ab ${IDEE_AB} Leuten wird es ein Treffen.`} onTap={() => { if (!fragen) setPrivat(false); setFragen(!fragen); }} />}
           {!offen &&
             ANFAENGE.map((wort, i) => (
-              <Tipp key={wort} x={anfX(i) - ANF_B / 2} y={ANF_Y + V + o - 46} w={ANF_B} h={70} label={`Mit «${wort}» anfangen`} onTap={() => anfangen(wort)} />
+              <Tipp key={wort} x={anfX(i) - ANF_B / 2} y={anfY(i) + V + o - 42} w={ANF_B} h={ANF_ZEILE} label={`Mit «${wort}» anfangen`} onTap={() => anfangen(wort)} />
             ))}
           {offen && fotos.map((f, i) => (
             <Tipp
