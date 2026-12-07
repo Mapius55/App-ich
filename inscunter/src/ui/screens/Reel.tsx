@@ -7,6 +7,7 @@ import type { Id, Reel } from "../../domain/types";
 import { ME } from "../../domain/types";
 import { initials, nextLine, nextMeetupOf, shortName } from "../../domain/rules";
 import { fmtKm, fmtTrackTime } from "../../domain/time";
+import { STRECKE_FELD } from "../../domain/strecke";
 import { toggleLike, toggleSave } from "../../app/actions";
 import { ORT, Szene, Tipp, Verweis, useApp, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
 import { Bild } from "../bild";
@@ -43,7 +44,7 @@ function Strecke({ reel, aktiv }: { reel: Reel; aktiv: boolean }) {
   const t = reel.track;
   const html = useSzene(() => {
     if (!t) return "";
-    const s = AB.spur(40, 184 + dy / 2, 256, 400, { punkte: t.points, amp: 1.1, schritt: 5 });
+    const s = AB.spur(40, 184 + dy / 2, STRECKE_FELD.b, STRECKE_FELD.h, { punkte: t.points, amp: 1.1, schritt: 5 });
     const pins = t.pins
       .map((stelle, k) => {
         const p = s.P[stelle];
@@ -69,7 +70,7 @@ function Strecke({ reel, aktiv }: { reel: Reel; aktiv: boolean }) {
       AB.rubrik("Die Strecke", { fill: WHITE }) +
       zahl(R, fmtKm(t.km), "Strecke") +
       zahl(R + BR / 3, `${t.up} m`, "hinauf") +
-      zahl(R + (2 * BR) / 3, fmtTrackTime(t.minutes), "unterwegs") +
+      (t.minutes > 0 ? zahl(R + (2 * BR) / 3, fmtTrackTime(t.minutes), "unterwegs") : "") +
       // Die Linie zieht sich in 0,3 Sekunden: eine Maske gibt sie von vorne nach hinten frei.
       `<mask id="${maske}" maskUnits="userSpaceOnUse" x="0" y="0" width="${M.B}" height="${H}"><path class="spur-zug" d="${s.d}" pathLength="1" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round"/></mask>` +
       `<g mask="url(#${maske})">${AB.zieh(s.d, { w: M.strich.linie, c: WHITE, wackel: 0.4 })}</g>` +
@@ -83,7 +84,7 @@ function Strecke({ reel, aktiv }: { reel: Reel; aktiv: boolean }) {
     <div className={aktiv ? "bild strecke an" : "bild strecke"}>
       {hinten && <img className="unscharf" src={hinten} alt="" />}
       <Szene html={html} h={H} />
-      <p className="vorlesen">{`Die Strecke: ${fmtKm(t.km)}, ${t.up} Meter hinauf, ${fmtTrackTime(t.minutes)} unterwegs.`}</p>
+      <p className="vorlesen">{`Die Strecke: ${fmtKm(t.km)}, ${t.up} Meter hinauf${t.minutes > 0 ? `, ${fmtTrackTime(t.minutes)} unterwegs` : ""}.`}</p>
     </div>
   );
 }
@@ -140,7 +141,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
       // Auf der Strecke steht statt des Satzes, woher die Linie kommt.
       (aufStrecke
         ? AB.t(R, M.satzY - 11 + dy, eigen ? "Aus deiner Uhr." : `Aus der Uhr von ${vorname}.`, "klein", { fill: WHITE }) +
-          AB.t(R, M.satzY + 7 + dy, eigen ? "Anfang und Ende schneidest du selbst." : "Anfang und Ende sind weggeschnitten.", "klein", { fill: WHITE })
+          AB.t(R, M.satzY + 7 + dy, "Anfang und Ende sind weggeschnitten.", "klein", { fill: WHITE })
         : AB.t(R, M.satzY + dy, satz, "text", { fill: WHITE })) +
       AB.autor({ y: M.autorY + dy, ini, name: nameZeile, weiter, pfeilX }) +
       bildnis(author, R + 20, M.autorY + dy, 20) +

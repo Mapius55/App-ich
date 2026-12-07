@@ -89,8 +89,51 @@ export function srcOf(m: Media | undefined): string {
 /** Adresse eines stehenden Bildes: bei einem Video das Standbild. */
 export function stillOf(m: Media | undefined): string {
   if (!m) return "";
-  if (m.kind === "video") return m.posterBlob ? blobUrl(m.posterBlob) : m.posterPath ? pathUrl(m.posterPath) : m.poster ? `media/${m.poster}` : "";
+  if (m.kind === "video") return m.posterBlob ? blobUrl(m.posterBlob) : m.posterPath ? pathUrl(m.posterPath) : m.poster ? `media/${m.poster}` : m.path ? standbildVon(m.path) : "";
   return srcOf(m);
+}
+
+// Ein Video ohne Standbild (Befund: ein iPhone-Video zeigte im Profil nur leere Felder). Beim Hochladen gelang das
+// Standbild nicht; die App holt es nach, sobald sie das Video zeigt. Eines nach dem anderen, jedes nur einmal.
+const standbilder = new Map<string, string>();
+const reihe: string[] = [];
+let macher: ((src: string) => Promise<Blob | undefined>) | null = null;
+let arbeitet = false;
+export function setStandbildMacher(f: (src: string) => Promise<Blob | undefined>): void {
+  macher = f;
+}
+function standbildVon(path: string): string {
+  const hit = standbilder.get(path);
+  if (hit !== undefined) return hit;
+  standbilder.set(path, "");
+  if (macher) {
+    reihe.push(path);
+    void abarbeiten();
+  }
+  return "";
+}
+async function abarbeiten(): Promise<void> {
+  if (arbeitet || !macher) return;
+  arbeitet = true;
+  while (reihe.length) {
+    const path = reihe.shift() as string, src = pathUrl(path);
+    if (!src) continue;
+    const b = await macher(src).catch(() => undefined);
+    if (b instanceof Blob) {
+      standbilder.set(path, URL.createObjectURL(b));
+      version++;
+      listeners.forEach((l) => l());
+    }
+  }
+  arbeitet = false;
+}
+
+/** Das Standbild eines Beitrags in seinem Feld. Hat ein Video (noch) keines, steht eine dunkle Fläche mit dem
+ *  Spiel-Zeichen da: Ein Einblick ist nie eine leere Stelle. */
+export function kachel(m: Media | undefined, x: number, y: number, w: number, h: number, o: { r?: number; seed?: string; ueber?: string } = {}): string {
+  const still = stillOf(m);
+  if (still) return AB.bild(still, x, y, w, h, o);
+  return AB.flaeche(x, y, w, h, AB.DUNKEL, { r: o.r, seed: o.seed }) + (m?.kind === "video" ? AB.ikon("spiel", x + w / 2, y + h / 2, Math.min(24, w / 4), { c: WHITE, voll: true }) : "");
 }
 
 /** Adresse eines Liedes: ein mitgeliefertes, oder die eigene Tondatei. Leer, solange sie noch geladen wird. */

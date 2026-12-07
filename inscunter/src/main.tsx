@@ -12,7 +12,8 @@ import { createRemote } from "./infra/supabase";
 import { createRufe } from "./infra/rufe";
 import { App } from "./ui/App";
 import { AppProvider } from "./ui/basis";
-import { rememberPath, setBlobLoader, setMediaUrl } from "./ui/z";
+import { rememberPath, setBlobLoader, setMediaUrl, setStandbildMacher } from "./ui/z";
+import { standbildAus } from "./infra/media";
 
 /** Die Zeichnungen messen ihre Schrift: Darum wartet der erste Bildschirm kurz auf die beiden Schriften. */
 async function schriften(): Promise<void> {
@@ -100,6 +101,7 @@ async function boot() {
   if (!root) return;
   const [persistence] = await Promise.all([openPersistence().then(withBlobCache), schriften()]);
   setBlobLoader((id) => persistence.getBlob(id));
+  setStandbildMacher(standbildAus);
   const url = import.meta.env.VITE_SUPABASE_URL as string | undefined, key = import.meta.env.VITE_SUPABASE_KEY as string | undefined;
   const app = url && key ? await mitServer(persistence, url, key) : await ohneServer(persistence);
   // Vor dem Schliessen den letzten Stand sichern.

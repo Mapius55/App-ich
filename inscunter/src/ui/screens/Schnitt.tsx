@@ -4,10 +4,11 @@
 // Was nach «Fertig» kommt, ist im Heft nicht gezeichnet: ein Blatt mit zwei Wegen, Beitrag (mit dem einen Satz) oder Story.
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type PointerEvent as RPointerEvent } from "react";
-import type { Media, Part, Song } from "../../domain/types";
+import type { Media, Part, Song, Track } from "../../domain/types";
+import { GPX_MAX_BYTES, gpxZuStrecke } from "../../domain/strecke";
 import { LOOKS } from "../../domain/looks";
 import { CAPTION_MAX, PARTS_PER_SLIDE, STROKES_PER_SLIDE, WORD_MAX, canAddPart, canDraw, clampCaption, clampWord, thinStroke } from "../../domain/rules";
-import { fmtClock } from "../../domain/time";
+import { fmtClock, fmtKm, fmtTrackTime } from "../../domain/time";
 import { LIEDER } from "../../data/lieder";
 import { DIENST_NAME, lizenzName, liedLink, liedVonLink, sucheMusik, type Fund } from "../../data/musik";
 import { SONG_TITLE_MAX, postReel, postStory, storeBlob } from "../../app/actions";
@@ -107,9 +108,17 @@ interface Griff {
 /** Was beim Zeigen herauskommt: wohin es danach geht, oder ein Satz, warum es nicht ging. */
 type Gezeigt = { danach: () => void } | { fehler: string };
 
-function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt; bilder: number; onClose: () => void; onZeigen: (art: ZeigeArt, satz: string, melde: (stand: string) => void) => Promise<Gezeigt>; onVerwerfen: () => void }) {
+/** Wo im Blatt der Knopf «Zeigen» steht. Darüber hat beim Einblick die Strecke Platz. */
+const ZEIGEN_Y = 372;
+/** Die Zeile «Strecke dazu» im Blatt. */
+const STRECKE_Y = 240, STRECKE_H = 52;
+
+function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt; bilder: number; onClose: () => void; onZeigen: (art: ZeigeArt, satz: string, melde: (stand: string) => void, strecke?: Track) => Promise<Gezeigt>; onVerwerfen: () => void }) {
   const [art, setArt] = useState<ZeigeArt>(als);
   const [satz, setSatz] = useState("");
+  // Eine Strecke aus Strava, Komoot oder der Uhr (GPX). Sie steht am Schluss des Einblicks: nur die Linie, ohne Karte.
+  const [strecke, setStrecke] = useState<Track | null>(null);
+  const gpx = useRef<HTMLInputElement>(null);
   const [sicher, setSicher] = useState(false);
   /** Es lädt hoch: null heisst nein, sonst steht hier, was gerade hochgeht. */
   const [laeuft, setLaeuft] = useState<string | null>(null);
@@ -117,6 +126,36 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
   const beitrag = art === "beitrag";
   const gut = (!beitrag || satz.trim().length >= 2) && laeuft === null;
   const mitte = M.B / 2;
+  const streckeGewaehlt = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    if (f.size > GPX_MAX_BYTES) return setFehler("Diese Datei ist zu gross für eine Strecke.");
+    let text = "";
+    try {
+      text = await f.text();
+    } catch {
+      return setFehler("Die Datei liess sich nicht lesen. Versuch es noch einmal.");
+    }
+    const r = gpxZuStrecke(text, bilder);
+    if ("fehler" in r) return setFehler(r.fehler);
+    setFehler("");
+    setStrecke(r);
+  };
+  const streckeZeile = (): string => {
+    const y = STRECKE_Y, mitte = y + STRECKE_H / 2;
+    const linie = AB.spur(R + 16, y + 9, 22, STRECKE_H - 18, strecke ? { punkte: strecke.points, amp: 0.2, schritt: 3 } : { amp: 0.2, schritt: 3 });
+    return (
+      AB.flaeche(R, y, BR, STRECKE_H, AB.SOFT, { r: STRECKE_H / 2, amp: 0.5, seed: "g5" }) +
+      AB.zieh(linie.d, { w: 2, c: strecke ? INK : INK3, wackel: 0.2 }) +
+      (strecke
+        ? AB.t(R + 52, mitte - 3, kuerzen([fmtKm(strecke.km), `${strecke.up} m hinauf`, strecke.minutes > 0 ? fmtTrackTime(strecke.minutes) : ""].filter(Boolean).join(" · "), "text", BR - 52 - 70, true), "text", { stark: true }) +
+          AB.t(R + 52, mitte + 15, "Am Schluss, ohne Karte und Ort.", "klein", { fill: INK3 }) +
+          AB.t(RE - 18, mitte + 5, "Weg", "text", { stark: true, anchor: "end" })
+        : AB.t(R + 52, mitte - 3, "Strecke dazu", "text", { stark: true }) + AB.t(R + 52, mitte + 15, "GPX aus Strava, Komoot oder der Uhr", "klein", { fill: INK3 }))
+    );
+  };
+  const hinweisY = beitrag ? 318 : 250;
   const html = useSzene(
     () =>
       AB.t(R, 54, "Zeigen", "rubrik", { fill: INK3 }) +
@@ -128,7 +167,8 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
         ? AB.t(R, 150, "Ein Satz dazu.", "titel") +
           // Ist der Satz voll, steht es da: Sonst hört das Feld stumm auf zu schreiben.
           AB.t(RE, 150, satz.length >= CAPTION_MAX ? `Voll: ${CAPTION_MAX} Zeichen` : `${satz.length} von ${CAPTION_MAX}`, "klein", satz.length >= CAPTION_MAX ? { stark: true, anchor: "end" } : { fill: INK3, anchor: "end" }) +
-          AB.flaeche(R, 166, BR, 56, AB.SOFT, { r: 28, amp: 0.5, seed: "g4" })
+          AB.flaeche(R, 166, BR, 56, AB.SOFT, { r: 28, amp: 0.5, seed: "g4" }) +
+          streckeZeile()
         : AB.t(R, 150, "24 Stunden zu sehen.", "titel") +
           AB.t(R, 176, "Deine Spur steht oben auf «Start», im Kreis", "text", { fill: INK2 }) +
           AB.t(R, 196, "mit deinem Bild. Danach ist sie weg.", "text", { fill: INK2 })) +
@@ -136,25 +176,25 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
       (fehler
         ? umbruch(fehler, "klein", BR, true)
             .slice(0, 2)
-            .map((z, i) => AB.t(R, 250 + i * 18, z, "klein", { stark: true }))
+            .map((z, i) => AB.t(R, hinweisY + i * 18, z, "klein", { stark: true }))
             .join("")
         : beitrag
-          ? AB.t(R, 250, "Wer einen Einblick zeigt, den findet die Suche.", "klein", { stark: true }) + AB.t(R, 268, "Bis dahin findet dich dort niemand.", "klein", { fill: INK3 })
+          ? AB.t(R, hinweisY, "Wer einen Einblick zeigt, den findet die Suche.", "klein", { fill: INK3 })
           : AB.t(R, 250, bilder > 1 ? `Jedes der ${bilder} Bilder wird eine eigene Spur.` : "Ohne Satz: Was du sagen willst, steht im Bild.", "klein", { fill: INK3 })) +
       (laeuft !== null
-        ? knopf(322, "Lädt hoch …", laeuft || "Einen Moment.", { wartet: true })
-        : knopf(322, fehler ? "Noch einmal" : "Zeigen", beitrag ? (gut ? "Auf «Start» und «Umschau»." : "Zuerst fehlt der Satz.") : "Oben auf «Start».", { fill: gut ? INK : AB.GRAU, breit: RE - breite(sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", true) - 16 - (R + 48) }) +
-          AB.t(RE, 327, sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", { stark: true, anchor: "end", fill: INK })),
-    [satz.length, gut, sicher, beitrag, bilder, mitte, laeuft, fehler],
+        ? knopf(ZEIGEN_Y, "Lädt hoch …", laeuft || "Einen Moment.", { wartet: true })
+        : knopf(ZEIGEN_Y, fehler ? "Noch einmal" : "Zeigen", beitrag ? (gut ? "Auf «Start» und «Umschau»." : "Zuerst fehlt der Satz.") : "Oben auf «Start».", { fill: gut ? INK : AB.GRAU, breit: RE - breite(sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", true) - 16 - (R + 48) }) +
+          AB.t(RE, ZEIGEN_Y + 5, sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", { stark: true, anchor: "end", fill: INK })),
+    [satz.length, gut, sicher, beitrag, bilder, mitte, laeuft, fehler, strecke, hinweisY],
   );
   return (
-    <Blatt top={406} onClose={onClose} label="Zeigen" mitTastatur grund={0.45} fest={laeuft !== null}>
+    <Blatt top={346} onClose={onClose} label="Zeigen" mitTastatur grund={0.45} fest={laeuft !== null}>
       {(zu) => {
         const los = async () => {
           if (!gut) return;
           setFehler("");
           setLaeuft("");
-          const r = await onZeigen(art, satz, setLaeuft);
+          const r = await onZeigen(art, satz, setLaeuft, beitrag && strecke ? strecke : undefined);
           setLaeuft(null);
           if ("fehler" in r) return setFehler(r.fehler);
           zu(r.danach);
@@ -162,14 +202,26 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
         const frei = laeuft === null;
         return (
           <>
-            <Szene html={html} h={438} />
+            <Szene html={html} h={498} />
+            <input ref={gpx} className="datei" type="file" onChange={(e) => void streckeGewaehlt(e)} tabIndex={-1} aria-hidden="true" />
             <p className="vorlesen" role="status">{laeuft !== null ? `Lädt hoch. ${laeuft}` : fehler}</p>
             {frei && <Tipp x={R} y={62} w={BR / 2} h={56} label="Als Einblick zeigen: Er bleibt" an={beitrag} onTap={() => setArt("beitrag")} />}
             {frei && <Tipp x={mitte} y={62} w={BR / 2} h={56} label="Als Spur zeigen: 24 Stunden zu sehen" an={!beitrag} onTap={() => setArt("story")} />}
             {beitrag && frei && <Feld x={R + 24} y={170} w={BR - 48} wert={satz} onWert={(v) => setSatz(clampCaption(v))} label={`Ein Satz zum Einblick, höchstens ${CAPTION_MAX} Zeichen${satz.length >= CAPTION_MAX ? ". Der Satz ist voll." : ""}`} leer="Zum Beispiel: Kaffee um zehn, oben." max={CAPTION_MAX} onFertig={() => void los()} />}
-            {beitrag && !frei && <Szene html={AB.t(R + 24, 199, kuerzen(satz, "text", BR - 48), "text")} h={438} />}
-            {frei && <Tipp x={R - 8} y={322 - 28} w={200} label={fehler ? "Noch einmal zeigen" : "Zeigen"} onTap={() => void los()} />}
-            {frei && <Tipp x={RE - 150} y={322 - 28} w={158} label={sicher ? "Wirklich verwerfen: Bilder und Vorlagen gehen verloren" : "Verwerfen"} onTap={() => (sicher ? zu(onVerwerfen) : setSicher(true))} />}
+            {beitrag && !frei && <Szene html={AB.t(R + 24, 199, kuerzen(satz, "text", BR - 48), "text")} h={498} />}
+            {beitrag && frei && (
+              <Tipp
+                x={R}
+                y={STRECKE_Y}
+                w={strecke ? BR - 76 : BR}
+                h={STRECKE_H}
+                label={strecke ? `Strecke: ${fmtKm(strecke.km)}, ${strecke.up} Meter hinauf. Andere GPX-Datei wählen` : "Strecke dazu: eine GPX-Datei wählen, etwa aus Strava (Aktivität, GPX exportieren)"}
+                onTap={() => gpx.current?.click()}
+              />
+            )}
+            {beitrag && frei && strecke && <Tipp x={RE - 76} y={STRECKE_Y} w={76} h={STRECKE_H} label="Strecke wieder weg" onTap={() => setStrecke(null)} />}
+            {frei && <Tipp x={R - 8} y={ZEIGEN_Y - 28} w={200} label={fehler ? "Noch einmal zeigen" : "Zeigen"} onTap={() => void los()} />}
+            {frei && <Tipp x={RE - 150} y={ZEIGEN_Y - 28} w={158} label={sicher ? "Wirklich verwerfen: Bilder und Vorlagen gehen verloren" : "Verwerfen"} onTap={() => (sicher ? zu(onVerwerfen) : setSicher(true))} />}
           </>
         );
       }}
@@ -752,7 +804,7 @@ export function Schnitt() {
     wegSicher.current = Date.now() + 6000;
     app.notice.say("Tippe noch einmal: Der Entwurf geht dann verloren.");
   };
-  const zeigen = async (art: ZeigeArt, satz: string, melde: (stand: string) => void): Promise<Gezeigt> => {
+  const zeigen = async (art: ZeigeArt, satz: string, melde: (stand: string) => void, strecke?: Track): Promise<Gezeigt> => {
     const fertig: Media[] = [];
     try {
       for (let i = 0; i < slides.length; i++) fertig.push(await mitFarbe(i));
@@ -774,7 +826,7 @@ export function Schnitt() {
         },
       };
     }
-    const r = await postReel(app, { slides: fertig, parts: alle, caption: satz, song: lied }, (n, von) => melde(von > 1 ? `Bild ${n} von ${von}` : ""));
+    const r = await postReel(app, { slides: fertig, parts: alle, caption: satz, song: lied, track: strecke }, (n, von) => melde(von > 1 ? `Bild ${n} von ${von}` : ""));
     if (!r.ok) return { fehler: r.error };
     return {
       danach: () => {

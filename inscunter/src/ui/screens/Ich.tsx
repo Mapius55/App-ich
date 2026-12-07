@@ -12,7 +12,7 @@ import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, useAuswahl } from "../bild";
 import { teileGipfel } from "../gipfelkarte";
-import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, WHITE, bildnis, grenze, k3x, kuerzen, stillOf, knopf } from "../z";
+import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, WHITE, bildnis, grenze, k3x, kachel, kuerzen, stillOf, knopf } from "../z";
 import { feld } from "../karte";
 
 /** Das Bild oben, solange jemand noch keines gewählt hat: eine Landschaft ohne Menschen, damit niemand denkt, das sei er. */
@@ -24,6 +24,13 @@ const REITER: { k: Reiter; wort: string }[] = [
   { k: "gemerkt", wort: "Gemerkt" },
 ];
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
+/** Das Bild oben. Rückmeldung aus dem ersten Test: «Das grosse Bild oben schränkt im Profil die Übersicht ein.»
+ *  Es war 420 hoch; jetzt 260, und alles darunter rückt um Y nach oben. */
+const KOPF = 260, Y = KOPF - 420;
+/** Wo das kleine Buch liegt: Von hier geht es beim Aufschlagen auf. */
+export const BUCH_Y = Y + 552;
+/** Höhe der drei Vorschläge unter dem leeren Notizbuch: hoch genug, dass man sieht, was dort passiert. */
+const VH = 118;
 /** So breit liegt das Buch auf dem Bildschirm «Ich». */
 export const BUCH_KLEIN = 100;
 /** Dasselbe Buch, klein und gross: gleiche Narbung, gleicher Schatten. */
@@ -62,15 +69,15 @@ export function Ich() {
 
   const gemerkt = useMemo(
     () => [
-      ...s.saved.map((id) => w.reels.find((r) => r.id === id)).filter((r) => !!r).map((r) => ({ id: r.id, bild: stillOf(r.slides[0]), treffen: "", wort: `Einblick: ${r.caption}`, auf: () => nav.zeigeReel(r.id) })),
-      ...s.savedMeetups.map((id) => w.meetups[id]).filter((m) => !!m).map((m) => ({ id: m.id, bild: stillOf(m.cover), treffen: fmtDay(new Date(m.start)), wort: `Treffen: ${m.title}`, auf: () => nav.zeigeTreffen(m.id) })),
+      ...s.saved.map((id) => w.reels.find((r) => r.id === id)).filter((r) => !!r).map((r) => ({ id: r.id, bild: r.slides[0], treffen: "", wort: `Einblick: ${r.caption}`, auf: () => nav.zeigeReel(r.id) })),
+      ...s.savedMeetups.map((id) => w.meetups[id]).filter((m) => !!m).map((m) => ({ id: m.id, bild: m.cover, treffen: fmtDay(new Date(m.start)), wort: `Treffen: ${m.title}`, auf: () => nav.zeigeTreffen(m.id) })),
     ],
     [s.saved, s.savedMeetups, w, nav],
   );
   const eigene = useMemo(() => reelsOf(w, ME), [w]);
   // Im niedrigen Fenster wird das Bild oben kürzer; alles darunter rückt mit nach oben.
   const ab = Math.min(0, dy);
-  const LISTE = 540 + ab, LISTE_H = H - LISTE;
+  const LISTE = Y + 540 + ab, LISTE_H = H - LISTE;
   const gh = Math.max(LISTE_H, 12 + Math.ceil(gemerkt.length / 3) * 124 + 96);
   const eh = Math.max(LISTE_H, 12 + Math.ceil(eigene.length / 3) * 124 + 96);
   const drittel = BR / 3;
@@ -78,26 +85,26 @@ export function Ich() {
   const kopf = useSzene(() => {
     const foto = stillOf(s.me.photo) || stillOf(d.naechstes?.cover) || LEER_BILD;
     // Mit Profilbild rückt der Name daneben.
-    const ich = w.users[ME], portrait = bildnis(ich, R + 24, 462 + ab, 24), nx = portrait ? R + 60 : R;
+    const ich = w.users[ME], portrait = bildnis(ich, R + 24, Y + 462 + ab, 24), nx = portrait ? R + 60 : R;
     // Unter dem Namen: der eigene Satz. Ohne Satz steht da, was die Linie auf dem Bild bedeutet.
     const linie = d.taeler.length ? "Ein Tal heisst verpasst. Nur du siehst es." : d.gipfel ? "Jedes Treffen ein Gipfel." : "Jedes Treffen wird ein Gipfel.";
     const zweite = [s.account ? `@${s.account.username}` : "", s.me.about?.trim() || linie].filter(Boolean).join(" · ");
     const an = REITER.findIndex((r) => r.k === reiter);
     return (
-      AB.kopfbild(foto, 420 + ab, AB.hauch(0, 120, 0.4, 0) + AB.hauch(290 + ab, 424 + ab, 0, 0.55) + (d.gipfel
-          ? AB.kette(386 + ab, { seed: 7, n: d.gipfel, taeler: d.taeler, lichter: grenze(d.lichter * 4, 6, 34) })
+      AB.kopfbild(foto, KOPF + ab, AB.hauch(0, 120, 0.4, 0) + AB.hauch(KOPF - 130 + ab, KOPF + 4 + ab, 0, 0.55) + (d.gipfel
+          ? AB.kette(KOPF - 34 + ab, { seed: 7, n: d.gipfel, taeler: d.taeler, lichter: grenze(d.lichter * 4, 6, 34) })
           : // Noch kein Treffen: Die Bergkette steht gestrichelt da, als Umriss dessen, was kommt.
-            `<g opacity="0.7" stroke-dasharray="5 6">${AB.kette(386 + ab, { seed: 7, n: 3, taeler: [], lichter: 0 })}</g>` +
-            AB.t(M.B / 2, 300 + ab, "Dein erstes Treffen wird hier ein Gipfel.", "klein", { fill: WHITE, anchor: "middle", stark: true }))) +
+            `<g opacity="0.7" stroke-dasharray="5 6">${AB.kette(KOPF - 34 + ab, { seed: 7, n: 3, taeler: [], lichter: 0 })}</g>` +
+            AB.t(M.B / 2, KOPF - 104 + ab, "Dein erstes Treffen wird hier ein Gipfel.", "klein", { fill: WHITE, anchor: "middle", stark: true }))) +
       portrait +
-      AB.t(nx, 462 + ab, kuerzen(shortName(s.me.name) || "Du", "kopf", RE - nx - 110), "kopf") +
-      AB.t(nx, 482 + ab, kuerzen(zweite, "klein", RE - nx), "klein", { fill: INK3 }) +
+      AB.t(nx, Y + 462 + ab, kuerzen(shortName(s.me.name) || "Du", "kopf", RE - nx - 110), "kopf") +
+      AB.t(nx, Y + 482 + ab, kuerzen(zweite, "klein", RE - nx), "klein", { fill: INK3 }) +
       (d.gipfel ? AB.ikon("hinaus", RE - 10, M.rubrikY - 4, 20, { c: WHITE, rand: true }) : "") +
-      AB.t(RE, 462 + ab, "Bearbeiten", "text", { stark: true, anchor: "end" }) +
+      AB.t(RE, Y + 462 + ab, "Bearbeiten", "text", { stark: true, anchor: "end" }) +
       // Die Reiter als Pillen wie die Tage unter «Treffen»: der gewählte gefüllt.
-      feld(R, 500 + ab, BR, 42, 21, AB.SOFT) +
-      feld(R + an * drittel + 3, 503 + ab, drittel - 6, 36, 18, INK) +
-      REITER.map((r, i) => AB.t(R + (i + 0.5) * drittel, 526 + ab, r.wort, "text", i === an ? { stark: true, anchor: "middle", fill: GRUND } : { fill: INK2, stark: true, anchor: "middle" })).join("")
+      feld(R, Y + 500 + ab, BR, 42, 21, AB.SOFT) +
+      feld(R + an * drittel + 3, Y + 503 + ab, drittel - 6, 36, 18, INK) +
+      REITER.map((r, i) => AB.t(R + (i + 0.5) * drittel, Y + 526 + ab, r.wort, "text", i === an ? { stark: true, anchor: "middle", fill: GRUND } : { fill: INK2, stark: true, anchor: "middle" })).join("")
     );
   }, [s.me, s.account, w.users, d, reiter, drittel, ab, blobs]);
 
@@ -105,30 +112,30 @@ export function Ich() {
     const breit = BR - BUCH_KLEIN - 16;
     if (!letzte) {
       // Ohne Konto gibt es kein Buch. Mit Konto liegt es bereit: Das erste Blatt beginnt, wer es aufschlägt.
-      if (!s.account) return AB.t(R, 600 + ab, "Noch kein Blatt.", "titel") + AB.t(R, 620 + ab, "Nach deinem ersten Treffen liegt hier eines.", "klein", { fill: INK3 });
+      if (!s.account) return AB.t(R, Y + 600 + ab, "Noch kein Blatt.", "titel") + AB.t(R, Y + 620 + ab, "Nach deinem ersten Treffen liegt hier eines.", "klein", { fill: INK3 });
       return (
-        AB.t(R, 574 + ab, "Noch leer", "rubrik", { fill: INK3 }) +
-        AB.t(R, 600 + ab, "Dein Notizbuch", "titel") +
-        AB.t(R, 620 + ab, kuerzen(vorschlaege.length ? "Ein Treffen füllt das erste Blatt:" : "Ein Blatt je Treffen, und freie dazu.", "klein", breit), "klein", { fill: INK3 }) +
+        AB.t(R, Y + 574 + ab, "Noch leer", "rubrik", { fill: INK3 }) +
+        AB.t(R, Y + 600 + ab, "Dein Notizbuch", "titel") +
+        AB.t(R, Y + 620 + ab, kuerzen(vorschlaege.length ? "Ein Treffen füllt das erste Blatt:" : "Ein Blatt je Treffen, und freie dazu.", "klein", breit), "klein", { fill: INK3 }) +
         vorschlaege
           .map((m, i) =>
-            AB.bild(stillOf(m.cover), vx(i), 634 + ab, VB, 56, { r: 10, seed: `vs${m.id}`, ueber: AB.hauch(634 + ab, 690 + ab, 0, 0.7) }) +
-            AB.t(vx(i) + 8, 683 + ab, kuerzen(`${fmtDay(new Date(m.start)).split(" ")[0]} ${fmtTime(new Date(m.start))}`, "rubrik", VB - 12), "rubrik", { fill: WHITE, ls: 0.4 }),
+            AB.bild(stillOf(m.cover), vx(i), Y + 634 + ab, VB, VH, { r: 12, seed: `vs${m.id}`, ueber: AB.hauch(Y + 634 + VH - 56 + ab, Y + 634 + VH + ab, 0, 0.7) }) +
+            AB.t(vx(i) + 8, Y + 627 + VH + ab, kuerzen(`${fmtDay(new Date(m.start)).split(" ")[0]} ${fmtTime(new Date(m.start))}`, "rubrik", VB - 12), "rubrik", { fill: WHITE, ls: 0.4 }),
           )
           .join("") +
         knopf(M.hauptY + dy, "Aufschlagen", "Das erste Blatt beginnen.", { breit: breit - 48 }) +
-        AB.buchZu(RE - BUCH_KLEIN, 552 + dy, BUCH_KLEIN, buchArt(0))
+        AB.buchZu(RE - BUCH_KLEIN, BUCH_Y + dy, BUCH_KLEIN, buchArt(0))
       );
     }
     const m = w.meetups[letzte.meetupId];
     const namen = m ? m.attendeeIds.filter((x) => x !== ME).map((x) => vorname(w.users[x]?.name ?? "")).filter(Boolean) : [];
     const wann = m ? fmtDay(new Date(m.start)) : letzte.at ? fmtDay(new Date(letzte.at)) : "";
     return (
-      AB.t(R, 574 + ab, d.pages.length > 1 ? `Zuletzt · ${d.pages.length} Blätter` : "Zuletzt", "rubrik", { fill: INK3 }) +
-      AB.t(R, 600 + ab, kuerzen(letzte.title, "titel", breit), "titel") +
-      AB.t(R, 620 + ab, kuerzen(`${wann}${namen.length ? ` · mit ${namen.join(", ")}` : ""}`, "klein", breit), "klein", { fill: INK3 }) +
+      AB.t(R, Y + 574 + ab, d.pages.length > 1 ? `Zuletzt · ${d.pages.length} Blätter` : "Zuletzt", "rubrik", { fill: INK3 }) +
+      AB.t(R, Y + 600 + ab, kuerzen(letzte.title, "titel", breit), "titel") +
+      AB.t(R, Y + 620 + ab, kuerzen(`${wann}${namen.length ? ` · mit ${namen.join(", ")}` : ""}`, "klein", breit), "klein", { fill: INK3 }) +
       knopf(M.hauptY + dy, "Aufschlagen", "Nur du siehst hinein.", { breit: breit - 48 }) +
-      AB.buchZu(RE - BUCH_KLEIN, 552 + dy, BUCH_KLEIN, buchArt(d.pages.length))
+      AB.buchZu(RE - BUCH_KLEIN, BUCH_Y + dy, BUCH_KLEIN, buchArt(d.pages.length))
     );
   }, [letzte, d.pages.length, w, dy, ab, s.account, vorschlaege, VB]);
 
@@ -140,7 +147,7 @@ export function Ich() {
             .map((g, i) => {
               const x = k3x(i % 3), y = 12 + Math.floor(i / 3) * 124, tr = !!g.treffen;
               return (
-                AB.bild(g.bild, x, y, K3, 116, { ueber: AB.decke(x - 4, y - 4, K3 + 8, 124, tr ? M.schleier + 0.02 : 0) + AB.hauch(y - 4, y + 44, tr ? 0 : 0.42, 0) }) +
+                kachel(g.bild, x, y, K3, 116, { ueber: AB.decke(x - 4, y - 4, K3 + 8, 124, tr ? M.schleier + 0.02 : 0) + AB.hauch(y - 4, y + 44, tr ? 0 : 0.42, 0) }) +
                 (tr ? AB.ikon("berg", x + 21, y + 22, 18, { c: WHITE }) + AB.t(x + 12, y + 54, g.treffen, "klein", { stark: true, fill: WHITE }) : "") +
                 AB.ikon("merken", x + K3 - 17, y + 19, 18, { c: WHITE, voll: true, rand: true })
               );
@@ -159,7 +166,7 @@ export function Ich() {
         : eigene
             .map((r, i) => {
               const x = k3x(i % 3), y = 12 + Math.floor(i / 3) * 124;
-              return AB.bild(stillOf(r.slides[0]), x, y, K3, 116, { ueber: r.slides[0]?.kind === "video" ? AB.hauch(y - 4, y + 44, 0.42, 0) + AB.ikon("spiel", x + 17, y + 19, 16, { c: WHITE, voll: true }) : "" });
+              return kachel(r.slides[0], x, y, K3, 116, { ueber: r.slides[0]?.kind === "video" ? AB.hauch(y - 4, y + 44, 0.42, 0) + AB.ikon("spiel", x + 17, y + 19, 16, { c: WHITE, voll: true }) : "" });
             })
             .join(""),
     [eigene, dy, LISTE, blobs],
@@ -189,13 +196,13 @@ export function Ich() {
       <h1 className="vorlesen">{`Ich: ${shortName(s.me.name).replace(/\.$/, "")}, ${d.gipfel} Treffen bisher`}</h1>
       <Szene html={kopf} h={H} />
       {d.gipfel > 0 && <Tipp cx={RE - 10} cy={M.rubrikY - 4} label="Gipfelkarte teilen: deine Bergkette als Bild, ohne Täler" onTap={() => void gipfelTeilen()} className="tipp--oben" />}
-      <Tipp x={RE - 100} y={462 + ab - 36} w={108} label="Bearbeiten" onTap={() => nav.open({ k: "ich" })} />
+      <Tipp x={RE - 100} y={Y + 462 + ab - 36} w={108} label="Bearbeiten" onTap={() => nav.open({ k: "ich" })} />
       {REITER.map((r, i) => (
-        <Tipp key={r.k} x={R + i * drittel} y={490 + ab} w={drittel} h={56} label={r.wort} an={reiter === r.k} onTap={() => setReiter(r.k)} />
+        <Tipp key={r.k} x={R + i * drittel} y={Y + 490 + ab} w={drittel} h={56} label={r.wort} an={reiter === r.k} onTap={() => setReiter(r.k)} />
       ))}
       {zeigen.feld}
       {reiter === "beitraege" && zeigen.stand && (
-        <p className="zeile zeile--marke" style={{ left: R, top: 548 + ab, maxWidth: BR }} role="status">
+        <p className="zeile zeile--marke" style={{ left: R, top: Y + 548 + ab, maxWidth: BR }} role="status">
           <StandZeile text={zeigen.stand} />
         </p>
       )}
@@ -203,8 +210,8 @@ export function Ich() {
         <>
           <Szene html={buch} h={H} />
           {offen && <Tipp x={R - 8} y={M.hauptY + dy - 28} w={220} label={letzte ? `Notizbuch aufschlagen: ${letzte.title}. Nur du siehst hinein.` : "Notizbuch aufschlagen und das erste Blatt beginnen"} onTap={auf} />}
-          {offen && <Tipp x={RE - BUCH_KLEIN} y={552 + dy} w={BUCH_KLEIN} h={bh} label="Notizbuch aufschlagen" onTap={auf} />}
-          {!letzte && s.account && vorschlaege.map((m, i) => <Tipp key={m.id} x={vx(i)} y={634 + ab} w={VB} h={56} label={`Offenes Treffen: ${m.title}, ${fmtDay(new Date(m.start))}`} onTap={() => nav.zeigeTreffen(m.id)} />)}
+          {offen && <Tipp x={RE - BUCH_KLEIN} y={BUCH_Y + dy} w={BUCH_KLEIN} h={bh} label="Notizbuch aufschlagen" onTap={auf} />}
+          {!letzte && s.account && vorschlaege.map((m, i) => <Tipp key={m.id} x={vx(i)} y={Y + 634 + ab} w={VB} h={VH} label={`Offenes Treffen: ${m.title}, ${fmtDay(new Date(m.start))}`} onTap={() => nav.zeigeTreffen(m.id)} />)}
         </>
       ) : reiter === "beitraege" ? (
         <div className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>

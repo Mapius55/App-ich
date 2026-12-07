@@ -14,7 +14,7 @@ import { AB, BR, M, R, RE, TINTE, breite, dot, formOf, grenze, stillOf, yAt } fr
 
 /** Auf Papier ist die Tinte dunkel, auch im dunklen Modus. */
 const { INK, INK2, INK3 } = TINTE;
-import { BUCH_KLEIN, buchArt } from "./Ich";
+import { BUCH_KLEIN, BUCH_Y, buchArt } from "./Ich";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 const ZETTEL_B = 94;
@@ -322,7 +322,7 @@ export function Notiz({ pageId, von }: { pageId: Id; von?: "buch" | "links" }) {
   const aufraeumen = useRef<() => void>(() => undefined);
 
   const B = AB.BUCH, by = Math.round((H - B.h) / 2);
-  const klein = `translate(${RE - BUCH_KLEIN - R}px, ${552 + dy - by}px) scale(${BUCH_KLEIN / B.b})`;
+  const klein = `translate(${RE - BUCH_KLEIN - R}px, ${BUCH_Y + dy - by}px) scale(${BUCH_KLEIN / B.b})`;
   const gross = "translate(0px, 0px) scale(1)";
   const fenster = `inset(${by}px ${M.B - R - B.b}px ${H - by - B.h}px ${R}px round 22px)`;
   const art = buchArt(pages.length);

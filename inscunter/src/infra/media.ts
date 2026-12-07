@@ -71,40 +71,44 @@ export async function recolorImage(file: Blob, faerben: (px: Uint8ClampedArray) 
 }
 
 /** Liest Länge und ein Standbild aus einem Video. Gibt nie einen Fehler zurück. */
-export function probeVideo(file: Blob, timeoutMs = 4000): Promise<VideoInfo> {
+export function probeVideo(file: Blob, timeoutMs = 9000): Promise<VideoInfo> {
+  const url = URL.createObjectURL(file);
+  return ausVideo(url, timeoutMs, false).finally(() => URL.revokeObjectURL(url));
+}
+
+/** Ein Standbild aus einem Video im gemeinsamen Speicher: für Videos, die ohne Standbild hochgeladen wurden. */
+export async function standbildAus(src: string): Promise<Blob | undefined> {
+  return (await ausVideo(src, 15000, true)).poster;
+}
+
+// Ein iPhone-Video (.mov) zeigte nach dem Hochladen kein Standbild. Safari liefert ein Bild oft erst, wenn das
+// Video einmal (stumm) gespielt hat; und nicht jedes Springen meldet sich zurück. Darum: kurz spielen, an
+// eine frühe Stelle springen, und wenn das Springen schweigt, das Bild nehmen, das gerade da ist.
+function ausVideo(url: string, timeoutMs: number, fremd: boolean): Promise<VideoInfo> {
   return new Promise((resolve) => {
-    const url = URL.createObjectURL(file);
     const video = document.createElement("video");
     let done = false;
     let duration = 0;
+    let nachhut: ReturnType<typeof setTimeout> | undefined;
 
     const finish = (poster?: Blob) => {
       if (done) return;
       done = true;
       clearTimeout(timer);
+      clearTimeout(nachhut);
       video.removeAttribute("src");
       video.load();
-      URL.revokeObjectURL(url);
       resolve({ duration, poster });
     };
     const timer = setTimeout(() => finish(), timeoutMs);
-
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = "auto";
-    video.onloadedmetadata = () => {
-      duration = Number.isFinite(video.duration) ? video.duration : 0;
+    let zeichnet = false;
+    const zeichne = async () => {
+      if (done || zeichnet) return;
+      const w = video.videoWidth;
+      const h = video.videoHeight;
+      if (!w || !h || video.readyState < 2) return;
+      zeichnet = true;
       try {
-        video.currentTime = Math.min(0.4, duration > 0 ? duration / 2 : 0.4);
-      } catch {
-        finish();
-      }
-    };
-    video.onseeked = async () => {
-      try {
-        const w = video.videoWidth;
-        const h = video.videoHeight;
-        if (!w || !h) return finish();
         const scale = Math.min(1, 720 / Math.max(w, h));
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(w * scale);
@@ -117,6 +121,29 @@ export function probeVideo(file: Blob, timeoutMs = 4000): Promise<VideoInfo> {
         finish();
       }
     };
+
+    if (fremd) video.crossOrigin = "anonymous";
+    video.muted = true;
+    video.playsInline = true;
+    video.setAttribute("playsinline", "");
+    video.preload = "auto";
+    video.onloadedmetadata = () => {
+      duration = Number.isFinite(video.duration) ? video.duration : 0;
+      const ziel = Math.min(0.3, duration > 0 ? duration / 2 : 0.3);
+      const springe = () => {
+        try {
+          video.pause();
+          video.currentTime = ziel;
+        } catch {
+          /* dann nimmt die Nachhut das erste Bild */
+        }
+        nachhut = setTimeout(() => void zeichne(), 1500);
+      };
+      const p = video.play();
+      if (p && typeof p.then === "function") p.then(springe, springe);
+      else springe();
+    };
+    video.onseeked = () => void zeichne();
     video.onerror = () => finish();
     video.src = url;
   });
