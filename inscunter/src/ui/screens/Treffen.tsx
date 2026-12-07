@@ -2,7 +2,7 @@
 // und die Frage danach (AB_danach). Jeder Bildschirm ist so gesetzt wie im Heft «Gestaltungsprinzipien».
 
 import { kalenderEintrag } from "../../domain/kalender";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { AppContext } from "../../app/actions";
 import type { Id, LineForm, Meetup, Page } from "../../domain/types";
 import { ME } from "../../domain/types";
@@ -17,7 +17,7 @@ import { ideenOf, nochFehlen, type Idea, type IdeenState } from "../../app/ideen
 import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusagenMitLink } from "../../app/linkgast";
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE } from "../z";
 import { artFarbe, feld, marke, zeitKachel } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
@@ -316,9 +316,33 @@ export function Woche() {
 
 /** Wo die Linie steht und wo die Menschen darauf: je nach Form, wie im Heft gezeichnet. */
 function lage(form: LineForm) {
-  if (form === "ski") return { x0: 24, x1: 366, hh: 220, start: 70, schritt: 26 };
-  if (form === "g") return { x0: 70, x1: 320, hh: 190, start: 122, schritt: 26 };
-  return { x0: 96, x1: 294, hh: 170, start: 148, schritt: 22 };
+  if (form === "ski") return { x0: 24, x1: 366, hh: 220, start: 70, schritt: 30 };
+  if (form === "g") return { x0: 70, x1: 320, hh: 190, start: 112, schritt: 28 };
+  return { x0: 96, x1: 294, hh: 170, start: 128, schritt: 26 };
+}
+/** Halbmesser der Gesichter auf der Linie eines Treffens (Runde 6: grösser, mit Bild statt Kürzel). */
+const LR = 13;
+
+const KEINE: ReadonlySet<Id> = new Set();
+/** Wer seit dem letzten Zeichnen neu zugesagt hat. Nach gut einer Sekunde ist wieder niemand «neu». */
+function useNeuDa(m: Meetup | undefined): ReadonlySet<Id> {
+  const vorher = useRef<{ id: Id; leute: Id[] } | null>(null);
+  const [neu, setNeu] = useState<ReadonlySet<Id>>(KEINE);
+  const leute = m?.attendeeIds;
+  useEffect(() => {
+    if (!m || !leute) return;
+    const v = vorher.current;
+    vorher.current = { id: m.id, leute };
+    if (!v || v.id !== m.id) return;
+    const dazu = leute.filter((x) => !v.leute.includes(x));
+    if (dazu.length) setNeu(new Set(dazu));
+  }, [m, leute]);
+  useEffect(() => {
+    if (!neu.size) return;
+    const t = setTimeout(() => setNeu(KEINE), 1100);
+    return () => clearTimeout(t);
+  }, [neu]);
+  return neu;
 }
 
 export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
@@ -342,6 +366,8 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
   // Wer zugesagt hat, kann absagen. Wer einlädt, sagt das ganze Treffen ab: mit einer Rückfrage, weil es für alle wegfällt.
   const meins = !!m && m.hostId === ME;
   const absagen = dabei && kommt;
+  // Wer zusagt, während man hinschaut, springt auf die Linie (auch du nach «Ich komm mit»).
+  const neuDa = useNeuDa(m);
   // «Nur deine Leute» über den Link: Ein Gast sagt mit dem Vornamen zu, ganz ohne Konto (Befund Runde 4).
   const linkGast = gast && !!m?.privat && kommt && !!app.remote;
   const [gastStand, setGastStand] = useState(0);
@@ -447,16 +473,26 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       // Die Art in ihrer Farbe, unten auf dem Foto: dieselbe Farbe wie die Karte auf Start und in der Woche.
       artMarke +
       // «Nur deine Leute»: Wer es sieht, hat den Link. Gleich daneben lässt er sich weitergeben.
-      (m.privat ? marke(R + artMarkeB + 6, 524 + dy, "Nur deine Leute", { bg: WHITE, fg: INK }).svg : "") +
-      (kommenPille ? feld(RE - KOMMEN_B, 518 + dy, KOMMEN_B, 34, 17, WHITE) + AB.t(RE - KOMMEN_B + 16, 540 + dy, kommenWort, "klein", { fill: INK, stark: true }) + AB.ikon("weiter", RE - 18, 535 + dy, 12, { c: INK, w: 1.8 }) : "") +
-      (elternPille ? feld(RE - ELTERN_B, 518 + dy, ELTERN_B, 34, 17, WHITE) + AB.t(RE - ELTERN_B + 16, 540 + dy, "Eltern Bescheid", "klein", { fill: INK, stark: true }) + AB.ikon("weiter", RE - 18, 535 + dy, 12, { c: INK, w: 1.8 }) : "") +
-      (linkPille ? feld(RE - LINK_B, 518 + dy, LINK_B, 34, 17, WHITE) + AB.ikon("hinaus", RE - LINK_B + 20, 535 + dy, 16, { c: INK }) + AB.t(RE - LINK_B + 34, 540 + dy, "Link teilen", "klein", { fill: INK, stark: true }) : "") +
+      (m.privat ? marke(R + artMarkeB + 6, 524 + dy, "Nur deine Leute", { bg: WHITE, fg: TINTE.INK }).svg : "") +
+      (kommenPille ? feld(RE - KOMMEN_B, 518 + dy, KOMMEN_B, 34, 17, WHITE) + AB.t(RE - KOMMEN_B + 16, 540 + dy, kommenWort, "klein", { fill: TINTE.INK, stark: true }) + AB.ikon("weiter", RE - 18, 535 + dy, 12, { c: TINTE.INK, w: 1.8 }) : "") +
+      (elternPille ? feld(RE - ELTERN_B, 518 + dy, ELTERN_B, 34, 17, WHITE) + AB.t(RE - ELTERN_B + 16, 540 + dy, "Eltern Bescheid", "klein", { fill: TINTE.INK, stark: true }) + AB.ikon("weiter", RE - 18, 535 + dy, 12, { c: TINTE.INK, w: 1.8 }) : "") +
+      (linkPille ? feld(RE - LINK_B, 518 + dy, LINK_B, 34, 17, WHITE) + AB.ikon("hinaus", RE - LINK_B + 20, 535 + dy, 16, { c: TINTE.INK }) + AB.t(RE - LINK_B + 34, 540 + dy, "Link teilen", "klein", { fill: TINTE.INK, stark: true }) : "") +
       AB.t(R + NACH_ZURUECK, M.rubrikY, kuerzen(`${m.sample ? "Beispiel · " : ""}${m.fuer ? FUER_WORT[m.fuer] + " · " : ""}${m.group}`, "rubrik", BR - 40 - NACH_ZURUECK), "rubrik", { fill: WHITE }) +
       (teilbar ? AB.ikon("hinaus", RE - 10, M.rubrikY - 4, 20, { c: WHITE }) : "") +
       (meldbar ? [-7, 0, 7].map((d, i) => dot(PX + d, M.rubrikY - 4, 2.4, WHITE, `tp${i}`)).join("") : "") +
       (frisch ? `<g class="zieht">${AB.zug(d)}</g>` : AB.zug(d)) +
-      andere.map((pid, i) => kommtNach(frisch, 0.2 + i * 0.05, farbKopf(pid, w.users[pid]?.name, g.start + i * g.schritt, yAt(d, g.start + i * g.schritt) - 15, 10, gast))).join("") +
-      (dabei ? kommtNach(frisch, 0.2 + andere.length * 0.05, dot(g.start + andere.length * g.schritt, yAt(d, g.start + andere.length * g.schritt) - 15, 10, RED, "ich" + m.id)) : "") +
+      // Die Leute sitzen gross auf der Linie, mit ihrem Bild. Gäste sehen nur Farben: Namen und Gesichter gibt es mit Konto.
+      andere.map((pid, i) => {
+        const x = g.start + i * g.schritt, yy = yAt(d, x) - LR - 4;
+        const kopfSvg = dot(x, yy, LR + 2, WHITE, "lr" + i) + (gast ? farbKopf(pid, undefined, x, yy, LR, true) : gesicht(w.users[pid], x, yy, { r: LR }));
+        return neuDa.has(pid) ? `<g class="landet">${kopfSvg}</g>` : kommtNach(frisch, 0.2 + i * 0.05, kopfSvg);
+      }).join("") +
+      (dabei
+        ? ((x: number) => {
+            const ich = dot(x, yAt(d, x) - LR - 4, LR + 2, WHITE, "lri") + dot(x, yAt(d, x) - LR - 4, LR, RED, "ich" + m.id) + AB.t(x, yAt(d, x) - LR + 1, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" });
+            return neuDa.has(ME) ? `<g class="landet">${ich}</g>` : kommtNach(frisch, 0.2 + andere.length * 0.05, ich);
+          })(g.start + andere.length * g.schritt)
+        : "") +
       AB.t(R, 592 + dy, kuerzen(m.title, "titel", BR - (absagen ? absageB + 20 : meineLinkZusage ? gastAbsageB + 20 : 0)), "titel") +
       (absagen ? AB.t(RE, 592 + dy, absageWort, "text", { stark: true, anchor: "end" }) : "") +
       (meineLinkZusage ? AB.t(RE, 592 + dy, "Absagen", "text", { stark: true, anchor: "end" }) : "") +
@@ -474,7 +510,7 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       (inRunde ? AB.ikon("blase", RE - 68, y, 24) : "") +
       (linkGast ? "" : AB.ikon("merken", RE - 12, y, 24, { voll: gemerkt }))
     );
-  }, [m, gast, dabei, kommt, voll, fremd, s.alter, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde, teilbar, album, frisch, meldbar, PX, linkPille, LINK_B, kommenPille, kommenWort, KOMMEN_B, linkGast, meineLinkZusage, nameFrage, gastLaeuft, gastAbsageB, gastgeber, elternPille, ELTERN_B]);
+  }, [m, gast, dabei, kommt, voll, fremd, s.alter, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde, teilbar, album, frisch, meldbar, PX, linkPille, LINK_B, kommenPille, kommenWort, KOMMEN_B, linkGast, meineLinkZusage, nameFrage, gastLaeuft, gastAbsageB, gastgeber, elternPille, ELTERN_B, neuDa]);
 
   const mit = () => {
     const r = join(app, id);
@@ -485,7 +521,7 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
   const andereZahl = m ? Math.min(6, m.attendeeIds.filter((x) => x !== ME).length) : 0;
   const gForm = m ? lage(m.form) : null;
   const g0 = gForm?.start ?? 0, gSchritt = gForm?.schritt ?? 0;
-  const leuteY = m && gForm ? yAt(AB.linie(formOf(m.form), gForm.x0, gForm.x1, 500 + dy, gForm.hh), g0 + ((andereZahl - 1) * gSchritt) / 2) - 15 : 0;
+  const leuteY = m && gForm ? yAt(AB.linie(formOf(m.form), gForm.x0, gForm.x1, 500 + dy, gForm.hh), g0 + ((andereZahl - 1) * gSchritt) / 2) - LR - 4 : 0;
 
   return (
     <div className="ansicht">
