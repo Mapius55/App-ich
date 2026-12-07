@@ -121,7 +121,7 @@ function useDazu(karten: readonly Meetup[]): { dazu: ReadonlyMap<Id, ReadonlySet
 function berg(
   m: Meetup,
   i: number,
-  o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; frei: number; bild: string; spur: string; spurNeu: boolean; marke: string; dabei: boolean; gast: boolean; neu: boolean; dazu: ReadonlySet<Id>; jetzt: boolean },
+  o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; frei: number; bild: string; spur: string; spurNeu: boolean; marke: string; dabei: boolean; gast: boolean; neu: boolean; dazu: ReadonlySet<Id>; jetzt: boolean; neu2: number },
 ): string {
   const f = artFarbe(m), cx = bx(i), hoch = bergHoehe(m.attendeeIds.length), d = grat(cx, hoch), top = BODEN - hoch;
   // Wer seit dem letzten Mal dazukam, trägt einen Ring in der Farbe des Bergs und springt beim Öffnen auf den Gipfel.
@@ -148,7 +148,8 @@ function berg(
   const c = sitz.length, xs = sitz.map((_, k) => cx + (k - (c - 1) / 2) * 25);
   const leute = sitz.map((zeichne, k) => zeichne(xs[k], yAt(d, xs[k]) - 13, k)).join("");
   const mehr = o.mehr > 0 && c ? AB.t(xs[c - 1] + 22, yAt(d, xs[c - 1]) - 8, `+${o.mehr}`, "klein", { fill: INK2, stark: true }) : "";
-  const unten = o.dabei ? "Du kommst" : o.frei === 0 ? "voll" : leer ? "" : `${o.frei} frei`;
+  // Runde 14 (simuliert): «eine Stelle für Neue». Kommen hier mindestens zwei, die noch niemanden kennen, steht es unten.
+  const unten = o.dabei ? "Du kommst" : o.frei === 0 ? "voll" : o.neu2 >= 2 ? `${o.neu2} sind auch neu` : leer ? "" : `${o.frei} frei`;
   const mk = o.marke ? marke(0, 0, o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.4 }) : null;
   const sp = o.spur ? marke(0, 0, o.spur, { bg: "#FFFFFF", fg: "#0B0C0E" }) : null;
   return (
@@ -422,6 +423,7 @@ export function Start() {
             neu: frisch,
             dazu: neuDa,
             jetzt,
+            neu2: m.privat ? 0 : (m.neuHier ?? 0),
           });
         })
         .join("") +

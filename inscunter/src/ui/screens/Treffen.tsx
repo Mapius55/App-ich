@@ -297,6 +297,10 @@ export function Woche() {
               const ort = g.weg ? m.region : gast ? m.region : m.place.split(",")[0] || m.region;
               const wo = [m.sample ? "Beispiel" : "", ort].filter(Boolean).join(" · ");
               const zeit = zeigtJetzt ? inZeit(wann, now) : fmtTime(wann);
+              // Runde 14 (simuliert): «schon auf dem Berg zeigen, ob dort auch andere neu sind». Erst ab zwei (neuHierSatz).
+              const neuN = !g.weg && !m.privat && !dabei && (m.neuHier ?? 0) >= 2 ? (m.neuHier ?? 0) : 0;
+              const neuWort = `${neuN} sind auch neu`;
+              const nk = neuN ? marke(0, 0, neuWort, { bg: "#FFFFFF", fg: "#0B0C0E" }) : null;
               return auf(
                 `<defs><clipPath id="${id}"><path d="${d}Z"/></clipPath></defs>` +
                   `<g clip-path="url(#${id})">` +
@@ -308,6 +312,7 @@ export function Woche() {
                   "</g>" +
                   reihe(kreise, r - 1) +
                   (mk ? marke(g.cx - mk.b / 2, sy - 40, fuer, { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
+                  (nk ? marke(g.cx - nk.b / 2, sy - (mk ? 66 : 40), neuWort, { bg: "#FFFFFF", fg: "#0B0C0E", opacity: 0.94 }).svg : "") +
                   (g.weg
                     ? ((zl: string[]) =>
                         AB.t(g.cx, BODEN - 62 - (zl.length - 1) * 16, zeit, "titel", { fill: f.fg, anchor: "middle" }) +
