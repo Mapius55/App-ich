@@ -8,6 +8,7 @@ import { pendingAfter } from "../app/world";
 import { BuehneRahmen, Leiste, NavCtx, ORT, Szene, useApp, useAppState, useNotice, useNow, useSzene, useWorld, type Nav, type Sheet, type View, type ZeigeArt } from "./basis";
 import { AB, BR, INK, M, R, WHITE, umbruch } from "./z";
 import { Anmelden, EigenerBeitrag, IchBlatt, Kommentare, Nachweise, Suche, Treffensuche, Neues, WerKommt } from "./screens/Blaetter";
+import { Gespraech, Gespraeche } from "./screens/Chat";
 import { Einladen } from "./screens/Einladen";
 import { Ich } from "./screens/Ich";
 import { Notiz } from "./screens/Notiz";
@@ -320,6 +321,8 @@ function Innen() {
       {sheet?.k === "neu" && <Neues />}
       {sheet?.k === "beitrag" && <EigenerBeitrag reelId={sheet.reelId} />}
       {sheet?.k === "dabei" && <WerKommt meetupId={sheet.meetupId} />}
+      {sheet?.k === "gespraeche" && <Gespraeche />}
+      {sheet?.k === "gespraech" && <Gespraech key={sheet.key} schluessel={sheet.key} />}
       {sheet?.k === "anmelden" && (
         <Anmelden
           onFertig={nachAnmeldung}

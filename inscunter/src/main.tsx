@@ -1,3 +1,4 @@
+import { chatOf } from "./app/chat";
 import "./ui/styles/app.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -50,6 +51,7 @@ async function mitServer(persistence: Awaited<ReturnType<typeof openPersistence>
   if (!warDa || (konto && !konto.username)) await Promise.race([erster, warte(6000)]);
   if (adresseRaeumen()) app.notice.say("Die Anmeldung hat nicht geklappt. Versuch es noch einmal.");
 
+  if (store.getState().account) void chatOf(app).start();
   const holen = () => {
     if (document.visibilityState === "visible") void refresh(app);
   };

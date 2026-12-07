@@ -3,7 +3,8 @@
 // Was er erlaubt, regelt die Datenbank selbst (siehe supabase/migrations).
 
 import { createClient, type Session } from "@supabase/supabase-js";
-import { RemoteError, type Provider, type Remote, type RemoteCode, type RemoteUser, type Snapshot, type Table } from "../app/ports";
+import { RemoteError, type ChatMessage, type ChatStatus, type Conversation, type Provider, type Remote, type RemoteCode, type RemoteUser, type Snapshot, type Table } from "../app/ports";
+import { ableiten, ausschliessen, bindung, einschliessen, entschluesseln, neuesPaar, verschluesseln, type Paar } from "./krypto";
 
 const BUCKET = "medien";
 /** Die Art einer Datei nach ihrer Endung: Browser nennen dieselbe Datei verschieden («audio/mp3», «audio/x-m4a»), der Speicher nimmt nur diese. */
@@ -17,6 +18,25 @@ const OWNER: Record<Table, string> = { profiles: "id", reels: "author", stories:
 const DOPPELT_OK = new Set<Table>(["likes", "saves", "follows", "attendance"]);
 /** Was die Datenbank in ihren eigenen Worten meldet (siehe die Auslöser in der Migration). */
 const MELDUNG: Record<string, RemoteCode> = { voll: "voll", vorbei: "vorbei", weg: "vorbei", zu_viel: "zu_viel", zeit: "vorbei" };
+/** Wo das Gerät den eigenen Chat-Schlüssel aufbewahrt, neben der Anmeldung selbst. */
+const CHAT_KEY = (uid: string) => `inscunter.chat.${uid}`;
+const lokal = {
+  get(k: string): string | null {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set(k: string, v: string | null) {
+    try {
+      if (v === null) localStorage.removeItem(k);
+      else localStorage.setItem(k, v);
+    } catch {
+      // Ohne Speicher gilt der Schlüssel nur bis zum Neuladen.
+    }
+  },
+};
 
 interface Fehler {
   message?: string;
@@ -110,6 +130,35 @@ export function createRemote(url: string, key: string, home: string): Remote {
   const base = url.replace(/\/+$/, "");
   const sb = createClient(base, key, { auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   let basis: Basis | null = null;
+  // Nur zwischen Anmelden und dem Einrichten des Chat-Schlüssels: Er öffnet das Backup. Nie gespeichert.
+  let tresor: Uint8Array | null = null;
+  let paar: Paar | null = null;
+  const meinPaar = (): Paar | null => {
+    if (!uid) return null;
+    if (paar) return paar;
+    try {
+      const p = JSON.parse(lokal.get(CHAT_KEY(uid)) ?? "null") as Paar | null;
+      if (p && typeof p.pk === "string" && typeof p.sk === "string") paar = p;
+    } catch {
+      paar = null;
+    }
+    return paar;
+  };
+  /** Woran eine Nachricht gebunden ist. Zu zweit sehen beide dasselbe Gespräch, nur von der anderen Seite. */
+  const gespraech = (key: string): string => {
+    if (!key.startsWith("d:")) return key;
+    return "d:" + [ich(), key.slice(2)].sort().join("+");
+  };
+  const oeffnen = async (key: string, roh: Record<string, unknown>): Promise<ChatMessage> => {
+    const p = meinPaar();
+    const id = String(roh.id ?? "");
+    return {
+      id,
+      from: String(roh.von ?? ""),
+      at: String(roh.at ?? ""),
+      text: p ? await entschluesseln(roh.inhalt, ich(), p.sk, bindung(gespraech(key), id)) : null,
+    };
+  };
   let uid: string | null = null;
   const listeners = new Set<(u: RemoteUser | null) => void>();
   sb.auth.onAuthStateChange((event, session) => {
@@ -141,18 +190,25 @@ export function createRemote(url: string, key: string, home: string): Remote {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    // Der Server bekommt nie das Passwort selbst, nur was das Gerät daraus ableitet (siehe krypto.ts).
     async signUp(email, password) {
-      const { data, error } = await sb.auth.signUp({ email, password });
+      const a = await ableiten(password, email);
+      const { data, error } = await sb.auth.signUp({ email, password: a.anmelden });
       if (error) throw vonAuth(error);
       uid = data.session?.user.id ?? null;
+      tresor = a.tresor;
+      paar = null;
       return person(data.session);
     },
     async signIn(email, password) {
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      const a = await ableiten(password, email);
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: a.anmelden });
       if (error) throw vonAuth(error);
       const u = person(data.session);
       if (!u) throw new RemoteError("unbekannt");
       uid = u.id;
+      tresor = a.tresor;
+      paar = null;
       return u;
     },
     async oauth(provider: Provider) {
@@ -160,13 +216,20 @@ export function createRemote(url: string, key: string, home: string): Remote {
       if (error) throw vonAuth(error);
     },
     async signOut() {
+      // Der Chat-Schlüssel bleibt nicht auf dem Gerät: Mit dem Passwort kommt er beim nächsten Anmelden zurück.
+      if (uid) lokal.set(CHAT_KEY(uid), null);
       uid = null;
+      tresor = null;
+      paar = null;
       await sb.auth.signOut({ scope: "local" });
     },
     async deleteAccount() {
       const { error } = await sb.rpc("konto_loeschen");
       if (error) throw vonDaten(error);
+      if (uid) lokal.set(CHAT_KEY(uid), null);
       uid = null;
+      tresor = null;
+      paar = null;
       await sb.auth.signOut({ scope: "local" }).catch(() => undefined);
     },
     async usernameFree(name) {
@@ -201,6 +264,83 @@ export function createRemote(url: string, key: string, home: string): Remote {
       const { data, error } = await sb.rpc("leute_suchen", { q });
       if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
       return data as Partial<Snapshot>;
+    },
+    async chatReady(): Promise<ChatStatus> {
+      const me = ich();
+      if (meinPaar()) return "bereit";
+      const { data, error } = await sb.from("chat_schluessel").select("pk, box").eq("user_id", me).maybeSingle();
+      if (error) throw vonDaten(error);
+      const zeile = data as { pk: string; box: string | null } | null;
+      if (zeile) {
+        // Es gibt schon einen Schlüssel: Das Passwort von eben öffnet sein Backup.
+        const sk = zeile.box && tresor ? await ausschliessen(zeile.box, tresor) : null;
+        if (!sk) return "neu_anmelden";
+        paar = { pk: zeile.pk, sk };
+      } else {
+        // Der erste: auf diesem Gerät erzeugt. Ohne Passwort (Google, Apple) gibt es kein Backup.
+        const neu = neuesPaar();
+        const box = tresor ? await einschliessen(neu.sk, tresor) : null;
+        const { error: e2 } = await sb.from("chat_schluessel").insert({ user_id: me, pk: neu.pk, box });
+        if (e2) throw vonDaten(e2);
+        paar = neu;
+      }
+      tresor = null;
+      lokal.set(CHAT_KEY(me), JSON.stringify(paar));
+      return "bereit";
+    },
+    async conversations() {
+      const { data, error } = await sb.rpc("gespraeche");
+      if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
+      const d = data as { gespraeche?: Record<string, unknown>[]; users?: Record<string, unknown>[] };
+      const list: Conversation[] = [];
+      for (const g of d.gespraeche ?? []) {
+        const key = String(g.schluessel ?? "");
+        if (!/^(t|d):[A-Za-z0-9_~-]{3,80}$/.test(key)) continue;
+        list.push({
+          key,
+          kind: g.art === "direkt" ? "direkt" : "treffen",
+          meetupId: typeof g.meetup_id === "string" ? g.meetup_id : undefined,
+          partner: typeof g.partner === "string" ? g.partner : undefined,
+          title: typeof g.titel === "string" ? g.titel : undefined,
+          start: typeof g.start === "string" ? g.start : undefined,
+          last: g.letzte && typeof g.letzte === "object" ? await oeffnen(key, g.letzte as Record<string, unknown>) : undefined,
+          unread: typeof g.ungelesen === "number" ? g.ungelesen : 0,
+        });
+      }
+      return { list, users: d.users ?? [] };
+    },
+    async messages(key, before) {
+      const { data, error } = await sb.rpc("nachrichten_holen", { schluessel: key, vor: before ?? null });
+      if (error || !data || typeof data !== "object") throw vonDaten(error ?? {});
+      const d = data as { nachrichten?: Record<string, unknown>[]; darf?: boolean; users?: Record<string, unknown>[] };
+      const list = await Promise.all((d.nachrichten ?? []).map((n) => oeffnen(key, n)));
+      return { list, allowed: d.darf === true, users: d.users ?? [] };
+    },
+    async sendMessage(key, text) {
+      const me = ich(), p = meinPaar();
+      if (!p) throw new RemoteError("unbekannt", "kein Schlüssel");
+      const { data, error } = await sb.rpc("schluessel_fuer", { schluessel: key });
+      if (error || !Array.isArray(data)) throw vonDaten(error ?? {});
+      const an = (data as { an: string; pk: string }[]).filter((x) => typeof x.an === "string" && typeof x.pk === "string");
+      // Ich lese mein Eigenes auch später noch: Mein Umschlag ist immer dabei.
+      if (!an.some((x) => x.an === me)) an.push({ an: me, pk: p.pk });
+      const id = zufall();
+      const inhalt = await verschluesseln(text, an, bindung(gespraech(key), id));
+      const ziel = key.startsWith("t:") ? { meetup_id: key.slice(2) } : { an: key.slice(2) };
+      const { error: e2 } = await sb.from("nachrichten").insert({ id, ...ziel, inhalt });
+      if (e2) throw vonDaten(e2);
+      return { id, from: me, text, at: new Date().toISOString() };
+    },
+    async markRead(key) {
+      const { error } = await sb.rpc("gelesen_setzen", { schluessel: key });
+      if (error) throw vonDaten(error);
+    },
+    onMessage(listener) {
+      const kanal = sb
+        .channel(`nachrichten-${zufall()}`)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "nachrichten" }, () => listener())
+        .subscribe();
+      return () => void sb.removeChannel(kanal);
     },
     async upload(blob, ext) {
       const path = `${ich()}/${zufall()}.${ext}`;

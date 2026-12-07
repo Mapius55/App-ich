@@ -288,7 +288,10 @@ export type Sheet =
   /** Der eigene Beitrag: entfernen. */
   | { k: "beitrag"; reelId: Id }
   /** Wer zu einem Treffen kommt, mit Namen. */
-  | { k: "dabei"; meetupId: Id };
+  | { k: "dabei"; meetupId: Id }
+  /** Nachrichten: alle Gespräche, und eines davon («t:<Treffen>» oder «d:<Mensch>»). */
+  | { k: "gespraeche" }
+  | { k: "gespraech"; key: string };
 
 
 /** Was aus den gewählten Bildern wird: ein Beitrag, der bleibt, oder eine Story für 24 Stunden. */

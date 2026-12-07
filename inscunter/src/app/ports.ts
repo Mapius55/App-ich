@@ -78,6 +78,29 @@ export interface Snapshot {
   } | null;
 }
 
+/** Eine Nachricht, auf dem Gerät entschlüsselt. `text` ist null, wenn sie sich hier nicht öffnen lässt. */
+export interface ChatMessage {
+  id: string;
+  from: string;
+  text: string | null;
+  at: string;
+}
+
+/** Ein Gespräch: die Runde eines Treffens («t:<Treffen>») oder zu zweit («d:<Mensch>»). */
+export interface Conversation {
+  key: string;
+  kind: "treffen" | "direkt";
+  meetupId?: string;
+  partner?: string;
+  title?: string;
+  start?: string;
+  last?: ChatMessage;
+  unread: number;
+}
+
+/** bereit: Der Chat-Schlüssel ist auf dem Gerät. neu_anmelden: Er liegt verschlüsselt auf dem Server, dafür braucht es das Passwort. */
+export type ChatStatus = "bereit" | "neu_anmelden";
+
 export type Table = "profiles" | "reels" | "stories" | "comments" | "meetups" | "attendance" | "likes" | "saves" | "follows";
 export type Provider = "google" | "apple";
 
@@ -103,6 +126,16 @@ export interface Remote {
   moreReels(before: string): Promise<Partial<Snapshot>>;
   /** Leute auf dem ganzen Server, mit ihrem neuesten Beitrag. */
   searchPeople(q: string): Promise<Partial<Snapshot>>;
+  /** Holt oder erzeugt den eigenen Chat-Schlüssel. */
+  chatReady(): Promise<ChatStatus>;
+  conversations(): Promise<{ list: Conversation[]; users: Record<string, unknown>[] }>;
+  /** Die letzten fünfzig Nachrichten (vor `before`), älteste zuerst. `allowed`: Ich darf hier schreiben. */
+  messages(key: string, before?: string): Promise<{ list: ChatMessage[]; allowed: boolean; users: Record<string, unknown>[] }>;
+  /** Verschlüsselt auf dem Gerät und schickt. */
+  sendMessage(key: string, text: string): Promise<ChatMessage>;
+  markRead(key: string): Promise<void>;
+  /** Meldet sich, wenn eine Nachricht ankommt, die ich lesen darf. Gibt das Abmelden zurück. */
+  onMessage(listener: () => void): () => void;
   /** Lädt eine Datei in den eigenen Ordner und gibt ihren Ort zurück. */
   upload(blob: Blob, ext: string): Promise<string>;
   dropFiles(paths: string[]): Promise<void>;

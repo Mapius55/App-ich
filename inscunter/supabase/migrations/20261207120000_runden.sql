@@ -1,6 +1,9 @@
 -- inscunter: Was aus einem Treffen eine Runde macht.
 --   Nachrichten: in der Runde eines Treffens (wer zugesagt hat, ist drin) und zu zweit.
 --     Zu zweit schreiben darf, wer schon mit jemandem in einer Runde war oder wem beide folgen. Sonst niemand.
+--     Ende-zu-Ende verschlüsselt: Der Server sieht nur, wer wem wann schreibt, nie was.
+--     Jedes Konto hat ein Schlüsselpaar (X-Wing: X25519 und ML-KEM-768). Der geheime Teil liegt hier nur
+--     verschlüsselt, mit einem Schlüssel, den das Gerät aus dem Passwort ableitet und den der Server nie sieht.
 --   Album: Alle, die dabei waren, legen ihre Fotos und Videos zusammen. 24 Stunden nach dem Treffen
 --     sehen sie nur sie; danach alle mit Konto.
 --   Ideen («Wer will auch?»): Sagen drei Leute zu, wird ein Treffen daraus.
@@ -30,6 +33,35 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.sperren s where (s.wer = a and s.wen = b) or (s.wer = b and s.wen = a))
 $$;
 
+-- ---------- Nachrichten ----------
+
+create table public.chat_schluessel (
+  user_id uuid primary key default auth.uid() references public.profiles (id) on delete cascade,
+  pk text not null,
+  -- Der geheime Schlüssel, verschlüsselt auf dem Gerät. null: Das Konto hat kein Passwort (es gibt kein Backup).
+  box text,
+  at timestamptz not null default now(),
+  constraint chat_schluessel_pk_form check (pk ~ '^[A-Za-z0-9_-]{100,2000}$'),
+  constraint chat_schluessel_box_form check (box is null or box ~ '^[A-Za-z0-9_-]{40,4000}$')
+);
+
+-- `inhalt`: { v, iv, c, u: [{ an, e, i, k }] } – der verschlüsselte Text und für jeden Menschen sein Umschlag.
+create table public.nachrichten (
+  id text primary key,
+  meetup_id text references public.meetups (id) on delete cascade on update cascade,
+  an uuid references public.profiles (id) on delete cascade,
+  von uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  inhalt jsonb not null,
+  at timestamptz not null default now(),
+  constraint nachrichten_id_form check (id ~ '^[A-Za-z0-9_-]{3,60}$'),
+  constraint nachrichten_ziel check ((meetup_id is null) <> (an is null)),
+  constraint nachrichten_inhalt_form check (jsonb_typeof(inhalt) = 'object' and jsonb_typeof(inhalt->'u') = 'array' and octet_length(inhalt::text) <= 120000),
+  constraint nachrichten_nicht_selbst check (an is null or an <> von)
+);
+create index nachrichten_treffen_idx on public.nachrichten (meetup_id, at desc) where meetup_id is not null;
+create index nachrichten_an_idx on public.nachrichten (an, at desc) where an is not null;
+create index nachrichten_von_idx on public.nachrichten (von, at desc);
+
 -- Zu zweit: nach einer gemeinsamen Runde, wenn beide einander folgen, oder als Antwort.
 create or replace function public.darf_direkt(a uuid, b uuid) returns boolean
 language sql stable security definer set search_path = public as $$
@@ -40,27 +72,6 @@ language sql stable security definer set search_path = public as $$
         and exists (select 1 from public.follows f where f.follower = b and f.followee = a))
     or exists (select 1 from public.nachrichten n where n.von = b and n.an = a))
 $$;
-
--- ---------- Nachrichten ----------
-
-create table public.nachrichten (
-  id text primary key,
-  meetup_id text references public.meetups (id) on delete cascade on update cascade,
-  an uuid references public.profiles (id) on delete cascade,
-  von uuid not null default auth.uid() references public.profiles (id) on delete cascade,
-  body text not null default '',
-  medium jsonb,
-  at timestamptz not null default now(),
-  constraint nachrichten_id_form check (id ~ '^[A-Za-z0-9_-]{3,60}$'),
-  constraint nachrichten_ziel check ((meetup_id is null) <> (an is null)),
-  constraint nachrichten_len check (char_length(body) <= 1000),
-  constraint nachrichten_medium_ok check (public.medium_ok(medium)),
-  constraint nachrichten_nicht_leer check (btrim(body) <> '' or medium is not null),
-  constraint nachrichten_nicht_selbst check (an is null or an <> von)
-);
-create index nachrichten_treffen_idx on public.nachrichten (meetup_id, at desc) where meetup_id is not null;
-create index nachrichten_an_idx on public.nachrichten (an, at desc) where an is not null;
-create index nachrichten_von_idx on public.nachrichten (von, at desc);
 
 -- Wie weit jemand ein Gespräch gelesen hat. Schlüssel: «t:<Treffen>» oder «d:<Mensch>».
 create table public.gelesen (
@@ -77,7 +88,6 @@ begin
   if not public.von_app() then return new; end if;
   new.von := auth.uid();
   new.at := now();
-  new.body := btrim(new.body);
   if (select count(*) from public.nachrichten n where n.von = new.von and n.at > now() - interval '1 hour') >= 300 then
     raise exception 'zu_viel' using errcode = 'P0001';
   end if;
@@ -164,7 +174,7 @@ begin
   -- Das Treffen legt der Server an, nicht die App: Die Auslöser für Eingaben aus der App bleiben dafür still.
   perform set_config('inscunter.pflege', '1', true);
   insert into public.meetups (id, host, title, short, runde, start, place, region, capacity, form)
-  values (mid, i.von, i.titel, split_part(i.titel, ' ', 1), 'Idee', i.start, i.ort, i.region, greatest(6, n + 4), i.form)
+  values (mid, i.von, i.titel, split_part(i.titel, ' ', 1), 'Idee', i.start, i.ort, i.region, least(20, greatest(6, n + 4)), i.form)
   on conflict (id) do nothing;
   insert into public.attendance (meetup_id, user_id) select mid, i.von on conflict do nothing;
   insert into public.attendance (meetup_id, user_id) select mid, d.user_id from public.ideen_dabei d where d.idee_id = i.id on conflict do nothing;
@@ -220,6 +230,12 @@ create trigger bestaetigt_pruefen before insert on public.bestaetigt for each ro
 
 -- ---------- Rechte ----------
 
+revoke all on public.chat_schluessel, public.sperren, public.nachrichten, public.gelesen, public.album, public.ideen, public.ideen_dabei, public.bestaetigt from anon, authenticated;
+grant select, insert, update on public.chat_schluessel to authenticated;
+grant select, insert, delete on public.sperren, public.nachrichten, public.album, public.ideen, public.ideen_dabei, public.bestaetigt to authenticated;
+grant select on public.gelesen to authenticated;
+
+alter table public.chat_schluessel enable row level security;
 alter table public.sperren enable row level security;
 alter table public.nachrichten enable row level security;
 alter table public.gelesen enable row level security;
@@ -227,6 +243,11 @@ alter table public.album enable row level security;
 alter table public.ideen enable row level security;
 alter table public.ideen_dabei enable row level security;
 alter table public.bestaetigt enable row level security;
+
+-- Öffentliche Schlüssel liest jeder mit Konto über schluessel_fuer(); die eigene Zeile (mit Box) nur man selbst.
+create policy "eigener Schlüssel" on public.chat_schluessel for select to authenticated using (user_id = auth.uid());
+create policy "Schlüssel anlegen" on public.chat_schluessel for insert to authenticated with check (user_id = auth.uid());
+create policy "Schlüssel ersetzen" on public.chat_schluessel for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 create policy "eigene Sperren" on public.sperren for select to authenticated using (wer = auth.uid());
 create policy "sperren" on public.sperren for insert to authenticated with check (wer = auth.uid());
@@ -267,6 +288,34 @@ end $$;
 
 -- ---------- Abfragen ----------
 
+-- Von jedem Umschlag nur meiner: Die anderen braucht mein Gerät nicht.
+create or replace function public.fuer_mich(inhalt jsonb, ich uuid) returns jsonb
+language sql immutable as $$
+  select inhalt - 'u' || jsonb_build_object('u', coalesce((select jsonb_agg(e) from jsonb_array_elements(inhalt->'u') e where e->>'an' = ich::text), '[]'::jsonb))
+$$;
+
+-- Die öffentlichen Schlüssel aller, die ein Gespräch lesen dürfen, mich eingeschlossen.
+create or replace function public.schluessel_fuer(schluessel text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  ich uuid := auth.uid();
+  art text := split_part(schluessel, ':', 1);
+  ziel text := substr(schluessel, 3);
+  wer uuid[];
+begin
+  if ich is null then raise exception 'ohne_konto' using errcode = 'P0001'; end if;
+  if art = 't' and public.in_runde(ziel, ich) then
+    select array_agg(distinct u) into wer from (
+      select a.user_id u from public.attendance a where a.meetup_id = ziel and not a.missed
+      union all select m.host from public.meetups m where m.id = ziel) x;
+  elsif art = 'd' and public.darf_direkt(ich, ziel::uuid) then
+    wer := array[ich, ziel::uuid];
+  else
+    raise exception 'weg' using errcode = 'P0001';
+  end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('an', k.user_id, 'pk', k.pk)) from public.chat_schluessel k where k.user_id = any (wer)), '[]'::jsonb);
+end $$;
+
 -- Meine Gespräche, das neueste zuerst: Runden (kommende und die der letzten 60 Tage) und Zweiergespräche.
 create or replace function public.gespraeche() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
@@ -289,14 +338,14 @@ begin
     order by p, at desc),
   alle as (
     select 't:' || r.id schluessel, 'treffen' art, r.id meetup_id, null::uuid partner, r.title titel, r.start,
-      (select to_jsonb(x) from (select n.von, n.body, n.medium is not null medium, n.at from public.nachrichten n
+      (select to_jsonb(x) from (select n.id, n.von, public.fuer_mich(n.inhalt, ich) inhalt, n.at from public.nachrichten n
         where n.meetup_id = r.id order by n.at desc limit 1) x) letzte,
       (select count(*) from public.nachrichten n where n.meetup_id = r.id and n.von <> ich
         and n.at > coalesce((select g.at from public.gelesen g where g.user_id = ich and g.schluessel = 't:' || r.id), '-infinity')) ungelesen
     from runden r
     union all
     select 'd:' || p.p, 'direkt', null, p.p, null, null,
-      (select to_jsonb(x) from (select n.von, n.body, n.medium is not null medium, n.at from public.nachrichten n
+      (select to_jsonb(x) from (select n.id, n.von, public.fuer_mich(n.inhalt, ich) inhalt, n.at from public.nachrichten n
         where n.an is not null and ((n.von = ich and n.an = p.p) or (n.von = p.p and n.an = ich)) order by n.at desc limit 1) x),
       (select count(*) from public.nachrichten n where n.von = p.p and n.an = ich
         and n.at > coalesce((select g.at from public.gelesen g where g.user_id = ich and g.schluessel = 'd:' || p.p), '-infinity'))
@@ -320,12 +369,12 @@ begin
   if art = 't' then
     if not public.in_runde(ziel, ich) then raise exception 'weg' using errcode = 'P0001'; end if;
     select coalesce(jsonb_agg(to_jsonb(x) order by x.at asc), '[]'::jsonb) into liste from (
-      select n.id, n.meetup_id, n.an, n.von, n.body, n.medium, n.at from public.nachrichten n
+      select n.id, n.meetup_id, n.an, n.von, public.fuer_mich(n.inhalt, ich) inhalt, n.at from public.nachrichten n
       where n.meetup_id = ziel and (vor is null or n.at < vor) order by n.at desc limit 50) x;
     darf := true;
   elsif art = 'd' then
     select coalesce(jsonb_agg(to_jsonb(x) order by x.at asc), '[]'::jsonb) into liste from (
-      select n.id, n.meetup_id, n.an, n.von, n.body, n.medium, n.at from public.nachrichten n
+      select n.id, n.meetup_id, n.an, n.von, public.fuer_mich(n.inhalt, ich) inhalt, n.at from public.nachrichten n
       where n.an is not null and ((n.von = ich and n.an = ziel::uuid) or (n.von = ziel::uuid and n.an = ich))
         and (vor is null or n.at < vor) order by n.at desc limit 50) x;
     darf := public.darf_direkt(ich, ziel::uuid);
@@ -333,8 +382,8 @@ begin
     raise exception 'weg' using errcode = 'P0001';
   end if;
   if vor is null then
-    insert into public.gelesen (user_id, schluessel, at) values (ich, schluessel, now())
-    on conflict (user_id, schluessel) do update set at = excluded.at;
+    insert into public.gelesen as g (user_id, schluessel, at) values (ich, nachrichten_holen.schluessel, now())
+    on conflict on constraint gelesen_pkey do update set at = excluded.at;
   end if;
   return jsonb_build_object('nachrichten', liste, 'darf', darf,
     'users', public.leute_json(coalesce((select array_agg(distinct (x->>'von')::uuid) from jsonb_array_elements(liste) x), '{}')
@@ -343,8 +392,8 @@ end $$;
 
 create or replace function public.gelesen_setzen(schluessel text) returns void
 language sql security definer set search_path = public as $$
-  insert into public.gelesen (user_id, schluessel, at) values (auth.uid(), schluessel, now())
-  on conflict (user_id, schluessel) do update set at = excluded.at
+  insert into public.gelesen (user_id, schluessel, at) values (auth.uid(), gelesen_setzen.schluessel, now())
+  on conflict on constraint gelesen_pkey do update set at = excluded.at
 $$;
 
 -- Das Album eines Treffens. `offen`: Alle sehen es schon. `drin`: Ich darf etwas dazulegen.
@@ -401,10 +450,10 @@ $$;
 revoke all on function public.in_runde(text, uuid), public.gesperrt(uuid, uuid), public.darf_direkt(uuid, uuid),
   public.album_offen(text), public.ideen_json(uuid), public.nachrichten_stempel(), public.album_stempel(),
   public.ideen_reif(), public.ideen_stempel(), public.bestaetigt_pruefen(),
-  public.gespraeche(), public.nachrichten_holen(text, timestamptz), public.gelesen_setzen(text),
+  public.gespraeche(), public.nachrichten_holen(text, timestamptz), public.schluessel_fuer(text), public.gelesen_setzen(text),
   public.album_holen(text), public.treffen_holen(text), public.bestaetigt_zahl(uuid) from public;
 -- Die Regeln (Policies) rufen diese als die angemeldete Person auf.
 grant execute on function public.in_runde(text, uuid), public.darf_direkt(uuid, uuid), public.album_offen(text), public.gesperrt(uuid, uuid) to authenticated;
-grant execute on function public.gespraeche(), public.nachrichten_holen(text, timestamptz), public.gelesen_setzen(text),
+grant execute on function public.gespraeche(), public.nachrichten_holen(text, timestamptz), public.gelesen_setzen(text), public.schluessel_fuer(text),
   public.album_holen(text), public.bestaetigt_zahl(uuid) to authenticated;
 grant execute on function public.treffen_holen(text) to anon, authenticated;

@@ -13,6 +13,7 @@ import { MONTHS } from "../domain/time";
 import { RemoteError, type PasswordHasher, type PasswordRecord, type Persistence, type Provider, type Remote, type RemoteUser, type Snapshot } from "./ports";
 import { GUEST_KEY, stateKey, type Store } from "./store";
 import { STATE_VERSION, initialState, type UserState } from "./state";
+import { chatOf } from "./chat";
 import { applySnapshot, beside, createNotice, createShared, createSyncState, EMPTY_WORLD, mediaRow, queue, reason, refresh, send, songRow, type Notice, type Shared, type SyncState } from "./sync";
 import { buildWorld } from "./world";
 
@@ -185,6 +186,8 @@ async function enter(app: AppContext, remote: Remote, user: RemoteUser): Promise
   await app.store.flush();
   await save(app.persistence, SESSION_KEY, user.id);
   await save(app.persistence, KNOWN_KEY, true);
+  // Den Chat-Schlüssel jetzt einrichten: Nur gleich nach dem Anmelden kennt das Gerät, was ihn öffnet.
+  void chatOf(app).start();
 }
 
 /** Welche fremden Konten der Server annimmt. Ohne Server: keine. */
