@@ -1,7 +1,7 @@
 // Das Zeichenwerkzeug der App. Masse, Zeichen und Bausteine kommen aus denselben
 // Dateien wie das Heft «Gestaltungsprinzipien» (siehe vite.config.ts): eine Quelle für beides.
 
-import { AB, GELAENDE, MASS, setBildUrl, type Art, type FormArt, type Punkt } from "virtual:zeichnung";
+import { AB, GELAENDE, INK3, MASS, RED, WHITE, setBildUrl, type Art, type FormArt, type Punkt } from "virtual:zeichnung";
 import type { LineForm, Media, Song, User } from "../domain/types";
 import { initials } from "../domain/rules";
 import { istTonUrl } from "../data/musik";
@@ -165,7 +165,24 @@ export const NEBEN_ZEICHEN = BR - 48 - 92;
  * Der Knopf unten, mit Wort und Satz darunter. Beide werden gekürzt, bevor sie an etwas anderes stossen:
  * Text läuft nie unter ein Zeichen.
  */
-export function knopf(y: number, label: string, sub?: string, o: Parameters<typeof AB.knopf>[3] & { breit?: number } = {}): string {
+export function knopf(y: number, label: string, sub?: string, o: Parameters<typeof AB.knopf>[3] & { breit?: number; wartet?: boolean } = {}): string {
   const breit = o.breit ?? BR - 48;
+  if (o.wartet)
+    // Während es läuft: statt des Pfeils ein Ring, darin steigt der Punkt. Kein Knopf, der nach Tippen aussieht.
+    return AB.ring(R + 16, y, 15, { c: AB.GRAU }) + wartet(R + 3, y + 6) + AB.t(R + 48, y + (sub ? -3 : 6), kuerzen(label, "titel", breit, true), "titel") + (sub ? AB.t(R + 48, y + 15, kuerzen(sub, "klein", breit), "klein", { fill: INK3 }) : "");
   return AB.knopf(y, kuerzen(label, "titel", breit, true), sub ? kuerzen(sub, "klein", breit) : sub, o);
 }
+
+/**
+ * Warten: eine kleine Bergkante, an der der rote Punkt hinauf- und hinuntersteigt (CSS «.wartet» in app.css).
+ * x, y: Fuss links, 26 breit, 12 hoch. Mit «Bewegung reduzieren» steigt nichts, der Punkt blendet nur auf und ab.
+ */
+export function wartet(x: number, y: number, o: { hell?: boolean } = {}): string {
+  const c = o.hell ? "rgba(255,255,255,.78)" : INK3;
+  return `<g transform="translate(${x} ${y})"><path d="M0 0L13 -12L26 0" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle class="wartet" cx="-0.4" cy="-5.6" r="3.4" fill="${RED}"/></g>`;
+}
+/** Ein Satz, davor die Ladeanzeige. y ist die Grundlinie der Schrift. */
+export const wartetSatz = (x: number, y: number, satz: string, art: Art = "text", o: { hell?: boolean; fill?: string; anchor?: "middle" } = {}): string => {
+  const w = 36 + breite(satz, art), x0 = o.anchor === "middle" ? x - w / 2 : x;
+  return wartet(x0, y, o) + AB.t(x0 + 36, y, satz, art, { fill: o.fill ?? (o.hell ? WHITE : INK3) });
+};

@@ -10,7 +10,7 @@ import { answerAfter, cancelMeetup, join, leave, setStop, toggleSaveMeetup } fro
 import { DEFAULT_STOP } from "../../app/state";
 import { myPages, upcomingMeetups } from "../../app/world";
 import { ideenOf, nochFehlen, type Idea, type IdeenState } from "../../app/ideen";
-import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
+import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN } from "../z";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
@@ -242,8 +242,10 @@ function lage(form: LineForm) {
   return { x0: 96, x1: 294, hh: 170, start: 148, schritt: 22 };
 }
 
-export function Treffen({ id }: { id: Id }) {
+export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
   const app = useApp();
+  // Eben eingeladen: Die Linie zieht sich einmal, dann setzen sich die Leute darauf.
+  const frisch = useEinmal(`treffen:${id}`, neu);
   const s = useAppState();
   const w = useWorld();
   const nav = useNav();
@@ -308,9 +310,9 @@ export function Treffen({ id }: { id: Id }) {
       AB.kopfbild(stillOf(m.cover), 556 + dy, AB.dach() + AB.hauch(396 + dy, 560 + dy, 0, 0.3)) +
       AB.t(R + NACH_ZURUECK, M.rubrikY, kuerzen(`${m.sample ? "Beispiel · " : ""}${m.group}`.toUpperCase(), "rubrik", BR - 40 - NACH_ZURUECK), "rubrik", { fill: WHITE }) +
       (teilbar ? AB.ikon("hinaus", RE - 10, M.rubrikY - 4, 20, { c: WHITE }) : "") +
-      AB.zug(d) +
-      andere.map((pid, i) => AB.mensch(g.start + i * g.schritt, yAt(d, g.start + i * g.schritt) - 15, gast ? "" : initials(w.users[pid]?.name ?? ""))).join("") +
-      (dabei ? dot(g.start + andere.length * g.schritt, yAt(d, g.start + andere.length * g.schritt) - 15, 10, RED, "ich" + m.id) : "") +
+      (frisch ? `<g class="zieht">${AB.zug(d)}</g>` : AB.zug(d)) +
+      andere.map((pid, i) => kommtNach(frisch, 0.2 + i * 0.05, AB.mensch(g.start + i * g.schritt, yAt(d, g.start + i * g.schritt) - 15, gast ? "" : initials(w.users[pid]?.name ?? "")))).join("") +
+      (dabei ? kommtNach(frisch, 0.2 + andere.length * 0.05, dot(g.start + andere.length * g.schritt, yAt(d, g.start + andere.length * g.schritt) - 15, 10, RED, "ich" + m.id)) : "") +
       AB.t(R, 592 + dy, kuerzen(m.title, "titel", BR - (absagen ? absageB + 20 : 0)), "titel") +
       (absagen ? AB.t(RE, 592 + dy, absageWort, "text", { stark: true, anchor: "end" }) : "") +
       AB.t(R, 628 + dy, gast ? fmtDay(wann) : fmtWhen(wann), "zahl") +
@@ -321,10 +323,10 @@ export function Treffen({ id }: { id: Id }) {
       (inRunde ? AB.ikon("blase", RE - 68, y, 24) : "") +
       AB.ikon("merken", RE - 12, y, 24, { voll: gemerkt })
     );
-  }, [m, gast, dabei, kommt, voll, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde, teilbar, album]);
+  }, [m, gast, dabei, kommt, voll, gemerkt, absagen, absageWort, absageB, sicher, meins, dy, blobs, w.users, inRunde, teilbar, album, frisch]);
 
   const mit = () => {
-    if (join(app, id) === "dabei") nav.push({ k: "hinkommen", id });
+    if (join(app, id) === "dabei") nav.push({ k: "hinkommen", id, neu: true });
   };
   // Die Menschen auf der Linie sind eine Tippfläche: Sie öffnet «Wer kommt» mit Namen.
   const andereZahl = m ? Math.min(6, m.attendeeIds.filter((x) => x !== ME).length) : 0;
@@ -368,8 +370,10 @@ export function Treffen({ id }: { id: Id }) {
 // ====================== Hinkommen ======================
 
 /** Die Zeiten sind ein Beispiel: Sie rechnen vom Beginn zurück und kommen aus keinem Fahrplan. */
-export function Hinkommen({ id }: { id: Id }) {
+export function Hinkommen({ id, neu }: { id: Id; neu?: boolean }) {
   const app = useApp();
+  // Eben zugesagt: Der Weg zieht sich einmal von dir bis zum Treffpunkt, die Halte kommen nacheinander.
+  const frisch = useEinmal(`hinkommen:${id}`, neu);
   const s = useAppState();
   const w = useWorld();
   const { H, dy } = useBuehne();
@@ -424,14 +428,14 @@ export function Hinkommen({ id }: { id: Id }) {
       AB.t(R, 242 + o, fmtTime(t0), "zahl") +
       AB.t(116, 225 + o, "los", "titel") +
       AB.t(116, 243 + o, kuerzen(`ab ${s.stop}`, "klein", RE - 116), "klein", { fill: INK3 }) +
-      AB.strecke(X, 292 + o, X, 512 + o, { w: M.strich.zeichen, wackel: 0.7, spitz: [false, false] }) +
+      (frisch ? `<g class="zieht-ab">${AB.strecke(X, 292 + o, X, 512 + o, { w: M.strich.zeichen, wackel: 0.7, spitz: [false, false] })}</g>` : AB.strecke(X, 292 + o, X, 512 + o, { w: M.strich.zeichen, wackel: 0.7, spitz: [false, false] })) +
       dot(X, 292 + o, 7, RED, "hk") +
       AB.t(60, 297 + o, fmtTime(t0), "text", { stark: true }) +
       AB.t(116, 297 + o, "zu Fuss, 10 Minuten", "text", { stark: true }) +
-      stop(364 + o, fmtTime(t1), fahrt.line, `ab ${fahrt.from}`) +
-      stop(438 + o, fmtTime(t2), `an ${fahrt.to}`, `${fahrt.wait} Minuten Zeit`) +
-      stop(512 + o, fmtTime(beginn), m.place.split(",")[0], namen.length ? `mit ${namen.join(" und ")}` : "") +
-      andere.map((x, i) => AB.mensch(RE - 8 - (andere.length - 1 - i) * 22, 508 + o, initials(w.users[x]?.name ?? ""), { r: 8, fill: INK, ink: WHITE })).join("") +
+      kommtNach(frisch, 0.1, stop(364 + o, fmtTime(t1), fahrt.line, `ab ${fahrt.from}`)) +
+      kommtNach(frisch, 0.2, stop(438 + o, fmtTime(t2), `an ${fahrt.to}`, `${fahrt.wait} Minuten Zeit`)) +
+      kommtNach(frisch, 0.3, stop(512 + o, fmtTime(beginn), m.place.split(",")[0], namen.length ? `mit ${namen.join(" und ")}` : "") +
+        andere.map((x, i) => AB.mensch(RE - 8 - (andere.length - 1 - i) * 22, 508 + o, initials(w.users[x]?.name ?? ""), { r: 8, fill: INK, ink: WHITE })).join("")) +
       AB.haar(R, 566 + o, RE) +
       AB.t(R, 594 + o, "Dein Einstieg", "klein", { fill: INK3 }) +
       (aendert ? "" : AB.t(R, 614 + o, kuerzen(s.stop, "text", BR - 80, true), "text", { stark: true })) +
@@ -448,7 +452,7 @@ export function Hinkommen({ id }: { id: Id }) {
       AB.ikon("hinaus", RE - 9, 793 + o, 18) +
       AB.t(R, 817 + o, "Ort und Zeit, als Text. Die App schickt nichts selbst.", "klein", { fill: INK3 })
     );
-  }, [m, s.stop, aendert, w.users]);
+  }, [m, s.stop, aendert, w.users, frisch]);
 
   const fertig = () => {
     setStop(app, halt);

@@ -127,7 +127,23 @@ body {
 .zeit-griff:focus { outline: none; }
 .zeit-griff:focus-visible { outline: 2px solid #fff; }
 
+/* Warten: Der Punkt steigt an der kleinen Bergkante hinauf und wieder hinunter (z.ts: wartet). */
+.wartet { animation: steigen .9s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+@keyframes steigen { to { transform: translate(8.4px, -7.8px); } }
+@keyframes pochen { to { opacity: .35; } }
+/* Seltene Momente (basis.tsx: useEinmal): die Linie zieht sich, was darauf sitzt, kommt nach. Nur «backwards»: danach bleibt nichts beschnitten.
+   Sie beginnen nach 0,25 s, wenn der Bildschirm fertig hereingeglitten ist (.rein: 0,3 s). */
+.zieht { animation: zieht .3s cubic-bezier(.45, 0, .2, 1) .25s backwards; }
+@keyframes zieht { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.zieht-ab { animation: ziehtAb .3s cubic-bezier(.45, 0, .2, 1) .25s backwards; }
+@keyframes ziehtAb { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.kommt { animation: blende .1s linear backwards; }
+.wartet-zeile { display: inline-block; vertical-align: -2px; margin-right: 8px; overflow: visible; }
+
 @media (prefers-reduced-motion: reduce) {
+  .wartet { animation: pochen 1.2s ease-in-out infinite alternate; }
+  .zieht, .zieht-ab { animation: blende .2s linear backwards; }
+  .kommt { animation: blende .2s linear backwards; animation-delay: 0s !important; }
   .rein, .rein-links { animation: blende .2s linear both; }
   .raus { animation: blendeAus .2s linear both; }
   .strecke.an .spur-zug { animation: none; stroke-dashoffset: 0; }

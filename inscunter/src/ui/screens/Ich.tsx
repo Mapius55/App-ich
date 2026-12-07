@@ -9,7 +9,7 @@ import { fmtDay } from "../../domain/time";
 import { addPage } from "../../app/actions";
 import { myHistory, myPages, myUpcoming, peopleMet, reelsOf } from "../../app/world";
 import { Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
-import { useAuswahl } from "../bild";
+import { StandZeile, useAuswahl } from "../bild";
 import { teileGipfel } from "../gipfelkarte";
 import { AB, BR, INK3, K3, M, R, RE, WHITE, bildnis, grenze, k3x, kuerzen, stillOf, knopf } from "../z";
 
@@ -176,7 +176,7 @@ export function Ich() {
       {zeigen.feld}
       {reiter === "beitraege" && zeigen.stand && (
         <p className="zeile zeile--marke" style={{ left: R, top: 548 + ab, maxWidth: BR }} role="status">
-          {zeigen.stand}
+          <StandZeile text={zeigen.stand} />
         </p>
       )}
       {reiter === "buch" ? (

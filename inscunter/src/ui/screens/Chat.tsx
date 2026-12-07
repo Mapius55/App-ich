@@ -9,7 +9,7 @@ import { fmtAgo } from "../../domain/time";
 import { chatOf, MAX_TEXT, type ChatState } from "../../app/chat";
 import type { ChatMessage, Conversation } from "../../app/ports";
 import { Blatt, Feld, Szene, Tipp, useApp, useAppState, useBlattHoehe, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, gesicht, kuerzen, umbruch } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, gesicht, kuerzen, umbruch, wartetSatz } from "../z";
 
 const TOP = 92;
 const ZH = 72;
@@ -51,7 +51,7 @@ export function Gespraeche() {
   const zeilen = useSzene(() => {
     if (chat.status === "neu_anmelden")
       return AB.t(R, 28, "Melde dich einmal neu an.", "titel") + AB.t(R, 50, "Mit deinem Passwort öffnen sich deine Gespräche", "klein", { fill: INK3 }) + AB.t(R, 68, "auf diesem Gerät.", "klein", { fill: INK3 });
-    if (chat.status !== "bereit") return AB.t(R, 28, "Einen Moment …", "text", { fill: INK3 });
+    if (chat.status !== "bereit") return wartetSatz(R, 30, "Einen Moment …");
     if (chat.list.length === 0)
       return AB.t(R, 28, "Noch keine Gespräche.", "titel") + AB.t(R, 50, "Sag bei einem Treffen zu: Dann bist du in seiner Runde.", "klein", { fill: INK3 });
     return chat.list
@@ -168,7 +168,7 @@ export function Gespraech({ schluessel }: { schluessel: string }) {
   }, [zahl]);
 
   const zeilen = useSzene(() => {
-    if (!offen || offen.laedt) return AB.t(R, 28, "Einen Moment …", "text", { fill: INK3 });
+    if (!offen || offen.laedt) return wartetSatz(R, 30, "Einen Moment …");
     if (lage.rows.length === 0) return AB.t(R, 28, treffen ? "Noch niemand hat in der Runde geschrieben." : "Noch nichts geschrieben.", "text", { fill: INK3 });
     return lage.rows
       .map(({ m, y, zeilen: zz, eigen, name, bw, bh }) => {

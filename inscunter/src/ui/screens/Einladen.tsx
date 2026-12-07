@@ -9,8 +9,8 @@ import { createMeetup } from "../../app/actions";
 import { IDEE_AB, ideenOf } from "../../app/ideen";
 import { ME } from "../../domain/types";
 import { Feld, Heim, Szene, Tipp, useApp, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
-import { useAuswahl } from "../bild";
-import { AB, BR, INK, INK3, K3, M, R, RE, breite, k3x, kuerzen, stillOf, knopf } from "../z";
+import { MOMENT, useAuswahl } from "../bild";
+import { AB, BR, INK, INK3, K3, M, R, RE, breite, k3x, kuerzen, stillOf, knopf, wartetSatz } from "../z";
 
 /** Passt kein Foto zum Ort, nimmt die App freie Landschaften statt Privatem aus fremden Einblicken. */
 const LANDSCHAFT: { m: Media; wer: string }[] = [
@@ -110,7 +110,7 @@ export function Einladen() {
         M.hauptOhneY + dy,
         laeuft ? "Einen Moment …" : fragen ? "Fragen, wer will" : "Einladen",
         !fertig ? (sonst ? "Zuerst: wie viele können mit?" : !gut.was ? "Zuerst: was macht ihr?" : !gut.wann ? "Zuerst: wann?" : "Zuerst: wo trefft ihr euch?") : fragen ? `Ab ${IDEE_AB} Leuten wird es ein Treffen.` : "Dann steht dein Treffen unter «Treffen».",
-        { fill: fertig && !laeuft ? INK : AB.GRAU },
+        { fill: fertig && !laeuft ? INK : AB.GRAU, wartet: laeuft },
       ),
     [fertig, dy, gerollt, fragen, laeuft, sonst, gut.was, gut.wann],
   );
@@ -137,7 +137,7 @@ export function Einladen() {
         )
         .join("") +
       (gewaehlt ? AB.rahmen(k3x(fotos.indexOf(gewaehlt)) + 1.2, 513.2 + o, K3 - 2.4, 125.6, { r: 11, w: M.strich.zeichen, seed: `s${k3x(fotos.indexOf(gewaehlt))},512,${K3},128` }) : "") +
-      AB.t(R, 694 + o, auswahl.stand || (gewaehlt?.art === "eigen" ? "Dein Foto. Alle sehen es bei der Einladung." : vomOrt ? "Foto vom Ort, nicht von diesem Treffen." : "Eine freie Landschaft, nicht von diesem Ort."), "klein", { stark: true }) +
+      (auswahl.stand === MOMENT ? wartetSatz(R, 694 + o, MOMENT, "klein", { fill: INK }) : AB.t(R, 694 + o, auswahl.stand || (gewaehlt?.art === "eigen" ? "Dein Foto. Alle sehen es bei der Einladung." : vomOrt ? "Foto vom Ort, nicht von diesem Treffen." : "Eine freie Landschaft, nicht von diesem Ort."), "klein", { stark: true })) +
       AB.t(R, 712 + o, gewaehlt?.art === "eigen" ? "Tipp nochmals darauf für ein anderes." : vomOrt ? "Mit Namen, und nur, wenn es erlaubt wurde." : "Lieber ein eigenes? Tipp auf «Eigenes Foto».", "klein", { fill: INK3 }) +
       (kannFragen
         ? AB.haar(R, FRAGE - 22 + o, RE) +
@@ -189,7 +189,7 @@ export function Einladen() {
     if (!m) return;
     // Ohne Server sieht die Einladung niemand sonst: Das sagt die App gleich, nicht erst in den Bildnachweisen.
     if (!app.remote) app.notice.say("Vorschau: Deine Einladung bleibt auf diesem Gerät.");
-    nav.replace({ k: "treffen", id: m.id });
+    nav.replace({ k: "treffen", id: m.id, neu: true });
   };
 
   return (

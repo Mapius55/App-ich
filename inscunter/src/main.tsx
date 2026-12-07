@@ -78,6 +78,16 @@ function huelleBehalten(): void {
   void navigator.serviceWorker.register("sw.js").catch(() => undefined);
 }
 
+/** Das Startbild (index.html) geht, sobald die App steht: kurz überblendet, nicht abgewartet. */
+function startbildWeg(): void {
+  const bild = document.getElementById("start");
+  if (!bild) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    bild.classList.add("weg");
+    setTimeout(() => bild.remove(), 260);
+  }));
+}
+
 async function boot() {
   const root = document.getElementById("root");
   if (!root) return;
@@ -96,6 +106,7 @@ async function boot() {
       </AppProvider>
     </StrictMode>,
   );
+  startbildWeg();
   huelleBehalten();
 }
 

@@ -16,7 +16,7 @@ import { Blatt, Feld, Heim, NACH_ZURUECK, ORT, Szene, Tipp, Zurueck, useApp, use
 import { Bild, faerben } from "../bild";
 import { FARBEN, Vorlagen, teilHtml, useBildMass, wortX } from "../teile";
 import { probe, useLied } from "../ton";
-import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, grenze, kuerzen, rememberBlob, tonOf, umbruch, type ZeichenName, knopf } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, grenze, kuerzen, rememberBlob, tonOf, umbruch, type ZeichenName, knopf, wartetSatz } from "../z";
 
 type Art = Part["kind"];
 /** Was gesetzt wird und zu den drei Teilen zählt. Striche mit dem Stift zählen für sich. */
@@ -142,7 +142,7 @@ function Zeigen({ als, bilder, onClose, onZeigen, onVerwerfen }: { als: ZeigeArt
           ? AB.t(R, 250, "Wer einen Einblick zeigt, den findet die Suche.", "klein", { stark: true }) + AB.t(R, 268, "Bis dahin findet dich dort niemand.", "klein", { fill: INK3 })
           : AB.t(R, 250, bilder > 1 ? `Jedes der ${bilder} Bilder wird eine eigene Spur.` : "Ohne Satz: Was du sagen willst, steht im Bild.", "klein", { fill: INK3 })) +
       (laeuft !== null
-        ? knopf(322, "Lädt hoch …", laeuft || "Einen Moment.", { fill: AB.GRAU })
+        ? knopf(322, "Lädt hoch …", laeuft || "Einen Moment.", { wartet: true })
         : knopf(322, fehler ? "Noch einmal" : "Zeigen", beitrag ? (gut ? "Auf «Start» und «Umschau»." : "Zuerst fehlt der Satz.") : "Oben auf «Start».", { fill: gut ? INK : AB.GRAU, breit: RE - breite(sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", true) - 16 - (R + 48) }) +
           AB.t(RE, 327, sicher ? "Wirklich verwerfen?" : "Verwerfen", "text", { stark: true, anchor: "end", fill: INK })),
     [satz.length, gut, sicher, beitrag, bilder, mitte, laeuft, fehler],
@@ -296,11 +296,13 @@ function Lieder({ lied, onLied, onClose }: { lied: Song | undefined; onLied: (s:
           return mark + AB.t(R + 34, y + 5, r.titel, "titel", r.key === "weiter" ? { stark: true } : {}) + AB.t(RE, y + 5, r.rechts, "klein", { fill: INK3, anchor: "end" }) + (i < reihen.length - 1 ? AB.haar(R + 34, y + LZ / 2, RE) : "");
         })
         .join("") +
-      umbruch(unten, "klein", BR, !!hinweis)
-        .slice(0, 3)
-        .map((z, i) => AB.t(R, LY + reihen.length * LZ + 4 + i * 18, z, "klein", hinweis ? { stark: true } : { fill: INK3 }))
-        .join(""),
-    [reihen, unten, hinweis],
+      (!hinweis && stand === "sucht"
+        ? wartetSatz(R, LY + reihen.length * LZ + 4, "Sucht …", "klein")
+        : umbruch(unten, "klein", BR, !!hinweis)
+            .slice(0, 3)
+            .map((z, i) => AB.t(R, LY + reihen.length * LZ + 4 + i * 18, z, "klein", hinweis ? { stark: true } : { fill: INK3 }))
+            .join("")),
+    [reihen, unten, hinweis, stand],
   );
   const waehle = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];

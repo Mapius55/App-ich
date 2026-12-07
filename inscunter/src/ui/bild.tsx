@@ -125,6 +125,23 @@ export async function aufnehmen(app: AppContext, file: File): Promise<Media | st
  * Fotos und Videos vom Gerät wählen: ein unsichtbares Feld, eine Funktion, die es öffnet,
  * und ein Satz, wenn etwas nicht geht. `nurBild` nimmt genau ein Foto.
  */
+/** Der Satz, solange eine Datei vorbereitet wird. Wer ihn zeigt, setzt die Ladeanzeige davor. */
+export const MOMENT = "Einen Moment …";
+
+/** Ein Stand als Zeile (HTML): Während es läuft, steigt davor der Punkt an der kleinen Bergkante (wie z.ts: wartet). */
+export function StandZeile({ text }: { text: string }): ReactNode {
+  if (text !== MOMENT) return text;
+  return (
+    <>
+      <svg className="wartet-zeile" width="30" height="16" viewBox="-3 -15 30 17" aria-hidden="true">
+        <path d="M0 0L13 -12L26 0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity=".6" />
+        <circle className="wartet" cx="-0.4" cy="-5.6" r="3.4" fill="#E2553F" />
+      </svg>
+      {text}
+    </>
+  );
+}
+
 export function useAuswahl(fertig: (slides: Media[]) => void, nurBild = false): { feld: ReactNode; oeffne: () => void; stand: string } {
   const app = useApp();
   const ref = useRef<HTMLInputElement>(null);
@@ -135,7 +152,7 @@ export function useAuswahl(fertig: (slides: Media[]) => void, nurBild = false): 
     const files = [...(e.target.files ?? [])].slice(0, nurBild ? 1 : SLIDES_MAX);
     e.target.value = "";
     if (files.length === 0) return;
-    setStand("Einen Moment …");
+    setStand(MOMENT);
     const slides: Media[] = [];
     let fehler = "";
     for (const f of files) {
@@ -151,7 +168,7 @@ export function useAuswahl(fertig: (slides: Media[]) => void, nurBild = false): 
   };
   // Ein Satz, warum es nicht ging, bleibt ein paar Sekunden stehen und geht dann von selbst.
   useEffect(() => {
-    if (!stand || stand === "Einen Moment …") return;
+    if (!stand || stand === MOMENT) return;
     const t = setTimeout(() => setStand(""), 8000);
     return () => clearTimeout(t);
   }, [stand]);

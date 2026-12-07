@@ -13,7 +13,7 @@ import { toggleLike, toggleSave } from "../../app/actions";
 import { upcomingMeetups, wochenRueckblick } from "../../app/world";
 import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
-import { beschreibung, useAuswahl } from "../bild";
+import { StandZeile, beschreibung, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, bildnis, breite, dot, gesicht, kuerzen, stillOf } from "../z";
 import { BLASE, HERZ, MERKEN, Zeichen } from "./Reel";
 
@@ -341,7 +341,7 @@ export function Start() {
       {stand && (
         // Der Satz steht unter den zwei Zeilen auf dem Foto, nicht darauf. Ist das Foto weggerollt, steht er unter dem Kopf.
         <p className="zeile zeile--marke" style={{ left: R, top: gerollt ? KOPF + 8 : 148, maxWidth: BR }} role="status">
-          {stand}
+          <StandZeile text={stand} />
         </p>
       )}
     </div>

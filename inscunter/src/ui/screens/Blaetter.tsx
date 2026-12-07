@@ -15,8 +15,8 @@ import { CREDITS, MIT_SERVER } from "../../data/seed";
 import { prepareImage } from "../../infra/media";
 import { Blatt, Feld, ORT, Szene, Tipp, Verweis, useApp, useAppState, useBlattHoehe, useBlobs, useNav, useNow, useSzene, useWorld } from "../basis";
 import { HEIM_SATZ, heim, useHeim } from "../heim";
-import { aufnehmen, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch } from "../z";
+import { MOMENT, aufnehmen, beschreibung, useAuswahl } from "../bild";
+import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch, wartetSatz } from "../z";
 
 const SOFT = AB.SOFT;
 
@@ -500,7 +500,9 @@ const FELD_H = 52, FELD_Y = [152, 212, 272], WORT_B = 128;
 /** Das Profil: Bild, zwei Felder, Knopf, Hinweis. */
 const PROFIL = { bild: 144, felder: [190, 250], knopf: 318, hinweis: 398 };
 const pille = (y: number, wort: string, seed: string) => AB.flaeche(R, y, BR, FELD_H, SOFT, { r: 26, amp: 0.5, seed }) + AB.t(R + 20, y + 31, wort, "klein", { fill: INK2 });
-const knopfBreit = (y: number, wort: string, an: boolean) => AB.flaeche(R, y, BR, 56, an ? INK : AB.GRAU, { r: 28, amp: 0.5, seed: "g1" }) + AB.t(M.B / 2, y + 34, wort, "titel", { fill: WHITE, anchor: "middle" });
+const knopfBreit = (y: number, wort: string, an: boolean, laeuft = false) =>
+  AB.flaeche(R, y, BR, 56, an || laeuft ? INK : AB.GRAU, { r: 28, amp: 0.5, seed: "g1" }) +
+  (laeuft ? wartetSatz(M.B / 2, y + 34, "Einen Moment …", "titel", { hell: true, anchor: "middle" }) : AB.t(M.B / 2, y + 34, wort, "titel", { fill: WHITE, anchor: "middle" }));
 /** Höchstens zwei Zeilen unter dem Knopf: ein Hinweis, oder was noch fehlt. */
 const hinweis = (y: number, text: string | string[], stark: boolean) =>
   (Array.isArray(text) ? text : umbruch(text, "klein", BR, stark))
@@ -594,7 +596,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
         pille(FELD_Y[1], "Benutzername", "k2") +
         pille(FELD_Y[2], "Passwort", "k3") +
         auge +
-        knopfBreit(KY, laeuft ? "Einen Moment …" : "Konto erstellen", gut) +
+        knopfBreit(KY, "Konto erstellen", gut, laeuft) +
         (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ruhig, false)) +
         AB.t(M.B / 2, LY, wechsel, "text", { stark: true, anchor: "middle" }) +
         fremde
@@ -610,7 +612,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
         pille(FELD_Y[0], server ? "E-Mail" : "Konto", "k1") +
         pille(FELD_Y[1], "Passwort", "k3") +
         auge +
-        knopfBreit(KY, laeuft ? "Einen Moment …" : "Anmelden", gut) +
+        knopfBreit(KY, "Anmelden", gut, laeuft) +
         (meldung
           ? hinweis(HY, meldung, true)
           : hinweis(HY, server ? ["Passwort vergessen? Zurücksetzen lässt es sich", "in dieser Testfassung noch nicht."] : ["Ein vergessenes Passwort lässt sich nicht zurück-", "holen: Das Konto liegt nur auf diesem Gerät."], false)) +
@@ -625,7 +627,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
         AB.t(R, 116, "Dein Benutzername steht bei allem,", "text", { fill: INK2 }) +
         AB.t(R, 136, "was du zeigst. So findet man dich.", "text", { fill: INK2 }) +
         pille(FELD_Y[0], "Benutzername", "k2") +
-        knopfBreit(KY, laeuft ? "Einen Moment …" : "Weiter", gut) +
+        knopfBreit(KY, "Weiter", gut, laeuft) +
         (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ["Kleine Buchstaben, Zahlen, Punkt und Unterstrich.", "Ändern lässt er sich später nicht."], false)) +
         AB.t(M.B / 2, LY, wechsel, "text", { stark: true, anchor: "middle" })
       );
@@ -636,7 +638,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
       AB.t(R, 88, server ? "So sehen dich die anderen." : "So zeigt dich die App.", "kopf") +
       (bildnis(ich, R + 28, PROFIL.bild, 28) || dot(R + 28, PROFIL.bild, 28, SOFT, "pb") + AB.ikon("foto", R + 28, PROFIL.bild, 22, { c: INK2, w: 1.9 })) +
       AB.t(R + 72, PROFIL.bild - 4, ich?.avatar ? "Profilbild ändern" : "Profilbild wählen", "titel") +
-      AB.t(R + 72, PROFIL.bild + 15, kuerzen(bild.stand || "Ein Foto von dir. Es geht auch ohne.", "klein", BR - 72), "klein", { fill: INK3 }) +
+      (bild.stand === MOMENT ? wartetSatz(R + 72, PROFIL.bild + 15, MOMENT, "klein") : AB.t(R + 72, PROFIL.bild + 15, kuerzen(bild.stand || "Ein Foto von dir. Es geht auch ohne.", "klein", BR - 72), "klein", { fill: INK3 })) +
       pille(PROFIL.felder[0], "Name", "k1") +
       pille(PROFIL.felder[1], "Ein Satz", "k2") +
       knopfBreit(PROFIL.knopf, "Fertig", gut) +
@@ -807,7 +809,7 @@ export function IchBlatt() {
       AB.t(M.B / 2, 54, "Bearbeiten", "titel", { anchor: "middle" }) +
       (bildnis(ich, R + 28, 110, 28) || dot(R + 28, 110, 28, SOFT, "pb") + AB.ikon("foto", R + 28, 110, 22, { c: INK2, w: 1.9 })) +
       AB.t(R + 72, 106, ich?.avatar ? "Profilbild ändern" : "Profilbild wählen", "titel") +
-      AB.t(R + 72, 125, kuerzen(profilbild.stand || `@${konto?.username ?? ""} · ${konto?.email ?? ""}`, "klein", BR - 72), "klein", { fill: INK3 }) +
+      (profilbild.stand === MOMENT ? wartetSatz(R + 72, 125, MOMENT, "klein") : AB.t(R + 72, 125, kuerzen(profilbild.stand || `@${konto?.username ?? ""} · ${konto?.email ?? ""}`, "klein", BR - 72), "klein", { fill: INK3 })) +
       pille(152, "Name", "k1") +
       pille(152 + 56, "Ein Satz", "k2")
     );

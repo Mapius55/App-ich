@@ -64,11 +64,11 @@ function Bildschirm({ view, aktiv, ziel, onWechsel }: { view: View; aktiv: boole
     case "woche":
       return <Woche />;
     case "treffen":
-      return <Treffen id={view.id} />;
+      return <Treffen id={view.id} neu={view.neu} />;
     case "einladen":
       return <Einladen />;
     case "hinkommen":
-      return <Hinkommen id={view.id} />;
+      return <Hinkommen id={view.id} neu={view.neu} />;
     case "danach":
       return <Danach id={view.id} />;
     case "ich":

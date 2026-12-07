@@ -9,7 +9,7 @@ import { MIN, fmtDay, fmtWhen } from "../../domain/time";
 import { albumOf, type AlbumState } from "../../app/album";
 import { aufnehmen } from "../bild";
 import { Blatt, Szene, Tipp, useApp, useBlattHoehe, useBlobs, useNav, useSzene, useWorld } from "../basis";
-import { AB, BR, INK3, M, R, RE, RED, WHITE, dot, kuerzen, srcOf, stillOf } from "../z";
+import { AB, BR, INK3, M, R, RE, RED, WHITE, dot, kuerzen, srcOf, stillOf, wartet, wartetSatz } from "../z";
 
 const TOP = 92;
 const SP = 3, LUECKE = 4;
@@ -79,7 +79,7 @@ export function Album({ meetupId }: { meetupId: Id }) {
   );
 
   const kacheln = useSzene(() => {
-    if (album.laedt) return "";
+    if (album.laedt) return wartet(M.B / 2 - 13, 44);
     if (album.list.length === 0) {
       if (!album.inside && !album.open) return AB.t(R, 28, album.count ? `${album.count} Bilder warten.` : "Noch leer.", "titel") + AB.t(R, 50, "Wer dabei war, sieht sie jetzt schon.", "klein", { fill: INK3 });
       return AB.t(R, 28, "Noch leer.", "titel") + AB.t(R, 50, album.inside ? "Leg deine Fotos und Videos dazu: Alle aus der Runde sehen sie." : "Hier hat noch niemand etwas dazugelegt.", "klein", { fill: INK3 });
@@ -100,8 +100,8 @@ export function Album({ meetupId }: { meetupId: Id }) {
 
   const unten = useSzene(() => {
     const y = h - UNTEN / 2 - 6;
-    if (album.hoch) return AB.t(R, y + 5, `Lädt hoch: ${album.hoch.fertig} von ${album.hoch.von} …`, "text", { stark: true });
-    if (laedt) return AB.t(R, y + 5, laedt, "text", { stark: true });
+    if (album.hoch) return wartetSatz(R, y + 5, `Lädt hoch: ${album.hoch.fertig} von ${album.hoch.von} …`, "text", { fill: INK3 });
+    if (laedt) return wartetSatz(R, y + 5, laedt);
     if (gewaehlt.length > 0)
       return (
         AB.haar(0, y - UNTEN / 2 + 6, M.B) +

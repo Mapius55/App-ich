@@ -268,9 +268,9 @@ export type View =
   | { k: "reel" }
   | { k: "profil"; userId: Id }
   | { k: "woche" }
-  | { k: "treffen"; id: Id }
+  | { k: "treffen"; id: Id; neu?: boolean }
   | { k: "einladen" }
-  | { k: "hinkommen"; id: Id }
+  | { k: "hinkommen"; id: Id; neu?: boolean }
   | { k: "danach"; id: Id }
   | { k: "ich" }
   | { k: "notiz"; pageId: Id; von?: "buch" | "links" }
@@ -338,6 +338,24 @@ export function useNav(): Nav {
 export const Szene = memo(function Szene({ html, h, w = M.B, className, style }: { html: string; h: number; w?: number; className?: string; style?: CSSProperties }) {
   return <svg className={className ? `sz ${className}` : "sz"} viewBox={`0 0 ${w} ${h}`} width={w} height={h} style={style} aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />;
 });
+
+const gespielt = new Set<string>();
+/**
+ * Ein seltener Moment spielt einmal: beim ersten Zeigen nach dem Tipp, nicht nach «Zurück» und nicht bei jedem Neuzeichnen.
+ * Gibt true, solange die Bewegung läuft; danach zeichnet die Szene ohne sie (und sieht gleich aus).
+ */
+export function useEinmal(key: string, an: boolean | undefined, ms = 1100): boolean {
+  const [frisch, setFrisch] = useState(() => !!an && !gespielt.has(key));
+  useEffect(() => {
+    if (!frisch) return;
+    gespielt.add(key);
+    const t = setTimeout(() => setFrisch(false), ms);
+    return () => clearTimeout(t);
+  }, [frisch, key, ms]);
+  return frisch;
+}
+/** Teil einer Szene, der kurz nach dem Rest erscheint (CSS «.kommt»), solange ein Moment läuft. */
+export const kommtNach = (an: boolean, sek: number, svg: string): string => (an ? `<g class="kommt" style="animation-delay:${(0.25 + sek).toFixed(2)}s">${svg}</g>` : svg);
 
 /** Rechnet eine Zeichnung nur neu, wenn sich ihre Angaben ändern. */
 export function useSzene(make: () => string, deps: unknown[]): string {
