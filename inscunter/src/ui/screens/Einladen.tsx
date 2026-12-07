@@ -14,13 +14,22 @@ import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, breite, dot, 
 import { GRUEN, artFarbe, feld } from "../karte";
 import { treffenTeilen } from "./Treffen";
 
-/** Passt kein Foto zum Ort, nimmt die App freie Landschaften statt Privatem aus fremden Einblicken.
- *  Sie heissen nach dem, was man sieht, nicht nach ihrem Ort: Sonst meint man, das Treffen sei dort (Befund Runde 1). */
-const LANDSCHAFT: { m: Media; wer: string }[] = [
-  { m: { kind: "photo", url: "p03.jpg", credit: "p03" }, wer: "Bergtal" },
-  { m: { kind: "photo", url: "p02.jpg", credit: "p02" }, wer: "Schlucht" },
-  { m: { kind: "photo", url: "r10.jpg", credit: "r10" }, wer: "Bergsee" },
-];
+/** Passt kein Foto zum Ort, nimmt die App freie Bilder statt Privatem aus fremden Einblicken.
+ *  Sie heissen nach dem, was man sieht, nicht nach ihrem Ort: Sonst meint man, das Treffen sei dort (Befund Runde 1).
+ *  Runde 11 (simuliert): «Bergtal und Schlucht sind Postkarte.» Jetzt Alltag, passend zur Art: Skatepark, Café, Konzert. */
+const frei = (id: string, wer: string) => ({ m: { kind: "photo", url: `${id}.jpg`, credit: id } as Media, wer });
+const FREI: Record<string, { m: Media; wer: string }[]> = {
+  Sport: [frei("b098", "Skatepark"), frei("b013", "Velo")],
+  Spiele: [frei("b142", "Controller"), frei("b087", "Lichtergasse")],
+  Musik: [frei("b057", "Konzert"), frei("b055", "Gitarre")],
+  Essen: [frei("b140", "Café"), frei("b071", "Cappuccino")],
+  Wasser: [frei("b102", "Kanu"), frei("b143", "See")],
+  Schnee: [frei("b041", "Schneefall"), frei("b087", "Lichtergasse")],
+  Kreativ: [frei("b079", "Gartentisch"), frei("b056", "Plattenspieler")],
+  Treffen: [frei("b087", "Lichtergasse"), frei("b140", "Café")],
+};
+/** Zum Antippen, solange noch nichts dasteht: ein Wort genügt für den Anfang. Im Winter Schlitteln statt Baden. */
+const ANFAENGE = ["Pingpong", "Gamen", "Kochen", "Tanzen", "Schlitteln"];
 
 const BEISPIEL = "Zum Beispiel: Freitag um 17 Uhr Pingpong beim Schulhaus, danach eine Glace. Schläger hat es genug.";
 
@@ -71,6 +80,8 @@ export function Einladen() {
   const gut = { was: wasWert.trim().length >= 2, wann: zeit.dayOffset !== null && zeit.minutes !== null, wo: woWert.trim().length >= 2, zahl: plaetzeWert !== "" && Number.isInteger(zahl) && zahl >= 1 && zahl <= SEATS_MAX };
   const sonst = gut.was && gut.wann && gut.wo;
   const fertig = sonst && (gut.zahl || fragen);
+  const offen = satz.trim() !== "" || was !== null || wann !== null || wo !== null;
+  const art = gut.was ? artFarbe({ group: "", title: wasWert, short: "" }).name : "Treffen";
   const zurZahl = gut.zahl ? (sonst ? "Alles da." : "Passt.") : plaetzeWert !== "" ? `Mindestens 1, höchstens ${SEATS_MAX}.` : sonst ? "Das fehlt noch, sonst nichts." : `Bis ${SEATS_MAX}, so bleibt es eine Runde.`;
 
   // Fotos vom Ort: aus Reels, die es schon gibt. Mit Monat und Namen.
@@ -97,17 +108,18 @@ export function Einladen() {
   }, [w, woWert, wasWert]);
   type Kachel = { m: Media | null; wer: string; art: "eigen" | "ort" | "frei" };
   const fotos = useMemo<Kachel[]>(() => {
-    const neben: Kachel[] = [...vonAndern.map((f): Kachel => ({ m: f.m, wer: f.wer, art: "ort" })), ...LANDSCHAFT.map((f): Kachel => ({ m: f.m, wer: f.wer, art: "frei" }))];
+    const neben: Kachel[] = [...vonAndern.map((f): Kachel => ({ m: f.m, wer: f.wer, art: "ort" })), ...(FREI[art] ?? FREI.Treffen).map((f): Kachel => ({ m: f.m, wer: f.wer, art: "frei" }))];
     return [{ m: eigenes, wer: eigenes ? "Dein Foto" : "Eigenes Foto", art: "eigen" }, ...neben.slice(0, 2)];
-  }, [vonAndern, eigenes]);
+  }, [vonAndern, eigenes, art]);
   const gewaehlt = fotos[foto]?.m ? fotos[foto] : fotos[1];
-  const titelbild: Media = gewaehlt?.m ?? LANDSCHAFT[0].m;
+  const titelbild: Media = gewaehlt?.m ?? FREI.Treffen[0].m;
   // «Vom Ort» steht nur da, wenn das gewählte Bild wirklich zum Ort oder zur Sache passt.
   const vomOrt = gewaehlt?.art === "ort";
 
   // Der Bogen liegt in einer Rolle zwischen der Rubrik und dem Knopf: Im niedrigen Fenster lässt er sich schieben,
   // der Knopf «Einladen» bleibt unten stehen. Alle Höhen in der Rolle: wie im Heft, weniger OBEN.
-  const PRIVAT = 750;
+  // Runde 11 (simuliert): «Zu viel auf einmal, wie ein Formular.» Zahl und Bild kommen erst, wenn etwas dasteht.
+  const PRIVAT = offen ? 750 : 566;
   const FRAGE = PRIVAT + 62;
   const GRUPPE = kannFragen ? FRAGE + 62 : FRAGE;
   // Runde 6 (simuliert): «Was, Wann, Wo als drei graue Zeilen mit ‹fehlt noch› wirkt wie ein Formular.» Unter dem Satz
@@ -120,7 +132,7 @@ export function Einladen() {
     return `M${BCX - BHW} ${b}C${BCX - BHW * 0.8} ${h6} ${BCX - BHW * 0.42} ${t} ${BCX} ${t}C${BCX + BHW * 0.42} ${t} ${BCX + BHW * 0.8} ${h6} ${BCX + BHW} ${b}`;
   };
   const bergF = gut.was ? artFarbe({ group: "", title: wasWert, short: "" }) : null;
-  const OBEN = 84, BOGEN = 724 + V + 62 * (1 + (kannFragen ? 1 : 0) + (s.alter ? 1 : 0)) - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
+  const OBEN = 84, BOGEN = (offen ? 724 : 540) + V + 62 * (1 + (kannFragen ? 1 : 0) + (s.alter ? 1 : 0)) - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
 
   const html = useSzene(
     () =>
@@ -135,6 +147,25 @@ export function Einladen() {
       ),
     [fertig, dy, gerollt, fragen, laeuft, sonst, gut.was, gut.wann, privat],
   );
+
+  // Kleine Hügel zum Antippen, je in der Farbe ihrer Art; das Wort steht darunter.
+  const ANF_B = BR / ANFAENGE.length, anfX = (i: number) => R + ANF_B * (i + 0.5), ANF_Y = 486;
+  const anfaenge = ANFAENGE.map((wort, i) => {
+    const x = anfX(i), f = artFarbe({ group: "", title: wort, short: "" }), b = ANF_Y + o, hw = ANF_B / 2 - 6, h = 40;
+    return (
+      `<path d="M${x - hw} ${b}C${x - hw * 0.7} ${b - h * 0.62} ${x - hw * 0.4} ${b - h} ${x} ${b - h}C${x + hw * 0.4} ${b - h} ${x + hw * 0.7} ${b - h * 0.62} ${x + hw} ${b}Z" fill="${f.bg}"/>` +
+      AB.t(x, b + 18, wort, "klein", { anchor: "middle", stark: true })
+    );
+  }).join("") + AB.t(R, ANF_Y - 58 + o, "Oder fang mit einem Wort an:", "klein", { fill: INK3 });
+  const anfangen = (wort: string) => {
+    setSatz(`${wort} `);
+    requestAnimationFrame(() => {
+      const t = text.current;
+      if (!t) return;
+      t.focus();
+      t.setSelectionRange(t.value.length, t.value.length);
+    });
+  };
 
   const bogen = useSzene(() => {
     // Was, Wann, Wo: je eine Karte. Was stimmt, bekommt einen grünen Haken (Befund Dezember 2026: Striche wirkten wie ein Amtsformular).
@@ -162,6 +193,8 @@ export function Einladen() {
       AB.ikon("mikro", RE - 22, 181 + o, 18) +
       berg +
       `<g transform="translate(0 ${V})">` +
+      (offen ? "" : anfaenge) +
+      (!offen ? "" :
       AB.t(R, 438 + o, "Wie viele können mit?", "titel", { fill: fragen ? INK3 : INK }) +
       AB.t(R, 457 + o, fragen ? "Bei einer Idee zählt die App selbst." : zurZahl, "klein", { fill: INK3 }) +
       (fragen ? "" : gut.zahl ? ok(442 + o) : AB.ring(RE - 10, 442 + o, 9)) +
@@ -176,7 +209,7 @@ export function Einladen() {
         .join("") +
       (gewaehlt ? AB.rahmen(k3x(fotos.indexOf(gewaehlt)) + 1.2, 513.2 + o, K3 - 2.4, 125.6, { r: 11, w: M.strich.zeichen, seed: `s${k3x(fotos.indexOf(gewaehlt))},512,${K3},128` }) : "") +
       (auswahl.stand === MOMENT ? wartetSatz(R, 694 + o, MOMENT, "klein", { fill: INK }) : AB.t(R, 694 + o, auswahl.stand || (gewaehlt?.art === "eigen" ? "Dein Foto. Alle sehen es bei der Einladung." : vomOrt ? "Foto vom Ort, nicht von diesem Treffen." : "Ein freies Bild, es zeigt nicht deinen Ort."), "klein", { stark: true })) +
-      AB.t(R, 712 + o, gewaehlt?.art === "eigen" ? "Tipp nochmals darauf für ein anderes." : vomOrt ? "Mit Namen, und nur, wenn es erlaubt wurde." : "Lieber ein eigenes? Tipp auf «Eigenes Foto».", "klein", { fill: INK3 }) +
+      AB.t(R, 712 + o, gewaehlt?.art === "eigen" ? "Tipp nochmals darauf für ein anderes." : vomOrt ? "Mit Namen, und nur, wenn es erlaubt wurde." : "Lieber ein eigenes? Tipp auf «Eigenes Foto».", "klein", { fill: INK3 })) +
       feld(R - 12, PRIVAT - 28 + o, BR + 24, 58, 18, AB.SOFT) +
       AB.t(R, PRIVAT + o, "Nur deine Leute", "titel", { fill: fragen ? INK3 : INK }) +
       AB.t(R, PRIVAT + 19 + o, fragen ? "Eine Idee sehen alle in der Gegend." : privat ? "Nur wer deinen Link hat, sieht es." : "Auch andere in deiner Gegend sehen es.", "klein", { fill: INK3 }) +
@@ -195,7 +228,7 @@ export function Einladen() {
         : "") +
       "</g>"
     );
-  }, [V, bergF, zahl, gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, gewaehlt, vonAndern, auswahl.stand, o, blobs, fragen, kannFragen, s.alter, nurGruppe, mitGruppe, GRUPPE, FRAGE, privat]);
+  }, [offen, anfaenge, V, bergF, zahl, gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, gewaehlt, vonAndern, auswahl.stand, o, blobs, fragen, kannFragen, s.alter, nurGruppe, mitGruppe, GRUPPE, FRAGE, privat]);
 
   // Auf dem farbigen Berg schreiben die Felder in seiner Schrift; ohne Farbe in der Tinte der App.
   const bergStil = { textAlign: "center", ...(bergF ? { color: bergF.fg, "--ph": bergF.fg2 } : {}) } as CSSProperties;
@@ -261,7 +294,7 @@ export function Einladen() {
           <Feld x={BCX - 84} y={BODEN - 100 + o} w={168} h={36} wert={wannWert} onWert={setWann} label="Wann" leer="Wann?" art="feld--titel feld--berg" max={40} stil={bergStil} />
           <Feld x={BCX - 104} y={BODEN - 68 + o} w={208} h={30} wert={wasWert} onWert={setWas} label="Was" leer="Was macht ihr?" art="feld--stark feld--berg" max={60} stil={bergStil} />
           <Feld x={BCX - 116} y={BODEN - 40 + o} w={232} h={28} wert={woWert} onWert={setWo} label="Wo" leer="Wo?" art="feld--klein feld--berg" max={80} stil={bergStil} />
-          {!fragen && (
+          {!fragen && offen && (
           <Feld
             x={RE - 84}
             y={442 + V + o - 20}
@@ -280,7 +313,11 @@ export function Einladen() {
           {mitGruppe && <Tipp x={R - 8} y={GRUPPE + V - 22 + o} w={BR + 16} h={52} an={nurGruppe} label={s.alter === "u18" ? "Nur für 14- bis 17-Jährige. Erwachsene sehen weder Ort noch Namen." : "Nur für Erwachsene. Wer unter 18 ist, sieht es nicht."} onTap={() => setNurGruppe(!nurGruppe)} />}
           <Tipp x={R - 8} y={PRIVAT + V - 22 + o} w={BR + 16} h={52} an={privat && !fragen} label="Nur deine Leute: Nur wer deinen Link hat, sieht das Treffen." onTap={() => { setPrivat(!privat || fragen); setFragen(false); }} />
           {kannFragen && <Tipp x={R - 8} y={FRAGE + V - 22 + o} w={BR + 16} h={52} an={fragen} label={`Erst fragen, wer auch will. Ab ${IDEE_AB} Leuten wird es ein Treffen.`} onTap={() => { if (!fragen) setPrivat(false); setFragen(!fragen); }} />}
-          {fotos.map((f, i) => (
+          {!offen &&
+            ANFAENGE.map((wort, i) => (
+              <Tipp key={wort} x={anfX(i) - ANF_B / 2} y={ANF_Y + V + o - 46} w={ANF_B} h={70} label={`Mit «${wort}» anfangen`} onTap={() => anfangen(wort)} />
+            ))}
+          {offen && fotos.map((f, i) => (
             <Tipp
               key={i}
               x={k3x(i)}

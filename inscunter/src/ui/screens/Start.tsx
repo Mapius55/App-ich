@@ -16,8 +16,8 @@ import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, hash, kuerzen, stillOf, GRUND, HAIR, yAt, kopf as farbKopf } from "../z";
-import { artFarbe, feld, marke } from "../karte";
-import { KAPSEL_B, KAPSEL_H, Kapsel, glatt } from "./Reel";
+import { artFarbe, feld, marke, schneegrenze } from "../karte";
+import { KAPSEL_B, KAPSEL_H, Kapsel } from "./Reel";
 
 /** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
 const KOPF = 96;
@@ -39,7 +39,9 @@ function grat(cx: number, h: number): string {
   const h6 = BODEN - (BODEN - top) * 0.62;
   return `M${cx - HW} ${BODEN}C${cx - HW * 0.8} ${h6} ${cx - HW * 0.42} ${top} ${cx} ${top}C${cx + HW * 0.42} ${top} ${cx + HW * 0.8} ${h6} ${cx + HW} ${BODEN}`;
 }
-const bergHoehe = (n: number) => 146 + Math.min(n, 6) * 8;
+// Runde 11: Die Berge auf Start waren «nur Farbe mit Text». Jetzt höher, oben mit dem Foto des Treffens wie in der Woche.
+const bergHoehe = (n: number) => 162 + Math.min(n, 6) * 7;
+const SCHNEE = BODEN - 112;
 
 /** Der erste Berg: selbst abmachen, mit den eigenen Leuten. Er ist dunkel, wo die anderen farbig sind; auf dem Gipfel du. */
 function abmachBerg(): string {
@@ -59,9 +61,9 @@ function abmachBerg(): string {
 function berg(
   m: Meetup,
   i: number,
-  o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; frei: number; marke: string; dabei: boolean; gast: boolean; neu: boolean },
+  o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; frei: number; bild: string; marke: string; dabei: boolean; gast: boolean; neu: boolean },
 ): string {
-  const f = artFarbe(m), cx = bx(i), d = grat(cx, bergHoehe(m.attendeeIds.length));
+  const f = artFarbe(m), cx = bx(i), hoch = bergHoehe(m.attendeeIds.length), d = grat(cx, hoch), top = BODEN - hoch;
   const sitz: ((x: number, y: number, k: number) => string)[] = o.leute.map((u, k) => (x, y) =>
     dot(x, y, 16, GRUND, `bw${m.id}${k}`) + (o.gast ? farbKopf(u?.id, undefined, x, y, 14, true) : gesicht(u, x, y, { r: 14 })),
   );
@@ -83,8 +85,13 @@ function berg(
   const mk = o.marke ? marke(0, 0, o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.4 }) : null;
   return (
     `<g class="${o.neu ? "berg berg--neu" : "berg"}" style="animation-delay:${(0.08 * i).toFixed(2)}s">` +
+    `<defs><clipPath id="bk${m.id}"><path d="${d}Z"/></clipPath></defs>` +
+    `<g clip-path="url(#bk${m.id})">` +
     `<path d="${d}Z" fill="${f.bg}"/>` +
-    (mk ? marke(cx - mk.b / 2, BODEN - 132, o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.4 }).svg : "") +
+    (o.bild ? AB.bild(o.bild, cx - HW, top, 2 * HW, SCHNEE - top + 14, { r: 0, amp: 0, ecke: 0, seed: "bb" + m.id }) : "") +
+    `<path d="${schneegrenze(cx, HW, BODEN, SCHNEE)}" fill="${f.bg}"/>` +
+    "</g>" +
+    (mk ? marke(cx - mk.b / 2, SCHNEE - 30, o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
     AB.t(cx, BODEN - 90, o.tag, "klein", { fill: f.fg2, stark: true, anchor: "middle" }) +
     AB.t(cx, BODEN - 58, o.zeit, "zahl", { fill: f.fg, anchor: "middle" }) +
     AB.t(cx, BODEN - 34, kuerzen(m.title, "text", 2 * HW - 40, true), "text", { fill: f.fg, stark: true, anchor: "middle" }) +
@@ -241,7 +248,7 @@ export function Start() {
       return { gross: `${gross(fmtRelDay(wann, now))} um ${fmtTime(wann)}`, klein: mit.length ? `${mein.title} mit ${mit.slice(0, 2).join(" und ")}${mit.length > 2 ? " und weiteren" : ""}` : mein.title };
     }
     // Runde 6 (simuliert): «Wer kommt mit raus?» war stillen Leuten zu direkt. Jetzt steht da, was läuft, ohne Aufforderung.
-    return { gross: "Diese Woche draussen", klein: meine ? "Deine Spur steht oben am Grat bei den anderen." : "Schau rein, sag zu, wenn du magst." };
+    return { gross: "Diese Woche draussen", klein: meine ? "Deine Spur steht oben bei den anderen." : "Schau rein, sag zu, wenn du magst." };
   }, [karten, meine, w.users, now, gast]);
 
   const bild = useSzene(
@@ -253,50 +260,46 @@ export function Start() {
   );
 
   const menschen = useSzene(() => {
-    // Runde 10 (simuliert): Auch als Zettel las sich die Reihe als Story-Leiste; gewünscht war, was auf der Strecke (31)
-    // gefiel: Fotos, die an ihrer Stelle am Grat stehen. Jetzt läuft oben ein Grat quer über Start, jede Spur steht als
-    // rundes Foto an einem Stiel darauf, der Vorname darunter am Hang. Gesehene werden blasser.
-    const n = andere.length + 1, breit = Math.max(M.B, reiheB);
-    const hoeheBei = (k: number) => 92 - (hash("g" + k) % 4) * 6;
-    const P: [number, number][] = [[-10, 112]];
-    for (let k = 0; k < n; k++) {
-      if (k > 0) P.push([(fx(k - 1) + fx(k)) / 2, hoeheBei(k) + 14 + (hash("t" + k) % 3) * 3]);
-      P.push([fx(k), hoeheBei(k)]);
-    }
-    P.push([fx(n - 1) + FSCHRITT / 2, 108], [breit + 10, 116]);
-    const d = glatt(P);
-    const grund = `<path d="${d}L${breit + 10} ${FHOCH + 2}L-10 ${FHOCH + 2}Z" fill="${AB.SOFT}"/>` + AB.zieh(d, { w: 1.6, c: INK3, wackel: 0.3, schritt: 3 });
-    const R0 = 24;
-    const pin = (k: number, innen: (x: number, y: number) => string, wort: string, blass: boolean, an: boolean) => {
-      const x = fx(k), gy = hoeheBei(k), y = gy - R0 - 14;
-      return (
-        `<g class="${frisch ? "landet" : ""}" style="animation-delay:${(0.12 + k * 0.05).toFixed(2)}s"${blass ? ' opacity="0.5"' : ""}>` +
-        AB.strecke(x, gy, x, y + R0, { w: 1.4, c: INK3 }) +
-        dot(x, gy, 3.6, INK2, "gp" + k) +
-        innen(x, y) +
-        "</g>" +
-        AB.t(x, gy + 22, kuerzen(wort, "klein", FSCHRITT - 8, an), "klein", { anchor: "middle", fill: an ? INK : INK3, stark: an })
+    // Runde 11 (simuliert): Runde Fotos am Grat lasen sich immer noch als Story-Kreise. Jetzt ist jede Spur selbst ein
+    // kleiner Gipfel aus ihrem Foto; nebeneinander ergeben sie eine Kette. Gesehene sind niedriger und blasser,
+    // der Vorname steht unten am Fuss. Ganz links «Du»: ein gestrichelter Gipfel mit Plus, oder die eigene Spur.
+    const breit = Math.max(M.B, reiheB), FUSS = 100, PHW = 46;
+    const gipfel = (x: number, h: number) => {
+      const top = FUSS - h, m = FUSS - h * 0.55;
+      return `M${x - PHW} ${FUSS}C${x - PHW * 0.55} ${m} ${x - PHW * 0.22} ${top} ${x} ${top}C${x + PHW * 0.22} ${top} ${x + PHW * 0.55} ${m} ${x + PHW} ${FUSS}Z`;
+    };
+    const hoehe = (k: number, blass: boolean) => (blass ? 62 : 84 + (hash("g" + k) % 3) * 6);
+    const auf = (k: number, inhalt: string) =>
+      frisch ? `<g class="berg--neu" style="animation-delay:${(0.1 + k * 0.06).toFixed(2)}s">${inhalt}</g>` : inhalt;
+    const name = (k: number, wort: string, an: boolean) =>
+      AB.t(fx(k), FUSS + 19, kuerzen(wort, "klein", FSCHRITT - 8, an), "klein", { anchor: "middle", fill: an ? INK : INK3, stark: an });
+    const fotoGipfel = (k: number, src: string, seed: string, blass: boolean) => {
+      const x = fx(k), h = hoehe(k, blass), d = gipfel(x, h);
+      return auf(
+        k,
+        `<g${blass ? ' opacity="0.5"' : ""}><defs><clipPath id="sg${seed}"><path d="${d}"/></clipPath></defs>` +
+          `<g clip-path="url(#sg${seed})"><path d="${d}" fill="${AB.SOFT}"/>` +
+          (src ? AB.bild(src, x - PHW, FUSS - h, 2 * PHW, h, { r: 0, amp: 0, ecke: 0, seed: "sb" + seed }) : "") +
+          `</g><path d="${d}" fill="none" stroke="${GRUND}" stroke-width="3"/></g>`,
       );
     };
-    const foto = (src: string, seed: string) => (x: number, y: number) =>
-      dot(x, y, R0 + 2.5, GRUND, "gw" + seed) + AB.bild(src, x - R0, y - R0, 2 * R0, 2 * R0, { r: R0, amp: 0.5, ecke: 0.5 }) + AB.ring(x, y, R0, { w: 2.2, c: INK2, seed: "gr" + seed });
     const eigenes = meine ? stillOf(meine.stories[meine.stories.length - 1]?.media) : "";
     const du = eigenes
-      ? pin(0, foto(eigenes, "du"), "Du", false, true)
-      : pin(0, (x, y) => dot(x, y, R0 + 2, GRUND, "gdw") + `<circle cx="${x}" cy="${y}" r="${R0}" fill="none" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="4 4"/>` + dot(x, y, 14, RED, "du-p") + AB.ikon("plus", x, y, 14, { c: WHITE, w: 2.4 }), "Du", false, false);
-    return (
-      grund +
-      du +
-      andere
-        .map((r, k) => {
-          const u = w.users[r.authorId];
-          const st = r.stories[firstUnseen(r, gesehenBeimStart)] ?? r.stories[r.stories.length - 1];
-          const src = stillOf(st?.media) || stillOf(u?.avatar) || stillOf(u?.photo);
-          const innen = src ? foto(src, r.authorId) : (x: number, y: number) => dot(x, y, R0, AB.SOFT, "gl" + r.authorId) + AB.ring(x, y, R0, { w: 2.2, c: INK2, seed: "gr" + r.authorId });
-          return pin(k + 1, innen, u ? u.name.trim().split(/\s+/)[0] : "", r.seen, !r.seen);
-        })
-        .join("")
-    );
+      ? fotoGipfel(0, eigenes, "du", false)
+      : ((x: number, d: string) =>
+          auf(0, `<path d="${d}" fill="${AB.SOFT}" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="5 4"/>` + dot(x, FUSS - 46, 15, RED, "du-p") + AB.ikon("plus", x, FUSS - 46, 15, { c: WHITE, w: 2.4 })))(fx(0), gipfel(fx(0), 84));
+    // Von rechts nach links gezeichnet: So liegt jeder Gipfel über seinem rechten Nachbarn, wie eine Kette von vorne.
+    const kette = andere
+      .map((r, k) => {
+        const u = w.users[r.authorId];
+        const st = r.stories[firstUnseen(r, gesehenBeimStart)] ?? r.stories[r.stories.length - 1];
+        const src = stillOf(st?.media) || stillOf(u?.avatar) || stillOf(u?.photo);
+        return fotoGipfel(k + 1, src, r.authorId, r.seen);
+      })
+      .reverse()
+      .join("");
+    const namen = andere.map((r, k) => name(k + 1, (w.users[r.authorId]?.name ?? "").trim().split(/\s+/)[0], !r.seen)).join("");
+    return AB.haar(0, FUSS, breit, INK3) + kette + du + name(0, "Du", !!eigenes) + namen;
   }, [andere, meine, gast, w.users, blobs, frisch, gesehenBeimStart, reiheB]);
 
   const rueckblick = useMemo(() => {
@@ -337,6 +340,7 @@ export function Start() {
             leute: andere.slice(0, 3).map((id) => w.users[id]),
             mehr: Math.max(0, andere.length - 3),
             frei,
+            bild: stillOf(m.cover),
             marke: marken[0] ?? "",
             dabei,
             gast,

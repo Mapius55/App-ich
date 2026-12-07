@@ -246,6 +246,10 @@ describe("Einladen in eigenen Worten", () => {
   it("hält einen Wochentag nicht für einen Ort", () => {
     expect(guessInvite("Wir töpfern am Mittwoch um 19 Uhr in der Werkstatt Thusis.", NOW)).toMatchObject({ title: "", place: "Werkstatt Thusis", dayOffset: 6, minutes: 1140 });
     expect(guessInvite("Lauf am Samstag", NOW)).toMatchObject({ title: "Lauf", place: "", dayOffset: 2 });
+    // Runde 11: «bei mir» ist ein Ort, «in Wiedikon» die Gegend dazu.
+    expect(guessInvite("Samstag um 15 Uhr Kochen bei mir in Wiedikon", NOW)).toMatchObject({ title: "Kochen", place: "Bei mir, Wiedikon", minutes: 900 });
+    expect(guessInvite("Gamen bei uns daheim, Freitag 18 Uhr", NOW)).toMatchObject({ title: "Gamen", place: "Bei uns" });
+    expect(guessInvite("Basketball in Oerlikon um 17 Uhr", NOW)).toMatchObject({ title: "Basketball", place: "Oerlikon", minutes: 1020 });
   });
   it("lässt leer, was der Satz nicht sagt", () => {
     expect(guessInvite("", NOW)).toEqual({ title: "", place: "", seats: null, dayOffset: null, minutes: null, endMinutes: null });

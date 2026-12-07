@@ -18,7 +18,7 @@ import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusage
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE, LEUTE_FARBEN, hash } from "../z";
-import { artFarbe, feld, marke } from "../karte";
+import { artFarbe, feld, marke, schneegrenze } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -93,11 +93,6 @@ type WTag = { d: Date; nah: (Meetup | Idea)[]; weg: Meetup[] };
 function wgrat(cx: number, hw: number, boden: number, h: number): string {
   const top = boden - h, h6 = boden - h * 0.62;
   return `M${cx - hw} ${boden}C${cx - hw * 0.8} ${h6} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${h6} ${cx + hw} ${boden}`;
-}
-/** Die Schneegrenze: Darüber das Foto, darunter die Farbe der Art. */
-function schneegrenze(cx: number, hw: number, boden: number, y: number): string {
-  const x0 = cx - hw - 2, w = 2 * hw + 4;
-  return `M${x0} ${y + 4}C${x0 + w * 0.22} ${y - 9} ${x0 + w * 0.4} ${y + 11} ${x0 + w * 0.58} ${y}S${x0 + w * 0.86} ${y - 8} ${x0 + w} ${y + 3}L${x0 + w} ${boden + 2}L${x0} ${boden + 2}Z`;
 }
 /** Ein freier Platz auf dem Gipfel: ein leerer, gestrichelter Kreis. */
 const freierPlatz = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${GRUND}" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="3.2 3"/>`;

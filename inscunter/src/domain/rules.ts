@@ -539,8 +539,14 @@ export function guessInvite(sentence: string, now: Date): InviteGuess {
 
   // Wo: was nach «bei der», «vor dem», «im» … mit grossem Anfang steht. Ein Wochentag ist kein Ort.
   let place = "";
-  const where = /(?:^|\s)(?:bei der|bei dem|beim|bei|vor dem|vor der|am|an der|im|in der)\s+([A-ZÄÖÜ][^,.;!?]*)/g;
-  for (let m = where.exec(s); m; m = where.exec(s)) {
+  // «bei mir in Wiedikon», «bei uns daheim»: Der Ort ist ein Zuhause, die Gegend steht dahinter.
+  const daheim = s.match(/(?:^|\s)bei (mir|uns|dir)(?:\s+(?:zu ?hause|daheim))?(?:\s+in\s+([A-ZÄÖÜ][^,.;!?]*))?/i);
+  if (daheim) {
+    const gegend = (daheim[2] ?? "").replace(/\s+(?:um|ab|gegen|bis)\s+\d.*$/i, "").trim();
+    place = `Bei ${daheim[1].toLowerCase()}${gegend ? `, ${gegend}` : ""}`;
+  }
+  const where = /(?:^|\s)(?:bei der|bei dem|beim|bei|vor dem|vor der|am|an der|im|in der|in)\s+([A-ZÄÖÜ][^,.;!?]*)/g;
+  for (let m = place ? null : where.exec(s); m; m = where.exec(s)) {
     const found = m[1].replace(/\s+(?:um|ab|gegen|bis)\s+\d.*$/i, "").trim();
     const head = found.split(" ")[0];
     if (isDayWord(head)) {
@@ -556,7 +562,7 @@ export function guessInvite(sentence: string, now: Date): InviteGuess {
 
   // Was: die ersten Hauptwörter des ersten Satzes, ohne Tag, Zeit, Ort und Füllwörter.
   const first = s.split(/[.!?](?:\s|$)/)[0] ?? "";
-  const placeWords = new Set(place.split(" "));
+  const placeWords = new Set(place.split(/[\s,]+/));
   const title = first
     .split(" ")
     .map((w) => w.replace(/[,;:]+$/, ""))

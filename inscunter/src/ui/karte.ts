@@ -122,3 +122,9 @@ export function zeitKachel(m: Pick<Meetup, "group" | "title" | "short">, x: numb
     (unter ? AB.t(x + 32, y + 51, unter, "klein", { fill: f.fg2, anchor: "middle", stark: true }) : "")
   );
 }
+
+/** Die Schneegrenze: Darüber das Foto, darunter die Farbe der Art. */
+export function schneegrenze(cx: number, hw: number, boden: number, y: number): string {
+  const x0 = cx - hw - 2, w = 2 * hw + 4;
+  return `M${x0} ${y + 4}C${x0 + w * 0.22} ${y - 9} ${x0 + w * 0.4} ${y + 11} ${x0 + w * 0.58} ${y}S${x0 + w * 0.86} ${y - 8} ${x0 + w} ${y + 3}L${x0 + w} ${boden + 2}L${x0} ${boden + 2}Z`;
+}
