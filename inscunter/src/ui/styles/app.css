@@ -44,7 +44,7 @@ body {
 /* Ein Bildschirm */
 .ansicht { position: absolute; inset: 0; overflow: hidden; background: var(--grund); }
 .ansicht--nacht { background: #0B1826; }
-.ansicht--papier { background: #F1EADD; }
+.ansicht--papier { background: #F6F7F9; }
 .ansicht--weg { visibility: hidden; pointer-events: none; }
 .rein { animation: rein .3s cubic-bezier(.2, .8, .2, 1) both; }
 .raus { animation: raus .3s cubic-bezier(.4, 0, .8, .4) both; }
@@ -139,7 +139,7 @@ body {
 /* Notizbuch: Papier, Handschrift, Buch */
 .ansicht--klar { background: transparent; }
 .buch-weiss { position: absolute; inset: 0; background: #fff; }
-.blattwerk { position: absolute; inset: 0; background: #F1EADD; }
+.blattwerk { position: absolute; inset: 0; background: #F6F7F9; }
 .seite { position: absolute; inset: 0; overflow: hidden; }
 .buch-band { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
 .hand { font-family: 'Nothing You Could Do', cursive; white-space: pre-wrap; overflow-wrap: break-word; user-select: none; -webkit-user-select: none; }

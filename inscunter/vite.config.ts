@@ -77,6 +77,38 @@ dot = function (cx, cy, r, fill, seed) {
     : '';
   return hof + _punkt(cx, cy, r, fill, seed);
 };`;
+  // Das Notizbuch heute statt alt (Befund Runde 7: «braunes Lederbuch wie von meinem Grosi»): ein glatter Einband in deinem Rot,
+  // das Zeichen weiss darauf, ein schwarzes Band ohne Messing, innen helles, neutrales Papier ohne Büttenkorn.
+  muss(
+    "const LEDER = '#8F5B34', LEDER_TIEF = '#3A2110', MESSING = '#C8A866', MESSING_TIEF = '#7E622C', SCHNITT = '#EFE6D4';",
+    "const LEDER = '#E8452B', LEDER_TIEF = '#7A1E10', MESSING = '#FFFFFF', MESSING_TIEF = '#C9CED3', SCHNITT = '#FFFFFF';",
+  );
+  muss("fill=\"${i % 2 ? SCHNITT : '#D6C9B0'}\"", "fill=\"${i % 2 ? SCHNITT : '#E3E4E8'}\"");
+  muss(
+    "function leder(d, o = {}) {",
+    `function leder(d, o = {}) {
+    const id = 'ld' + ++u;
+    return \`<defs><linearGradient id="\${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient><clipPath id="\${id}c"><path d="\${d}"/></clipPath></defs>\`
+      + \`<path d="\${d}" fill="\${o.farbe ?? LEDER}"/><path d="\${d}" fill="url(#\${id})"/><g clip-path="url(#\${id}c)"><path d="\${d}" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="2" transform="translate(0 1.5)"/></g>\`;
+  }
+  function _lederAlt(d, o = {}) {`,
+  );
+  muss(
+    '<g fill="#FFE2BC" opacity=".3" transform="translate(${f1(1.2 / s)} ${f1(1.3 / s)})">${p}</g><g fill="${LEDER_TIEF}" opacity="${o.a ?? 0.6}">${p}</g>',
+    '<g fill="#FFFFFF" opacity="${o.a ?? 0.94}">${p}</g>',
+  );
+  muss("'perle')}\" fill=\"${MESSING}\"/>", "'perle')}\" fill=\"${RED}\"/>");
+  muss('+ `<path d="${bd}" fill="${INK}"/>` + strecke(x0 + 5, by - 3.4, x1 - 5, by - 3.4, { w: 1, c: \'#6F87A0\'', '+ `<path d="${bd}" fill="#121316"/>` + strecke(x0 + 5, by - 3.4, x1 - 5, by - 3.4, { w: 1, c: \'#5A5E66\'');
+  muss("+ messing(x0 + (x1 - x0) * 0.74, by + 24, 11);", ";");
+  muss("PAPIER = '#F1EADD'", "PAPIER = '#F6F7F9'");
+  muss(
+    "function papier(w, h, o = {}) {",
+    `function papier(w, h, o = {}) {
+    return \`<rect width="\${w}" height="\${h}" fill="\${PAPIER}"/>\`;
+  }
+  function _papierAlt(w, h, o = {}) {`,
+  );
+  muss('fill="#BFB199" opacity="${0.7 - i * 0.25}"', 'fill="#C9CED3" opacity="${0.7 - i * 0.25}"');
   // Grau und Weich sind Teil des Themas: Wer AB.SOFT liest, bekommt die Farbe des jetzigen Modus.
   return src + "\nObject.defineProperty(AB, 'SOFT', { get: () => SOFT, enumerable: true });\nObject.defineProperty(AB, 'GRAU', { get: () => GRAU, enumerable: true });";
 }

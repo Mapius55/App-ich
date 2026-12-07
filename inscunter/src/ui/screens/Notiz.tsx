@@ -52,7 +52,7 @@ function zettelHtml(it: Extract<PageItem, { kind: "zettel" }>): string {
   return (
     `<g transform="rotate(${rot} ${x + ZETTEL_B / 2} ${y + h / 2})">` +
     AB.flaeche(x + 1.5, y + 2.5, ZETTEL_B, h, AB.DUNKEL, { r: 1, opacity: 0.14, seed: "zs" + it.id }) +
-    AB.flaeche(x, y, ZETTEL_B, h, "#FBF8F1", { r: 1, amp: 0.7, ecke: 1.2, seed: "zt" + it.id }) +
+    AB.flaeche(x, y, ZETTEL_B, h, "#FFFFFF", { r: 1, amp: 0.7, ecke: 1.2, seed: "zt" + it.id }) +
     lines.slice(0, -1).map((l, i) => AB.t(x + 11, y + 20 + i * 16, l, "rubrik", { fill: INK2, ls: 0.6, size: 11, weight: 700 })).join("") +
     (n > 1 ? AB.strecke(x + 11, y + 12 + (n - 1) * 16, x + 83, y + 12 + (n - 1) * 16, { w: 0.9, c: INK3, wackel: 0.3 }) : "") +
     AB.t(x + 11, y + 20 + (n - 1) * 16 + (n > 1 ? 8 : 0), lines[n - 1] ?? "", "rubrik", { fill: INK, ls: 0.6, size: 11, weight: 700 }) +
@@ -118,20 +118,20 @@ function Seite({ page, stelle, anzahl, zu, nachbar, neu, weg }: SeiteProps) {
     const runde = m ? m.attendeeIds : [];
     const namen = runde.filter((x) => x !== ME).map((x) => vorname(w.users[x]?.name ?? "")).filter(Boolean);
     const d = AB.linie(formOf(m?.form ?? "g"), 52, 300, 596, 92);
-    const werkzeug = (x: number, name: "foto" | "wort" | "stift" | "plus", wort: string, an = false) => AB.ikon(name, x, Y, 24, { w: an ? M.strich.laut : M.strich.zeichen }) + AB.t(x, Y + 29, wort, "klein", { anchor: "middle", stark: an });
+    const werkzeug = (x: number, name: "foto" | "wort" | "stift" | "plus", wort: string, an = false) => AB.ikon(name, x, Y, 24, { c: INK, w: an ? M.strich.laut : M.strich.zeichen }) + AB.t(x, Y + 29, wort, "klein", { anchor: "middle", stark: an, fill: INK });
     return (
       AB.rubrik(rubrik, { fill: INK2 }) +
       // Zwei kleine Pfeile blättern: nach links zum neueren Blatt, nach rechts zum älteren. Wischen geht auch.
       (stelle > 0 ? `<g transform="translate(${2 * pfeilX} 0) scale(-1 1)">${AB.ikon("weiter", pfeilX, M.rubrikY - 4, 14, { c: INK2, w: 1.9 })}</g>` : "") +
       (stelle < anzahl - 1 ? AB.ikon("weiter", pfeilX + 36, M.rubrikY - 4, 14, { c: INK2, w: 1.9 }) : "") +
-      AB.t(RE, M.rubrikY + 2, "Fertig", "text", { stark: true, anchor: "end" }) +
+      AB.t(RE, M.rubrikY + 2, "Fertig", "text", { stark: true, anchor: "end", fill: INK }) +
       (angelegt ? AB.hand(R + 4, 156, fmtDay(angelegt), { size: 19, rot: -1, fill: INK2 }) : "") +
       (datum ? AB.hand(R + 4, 156, `${fmtDay(datum)}${namen.length ? `, mit ${namen.join(", ")}` : ""}`, { size: 19, rot: -1, fill: INK2 }) : "") +
       (datum ? AB.stempel(322, 250, 40, 11, "DABEI", `${datum.getDate()}. ${MONTHS_SHORT[datum.getMonth()].toUpperCase()}`) : "") +
       // Die Linie des Tages mit der Runde darauf gehört zu einem Treffen. Ein freies Blatt ist leeres Papier.
       (frei ? "" : AB.zieh(d, { w: 2.4, c: INK, wackel: 0.5 }) + runde.slice(0, 8).map((_, i) => dot(150 + i * 16, yAt(d, 150 + i * 16) - 6, 3.4, INK, "nb" + i)).join("")) +
       (page.items.length === 0 ? AB.t(R, 300, "Noch leer. Unten: Bild, Wort, Stift.", "text", { fill: INK3 }) : "") +
-      AB.haar(R, UNTEN, RE, "#C9BFAB") +
+      AB.haar(R, UNTEN, RE, "#DADDE2") +
       werkzeug(WX(0), "foto", "Bild") +
       werkzeug(WX(1), "wort", "Wort") +
       werkzeug(WX(2), "stift", "Stift", stift) +
@@ -139,8 +139,8 @@ function Seite({ page, stelle, anzahl, zu, nachbar, neu, weg }: SeiteProps) {
       (frei
         ? AB.t(RE, Y - 3, sicher ? "Wirklich entfernen?" : "Blatt entfernen", "klein", { stark: true, anchor: "end", fill: INK }) +
           AB.t(RE, Y + 15, sicher ? "Es ist dann weg." : "Nur du siehst es.", "klein", { fill: INK2, anchor: "end" })
-        : (page.shown ? dot(RE - 10, Y, 9, INK, "gezeigt") : AB.ring(RE - 10, Y, 9)) +
-          AB.t(RE - 30, Y - 3, "Der Runde zeigen", "klein", { stark: true, anchor: "end" }) +
+        : (page.shown ? dot(RE - 10, Y, 9, INK, "gezeigt") : AB.ring(RE - 10, Y, 9, { c: INK })) +
+          AB.t(RE - 30, Y - 3, "Der Runde zeigen", "klein", { stark: true, anchor: "end", fill: INK }) +
           AB.t(RE - 30, Y + 15, page.shown ? "Jetzt: die Runde" : "Jetzt: nur du", "klein", { fill: INK2, anchor: "end" }))
     );
   }, [page.shown, page.items.length === 0, page.at, m, stift, Y, UNTEN, w.users, rubrik, pfeilX, stelle, anzahl, frei, sicher]);
