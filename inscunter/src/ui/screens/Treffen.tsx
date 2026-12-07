@@ -17,7 +17,7 @@ import { ideenOf, nochFehlen, type Idea, type IdeenState } from "../../app/ideen
 import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusagenMitLink } from "../../app/linkgast";
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch } from "../z";
 import { artFarbe, feld, marke, zeitKachel } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
@@ -129,6 +129,11 @@ export function Woche() {
     ? bald.map((m) => ({ art: "treffen" as const, m }))
     : [...heuteTag.liste, ...(heuteTag.weg.length ? [{ art: "trenner" as const, zahl: heuteTag.weg.length }, ...heuteTag.weg.map((m) => ({ art: "treffen" as const, m, weg: true }))] : [])];
   const nahLeer = !zeigtJetzt && heuteTag.liste.length === 0;
+  // Fürs Vorlesen: wer auf dem Foto steht, mit Vornamen.
+  const wer = (ids: string[]): string => {
+    const namen = ids.slice(0, 3).map((id) => vorname(w.users[id]?.name ?? "")).filter(Boolean);
+    return namen.length ? `. Es kommen schon ${namen.length > 1 ? `${namen.slice(0, -1).join(", ")} und ${namen.at(-1)}` : namen[0]}${ids.length > 3 ? " und weitere" : ""}` : "";
+  };
   const gegendWort = gegend ? `Offen in ${gegend}` : "Gegend wählen";
   const gegendB = Math.ceil(breite(gegendWort, "titel", true));
 
@@ -236,6 +241,11 @@ export function Woche() {
                 AB.t(tx, y - 3, kuerzen(m.title, "text", tb, true), "text", { stark: true }) +
                 AB.t(tx, y + 16, zweite ? `${kuerzen(zweite, "klein", tb - breite(` · ${frei} frei`, "klein"))} · ${frei} frei` : `${frei} frei`, "klein", { fill: zeigtJetzt ? INK : INK2 }) +
                 AB.bild(stillOf(m.cover), RE - 8 - 56, y - 28, 56, 56, { r: 14 }) +
+                // Wer schon kommt, steht auf dem Foto: Menschen vor Orten. Ohne Zahl (Regel 9), nur Gesichter.
+                m.attendeeIds
+                  .slice(0, 3)
+                  .map((id, k) => dot(RE - 8 - 56 + 12 + k * 13, y + 21, 11, AB.SOFT, "wr" + k) + gesicht(w.users[id], RE - 8 - 56 + 12 + k * 13, y + 21, { r: 9 }))
+                  .join("") +
                 trenn
               );
             })
@@ -281,7 +291,7 @@ export function Woche() {
           <Szene html={zeilen} h={h} />
           {liste.map((z, i) =>
             z.art === "trenner" ? null : z.art === "treffen" ? (
-              <Tipp key={z.m.id} x={R} y={4 + ys[i]} w={BR} h={80} label={`${z.m.title}, ${zeigtJetzt ? inZeit(new Date(z.m.start), now) : fmtTime(new Date(z.m.start))}, ${z.weg ? `weiter weg, ${z.m.region}, ` : ""}${placesLeft(z.m)} frei`} onTap={() => nav.push({ k: "treffen", id: z.m.id })} />
+              <Tipp key={z.m.id} x={R} y={4 + ys[i]} w={BR} h={80} label={`${z.m.title}, ${zeigtJetzt ? inZeit(new Date(z.m.start), now) : fmtTime(new Date(z.m.start))}, ${z.weg ? `weiter weg, ${z.m.region}, ` : ""}${placesLeft(z.m)} frei${wer(z.m.attendeeIds)}`} onTap={() => nav.push({ k: "treffen", id: z.m.id })} />
             ) : (
               <Tipp
                 key={z.i.id}
