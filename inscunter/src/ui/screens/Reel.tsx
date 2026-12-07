@@ -86,6 +86,24 @@ function anteile(t: NonNullable<Reel["track"]>): number[] {
   return t.pins.map((i) => (bis[Math.min(Math.max(0, i), bis.length - 1)] ?? 0) / lang);
 }
 
+/** Wo Berg, Gipfel und Leute auf der Strecke liegen. Strecke zeichnet damit, ReelBild setzt damit deinen Platz. */
+function streckeMass(t: NonNullable<Reel["track"]>, nLeute: number, dy: number) {
+  const unterFeld = 352 + dy / 3;
+  const boden = M.satzY - 38 + dy, sockel = 22, PH = Math.max(60, Math.min(196, boden - sockel - unterFeld - 84));
+  const hoehen = t.hoehen && t.hoehen.length >= 2 ? t.hoehen : [0, 0];
+  const xAt = (f: number) => f * M.B;
+  const yAt = (f: number) => {
+    const p = f * (hoehen.length - 1), i = Math.min(Math.floor(p), hoehen.length - 2);
+    return boden - sockel - (hoehen[i] + (hoehen[i + 1] - hoehen[i]) * (p - i)) * PH;
+  };
+  const oben = hoehen.indexOf(Math.max(...hoehen)) / (hoehen.length - 1);
+  const KA = 28, halb = ((nLeute - 1) * KA) / 2;
+  const gx0 = nLeute ? Math.min(Math.max(xAt(oben), R + 14 + halb), RE - 14 - halb) : xAt(oben);
+  // Dein Platz: gleich neben den Leuten auf dem Gipfel, sonst auf der Spitze selbst.
+  const px = !nLeute ? gx0 : gx0 + halb + KA <= RE - 14 ? gx0 + halb + KA : gx0 - halb - KA;
+  return { unterFeld, boden, sockel, PH, hoehen, xAt, yAt, oben, KA, halb, gx0, platz: { x: px, y: yAt(px / M.B) - 15 } };
+}
+
 /**
  * Am Schluss die Strecke (Runde 6, simuliert: «drei grosse Zahlen wie bei Strava; zeigt sie als Berg wie überall in der
  * App, mit den Fotos von unterwegs auf der Linie»). Unten das Höhenprofil als Berg in der Farbe der Art, die Fotos
@@ -104,7 +122,9 @@ function Strecke({ reel, aktiv }: { reel: Reel; aktiv: boolean }) {
     const farbe = artFarbe(treffen ?? { group: "", title: reel.caption, short: "" });
     // Die Form des Wegs: klein und mittig, mit einem Punkt, wo ein Bild entstand.
     // Sie steht mittig im Raum zwischen den Zahlen und dem Berg, gemessen an ihrer wirklichen Höhe.
-    const oberFeld = 132, unterFeld = 352 + dy / 3;
+    const leute = treffen ? treffen.attendeeIds.slice(0, 5) : [];
+    const { unterFeld, boden, xAt, yAt, KA, halb, gx0 } = streckeMass(t, leute.length, dy);
+    const oberFeld = 132;
     const FB = 150, FH = (FB * STRECKE_FELD.h) / STRECKE_FELD.b, fx = (M.B - FB) / 2;
     const roh = AB.spur(fx, 0, FB, FH, { punkte: t.points, amp: 0.8, schritt: 5 });
     const ys = roh.P.map((p) => p[1]);
@@ -114,21 +134,11 @@ function Strecke({ reel, aktiv }: { reel: Reel; aktiv: boolean }) {
     const formPunkte = t.pins.map((stelle, k) => (form.P[stelle] ? dot(form.P[stelle][0], form.P[stelle][1], 3.4, WHITE, "fp" + k) : "")).join("");
     const maske = `sp-${reel.id}`;
     // Das Profil: über die ganze Breite, flach, wenn die Datei keine Höhen hat.
-    const boden = M.satzY - 38 + dy, sockel = 22, PH = Math.max(60, Math.min(196, boden - sockel - unterFeld - 84));
     const hoehen = t.hoehen && t.hoehen.length >= 2 ? t.hoehen : [0, 0];
-    const xAt = (f: number) => f * M.B;
-    const yAt = (f: number) => {
-      const p = f * (hoehen.length - 1), i = Math.min(Math.floor(p), hoehen.length - 2);
-      return boden - sockel - (hoehen[i] + (hoehen[i + 1] - hoehen[i]) * (p - i)) * PH;
-    };
     const grat = hoehen.map((_, i): [number, number] => [xAt(i / (hoehen.length - 1)), yAt(i / (hoehen.length - 1))]);
     const gratD = glatt(grat);
     const berg = `<path d="${gratD}L${M.B} ${boden + 400}L0 ${boden + 400}Z" fill="${farbe.bg}"/>` + AB.zieh(gratD, { w: M.strich.linie, c: WHITE, wackel: 0.2 });
     // Die Leute vom Treffen auf dem höchsten Punkt, wie auf «Start», jeder auf dem Grat. Für Gäste nur Farben.
-    const leute = treffen ? treffen.attendeeIds.slice(0, 5) : [];
-    const oben = hoehen.indexOf(Math.max(...hoehen)) / (hoehen.length - 1);
-    const KA = 28, halb = ((leute.length - 1) * KA) / 2;
-    const gx0 = Math.min(Math.max(xAt(oben), R + 14 + halb), RE - 14 - halb);
     const koepfe = leute
       .map((id, i) => {
         const x = gx0 - halb + i * KA, y = yAt(x / M.B) - 15;
@@ -222,6 +232,21 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
   useLied(tonOf(reel.song), aktiv && !halt);
 
   const schleier = useSzene(() => AB.hauch(0, 110, 0.36, 0) + AB.schleier(596 + dy, 672 + dy, M.schleier, 0.82, H), [H, dy]);
+  // Runde 14 und 15 (simuliert): «Bei 31 die drei Knöpfe ins Bild einbauen, den Gipfel direkt auf dem Berg antippen.»
+  // Auf der Strecke gibt es keine Kapsel: Auf dem Gipfel wartet ein leerer Platz, ein Tipp setzt deinen roten Punkt darauf.
+  // Antworten und Merken stehen weiss direkt im Berg, unter dem Gipfel.
+  const treffen = reel.meetupId ? w.meetups[reel.meetupId] : undefined;
+  const gipfel = reel.track ? streckeMass(reel.track, treffen ? Math.min(5, treffen.attendeeIds.length) : 0, dy) : undefined;
+  const imBerg = gipfel ? Math.min(Math.max(gipfel.gx0, R + M.tipp), RE - M.tipp) : 0;
+  const platz = useSzene(
+    () =>
+      gipfel
+        ? herz
+          ? `<g class="landet">${dot(gipfel.platz.x, gipfel.platz.y, 14, WHITE, "dp")}${dot(gipfel.platz.x, gipfel.platz.y, 11, "#FF4F36", "du")}</g>`
+          : `<circle cx="${gipfel.platz.x}" cy="${gipfel.platz.y}" r="13" fill="#08101A" fill-opacity="0.28" stroke="${WHITE}" stroke-width="2.4" stroke-dasharray="5 4"/>`
+        : "",
+    [gipfel?.platz.x, gipfel?.platz.y, herz],
+  );
   const fest = useSzene(
     () =>
       AB.ikon("lupe", RE - M.zeichen.mittel / 2, M.rubrikY, M.zeichen.mittel, { c: WHITE, rand: true }) +
@@ -286,6 +311,16 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
         </div>
       )}
       <Szene html={fest} h={H} />
+      {aufStrecke && gipfel ? (
+        <>
+          <Szene html={platz} h={H} />
+          <Tipp cx={gipfel.platz.x} cy={gipfel.platz.y} label="Gipfel setzen" an={herz} onTap={() => nav.tun(() => toggleLike(app, reel.id))} />
+          <Zeichen x={imBerg - M.tipp / 2 - 4} y={KAPSEL_Y + dy} aus={K_BLASE[0]} an={K_BLASE[1]} ist={geschrieben} />
+          <Zeichen x={imBerg + M.tipp / 2 + 4} y={KAPSEL_Y + dy} aus={K_MERKEN[0]} an={K_MERKEN[1]} ist={gemerkt} />
+          <Tipp cx={imBerg - M.tipp / 2 - 4} cy={KAPSEL_Y + dy} label={geschrieben ? "Antworten lesen und schreiben" : "Antworten"} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
+          <Tipp cx={imBerg + M.tipp / 2 + 4} cy={KAPSEL_Y + dy} label="Merken" an={gemerkt} onTap={() => nav.tun(() => toggleSave(app, reel.id))} />
+        </>
+      ) : (
       <Kapsel
         rechts={RE}
         y={KAPSEL_Y + dy}
@@ -297,6 +332,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
         onAntworten={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))}
         onMerken={() => nav.tun(() => toggleSave(app, reel.id))}
       />
+      )}
 
       <Tipp x={RE - M.zeichen.mittel / 2 - M.tipp / 2} y={M.oben} label="Leute finden" onTap={() => nav.open({ k: "suche" })} />
       {eigen && <Tipp cx={MEHR_X} cy={M.rubrikY} label="Mehr zu deinem Einblick: entfernen" onTap={() => nav.open({ k: "beitrag", reelId: reel.id })} />}
