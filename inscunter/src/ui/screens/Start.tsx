@@ -1,51 +1,86 @@
-// «Start»: was heute los ist. Oben trägt ein Foto von heute, auf seiner Kante stehen die Menschen mit einer Story.
-// Darunter die nächsten Treffen mit grosser Uhrzeit an der Linie des Tages, darunter die Beiträge.
+// «Start»: was heute los ist. Oben ein Satz, darunter die Menschen mit einer Spur auf einer gezeichneten Linie.
+// Darunter die nächsten Treffen als Bergreihe: jedes ein Berg in seiner Farbe, wer kommt, sitzt auf dem Gipfel.
+// Darunter die Beiträge.
 // Ein Beitrag ist ein Reel im Format eines Fotos: Er steht still in der Reihe, ein Tipp öffnet ihn gross unter «Entdecken».
 // Im Heft «Gestaltungsprinzipien» ist dieser Ort nicht gezeichnet. Er besteht aus dessen Bausteinen und Massen:
 // das Foto oben wie bei «Treffen» (Regel 10), Menschen als Punkte auf einer Linie, gross nur «wann» und «was» (Regel 7).
 
 import { memo, useMemo, useState } from "react";
-import type { Reel } from "../../domain/types";
+import type { Meetup, Reel, User } from "../../domain/types";
 import { ME } from "../../domain/types";
-import { FUER_WORT, firstUnseen, nextLine, nextMeetupOf, placesLeft, shortName, storyRows } from "../../domain/rules";
+import { FUER_WORT, nextLine, nextMeetupOf, placesLeft, shortName, storyRows } from "../../domain/rules";
 import { MONTHS_SHORT, WEEKDAYS, dayDiff, fmtAgo, fmtDay, fmtRelDay, fmtTime, weekdayIndex } from "../../domain/time";
 import { toggleLike, toggleSave } from "../../app/actions";
 import { upcomingMeetups, wochenRueckblick } from "../../app/world";
 import { useChat } from "./Chat";
-import { ORT, Szene, Tipp, useApp, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
+import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, bildnis, breite, dot, gesicht, hash, kuerzen, stillOf, GRUND, HAIR, umbruch } from "../z";
-import { feld, hochKarte } from "../karte";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, hash, kuerzen, stillOf, GRUND, HAIR, yAt, kopf as farbKopf } from "../z";
+import { artFarbe, feld, marke } from "../karte";
 import { BLASE, HERZ, MERKEN, Zeichen } from "./Reel";
 
-/** Das Foto oben: so hoch wie bei «Treffen». Seine Kante ist die Linie, auf der die Menschen stehen. */
-const HB = 336;
-/** Der feste Kopf, sobald das Foto weggerollt ist: die Rubrik und zwei Zeichen. */
+/** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
 const KOPF = 96;
-/** Menschen auf der Kante: das Bild, der Ring darum, das Weiss dahinter, der Schritt zum nächsten. */
+/** Menschen auf der Linie: das Bild, das Weiss dahinter, der Schritt zum nächsten. */
 const FR = 23, FWEISS = 31, FSCHRITT = 68, FX = R + FWEISS;
-/** Die Reihe der Menschen rollt zur Seite: von hier bis unter die Namen. */
-const FOBEN = HB - 36, FHOCH = 96;
-const NAME_Y = HB + 49;
+/** Die Reihe der Menschen rollt zur Seite. Oben steht kein Foto mehr (Runde 6, simuliert: «See und Schilf wie aus
+ *  einer Bilddatenbank»): gleich unter dem Satz sitzen die Leute. FY ist die Höhe der Gesichter in der Reihe. */
+const FOBEN = 150, FHOCH = 96, FY = 36, NAME_DY = 85;
 /**
- * Die nächsten Treffen: ein grosser Titel, darunter eine Reihe farbiger Karten zum Wischen (Befund Dezember 2026:
- * «sieht aus wie ein Fahrplan, für Ältere»). Jede Karte trägt die Farbe ihrer Art, gross stehen wann und was.
+ * Die nächsten Treffen als Bergreihe (Runde 6, simuliert: «jedes Treffen so gross wie oben im Treffen, mit den Leuten
+ * drauf»). Jeder Berg trägt die Farbe seiner Art und wird höher, je mehr Leute kommen. Die Leute sitzen auf dem Gipfel.
  */
-const TREFFEN_Y = HB + 100, KY = TREFFEN_Y + 18, KW = 184, KH = 256, KG = 12, KARTEN = 8;
-const kx = (i: number) => R + i * (KW + KG);
+const TREFFEN_Y = FOBEN + FHOCH + 40, KY = TREFFEN_Y + 4, BERG_H = 236, BODEN = BERG_H - 2, HW = 100, BSCHRITT = 176, KARTEN = 8;
+const bx = (i: number) => R + HW + i * BSCHRITT;
+/** Der Grat eines Bergs (offen) und seine Fläche (geschlossen). */
+function grat(cx: number, h: number): string {
+  const top = BODEN - h;
+  // Eine Kuppe: steil unten, oben breit und rund. So hat der Text darin Platz und die Leute sitzen oben bequem.
+  const h6 = BODEN - (BODEN - top) * 0.62;
+  return `M${cx - HW} ${BODEN}C${cx - HW * 0.8} ${h6} ${cx - HW * 0.42} ${top} ${cx} ${top}C${cx + HW * 0.42} ${top} ${cx + HW * 0.8} ${h6} ${cx + HW} ${BODEN}`;
+}
+const bergHoehe = (n: number) => 146 + Math.min(n, 6) * 8;
 
-/** Die erste Karte in «Bald»: selbst abmachen, mit den eigenen Leuten. Sie ist dunkel, wo die anderen farbig sind. */
-function abmachKarte(x: number, y: number): string {
-  const satz = umbruch("Ein Satz, dann ein Link in euren Chat.", "klein", KW - 32);
+/** Der erste Berg: selbst abmachen, mit den eigenen Leuten. Er ist dunkel, wo die anderen farbig sind; auf dem Gipfel du. */
+function abmachBerg(): string {
+  const cx = bx(0), d = grat(cx, 166), gy = yAt(d, cx);
   return (
-    feld(x, y, KW, KH, 26, INK) +
-    dot(x + 42, y + 40, 26, RED, "abm") +
-    AB.ikon("plus", x + 42, y + 40, 22, { c: WHITE, w: 2.6 }) +
-    AB.t(x + 16, y + 102, "Mit deinen", "titel", { fill: GRUND }) +
-    AB.t(x + 16, y + 125, "Leuten abmachen", "titel", { fill: GRUND }) +
-    satz.slice(0, 2).map((z, i) => AB.t(x + 16, y + 152 + i * 18, z, "klein", { fill: HAIR })).join("") +
-    feld(x + 16, y + KH - 52, KW - 32, 36, 18, GRUND) +
-    AB.t(x + KW / 2, y + KH - 29, "Abmachen", "klein", { fill: INK, stark: true, anchor: "middle" })
+    `<path d="${d}Z" fill="${INK}"/>` +
+    dot(cx, gy - 18, 22, GRUND, "abm-w") +
+    dot(cx, gy - 18, 19, RED, "abm") +
+    AB.ikon("plus", cx, gy - 18, 18, { c: WHITE, w: 2.6 }) +
+    AB.t(cx, BODEN - 74, "Mit deinen", "titel", { fill: GRUND, anchor: "middle" }) +
+    AB.t(cx, BODEN - 51, "Leuten abmachen", "titel", { fill: GRUND, anchor: "middle" }) +
+    AB.t(cx, BODEN - 26, "Ein Satz, dann ein Link.", "klein", { fill: HAIR, anchor: "middle" })
+  );
+}
+
+/** Ein Treffen als Berg. Gäste sehen auf dem Gipfel nur Farben: Gesichter gibt es mit Konto. */
+function berg(
+  m: Meetup,
+  i: number,
+  o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; rechts: string; marke: string; dabei: boolean; gast: boolean; neu: boolean },
+): string {
+  const f = artFarbe(m), cx = bx(i), d = grat(cx, bergHoehe(m.attendeeIds.length));
+  const sitz: ((x: number, y: number, k: number) => string)[] = o.leute.map((u, k) => (x, y) =>
+    dot(x, y, 16, GRUND, `bw${m.id}${k}`) + (o.gast ? farbKopf(u?.id, undefined, x, y, 14, true) : gesicht(u, x, y, { r: 14 })),
+  );
+  if (o.dabei) sitz.push((x, y) => dot(x, y, 16, GRUND, `bwi${m.id}`) + dot(x, y, 14, RED, `bi${m.id}`) + AB.t(x, y + 4.5, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" }));
+  const c = sitz.length, xs = sitz.map((_, k) => cx + (k - (c - 1) / 2) * 25);
+  const leute = sitz.map((zeichne, k) => zeichne(xs[k], yAt(d, xs[k]) - 13, k)).join("");
+  const mehr = o.mehr > 0 && c ? AB.t(xs[c - 1] + 22, yAt(d, xs[c - 1]) - 8, `+${o.mehr}`, "klein", { fill: INK2, stark: true }) : "";
+  const mk = o.marke ? marke(0, 0, o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.4 }) : null;
+  return (
+    `<g class="${o.neu ? "berg berg--neu" : "berg"}" style="animation-delay:${(0.08 * i).toFixed(2)}s">` +
+    `<path d="${d}Z" fill="${f.bg}"/>` +
+    (mk ? marke(cx - mk.b / 2, BODEN - 132, o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.4 }).svg : "") +
+    AB.t(cx, BODEN - 90, o.tag, "klein", { fill: f.fg2, stark: true, anchor: "middle" }) +
+    AB.t(cx, BODEN - 58, o.zeit, "zahl", { fill: f.fg, anchor: "middle" }) +
+    AB.t(cx, BODEN - 34, kuerzen(m.title, "text", 2 * HW - 40, true), "text", { fill: f.fg, stark: true, anchor: "middle" }) +
+    AB.t(cx, BODEN - 13, o.rechts, "klein", { fill: f.fg2, stark: true, anchor: "middle" }) +
+    leute +
+    mehr +
+    "</g>"
   );
 }
 /** Ein Beitrag: das Bild, der Satz, wer es war und was als Nächstes kommt. Dieselbe Reihenfolge wie auf dem Reel. */
@@ -54,7 +89,6 @@ export const PLUS_X = RE - 12 - 56;
 const BLASE_X = PLUS_X - 56;
 
 const gross = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const zahlwort = (n: number) => gross(ZAHLWORT[n] ?? String(n));
 
 const seit = (at: string, now: Date) => {
   const a = fmtAgo(new Date(at), now);
@@ -151,15 +185,8 @@ export function Start() {
   const andere = meine ? reihen.slice(1) : reihen;
   const fx = (i: number) => FX + i * FSCHRITT;
   const reiheB = fx(andere.length) + FWEISS + R;
-
-  // Das Foto oben: die erste Story, die man noch nicht sah. Ein Foto trägt besser als das Standbild eines Videos,
-  // darum geht ein Foto vor. Wer oben zu sehen ist, steht auch im Satz darunter, und ein Tipp öffnet seine Story.
-  const titel = useMemo(() => {
-    const erste = (r: (typeof andere)[number]) => r.stories[firstUnseen(r, gesehenBeimStart)];
-    const neue = andere.filter((r) => !r.seen);
-    const reihe = neue.find((r) => erste(r)?.media.kind === "photo") ?? neue[0] ?? andere[0];
-    return reihe ? { reihe, story: erste(reihe) } : undefined;
-  }, [andere, gesehenBeimStart]);
+  // Beim ersten Öffnen zeichnet sich die Linie und die Berge steigen auf; danach steht alles still.
+  const frisch = useEinmal("start", true, 1600);
   const karten = useMemo(() => {
     const kommende = upcomingMeetups(w, now);
     const offen = kommende.filter((m) => !m.attendeeIds.includes(ME) && placesLeft(m) > 0);
@@ -173,11 +200,10 @@ export function Start() {
   const [sicht, setSicht] = useState(0);
   const reels = useMemo(() => w.reels.slice(0, zahl), [w.reels, zahl]);
   const alleDa = useEndlos(w.reels, unten && zahl >= w.reels.length - 3);
-  const titelbild = stillOf(titel ? titel.story?.media : meine?.stories[0]?.media) || stillOf(reels[0]?.slides[0]) || stillOf(karten[0]?.cover);
 
-  // Die erste Karte ist immer «Mit deinen Leuten»: Wer niemanden kennt in der App, macht mit seinen eigenen Leuten ab.
-  const treffenEnde = KY + KH;
-  const reiheK = kx(karten.length + 1) - KG + R;
+  // Der erste Berg ist immer «Mit deinen Leuten»: Wer niemanden kennt in der App, macht mit seinen eigenen Leuten ab.
+  const treffenEnde = KY + BERG_H;
+  const reiheK = bx(karten.length) + HW + R;
   // Sonntags: die Woche in einer Karte. Nur wer bei einem Treffen war, sieht sie.
   const woche = useMemo(() => (gast ? null : wochenRueckblick(w, now)), [gast, w, now]);
   const RB_Y = treffenEnde + 58, RB_H = 112;
@@ -187,32 +213,30 @@ export function Start() {
   // Ein Gast liest zuerst, wie die App heisst. Wer ein Konto hat, weiss es: Dort steht «Heute».
   const heute = `${gast ? "inscunter" : "Heute"} · ${WEEKDAYS[weekdayIndex(now)]} ${now.getDate()}. ${MONTHS_SHORT[now.getMonth()]}`;
 
-  // Was oben gross steht: wie viel es heute Neues zu sehen gibt. Die Zahl sagt etwas über die Sache (Regel 9).
+  // Was oben gross steht. Runde 6 (simuliert): «17 neue Spuren» las sich wie ein Zähler. Jetzt steht oben, was als
+  // Nächstes mit deinen Leuten ansteht, sonst eine Frage. Ein Gast liest, wofür die App ist (Runden 1 bis 3).
+  const stand = zeigen.stand || story.stand;
   const lage = useMemo(() => {
-    const alle = andere.flatMap((r) => r.stories);
-    const neu = alle.filter((x) => !s.seenStories.includes(x.id)).length;
-    const von = titel?.story ? `${shortName(w.users[titel.reihe.authorId]?.name ?? "")}${w.users[titel.reihe.authorId]?.sample ? " · Beispiel" : ""} · ${seit(titel.story.at, now)}` : "";
-    // Ein Gast weiss noch nicht, wofür die App ist (Befund Runde 1: «Foto-App oder Laden?»). Oben steht es in einem Satz.
-    // Runde 2: «Zusammen raus» war zu ungenau. Jetzt steht da, was man hier tut und für wen.
-    // Runde 3: «ab 14» liess 18- und 19-Jährige an eine Schüler-App denken. Die Altersgruppen sagen es besser.
     if (gast) return { gross: "Raus mit deinen Leuten", klein: "Per Link abmachen. Nur ihr seht es." };
-    if (neu > 0) return { gross: `${zahlwort(neu)} neue ${neu === 1 ? "Spur" : "Spuren"}`, klein: von };
-    if (alle.length > 0) return { gross: "Alles gesehen", klein: von };
-    return { gross: "Noch still heute", klein: meine ? "Zu sehen ist nur deine Spur." : "Zeig, was bei dir los ist." };
-  }, [andere, titel, meine, s.seenStories, w.users, now, gast]);
+    const mein = karten.find((m) => m.attendeeIds.includes(ME));
+    if (mein) {
+      const wann = new Date(mein.start);
+      const mit = mein.attendeeIds.filter((id) => id !== ME).map((id) => (w.users[id]?.name ?? "").trim().split(/\s+/)[0]).filter(Boolean);
+      return { gross: `${gross(fmtRelDay(wann, now))} um ${fmtTime(wann)}`, klein: mit.length ? `${mein.title} mit ${mit.slice(0, 2).join(" und ")}${mit.length > 2 ? " und weiteren" : ""}` : mein.title };
+    }
+    return { gross: "Wer kommt mit raus?", klein: meine ? "Deine Spur ist zu sehen." : "Mach ab oder sag bei einem Berg zu." };
+  }, [karten, meine, w.users, now, gast]);
 
-  const bild = useSzene(() => {
-    const f1 = titelbild ? WHITE : INK, f2 = titelbild ? WHITE : INK3;
-    return (
-      (titelbild ? AB.kopfbild(titelbild, HB, AB.dach({ voll: 142, aus: 236 })) : AB.haar(0, HB, M.B)) +
-      AB.rubrik(heute, { fill: f2 }) +
-      AB.t(R, 112, kuerzen(lage.gross, "zahl", BR), "zahl", { fill: f1 }) +
-      AB.t(R, 134, kuerzen(lage.klein, "klein", BR), "klein", { fill: f2 })
-    );
-  }, [titelbild, heute, lage, blobs]);
+  const bild = useSzene(
+    () =>
+      AB.rubrik(heute, { fill: INK3 }) +
+      AB.t(R, 112, kuerzen(lage.gross, "zahl", BR), "zahl") +
+      (stand ? "" : AB.t(R, 134, kuerzen(lage.klein, "klein", BR), "klein", { fill: INK2 })),
+    [heute, lage, stand],
+  );
 
   const menschen = useSzene(() => {
-    const ich = w.users[ME], y = HB - FOBEN;
+    const ich = w.users[ME], y = FY;
     const weiss = (x: number, k: string) => dot(x, y, FWEISS, GRUND, `fw${k}`);
     // Befund (simuliert): Die Kreise mit Ring wirkten wie bei Instagram; eigen war nur die Linie. Darum sitzen die
     // Menschen jetzt als Gipfel auf einer Linie, die sich beim Öffnen zeichnet. Kein Ring: Wer noch Neues hat, steht
@@ -227,15 +251,17 @@ export function Start() {
     P.push([ende + FSCHRITT / 2, tal("ende")], [ende + FSCHRITT + 40, y + FR + 2]);
     const d = "M" + P.map(([px, py]) => `${px.toFixed(1)} ${py.toFixed(1)}`).join("L");
     const linie =
-      `<mask id="tag-linie" maskUnits="userSpaceOnUse" x="-20" y="0" width="${ende + FSCHRITT + 80}" height="${FHOCH}"><path class="tag-zug" d="${d}" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></mask>` +
-      `<g mask="url(#tag-linie)">${AB.zieh(d, { w: 1.8, c: INK2, wackel: 0.5, schritt: 3 })}</g>`;
+      frisch
+        ? `<mask id="tag-linie" maskUnits="userSpaceOnUse" x="-20" y="0" width="${ende + FSCHRITT + 80}" height="${FHOCH}"><path class="tag-zug" d="${d}" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></mask>` +
+          `<g mask="url(#tag-linie)">${AB.zieh(d, { w: 1.8, c: INK2, wackel: 0.5, schritt: 3 })}</g>`
+        : AB.zieh(d, { w: 1.8, c: INK2, wackel: 0.5, schritt: 3 });
     const du =
       linie +
       weiss(fx(0), "du") +
       (gast ? dot(fx(0), y, FR, AB.SOFT, "du") + AB.ikon("kreis", fx(0), y, 20, { c: INK3, w: 1.9 }) : bildnis(ich, fx(0), y, FR) || gesicht(ich, fx(0), y, { r: FR, fill: AB.SOFT, ink: INK })) +
       // Rot heisst «du» (Regel 8): Hier zeigst du selbst etwas.
       (meine ? "" : dot(fx(0) + 18, y + 18, 11.5, WHITE, "du-r") + dot(fx(0) + 18, y + 18, 9.5, RED, "du-p") + AB.ikon("plus", fx(0) + 18, y + 18, 11, { c: WHITE, w: 1.9 })) +
-      AB.t(fx(0), NAME_Y - FOBEN, "Du", "klein", { anchor: "middle", fill: INK2 });
+      AB.t(fx(0), NAME_DY, "Du", "klein", { anchor: "middle", fill: INK2 });
     return (
       du +
       andere
@@ -247,12 +273,12 @@ export function Start() {
             `<g${r.seen ? ' opacity="0.5"' : ""}>` +
             (foto ? AB.bild(foto, x - FR, y - FR, 2 * FR, 2 * FR, { r: FR, amp: 0.5, ecke: 0.6, seed: `sb${r.authorId}` }) : gesicht(u, x, y, { r: FR, fill: AB.SOFT, ink: INK })) +
             "</g>" +
-            AB.t(x, NAME_Y - FOBEN, kuerzen(u ? u.name.trim().split(/\s+/)[0] : "", "klein", FSCHRITT - 6, !r.seen), "klein", { anchor: "middle", fill: r.seen ? INK3 : INK, stark: !r.seen })
+            AB.t(x, NAME_DY, kuerzen(u ? u.name.trim().split(/\s+/)[0] : "", "klein", FSCHRITT - 6, !r.seen), "klein", { anchor: "middle", fill: r.seen ? INK3 : INK, stark: !r.seen })
           );
         })
         .join("")
     );
-  }, [andere, meine, gast, w.users, blobs]);
+  }, [andere, meine, gast, w.users, blobs, frisch]);
 
   const rueckblick = useMemo(() => {
     if (!woche) return "";
@@ -276,27 +302,30 @@ export function Start() {
     );
   }, [woche, RB_Y, w.users]);
 
-  // Die Karten der nächsten Treffen. Ein Gast sieht den Tag, nicht die Uhrzeit.
+  // Die Berge der nächsten Treffen. Ein Gast sieht den Tag, nicht die Uhrzeit.
   const bald = useSzene(
     () =>
-      abmachKarte(kx(0), 0) +
+      abmachBerg() +
       karten
         .map((m, j) => {
-          const i = j + 1;
           const wann = new Date(m.start), dabei = m.attendeeIds.includes(ME), frei = placesLeft(m);
           const tag = dayDiff(wann, now) > 6 ? fmtDay(wann) : gross(fmtRelDay(wann, now));
           const marken = [m.sample ? "Beispiel" : "", m.privat ? "Nur ihr" : "", m.fuer ? FUER_WORT[m.fuer] : ""].filter(Boolean);
-          return hochKarte(m, kx(i), 0, KW, KH, {
-            tag: kuerzen(gast ? m.region : [tag, m.region || m.place.split(",")[0]].filter(Boolean).join(" · "), "klein", KW - 32, true),
-            zeit: kuerzen(gast ? tag : fmtTime(wann), "zahl", KW - 32),
-            leute: m.attendeeIds.slice(0, 4).map((id) => w.users[id]),
+          const andere = m.attendeeIds.filter((id) => id !== ME);
+          return berg(m, j + 1, {
+            tag: kuerzen(gast ? m.region : [tag, m.region || m.place.split(",")[0]].filter(Boolean).join(" · "), "klein", 2 * HW - 40, true),
+            zeit: kuerzen(gast ? tag : fmtTime(wann), "zahl", 2 * HW - 30),
+            leute: andere.slice(0, 3).map((id) => w.users[id]),
+            mehr: Math.max(0, andere.length - 3),
             rechts: dabei ? "Du kommst" : frei === 0 ? "voll" : `${frei} frei`,
-            marken,
+            marke: marken[0] ?? "",
             dabei,
+            gast,
+            neu: frisch,
           });
         })
         .join(""),
-    [karten, gast, now, w.users, blobs],
+    [karten, gast, now, w.users, blobs, frisch],
   );
 
   const text = useSzene(() => {
@@ -316,9 +345,8 @@ export function Start() {
     (gast ? "" : AB.ikon("blase", BLASE_X, M.rubrikY, M.zeichen.mittel, { c, rand }) + (neu ? dot(BLASE_X + 10, M.rubrikY - 10, 5, INK, "neu") : "")) +
     AB.ikon("plus", PLUS_X, M.rubrikY, M.zeichen.mittel, { c, rand }) +
     AB.ikon("lupe", RE - 12, M.rubrikY, M.zeichen.mittel, { c, rand });
-  const kopfHell = useSzene(() => zeichen(titelbild ? WHITE : INK, !!titelbild), [titelbild, gast, neu]);
+  const kopfHell = useSzene(() => zeichen(INK, false), [gast, neu]);
   const kopfFest = useSzene(() => `<rect x="0" y="0" width="${M.B}" height="${KOPF}" fill="${GRUND}"/>` + AB.rubrik(heute, { fill: INK3 }) + zeichen(INK, false) + AB.haar(0, KOPF, M.B), [heute, gast, neu]);
-  const stand = zeigen.stand || story.stand;
 
   return (
     <div className="ansicht">
@@ -329,16 +357,15 @@ export function Start() {
       {!gast && <Tipp cx={BLASE_X} cy={M.rubrikY} label={neu ? `Gespräche, ${chat.unread} ungelesen` : "Gespräche"} onTap={() => nav.open({ k: "gespraeche" })} className="tipp--oben" />}
       <div className="rolle" style={{ left: 0, top: 0, width: M.B, height: H }} onScroll={(e) => {
           const el = e.currentTarget;
-          setGerollt(el.scrollTop > HB - FWEISS - KOPF + 12);
+          setGerollt(el.scrollTop > 112 - KOPF + 20);
           const nah = el.scrollTop + el.clientHeight > el.scrollHeight - 3 * el.clientHeight;
           setUnten(nah);
           setSicht(Math.max(0, Math.floor((el.scrollTop - erster) / PH)));
           if (nah) setZahl((z) => (z < w.reels.length ? Math.min(w.reels.length, z + 20) : z));
         }}>
         <div className="inhalt" style={{ height: h }}>
-          <Szene html={bild} h={HB + 8} />
+          <Szene html={bild} h={FOBEN} />
           <Szene html={text} h={h} />
-          {titel && <Tipp x={0} y={M.oben + 40} w={M.B} h={FOBEN - M.oben - 40} label={`Spur von ${shortName(w.users[titel.reihe.authorId]?.name ?? "")} ansehen`} onTap={() => nav.zeigeStory(titel.reihe.authorId)} />}
 
           <div className="quer" style={{ left: 0, top: FOBEN, width: M.B, height: FHOCH }} role="group" aria-label="Spuren">
             <div className="inhalt" style={{ width: Math.max(M.B, reiheB) }}>
@@ -359,17 +386,17 @@ export function Start() {
 
           {karten.length > 0 && <Tipp x={RE - 64} y={TREFFEN_Y - 34} w={72} h={48} label="Alle Treffen ansehen" onTap={() => nav.go(ORT.treffen)} />}
           {(
-            <div className="quer" style={{ left: 0, top: KY, width: M.B, height: KH }} role="group" aria-label="Bald: die nächsten Treffen, zur Seite wischen">
+            <div className="quer" style={{ left: 0, top: KY, width: M.B, height: BERG_H }} role="group" aria-label="Bald: die nächsten Treffen, zur Seite wischen">
               <div className="inhalt" style={{ width: Math.max(M.B, reiheK) }}>
-                <Szene html={bald} h={KH} w={Math.max(M.B, reiheK)} />
-                <Tipp x={kx(0)} y={0} w={KW} h={KH} label="Mit deinen Leuten abmachen: ein Satz, dann ein Link in euren Chat. Nur ihr seht das Treffen." onTap={() => nav.tun(() => nav.push({ k: "einladen" }))} />
+                <Szene html={bald} h={BERG_H} w={Math.max(M.B, reiheK)} />
+                <Tipp x={bx(0) - BSCHRITT / 2} y={0} w={BSCHRITT} h={BERG_H} label="Mit deinen Leuten abmachen: ein Satz, dann ein Link in euren Chat. Nur ihr seht das Treffen." onTap={() => nav.tun(() => nav.push({ k: "einladen" }))} />
                 {karten.map((m, i) => (
                   <Tipp
                     key={m.id}
-                    x={kx(i + 1)}
+                    x={bx(i + 1) - BSCHRITT / 2}
                     y={0}
-                    w={KW}
-                    h={KH}
+                    w={BSCHRITT}
+                    h={BERG_H}
                     label={`${m.sample ? "Beispiel: " : ""}${m.title}, ${gast ? fmtDay(new Date(m.start)) : `${fmtDay(new Date(m.start))}, ${fmtTime(new Date(m.start))}`}, ${m.region}${m.fuer ? `, nur ${FUER_WORT[m.fuer]}` : ""}, ${m.attendeeIds.includes(ME) ? "du kommst mit" : placesLeft(m) === 1 ? "noch 1 Platz" : `noch ${placesLeft(m)} Plätze`}`}
                     onTap={() => nav.zeigeTreffen(m.id)}
                   />
@@ -399,7 +426,7 @@ export function Start() {
       {story.feld}
       {stand && (
         // Der Satz steht unter den zwei Zeilen auf dem Foto, nicht darauf. Ist das Foto weggerollt, steht er unter dem Kopf.
-        <p className="zeile zeile--marke" style={{ left: R, top: gerollt ? KOPF + 8 : 148, maxWidth: BR }} role="status">
+        <p className="zeile zeile--marke" style={{ left: R, top: gerollt ? KOPF + 8 : 120, maxWidth: BR }} role="status">
           <StandZeile text={stand} />
         </p>
       )}

@@ -219,3 +219,8 @@ body {
 .landet { animation: landet .55s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes landet { from { transform: translateY(-18px) scale(.3); opacity: 0; } 40% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .landet { animation: blende .2s linear backwards; } }
+
+/* Start: Die Berge der nächsten Treffen steigen beim ersten Öffnen nacheinander auf. */
+.berg--neu { animation: steigtAuf .6s cubic-bezier(.2, .9, .3, 1) backwards; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes steigtAuf { from { transform: translateY(40px) scaleY(.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .berg--neu { animation: blende .2s linear backwards; } }
