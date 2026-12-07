@@ -15,17 +15,17 @@ import { upcomingMeetups, wochenRueckblick } from "../../app/world";
 import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, hash, kuerzen, stillOf, GRUND, HAIR, yAt, kopf as farbKopf } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, hash, kuerzen, stillOf, GRUND, HAIR, yAt, kopf as farbKopf, TINTE } from "../z";
 import { artFarbe, feld, marke } from "../karte";
 import { KAPSEL_B, KAPSEL_H, Kapsel } from "./Reel";
 
 /** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
 const KOPF = 96;
-/** Spuren an der Schnur: halbe Breite und Höhe eines Fotos, der Schritt zum nächsten, wo die Schnur hängt. */
-const SPUR_HW = 33, SPUR_H = 82, FSCHRITT = 80, FX = R + SPUR_HW + 2, SCHNUR_Y = 12;
+/** Spuren als Zettel: halbe Breite eines Fotos und der Schritt zum nächsten. */
+const SPUR_HW = 33, FSCHRITT = 80, FX = R + SPUR_HW + 2;
 /** Die Reihe der Menschen rollt zur Seite. Oben steht kein Foto mehr (Runde 6, simuliert: «See und Schilf wie aus
  *  einer Bilddatenbank»): gleich unter dem Satz hängen die Spuren an einer Schnur. */
-const FOBEN = 146, FHOCH = 128, NAME_DY = SCHNUR_Y + SPUR_H + 26;
+const FOBEN = 146, FHOCH = 128;
 /**
  * Die nächsten Treffen als Bergreihe (Runde 6, simuliert: «jedes Treffen so gross wie oben im Treffen, mit den Leuten
  * drauf»). Jeder Berg trägt die Farbe seiner Art und wird höher, je mehr Leute kommen. Die Leute sitzen auf dem Gipfel.
@@ -230,7 +230,7 @@ export function Start() {
       return { gross: `${gross(fmtRelDay(wann, now))} um ${fmtTime(wann)}`, klein: mit.length ? `${mein.title} mit ${mit.slice(0, 2).join(" und ")}${mit.length > 2 ? " und weiteren" : ""}` : mein.title };
     }
     // Runde 6 (simuliert): «Wer kommt mit raus?» war stillen Leuten zu direkt. Jetzt steht da, was läuft, ohne Aufforderung.
-    return { gross: "Diese Woche draussen", klein: meine ? "Deine Spur hängt oben an der Schnur." : "Schau rein, sag zu, wenn du magst." };
+    return { gross: "Diese Woche draussen", klein: meine ? "Deine Spur klebt oben bei den anderen." : "Schau rein, sag zu, wenn du magst." };
   }, [karten, meine, w.users, now, gast]);
 
   const bild = useSzene(
@@ -242,62 +242,41 @@ export function Start() {
   );
 
   const menschen = useSzene(() => {
-    // Runde 6 (simuliert): Auch mit Linie lasen sich die runden Gesichter als Story-Kreise wie bei Instagram. Jetzt hängen
-    // die Spuren als kleine Fotos an einer gezeichneten Schnur, wer sie zeigte, steht klein unten an der Ecke.
-    // Gesehene werden blasser. Beim ersten Öffnen zieht sich die Schnur und die Fotos schwingen kurz.
-    const ich = w.users[ME];
-    const haken = (k: number) => fx(k);
-    const P: [number, number][] = [[-8, SCHNUR_Y + 6]];
-    for (let k = 0; k <= andere.length; k++) {
-      if (k > 0) P.push([(haken(k - 1) + haken(k)) / 2, SCHNUR_Y + 7 + (hash(String(k)) % 4)]);
-      P.push([haken(k), SCHNUR_Y]);
-    }
-    const ende = haken(andere.length);
-    P.push([ende + FSCHRITT / 2, SCHNUR_Y + 8], [ende + FSCHRITT + 40, SCHNUR_Y + 4]);
-    const d = "M" + P.map(([px, py]) => `${px.toFixed(1)} ${py.toFixed(1)}`).join("L");
-    const schnur = frisch
-      ? `<mask id="tag-linie" maskUnits="userSpaceOnUse" x="-20" y="0" width="${ende + FSCHRITT + 80}" height="${FHOCH}"><path class="tag-zug" d="${d}" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></mask>` +
-        `<g mask="url(#tag-linie)">${AB.zieh(d, { w: 1.6, c: INK2, wackel: 0.5, schritt: 3 })}</g>`
-      : AB.zieh(d, { w: 1.6, c: INK2, wackel: 0.5, schritt: 3 });
-    // Ein Foto an der Schnur: leicht schräg, mit einer Klammer oben.
-    const karte = (k: number, key: string, innen: string, blass = false) => {
-      const x = haken(k), winkel = ((hash(key) % 7) - 3) * 1.2;
+    // Runde 9 (simuliert): Auch an der Schnur lasen sich die Spuren als Story-Reihe («die sieht man überall»), das
+    // Notizbuch auf «Ich» war das Bild, das am meisten nach Neuem aussah. Jetzt ist jede Spur ein eingeklebter Zettel
+    // wie im Notizbuch: Papier, Foto mit Klebband, der Vorname von Hand. Gesehene werden blasser.
+    const ZT = 6, ZB = 2 * SPUR_HW + 4, ZH = FHOCH - 14, FH = ZH - 38;
+    const zettel = (k: number, key: string, innen: string, blass = false, entwurf = false) => {
+      const x = fx(k), winkel = ((hash(key) % 7) - 3) * 1.1, l = x - ZB / 2;
+      const papier = entwurf
+        ? feld(l, ZT, ZB, ZH, 5, AB.SOFT, ` stroke="${INK3}" stroke-width="1.4" stroke-dasharray="5 4"`)
+        : AB.flaeche(l + 2, ZT + 3, ZB, ZH, AB.DUNKEL, { r: 5, amp: 0.3, ecke: 0.4, opacity: 0.16, seed: "zs" + key }) + feld(l, ZT, ZB, ZH, 5, "#FFFFFF", ` stroke="#E3E4E8" stroke-width="1"`);
       return (
-        `<g transform="rotate(${winkel.toFixed(1)} ${x} ${SCHNUR_Y})"><g class="${frisch ? "spur-haengt--neu" : ""}" style="animation-delay:${(0.25 + k * 0.06).toFixed(2)}s"${blass ? ' opacity="0.5"' : ""}>` +
+        `<g transform="rotate(${winkel.toFixed(1)} ${x} ${ZT + ZH / 2})"><g class="${frisch ? "spur-haengt--neu" : ""}" style="animation-delay:${(0.15 + k * 0.06).toFixed(2)}s"${blass ? ' opacity="0.55"' : ""}>` +
+        papier +
         innen +
-        `<rect x="${x - 3}" y="${SCHNUR_Y - 5}" width="6" height="12" rx="1.5" fill="${INK2}"/>` +
         "</g></g>"
       );
     };
-    const rahmen = (x: number) => `<rect x="${x - SPUR_HW}" y="${SCHNUR_Y + 2}" width="${2 * SPUR_HW}" height="${SPUR_H}" rx="6" fill="${WHITE}"/>`;
     const foto = (x: number, src: string, seed: string) =>
-      rahmen(x) + AB.bild(src, x - SPUR_HW + 3, SCHNUR_Y + 5, 2 * SPUR_HW - 6, SPUR_H - 6, { r: 4, amp: 0, ecke: 0, seed });
+      AB.bild(src, x - ZB / 2 + 5, ZT + 6, ZB - 10, FH, { r: 2, amp: 0, ecke: 0, seed }) + AB.band(x, ZT + 5, 30, 10, (hash(seed) % 9) - 4, "zb" + seed);
+    const name = (x: number, wort: string, an: boolean) => AB.hand(x - ZB / 2 + 7, ZT + ZH - 12, kuerzen(wort, "klein", ZB - 12), { size: 16, rot: -2, fill: an ? TINTE.INK : TINTE.INK3 });
     const du = (() => {
-      const x = haken(0);
+      const x = fx(0);
       const eigenes = meine ? stillOf(meine.stories[meine.stories.length - 1]?.media) : "";
-      const innen = eigenes
-        ? foto(x, eigenes, "spdu")
-        : `<rect x="${x - SPUR_HW}" y="${SCHNUR_Y + 2}" width="${2 * SPUR_HW}" height="${SPUR_H}" rx="6" fill="none" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="5 5"/>` +
-          dot(x, SCHNUR_Y + 2 + SPUR_H / 2, 16, RED, "du-p") +
-          AB.ikon("plus", x, SCHNUR_Y + 2 + SPUR_H / 2, 16, { c: WHITE, w: 2.4 });
-      const ecke = !gast && eigenes ? dot(x - SPUR_HW + 4, SCHNUR_Y + SPUR_H, 13, GRUND, "du-w") + (bildnis(ich, x - SPUR_HW + 4, SCHNUR_Y + SPUR_H, 11) || gesicht(ich, x - SPUR_HW + 4, SCHNUR_Y + SPUR_H, { r: 11 })) : "";
-      return karte(0, "du", innen + ecke) + AB.t(x, NAME_DY, "Du", "klein", { anchor: "middle", fill: INK2 });
+      return eigenes
+        ? zettel(0, "du", foto(x, eigenes, "spdu") + name(x, "Du", true))
+        : zettel(0, "du", dot(x, ZT + 6 + FH / 2, 16, RED, "du-p") + AB.ikon("plus", x, ZT + 6 + FH / 2, 16, { c: WHITE, w: 2.4 }) + AB.hand(x - ZB / 2 + 7, ZT + ZH - 12, "Du", { size: 16, rot: -2, fill: INK2 }), false, true);
     })();
     return (
-      schnur +
       du +
       andere
         .map((r, k) => {
-          const u = w.users[r.authorId], x = haken(k + 1);
+          const u = w.users[r.authorId], x = fx(k + 1);
           const st = r.stories[firstUnseen(r, gesehenBeimStart)] ?? r.stories[r.stories.length - 1];
           const src = stillOf(st?.media) || stillOf(u?.avatar) || stillOf(u?.photo);
-          const innen = src ? foto(x, src, `sp${r.authorId}`) : rahmen(x) + `<rect x="${x - SPUR_HW + 3}" y="${SCHNUR_Y + 5}" width="${2 * SPUR_HW - 6}" height="${SPUR_H - 6}" rx="4" fill="${AB.SOFT}"/>`;
-          const ex = x - SPUR_HW + 4, ey = SCHNUR_Y + SPUR_H;
-          const ecke = dot(ex, ey, 13, GRUND, `spw${r.authorId}`) + (gast ? farbKopf(u?.id, undefined, ex, ey, 11, true) : gesicht(u, ex, ey, { r: 11 }));
-          return (
-            karte(k + 1, r.authorId, innen + ecke, r.seen) +
-            AB.t(x, NAME_DY, kuerzen(u ? u.name.trim().split(/\s+/)[0] : "", "klein", FSCHRITT - 6, !r.seen), "klein", { anchor: "middle", fill: r.seen ? INK3 : INK, stark: !r.seen })
-          );
+          const innen = src ? foto(x, src, `sp${r.authorId}`) : `<rect x="${x - ZB / 2 + 5}" y="${ZT + 6}" width="${ZB - 10}" height="${FH}" rx="2" fill="${AB.SOFT}"/>`;
+          return zettel(k + 1, r.authorId, innen + name(x, u ? u.name.trim().split(/\s+/)[0] : "", !r.seen), r.seen);
         })
         .join("")
     );
