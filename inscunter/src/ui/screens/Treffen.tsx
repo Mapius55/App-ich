@@ -15,7 +15,7 @@ import { myPages, upcomingMeetups } from "../../app/world";
 import { ideenOf, nochFehlen, type Idea, type IdeenState } from "../../app/ideen";
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, LICHT, HAIR, kopf as farbKopf, kapsel } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, LICHT, HAIR, kopf as farbKopf, kapsel, umbruch } from "../z";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -304,7 +304,7 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
   const absagen = dabei && kommt;
   // Nachrichten gibt es nur mit dem Server: Die Beispiel-Welt auf dem Gerät hat niemanden, der antwortet.
   const inRunde = !!m && !gast && !!app.remote && !m.sample && (dabei || meins);
-  // Das Album: sobald das Treffen begonnen hat. Wer dabei war, sieht und füllt es; nach 24 Stunden sehen es alle mit Konto.
+  // Das Album: sobald das Treffen begonnen hat. Wer dabei war, sieht und füllt es; sonst niemand.
   const album = !!m && !gast && !!app.remote && !m.sample && !kommt;
   const [sicher, setSicher] = useState(false);
   useEffect(() => {
@@ -362,7 +362,10 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       (absagen ? AB.t(RE, 592 + dy, absageWort, "text", { stark: true, anchor: "end" }) : "") +
       AB.t(R, 628 + dy, fmtWhen(wann), "zahl") +
       AB.t(R, 654 + dy, kuerzen(gast ? `${m.region} · ${kommenZahl(m)}` : m.place, "text", BR, true), "text", { stark: true }) +
-      AB.t(R, 674 + dy, gast ? kuerzen("Treffpunkt und Namen siehst du mit Konto.", "klein", BR) : sicher ? "Das Treffen fällt dann für alle weg." : kuerzen(m.facts || (meins && kommt ? `Du lädst ein. ${placesLine(m)}.` : ""), "klein", BR), "klein", { fill: sicher ? INK : INK3, stark: sicher }) +
+      (gast || sicher
+        ? AB.t(R, 674 + dy, gast ? kuerzen("Treffpunkt und Namen siehst du mit Konto.", "klein", BR) : "Das Treffen fällt dann für alle weg.", "klein", { fill: sicher ? INK : INK3, stark: sicher })
+        : // Was man wissen muss, steht ganz da: höchstens zwei Zeilen, erst die zweite wird gekürzt.
+          zweiZeilen(m.facts || (meins && kommt ? `Du lädst ein. ${placesLine(m)}.` : "")).map((z, i) => AB.t(R, 674 + i * 17 + dy, z, "klein", { fill: INK3 })).join("")) +
       haupt +
       // Wer zugesagt hat, ist in der Runde: die Sprechblase daneben führt in ihr Gespräch.
       (inRunde ? AB.ikon("blase", RE - 68, y, 24) : "") +
@@ -426,6 +429,12 @@ export function fahrplanLink(von: string, nach: string, an: Date): string {
   q.set("time_type", "arrival");
   return `https://search.ch/fahrplan/?${q.toString()}`;
 }
+/** Höchstens zwei Zeilen kleiner Schrift über die ganze Breite; was nicht passt, endet mit «…». */
+function zweiZeilen(text: string): string[] {
+  const z = umbruch(text, "klein", BR);
+  return z.length <= 2 ? z : [z[0], kuerzen(z.slice(1).join(" "), "klein", BR)];
+}
+
 /** Was die Zeile «Aufs Telefon» sagt: Titel und eine Zeile darunter. */
 const RUF: Record<RufeLage, [string, string]> = {
   an: ["Ist an", "Eine Stunde vorher und bei Nachrichten."],

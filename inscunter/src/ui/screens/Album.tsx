@@ -1,11 +1,10 @@
 // Das Album eines Treffens, als Blatt über dem Treffen. Alle, die dabei waren, legen dazu;
-// wer will, lädt herunter oder schneidet daraus einen Beitrag. Erst nach 24 Stunden sehen es alle mit Konto.
+// wer will, lädt herunter oder schneidet daraus einen Beitrag. Das Album bleibt bei denen, die dabei waren.
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import type { Id, Media } from "../../domain/types";
 import { ME } from "../../domain/types";
 import { SLIDES_MAX, shortName } from "../../domain/rules";
-import { MIN, fmtDay, fmtWhen } from "../../domain/time";
 import { albumOf, type AlbumState } from "../../app/album";
 import { aufnehmen } from "../bild";
 import { Blatt, Szene, Tipp, useApp, useBlattHoehe, useBlobs, useNav, useSzene, useWorld } from "../basis";
@@ -22,8 +21,6 @@ export function useAlbum(): AlbumState {
   return useSyncExternalStore(a.subscribe, a.get, a.get);
 }
 
-/** Wann alle mit Konto das Album sehen: 24 Stunden nach dem Ende. */
-export const albumOffenAb = (start: string, durationMin: number): Date => new Date(new Date(start).getTime() + durationMin * MIN + 24 * 60 * MIN);
 
 /** Eine Datei aus dem gemeinsamen Speicher auf das Gerät holen. */
 async function herunterladen(m: Media, name: string): Promise<void> {
@@ -59,7 +56,6 @@ export function Album({ meetupId }: { meetupId: Id }) {
     setWahl([]);
   }, [app, meetupId]);
 
-  const offenAb = m ? albumOffenAb(m.start, m.durationMin) : null;
   const meine = album.list.filter((x) => x.from === ME).length;
   const LISTE = 100, UNTEN = 64, LISTE_H = h - LISTE - UNTEN;
   const reihen = Math.ceil(album.list.length / SP);
@@ -68,20 +64,20 @@ export function Album({ meetupId }: { meetupId: Id }) {
 
   const zeile = (): string => {
     if (album.laedt) return "Einen Moment …";
+    // Der Server öffnet ein Album nicht mehr für alle (…_album_bleibt.sql). Falls doch, steht es hier ehrlich.
     if (album.open) return `Alle mit Konto sehen es. ${album.count === 1 ? "1 Bild" : `${album.count} Bilder`}.`;
-    if (album.inside) return offenAb ? `Nur ihr seht es, bis ${fmtWhen(offenAb)}.` : "Nur ihr seht es.";
-    return offenAb ? `Zuerst sehen es die, die dabei waren. Ab ${fmtDay(offenAb)} alle.` : "";
+    return "Nur wer dabei war, sieht es. Für immer.";
   };
 
   const fest = useSzene(
     () => AB.t(M.B / 2, 54, m ? kuerzen(`Album · ${m.title}`, "titel", BR - 40) : "Album", "titel", { anchor: "middle" }) + AB.t(M.B / 2, 76, kuerzen(zeile(), "klein", BR), "klein", { fill: INK3, anchor: "middle" }),
-    [m, album.laedt, album.open, album.inside, album.count, offenAb?.getTime()],
+    [m, album.laedt, album.open, album.inside, album.count],
   );
 
   const kacheln = useSzene(() => {
     if (album.laedt) return wartet(M.B / 2 - 13, 44);
     if (album.list.length === 0) {
-      if (!album.inside && !album.open) return AB.t(R, 28, album.count ? `${album.count} Bilder warten.` : "Noch leer.", "titel") + AB.t(R, 50, "Wer dabei war, sieht sie jetzt schon.", "klein", { fill: INK3 });
+      if (!album.inside && !album.open) return AB.t(R, 28, album.count ? `${album.count} Bilder warten.` : "Noch leer.", "titel") + AB.t(R, 50, "Sie bleiben bei denen, die dabei waren.", "klein", { fill: INK3 });
       return AB.t(R, 28, "Noch leer.", "titel") + AB.t(R, 50, album.inside ? "Leg deine Fotos und Videos dazu: Alle aus der Runde sehen sie." : "Hier hat noch niemand etwas dazugelegt.", "klein", { fill: INK3 });
     }
     return album.list

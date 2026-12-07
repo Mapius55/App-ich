@@ -1,5 +1,5 @@
 // Das Album eines Treffens: Alle, die dabei waren, legen Fotos und Videos dazu.
-// 24 Stunden nach dem Ende sehen es alle mit Konto; davor nur die Runde (Regeln im Server, …_runden.sql).
+// Nur die Runde sieht es, auch später (Regeln im Server: …_runden.sql, geändert in …_album_bleibt.sql).
 
 import type { Id, Media } from "../domain/types";
 import { ME } from "../domain/types";
