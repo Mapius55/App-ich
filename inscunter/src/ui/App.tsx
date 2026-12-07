@@ -261,6 +261,10 @@ function Innen() {
     }
     const t = setInterval(() => {
       if (document.visibilityState !== "visible" || stand.current.sheet?.k === "anmelden") return;
+      // Wer über einen Link eingeladen ist, liest seine Einladung in Ruhe: Dort steht die Uhr.
+      // Sie läuft weiter, sobald er sich sonst umschaut.
+      const l = lageRef.current, oben = lebend(l.stacks[l.tab]).at(-1)?.view;
+      if (oben?.k === "treffen" && stand.current.w.meetups[oben.id]?.privat) return;
       sek.current += 1;
       if (guestMustSignIn(sek.current, "zeit")) setSheet({ k: "anmelden" });
     }, 1000);
