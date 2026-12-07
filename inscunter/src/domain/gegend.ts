@@ -17,7 +17,7 @@ export const GEGENDEN: Gegend[] = [
   { name: "Luzern", orte: ["Luzern", "Emmen", "Emmenbrücke", "Kriens", "Horw", "Ebikon", "Sursee", "Entlebuch", "Willisau", "Hochdorf", "Wolhusen", "Schüpfheim"] },
   { name: "Zug und Schwyz", orte: ["Zug", "Baar", "Cham", "Steinhausen", "Schwyz", "Einsiedeln", "Goldau", "Arth", "Pfäffikon SZ", "Lachen", "Brunnen"] },
   { name: "Aargau", orte: ["Aarau", "Baden", "Wettingen", "Brugg", "Lenzburg", "Wohlen", "Zofingen", "Bremgarten", "Rheinfelden AG"] },
-  { name: "St. Gallen", orte: ["St. Gallen", "Gossau", "Wil", "Wil SG", "Wattwil", "Appenzell", "Herisau", "Rorschach", "Uzwil", "Flawil", "Wildhaus", "Toggenburg", "Teufen", "Arbon", "Rapperswil-Jona", "Buchs", "Buchs SG"] },
+  { name: "St. Gallen", orte: ["St. Gallen", "Gossau", "Wil", "Appenzell", "Wil SG", "Wattwil", "Herisau", "Rorschach", "Uzwil", "Flawil", "Wildhaus", "Toggenburg", "Teufen", "Arbon", "Rapperswil-Jona", "Buchs", "Buchs SG"] },
   { name: "Thurgau und Schaffhausen", orte: ["Frauenfeld", "Kreuzlingen", "Weinfelden", "Amriswil", "Romanshorn", "Schaffhausen", "Neuhausen"] },
   { name: "Graubünden", orte: ["Chur", "Domat/Ems", "Landquart", "Thusis", "Ilanz", "Disentis", "Davos", "Lenzerheide", "Klosters", "Arosa", "Splügen", "Andeer", "Lumnezia", "Prättigau", "Schiers", "Trin", "Flims", "Laax", "St. Moritz", "Samedan", "Scuol", "Malans", "Bonaduz", "Versam", "Zizers", "Untervaz", "Savognin"] },
   { name: "Glarus", orte: ["Glarus", "Näfels", "Netstal", "Schwanden", "Braunwald"] },
@@ -32,6 +32,11 @@ for (const g of GEGENDEN) {
 }
 
 /** Die Gegend zu einem Ort oder einer Region, sonst null. «Zürich Kreis 4» gehört zu Zürich. */
+/** Die Orte einer Gegend zum Lesen: ohne zweite Schreibweisen («Wil SG» neben «Wil», «Biel/Bienne» neben «Biel»). */
+export function ortsnamen(g: Gegend): string[] {
+  return g.orte.filter((o) => !g.orte.some((k) => k !== o && (o.startsWith(k + " ") || o.startsWith(k + "/"))));
+}
+
 export function gegendVon(ort: string | undefined | null): string | null {
   if (!ort) return null;
   const n = norm(ort);

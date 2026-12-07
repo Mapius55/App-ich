@@ -8,7 +8,7 @@ import { artFarbe } from "../karte";
 import { ME } from "../../domain/types";
 import { USERNAME_MAX, emailError, lastShared, lastSharedLine, meetupKinds, nameError, nextLine, nextMeetupOf, passwordError, recentPosters, searchMeetups, searchPeople, shortName, usernameError } from "../../domain/rules";
 import { fmtAgo, fmtDay, fmtWhen } from "../../domain/time";
-import { GEGENDEN, liegtIn } from "../../domain/gegend";
+import { GEGENDEN, liegtIn, ortsnamen } from "../../domain/gegend";
 import { ABOUT_MAX, NAME_MAX, addComment, setGegend, chooseUsername, deleteAccount, deleteReel, login, loginWith, providers, register, removeAsAdmin, setAbout, setAlter, setAvatar, setName, setPhoto, setTourDone, signOut } from "../../app/actions";
 import type { Provider } from "../../app/ports";
 import { commentsOf, upcomingMeetups } from "../../app/world";
@@ -548,7 +548,7 @@ export function GegendBlatt() {
       { name: null, zahl: kommende.length, ms: kommende },
       ...GEGENDEN.map((g, i) => {
         const ms = kommende.filter((m) => liegtIn(m.region, g.name));
-        return { name: g.name, zahl: ms.length, ms, i, orte: g.orte.filter((o) => o !== g.name) };
+        return { name: g.name, zahl: ms.length, ms, i, orte: ortsnamen(g).filter((o) => o !== g.name) };
       }).sort((a, b) => b.zahl - a.zahl || a.i - b.i),
     ],
     [kommende],
@@ -743,7 +743,8 @@ function kontoBerg(gipfel: boolean[], steigt: number[], benutzer: string, altWor
   const stand = (k: number) => boden - (k / 4) * (hoch + 4);
   const fy = stand(n), von = stand(Math.max(0, n - steigt.length)) - fy;
   const clip = "kb-clip";
-  const umriss = `<path d="${d}" fill="none" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="6 6"/>`;
+  // Runde 13 (simuliert): «blass und leer». Der leere Berg ist jetzt eine weiche Fläche wie beim Einladen, die Kante gestrichelt.
+  const umriss = `<path d="${d}Z" fill="${AB.SOFT}"/><path d="${d}" fill="none" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="6 6"/>`;
   // Die Schrift steht zweimal: dunkel über dem Leeren, hell in der Füllung. So wechselt sie genau an der Kante die Farbe.
   const name = benutzer ? `@${benutzer}` : "@dein.name";
   const zeilen = (hell: boolean) =>
