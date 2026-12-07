@@ -755,10 +755,15 @@ const ALTER_FEHLT = "Wähl, wie alt du bist. Die App ist ab 14.";
  * Viertel höher. Darin steht, was andere von dir sehen werden (Benutzername, Altersgruppe), nie E-Mail oder Passwort.
  * Stimmt alles, sitzt «du» auf dem Gipfel; vorher wartet dort ein leerer Kreis.
  */
+/** Zwei Farben aus einem Namen: Jeder Name gibt einen eigenen Verlauf (Konto-Berg, Alter-Hügel). */
+function nameFarben(name: string): [string, string] {
+  const hn = hash(name.trim().toLowerCase() || "inscunter");
+  return [LEUTE_FARBEN[hn % LEUTE_FARBEN.length], LEUTE_FARBEN[(hn + 1 + ((hn >> 4) % (LEUTE_FARBEN.length - 1))) % LEUTE_FARBEN.length]];
+}
 // Runde 14 (simuliert): «oben klein und halb versteckt». Der Berg ist höher und füllt sich schon beim Tippen des Namens.
 const KB = { cx: M.B / 2, boden: 170, hw: 122, hoch: 124 };
 export const KONTO_BERG_H = 116;
-function kontoBerg(gipfel: boolean[], steigt: number[], benutzer: string, altWort: string, tippt = 0): string {
+function kontoBerg(gipfel: boolean[], steigt: number[], benutzer: string, altWort: string, tippt = 0, farbName = benutzer): string {
   const { cx, boden, hw, hoch } = KB, top = boden - hoch, h6 = boden - hoch * 0.62;
   const d = `M${cx - hw} ${boden}C${cx - hw * 0.8} ${h6} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${h6} ${cx + hw} ${boden}`;
   const n = gipfel.filter(Boolean).length, voll = n === gipfel.length && n > 0;
@@ -771,10 +776,10 @@ function kontoBerg(gipfel: boolean[], steigt: number[], benutzer: string, altWor
   // Runde 16 (simuliert): «gestrichelt wie ein Formular», «etwas zeigen, das Lust macht», «sich einen eigenen Berg bauen».
   // Der leere Berg ist eine ruhige weiche Fläche ohne Strichel. Was steigt, hat die Farben deines Namens: Jeder Name
   // gibt einen anderen Verlauf, und er ändert sich mit jedem Buchstaben, bis der Name steht.
-  const umriss = `<path d="${d}Z" fill="${AB.SOFT}"/>`;
-  const hn = hash(benutzer.trim().toLowerCase() || "inscunter");
-  const fa = LEUTE_FARBEN[hn % LEUTE_FARBEN.length], fb = LEUTE_FARBEN[(hn + 1 + (hn >> 4) % (LEUTE_FARBEN.length - 1)) % LEUTE_FARBEN.length];
+  // Runde 17 (simuliert): «alles grau, da sollte schon Farbe kommen». Der leere Berg trägt die Farben schon blass.
+  const [fa, fb] = nameFarben(farbName);
   const verlauf = `<defs><linearGradient id="kb-farbe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${fa}"/><stop offset="1" stop-color="${fb}"/></linearGradient></defs>`;
+  const umriss = verlauf + `<path d="${d}Z" fill="${AB.SOFT}"/><path d="${d}Z" fill="url(#kb-farbe)" opacity="0.2"/>`;
   // Die Schrift steht zweimal: dunkel über dem Leeren, hell in der Füllung. So wechselt sie genau an der Kante die Farbe.
   const name = benutzer ? `@${benutzer}` : "@dein.name";
   const zeilen = (hell: boolean) =>
@@ -783,7 +788,7 @@ function kontoBerg(gipfel: boolean[], steigt: number[], benutzer: string, altWor
   const fuellung =
     n > 0 || teil > 0
       ? `<clipPath id="${clip}"><rect class="${steigt.length ? "fuellt" : ""}" style="--von:${von.toFixed(1)}px" x="${cx - hw - 2}" y="${fy.toFixed(1)}" width="${hw * 2 + 4}" height="${(boden - fy + 2).toFixed(1)}"/></clipPath>` +
-        verlauf + `<g clip-path="url(#${clip})"><path d="${d}Z" fill="url(#kb-farbe)"/>${zeilen(true)}</g>`
+        `<g clip-path="url(#${clip})"><path d="${d}Z" fill="url(#kb-farbe)"/>${zeilen(true)}</g>`
       : "";
   return (
     umriss +
@@ -876,7 +881,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
   const dyN = modus === "neu" ? KONTO_BERG_H : 0;
   const FY_ = (i: number) => FELD_Y[i] + dyN;
   const AY = FY_(0) + FELD_H + 34;
-  const KY = FY_(felder - 1) + FELD_H + 16 + (modus === "neu" && schritt === 1 ? 52 : 0), HY = KY + 80, LY = HY + 58;
+  const KY = FY_(felder - 1) + FELD_H + 16 + (modus === "neu" && schritt === 1 ? 74 : 0), HY = KY + 80, LY = HY + 58;
   const wechsel = modus === "neu" ? (schritt === 1 ? "Ich habe schon ein Konto" : "Zurück") : modus === "name" ? "Abmelden" : "Neu hier? Konto erstellen";
   const meldung = antwort || (versucht ? fehlt : "");
   // Google und Apple stehen unter dem Wechsel, nebeneinander; ist nur eines da, über die ganze Breite.
@@ -901,23 +906,25 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
       .join("");
     if (modus === "neu") {
       return (
-        kontoBerg(gipfel, steigt, benutzer.trim() && !usernameError(benutzer) ? benutzer.trim() : "", ALTER_WAHL.find((a) => a.g === alt)?.wort ?? "", usernameError(benutzer) ? benutzer.trim().length / 6 : 0) +
+        kontoBerg(gipfel, steigt, benutzer.trim() && !usernameError(benutzer) ? benutzer.trim() : "", ALTER_WAHL.find((a) => a.g === alt)?.wort ?? "", usernameError(benutzer) ? benutzer.trim().length / 6 : 0, benutzer) +
         spaeter +
         AB.t(R, 58, `Schritt ${schritt} von 2`, "klein", { fill: INK3, stark: true }) +
         (schritt === 1
           ? AB.t(R, 88 + KONTO_BERG_H, "Wer bist du hier?", "kopf") +
             AB.t(R, 116 + KONTO_BERG_H, "Das sehen die anderen, wenn du mitkommst.", "text", { fill: INK2 }) +
             pille(FY_(0), "Benutzername", "k2") +
-            // Runde 15 (simuliert): «Kreise zum Ankreuzen wie in der Schule». Das Alter wählt man jetzt auf zwei Hügeln.
+            // Runde 15 (simuliert): «Kreise zum Ankreuzen wie in der Schule». Das Alter wählt man auf zwei Hügeln.
+            // Runde 17: «Halbkreis-Knöpfe wirken abgeschnitten», «alles grau». Jetzt wie die Wort-Hügel beim Einladen:
+            // ganze farbige Hügel (in den Farben deines Namens), das Wort darunter. Der gewählte trägt den roten Punkt.
             ALTER_WAHL.map((a, i) => {
-              const cx = R + (i + 0.5) * (BR / 2), hw = BR / 4 - 6, b = AY + 16, h = 50, top = b - h, h6 = b - h * 0.62, an = alt === a.g;
-              const d = `M${cx - hw} ${b}C${cx - hw * 0.8} ${h6} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${h6} ${cx + hw} ${b}`;
+              const cx = R + (i + 0.5) * (BR / 2), hw = 40, b = AY + 16, h = 42, top = b - h, h6 = b - h * 0.62, an = alt === a.g;
+              const d = `M${cx - hw} ${b}C${cx - hw * 0.8} ${h6} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${h6} ${cx + hw} ${b}Z`;
+              const farbe = nameFarben(benutzer)[i], blass = !!alt && !an;
               return (
-                // Runde 16: «gestrichelte Halbkreise wie halb geladene Knöpfe». Jetzt volle weiche Hügel auf einem Boden.
-                (an ? `<path d="${d}Z" fill="${INK}"/>` : `<path d="${d}Z" fill="${AB.SOFT}"/>`) +
-                (i === 0 ? AB.haar(R, b, BR) : "") +
-                AB.t(cx, b - 12, a.wort, "text", { stark: true, anchor: "middle", fill: an ? GRUND : INK }) +
-                (an ? dot(cx, top - 2, 11, GRUND, "altw" + i) + dot(cx, top - 2, 9, RED, "alt" + i) : "")
+                `<path d="${d}" fill="${farbe}" opacity="${blass ? 0.3 : 1}"/>` +
+                `<path d="M${cx - hw - 10} ${b}H${cx + hw + 10}" stroke="${INK3}" stroke-width="1" opacity="0.5"/>` +
+                AB.t(cx, b + 21, a.wort, "text", { stark: true, anchor: "middle", fill: blass ? INK3 : INK }) +
+                (an ? `<g class="landet">${dot(cx, top - 4, 12, GRUND, "altw" + i) + dot(cx, top - 4, 10, RED, "alt" + i)}</g>` : "")
               );
             }).join("") +
             knopfBreit(KY, "Weiter", gut, laeuft) +
@@ -1078,7 +1085,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
               <>
                 {benutzerFeld(FY_(0))}
                 {ALTER_WAHL.map((a, i) => (
-                  <Tipp key={a.g} x={R + i * (BR / 2)} y={AY - 40} w={BR / 2} h={60} label={`Ich bin ${a.wort}`} an={alt === a.g} onTap={() => { setAntwort(""); setAlt(a.g); }} />
+                  <Tipp key={a.g} x={R + i * (BR / 2)} y={AY - 32} w={BR / 2} h={76} label={`Ich bin ${a.wort}`} an={alt === a.g} onTap={() => { setAntwort(""); setAlt(a.g); }} />
                 ))}
               </>
             )}
