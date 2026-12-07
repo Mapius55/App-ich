@@ -9,11 +9,10 @@ import { fmtAgo } from "../../domain/time";
 import { chatOf, MAX_TEXT, type ChatState } from "../../app/chat";
 import type { ChatMessage, Conversation } from "../../app/ports";
 import { Blatt, Feld, Szene, Tipp, useApp, useAppState, useBlattHoehe, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, gesicht, kuerzen, umbruch, wartetSatz } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, breite, dot, gesicht, kuerzen, umbruch, wartetSatz, GRUND } from "../z";
 
 const TOP = 92;
 const ZH = 72;
-const SOFT = AB.SOFT;
 const VERSCHLUESSELT = "Ende-zu-Ende verschlüsselt: nur ihr lest es.";
 const UNLESBAR = "Auf diesem Gerät nicht zu öffnen.";
 
@@ -62,7 +61,7 @@ export function Gespraeche() {
         const wer = !l ? "" : l.from === ich ? "Du: " : g.kind === "treffen" ? `${vorname(w.users[l.from]?.name ?? "")}: ` : "";
         const zeile = !l ? "Noch nichts geschrieben." : l.text === null ? UNLESBAR : wer + l.text.replace(/\s+/g, " ");
         const ungelesen = g.unread > 0;
-        const kreis = g.kind === "direkt" ? gesicht(w.users[g.partner ?? ""], R + 22, y, { r: 22, fill: INK, ink: WHITE }) : AB.mensch(R + 22, y, titel.slice(0, 1).toUpperCase(), { r: 22, fill: SOFT, ink: INK });
+        const kreis = g.kind === "direkt" ? gesicht(w.users[g.partner ?? ""], R + 22, y, { r: 22, fill: AB.SOFT, ink: INK }) : AB.mensch(R + 22, y, titel.slice(0, 1).toUpperCase(), { r: 22, fill: AB.SOFT, ink: INK });
         return (
           kreis +
           AB.t(R + 58, y - 4, kuerzen(titel, "titel", BR - 120), "titel") +
@@ -174,10 +173,10 @@ export function Gespraech({ schluessel }: { schluessel: string }) {
       .map(({ m, y, zeilen: zz, eigen, name, bw, bh }) => {
         const x = eigen ? RE - bw : R + (treffen ? 40 : 0);
         const wartet = m.id.startsWith("wartet-");
-        const fill = eigen ? INK : SOFT, ink = eigen ? WHITE : m.text === null ? INK3 : INK2;
+        const fill = eigen ? INK : AB.SOFT, ink = eigen ? GRUND : m.text === null ? INK3 : INK2;
         return (
           (name ? AB.t(x + 14, y - 6, name, "klein", { fill: INK3, stark: true }) : "") +
-          (treffen && !eigen && name ? gesicht(w.users[m.from], R + 16, y + 16, { r: 16, fill: INK, ink: WHITE }) : "") +
+          (treffen && !eigen && name ? gesicht(w.users[m.from], R + 16, y + 16, { r: 16, fill: AB.SOFT, ink: INK }) : "") +
           AB.flaeche(x, y, bw, bh, fill, { r: 18, amp: 0.4, ecke: 0.5, opacity: wartet ? 0.55 : 1, seed: "b" + m.id }) +
           zz.map((z, i) => AB.t(x + 14, y + 25 + i * 20, z, "text", { fill: ink })).join("")
         );
@@ -195,7 +194,7 @@ export function Gespraech({ schluessel }: { schluessel: string }) {
       AB.t(M.B / 2, 76, letzte ? `${VERSCHLUESSELT.split(":")[0]} · zuletzt ${fmtAgo(new Date(letzte.at), now)}` : VERSCHLUESSELT.split(":")[0], "klein", { fill: INK3, anchor: "middle" }) +
       AB.haar(0, LISTE, M.B) +
       (darf
-        ? AB.flaeche(R, FY - 24, BR - 56, 48, SOFT, { r: 24, amp: 0.5 }) + dot(RE - 20, FY, 20, text.trim() ? INK : AB.GRAU, "senden") + AB.ikon("hoch", RE - 20, FY, 18, { c: WHITE, w: 2.4 })
+        ? AB.flaeche(R, FY - 24, BR - 56, 48, AB.SOFT, { r: 24, amp: 0.5 }) + dot(RE - 20, FY, 20, text.trim() ? INK : AB.GRAU, "senden") + AB.ikon("hoch", RE - 20, FY, 18, { c: GRUND, w: 2.4 })
         : offen && !offen.laedt
           ? AB.t(R, FY - 4, treffen ? "Schreiben kann, wer zugesagt hat." : erste ? "Deine erste Nachricht ist da." : "Schreiben geht hier gerade nicht.", "klein", { fill: INK3 }) + (treffen || !erste ? "" : AB.t(R, FY + 14, kuerzen(`Weiter geht es, wenn ${titel} antwortet.`, "klein", BR), "klein", { fill: INK3 }))
           : ""),

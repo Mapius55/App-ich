@@ -16,7 +16,7 @@ import { Blatt, Feld, Heim, NACH_ZURUECK, ORT, Szene, Tipp, Zurueck, useApp, use
 import { Bild, faerben } from "../bild";
 import { FARBEN, Vorlagen, teilHtml, useBildMass, wortX } from "../teile";
 import { probe, useLied } from "../ton";
-import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, grenze, kuerzen, rememberBlob, tonOf, umbruch, type ZeichenName, knopf, wartetSatz } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, grenze, kuerzen, rememberBlob, tonOf, umbruch, type ZeichenName, knopf, wartetSatz, GRUND } from "../z";
 
 type Art = Part["kind"];
 /** Was gesetzt wird und zu den drei Teilen zählt. Striche mit dem Stift zählen für sich. */
@@ -292,7 +292,7 @@ function Lieder({ lied, onLied, onClose }: { lied: Song | undefined; onLied: (s:
       reihen
         .map((r, i) => {
           const y = LY + i * LZ;
-          const mark = r.key === "weiter" ? AB.ikon("weiter", R + 10, y, 11, { c: INK, w: 1.8 }) : r.an ? dot(R + 10, y, 9, INK, "lw" + i) + AB.ikon("haken", R + 10, y, 11, { c: WHITE, w: 2 }) : AB.ring(R + 10, y, 9, { seed: "lw" + i });
+          const mark = r.key === "weiter" ? AB.ikon("weiter", R + 10, y, 11, { c: INK, w: 1.8 }) : r.an ? dot(R + 10, y, 9, INK, "lw" + i) + AB.ikon("haken", R + 10, y, 11, { c: GRUND, w: 2 }) : AB.ring(R + 10, y, 9, { seed: "lw" + i });
           return mark + AB.t(R + 34, y + 5, r.titel, "titel", r.key === "weiter" ? { stark: true } : {}) + AB.t(RE, y + 5, r.rechts, "klein", { fill: INK3, anchor: "end" }) + (i < reihen.length - 1 ? AB.haar(R + 34, y + LZ / 2, RE) : "");
         })
         .join("") +

@@ -107,6 +107,16 @@ declare module "virtual:zeichnung" {
   export const HAIR: string;
   export const WHITE: string;
   export const NIGHT: string;
+  /** Der Grund des Geräts: Weiss im hellen, Schwarz im dunklen Modus. Auch die Farbe auf einer Tintenfläche. */
+  export const GRUND: string;
+  /** Erhabene Fläche (Blatt): im hellen Modus Weiss, im dunklen ein dunkles Grau. */
+  export const FLAECHE: string;
+  /** Warmes Licht: die anderen Menschen. */
+  export const LICHT: string;
+  /** Tinte auf Papier: bleibt in beiden Modi dunkel. */
+  export const TINTE: { INK: string; INK2: string; INK3: string };
+  export function setThema(dunkel: boolean): void;
+  export function istDunkel(): boolean;
   export function setBildUrl(f: (name: string) => string): void;
   export function rng(seed: number): () => number;
   export function hash(s: string): number;

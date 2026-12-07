@@ -13,7 +13,7 @@ import { myPages, upcomingMeetups } from "../../app/world";
 import { ideenOf, nochFehlen, type Idea, type IdeenState } from "../../app/ideen";
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, LICHT } from "../z";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -156,7 +156,7 @@ export function Woche() {
           return (
             AB.t(x, KOPF + 70, WEEKDAYS[weekdayIndex(t.d)].toUpperCase(), "rubrik", { anchor: "middle", fill: a ? INK : INK3 }) +
             AB.t(x, KOPF + 89, `${t.d.getDate()}.`, "klein", { anchor: "middle", stark: a, fill: a ? INK : INK3 }) +
-            Array.from({ length: n }, (_, k) => dot(x + (k - (n - 1) / 2) * 7, KOPF + 99, 2.2, a ? INK : INK3, `wt${i}${k}`)).join("") +
+            Array.from({ length: n }, (_, k) => dot(x + (k - (n - 1) / 2) * 7, KOPF + 99, 2.6, LICHT, `wt${i}${k}`)).join("") +
             (a ? AB.strecke(x - 12, KOPF + 107, x + 12, KOPF + 107, { w: 2.4, wackel: 0.2 }) : "")
           );
         })
@@ -205,7 +205,7 @@ export function Woche() {
                 AB.t(96, y - 3, fmtTime(wann), "titel") +
                 AB.t(tx, y - 3, kuerzen(m.title, "text", RE - tx - leute.length * 14 - 12, true), "text", { stark: true }) +
                 AB.t(tx, y + 16, `${kuerzen(zweite, "klein", RE - tx - breite(` · ${frei} frei`, "klein"))} · ${frei} frei`, "klein", { fill: zeigtJetzt ? INK : INK3 }) +
-                leute.map((id, k) => AB.mensch(RE - 8 - (leute.length - 1 - k) * 14, y - 8, gast ? "" : initials(w.users[id]?.name ?? ""), { r: 8, fill: INK, ink: WHITE })).join("") +
+                leute.map((id, k) => AB.mensch(RE - 8 - (leute.length - 1 - k) * 14, y - 8, gast ? "" : initials(w.users[id]?.name ?? ""), { r: 8, fill: AB.SOFT, ink: INK })).join("") +
                 trenn
               );
             })
@@ -495,7 +495,7 @@ export function Hinkommen({ id, neu }: { id: Id; neu?: boolean }) {
     const andere = m.attendeeIds.filter((x) => x !== ME).slice(0, 2);
     const namen = andere.map((x) => vorname(w.users[x]?.name ?? "")).filter(Boolean);
     const stop = (y: number, zeit: string, a: string, b: string) =>
-      AB.ring(X, y, 5, { fill: "#fff", seed: "h" + y }) + AB.t(60, y + 5, zeit, "text", { stark: true }) + AB.t(116, y + 5, kuerzen(a, "text", RE - 116 - 44, true), "text", { stark: true }) + (b ? AB.t(116, y + 24, kuerzen(b, "klein", RE - 116), "klein", { fill: INK2 }) : "");
+      AB.ring(X, y, 5, { fill: GRUND, seed: "h" + y }) + AB.t(60, y + 5, zeit, "text", { stark: true }) + AB.t(116, y + 5, kuerzen(a, "text", RE - 116 - 44, true), "text", { stark: true }) + (b ? AB.t(116, y + 24, kuerzen(b, "klein", RE - 116), "klein", { fill: INK2 }) : "");
     // Alle Höhen in der Rolle: wie im Heft, weniger die Höhe des Bildes.
     const o = -WEG;
     const ende = fahrt ? 438 : 364;
@@ -509,7 +509,7 @@ export function Hinkommen({ id, neu }: { id: Id; neu?: boolean }) {
       AB.t(116, 316 + o, "Die Verbindung zeigt der Fahrplan unten.", "klein", { fill: INK2 }) +
       (fahrt ? kommtNach(frisch, 0.1, stop(364 + o, `bis ${fmtTime(ankunft)}`, `an ${fahrt.to}`, `zum Beispiel mit ${fahrt.line} · dann etwa ${fahrt.wait} Min. bis zum Treffpunkt`)) : "") +
       kommtNach(frisch, 0.2, stop(ende + o, fmtTime(beginn), m.place.split(",")[0], namen.length ? `mit ${namen.join(" und ")}` : "") +
-        andere.map((x, i) => AB.mensch(RE - 8 - (andere.length - 1 - i) * 22, ende - 4 + o, initials(w.users[x]?.name ?? ""), { r: 8, fill: INK, ink: WHITE })).join("")) +
+        andere.map((x, i) => AB.mensch(RE - 8 - (andere.length - 1 - i) * 22, ende - 4 + o, initials(w.users[x]?.name ?? ""), { r: 8, fill: AB.SOFT, ink: INK })).join("")) +
       AB.haar(R, 566 + o, RE) +
       AB.t(R, 594 + o, "Dein Einstieg", "klein", { fill: INK2 }) +
       (aendert ? "" : AB.t(R, 614 + o, eigenerHalt ? kuerzen(s.stop, "text", BR - 80, true) : "Noch keiner", "text", { stark: true, fill: eigenerHalt ? INK : INK3 })) +

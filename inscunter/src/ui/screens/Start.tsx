@@ -14,7 +14,7 @@ import { upcomingMeetups, wochenRueckblick } from "../../app/world";
 import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, bildnis, breite, dot, gesicht, kuerzen, stillOf } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, bildnis, breite, dot, gesicht, kuerzen, stillOf, GRUND } from "../z";
 import { BLASE, HERZ, MERKEN, Zeichen } from "./Reel";
 
 /** Das Foto oben: so hoch wie bei «Treffen». Seine Kante ist die Linie, auf der die Menschen stehen. */
@@ -68,7 +68,7 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
       (n > 1 ? AB.weg(n, akt, { y: IH - 18, mitte: M.B / 2 }) : "") +
       AB.t(R, IH + 28, kuerzen(reel.caption, "text", BR), "text") +
       // Wer es war und was als Nächstes kommt: wie auf dem Reel, der Kreis führt zum Menschen, die Zeile zum Treffen.
-      gesicht(author, R + 18, AY, { r: 18, fill: INK, ink: WHITE }) +
+      gesicht(author, R + 18, AY, { r: 18, fill: AB.SOFT, ink: INK }) +
       AB.t(R + 48, AY + (weiter || wo ? -4 : 6), kuerzen(name, "titel", BR - 48 - (weiter ? breite(wann, "klein") + 12 : 0)), "titel") +
       (weiter
         ? AB.t(RE, AY - 4, wann, "klein", { fill: INK3, anchor: "end" }) + AB.t(R + 48, AY + 15, weiter, "klein", { fill: INK2 }) + AB.ikon("weiter", R + 48 + breite(weiter, "klein") + 9, AY + 10.5, 12, { w: 1.8, c: INK2 })
@@ -183,7 +183,7 @@ export function Start() {
 
   const menschen = useSzene(() => {
     const ich = w.users[ME], y = HB - FOBEN;
-    const weiss = (x: number, k: string) => dot(x, y, FWEISS, WHITE, `fw${k}`);
+    const weiss = (x: number, k: string) => dot(x, y, FWEISS, GRUND, `fw${k}`);
     const ring = (x: number, gesehen: boolean, k: string) => AB.ring(x, y, FRING, gesehen ? { w: 1.2, c: AB.GRAU, seed: `fr${k}` } : { w: 2.4, c: INK, seed: `fr${k}` });
     const du =
       weiss(fx(0), "du") +
@@ -199,7 +199,7 @@ export function Start() {
           const foto = stillOf(u?.avatar) || stillOf(u?.photo);
           return (
             weiss(x, r.authorId) +
-            (foto ? AB.bild(foto, x - FR, y - FR, 2 * FR, 2 * FR, { r: FR, amp: 0.5, ecke: 0.6, seed: `sb${r.authorId}` }) : gesicht(u, x, y, { r: FR, fill: INK, ink: WHITE })) +
+            (foto ? AB.bild(foto, x - FR, y - FR, 2 * FR, 2 * FR, { r: FR, amp: 0.5, ecke: 0.6, seed: `sb${r.authorId}` }) : gesicht(u, x, y, { r: FR, fill: AB.SOFT, ink: INK })) +
             ring(x, r.seen, r.authorId) +
             AB.t(x, NAME_Y - FOBEN, kuerzen(u ? u.name.trim().split(/\s+/)[0] : "", "klein", FSCHRITT - 6, !r.seen), "klein", { anchor: "middle", fill: r.seen ? INK3 : INK, stark: !r.seen })
           );
@@ -214,7 +214,7 @@ export function Start() {
     const gesichter = k
       .map((id, i) => {
         const u = w.users[id], x = R + 14 + i * 20;
-        return dot(x, y, 16, WHITE, `rbw${id}`) + (bildnis(u, x, y, 14) || gesicht(u, x, y, { r: 14, fill: INK, ink: WHITE }));
+        return dot(x, y, 16, GRUND, `rbw${id}`) + (bildnis(u, x, y, 14) || gesicht(u, x, y, { r: 14, fill: AB.SOFT, ink: INK }));
       })
       .join("");
     const n = woche.runden.length, l = woche.leute.length;
@@ -239,7 +239,7 @@ export function Start() {
         const zeit = !gast ? fmtTime(wann) : davor && dayDiff(wann, davor) === 0 ? "" : WEEKDAYS[weekdayIndex(wann)];
         return (
           AB.t(R, y + 10, zeit, "zahl") +
-          (dabei ? dot(LX, y, 6, RED, `tl${m.id}`) : dot(LX, y, 7, WHITE, `tw${m.id}`) + AB.ring(LX, y, 5, { w: 1.9, c: INK, seed: `tl${m.id}` })) +
+          (dabei ? dot(LX, y, 6, RED, `tl${m.id}`) : dot(LX, y, 7, GRUND, `tw${m.id}`) + AB.ring(LX, y, 5, { w: 1.9, c: INK, seed: `tl${m.id}` })) +
           AB.t(TX, y - 3, kuerzen(m.title, "text", RE - TX - 20, true), "text", { stark: true }) +
           AB.t(TX, y + 16, kuerzen(dabei ? `Du kommst mit · ${tag.toLowerCase()}` : `${m.sample ? "Beispiel · " : ""}${tag} · ${frei === 1 ? "noch 1 Platz" : `noch ${frei} Plätze`}`, "klein", RE - TX - 20), "klein", { fill: dabei ? INK2 : INK3 }) +
           AB.ikon("weiter", RE - 6, y, 12, { w: 1.8, c: INK3 })
@@ -266,7 +266,7 @@ export function Start() {
     AB.ikon("plus", PLUS_X, M.rubrikY, M.zeichen.mittel, { c, rand }) +
     AB.ikon("lupe", RE - 12, M.rubrikY, M.zeichen.mittel, { c, rand });
   const kopfHell = useSzene(() => zeichen(titelbild ? WHITE : INK, !!titelbild), [titelbild, gast, neu]);
-  const kopfFest = useSzene(() => `<rect x="0" y="0" width="${M.B}" height="${KOPF}" fill="#fff"/>` + AB.rubrik(heute, { fill: INK3 }) + zeichen(INK, false) + AB.haar(0, KOPF, M.B), [heute, gast, neu]);
+  const kopfFest = useSzene(() => `<rect x="0" y="0" width="${M.B}" height="${KOPF}" fill="${GRUND}"/>` + AB.rubrik(heute, { fill: INK3 }) + zeichen(INK, false) + AB.haar(0, KOPF, M.B), [heute, gast, neu]);
   const stand = zeigen.stand || story.stand;
 
   return (

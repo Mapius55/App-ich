@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { setTourDone } from "../../app/actions";
 import { LEISTE, ORT, Szene, Tipp, useApp, useBuehne, useNav, useRuhig, useSzene } from "../basis";
-import { AB, INK, INK2, INK3, M, R, RE, WHITE, dot, type ZeichenName, knopf } from "../z";
+import { AB, INK, INK2, INK3, M, R, RE, WHITE, dot, type ZeichenName, knopf, FLAECHE } from "../z";
 import { heim, useHeim, type HeimWeg } from "../heim";
 import { PLUS_X } from "./Start";
 import { WORT_HUB, useMitWort } from "../orte";
@@ -107,7 +107,7 @@ export function Rundgang() {
       `<rect x="0" y="0" width="${M.B}" height="${H}" fill="${AB.DUNKEL}" opacity=".62"/>` +
       // Das Zeichen, um das es geht, steht hell über dem Dunkel.
       (sch.zeichen ? AB.ikon(sch.zeichen, zx, zy, M.zeichen.mittel, { c: WHITE, w: M.strich.laut }) + AB.vKreis(zx, zy, 25, { breit: 1, teil, seed: `rg${i}` }) : "") +
-      AB.flaeche(12, y, M.B - 24, KARTE_H, WHITE, { r: M.radius.blatt, amp: 0.8, ecke: 0.6, seed: "rundgang" }) +
+      AB.flaeche(12, y, M.B - 24, KARTE_H, FLAECHE, { r: M.radius.blatt, amp: 0.8, ecke: 0.6, seed: "rundgang" }) +
       AB.t(R + 8, y + 36, "RUNDGANG", "rubrik", { fill: INK3 }) +
       // Wo bin ich: gefüllt heisst gesehen, leer heisst kommt noch.
       schritte.map((_, k) => {

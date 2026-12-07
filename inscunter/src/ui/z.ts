@@ -7,7 +7,7 @@ import { initials } from "../domain/rules";
 import { istTonUrl } from "../data/musik";
 
 export { AB, MASS };
-export { INK, INK2, INK3, RED, HAIR, WHITE, NIGHT, blob, dot, esc, f1, yAt, sample, rng, hash } from "virtual:zeichnung";
+export { INK, INK2, INK3, RED, HAIR, WHITE, NIGHT, GRUND, FLAECHE, LICHT, TINTE, setThema, istDunkel, blob, dot, esc, f1, yAt, sample, rng, hash } from "virtual:zeichnung";
 export type { Art, Punkt, ZeichenName, O } from "virtual:zeichnung";
 
 export const M = MASS;
@@ -119,8 +119,8 @@ export function gesicht(u: User | undefined, x: number, y: number, o: { r?: numb
 
 // ---------- Schrift messen ----------
 
-const GEWICHT: Record<Art, number> = { rubrik: 650, klein: 400, text: 400, titel: 650, kopf: 650, zahl: 650 };
-const SPERRUNG: Record<Art, number> = { rubrik: 1.3, klein: 0, text: 0, titel: -0.2, kopf: -0.4, zahl: -0.8 };
+const GEWICHT: Record<Art, number> = { rubrik: 700, klein: 400, text: 400, titel: 700, kopf: 800, zahl: 800 };
+const SPERRUNG: Record<Art, number> = { rubrik: 1.2, klein: 0, text: 0, titel: -0.3, kopf: -0.7, zahl: -1.1 };
 let mess: CanvasRenderingContext2D | null = null;
 
 /** Breite einer Zeile in Punkt, in der Schrift der App. */

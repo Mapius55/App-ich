@@ -21,7 +21,7 @@ import { loadOlderReels } from "../app/sync";
 import type { AppContext } from "../app/actions";
 import type { UserState } from "../app/state";
 import { buildWorld } from "../app/world";
-import { AB, HAIR, INK, INK3, M, WHITE, blobStore } from "./z";
+import { AB, HAIR, INK, INK3, M, WHITE, blobStore, GRUND, FLAECHE, setThema } from "./z";
 import { WORT_HUB, besuch, useMitWort } from "./orte";
 
 // ---------- App, Zustand, Welt ----------
@@ -364,9 +364,31 @@ export function useEinmal(key: string, an: boolean | undefined, ms = 1100): bool
 export const kommtNach = (an: boolean, sek: number, svg: string): string => (an ? `<g class="kommt" style="animation-delay:${(0.25 + sek).toFixed(2)}s">${svg}</g>` : svg);
 
 /** Rechnet eine Zeichnung nur neu, wenn sich ihre Angaben ändern. */
+// ---------- Hell oder dunkel: wie das Gerät ----------
+
+let themaStand = 0;
+const themaHoerer = new Set<() => void>();
+if (typeof matchMedia === "function") {
+  // Schaltet das Gerät um (etwa am Abend von selbst), zeichnet sich jede Szene in den neuen Farben neu.
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", (e) => {
+    setThema(e.matches);
+    themaStand++;
+    themaHoerer.forEach((f) => f());
+  });
+}
+const themaAbo = (f: () => void) => {
+  themaHoerer.add(f);
+  return () => void themaHoerer.delete(f);
+};
+/** Zählt jedes Umschalten zwischen hell und dunkel. Wer Farben zeichnet, hängt davon ab. */
+export function useThema(): number {
+  return useSyncExternalStore(themaAbo, () => themaStand);
+}
+
 export function useSzene(make: () => string, deps: unknown[]): string {
+  const thema = useThema();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(make, deps);
+  return useMemo(make, [...deps, thema]);
 }
 
 // ---------- Tippfläche ----------
@@ -503,7 +525,7 @@ export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund 
 
   const flaeche = useSzene(
     () => // Der Griff steht nur da, wenn sich das Blatt auch wegziehen lässt.
-      AB.flaeche(-4, 0, M.B + 8, h + 60, WHITE, { r: M.radius.blatt, amp: 1, ecke: 0.6, seed: `blatt${top}` }) + (fest ? "" : AB.strecke(177, 14, 213, 14, { w: 4, c: HAIR, wackel: 0.2 })),
+      AB.flaeche(-4, 0, M.B + 8, h + 60, FLAECHE, { r: M.radius.blatt, amp: 1, ecke: 0.6, seed: `blatt${top}` }) + (fest ? "" : AB.strecke(177, 14, 213, 14, { w: 4, c: HAIR, wackel: 0.2 })),
     [h, top, fest],
   );
 
@@ -627,7 +649,7 @@ export function Leiste({ dunkel, ruht }: { dunkel: boolean; ruht?: boolean }) {
   useEffect(() => besuch(nav.tab), [nav.tab]);
   const html = useSzene(() => {
     const on = dunkel ? WHITE : INK, off = dunkel ? "#C9CED3" : AB.GRAU, wortAus = dunkel ? "#DDE1E5" : INK3;
-    const grund = dunkel ? "" : `<rect x="0" y="${L.oben + dy}" width="${M.B}" height="${H - L.oben - dy}" fill="#fff"/>` + AB.haar(0, L.oben + dy, M.B);
+    const grund = dunkel ? "" : `<rect x="0" y="${L.oben + dy}" width="${M.B}" height="${H - L.oben - dy}" fill="${GRUND}"/>` + AB.haar(0, L.oben + dy, M.B);
     const y = L.y + dy - (mitWort ? WORT_HUB : 0);
     return (
       grund +

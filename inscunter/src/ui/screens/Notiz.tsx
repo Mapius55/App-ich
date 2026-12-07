@@ -10,7 +10,10 @@ import { addPage, newId, removePage, savePage } from "../../app/actions";
 import { myPages } from "../../app/world";
 import { Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
 import { aufnehmen, beschreibung } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, breite, dot, formOf, grenze, stillOf, yAt } from "../z";
+import { AB, BR, M, R, RE, TINTE, breite, dot, formOf, grenze, stillOf, yAt } from "../z";
+
+/** Auf Papier ist die Tinte dunkel, auch im dunklen Modus. */
+const { INK, INK2, INK3 } = TINTE;
 import { BUCH_KLEIN, buchArt } from "./Ich";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";

@@ -6,7 +6,7 @@ import type { Id, Media } from "../domain/types";
 import { guestMayDismiss, guestMustSignIn } from "../domain/rules";
 import { pendingAfter } from "../app/world";
 import { BuehneRahmen, Leiste, NavCtx, ORT, Szene, useApp, useAppState, useNotice, useNow, useSzene, useWorld, type Nav, type Sheet, type View, type ZeigeArt } from "./basis";
-import { AB, BR, INK, M, R, WHITE, umbruch } from "./z";
+import { AB, BR, INK, M, R, umbruch, GRUND } from "./z";
 import { Anmelden, EigenerBeitrag, GegendBlatt, IchBlatt, Kommentare, MeldenBlatt, Nachweise, Suche, Treffensuche, Neues, WerKommt } from "./screens/Blaetter";
 import { Gespraech, Gespraeche } from "./screens/Chat";
 import { Album } from "./screens/Album";
@@ -86,7 +86,7 @@ function Meldung() {
   const zeilen = text ? umbruch(text, "klein", BR - 40, true).slice(0, 2) : [];
   const h = 22 + zeilen.length * 18;
   const html = useSzene(
-    () => (text ? AB.flaeche(R, 0, BR, h, INK, { r: 20, amp: 0.5, seed: "meldung" }) + zeilen.map((z, i) => AB.t(M.B / 2, 25 + i * 18, z, "klein", { fill: WHITE, stark: true, anchor: "middle" })).join("") : ""),
+    () => (text ? AB.flaeche(R, 0, BR, h, INK, { r: 20, amp: 0.5, seed: "meldung" }) + zeilen.map((z, i) => AB.t(M.B / 2, 25 + i * 18, z, "klein", { fill: GRUND, stark: true, anchor: "middle" })).join("") : ""),
     [text, h],
   );
   if (!text) return null;

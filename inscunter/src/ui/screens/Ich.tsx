@@ -5,9 +5,10 @@
 import { useMemo, useState } from "react";
 import { ME } from "../../domain/types";
 import { shortName } from "../../domain/rules";
-import { fmtDay } from "../../domain/time";
+import { fmtDay, fmtTime } from "../../domain/time";
 import { addPage } from "../../app/actions";
-import { myHistory, myPages, myUpcoming, peopleMet, reelsOf } from "../../app/world";
+import { myHistory, myPages, myUpcoming, peopleMet, reelsOf, upcomingMeetups } from "../../app/world";
+import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, useAuswahl } from "../bild";
 import { teileGipfel } from "../gipfelkarte";
@@ -49,6 +50,13 @@ export function Ich() {
     };
   }, [w, s, now]);
   const letzte = d.pages[0];
+  // Noch leer: Unter dem Notizbuch stehen drei offene Treffen aus deiner Gegend. So ist «Ich» nie nur eine leere Seite.
+  const gegend = s.gegend ?? gegendVon(w.users[ME]?.region);
+  const vorschlaege = useMemo(
+    () => (d.pages.length ? [] : upcomingMeetups(w, now).filter((m) => m.hostId !== ME && !m.attendeeIds.includes(ME) && liegtIn(m.region, gegend)).slice(0, 3)),
+    [w, now, d.pages.length, gegend],
+  );
+  const VB = (BR - BUCH_KLEIN - 16 - 16) / 3, vx = (i: number) => R + i * (VB + 8);
   const bh = (BUCH_KLEIN * AB.BUCH.h) / AB.BUCH.b;
 
   const gemerkt = useMemo(
@@ -99,7 +107,13 @@ export function Ich() {
       return (
         AB.t(R, 574 + ab, "NOCH LEER", "rubrik", { fill: INK3 }) +
         AB.t(R, 600 + ab, "Dein Notizbuch", "titel") +
-        AB.t(R, 620 + ab, kuerzen("Ein Blatt je Treffen, und freie dazu.", "klein", breit), "klein", { fill: INK3 }) +
+        AB.t(R, 620 + ab, kuerzen(vorschlaege.length ? "Ein Treffen füllt das erste Blatt:" : "Ein Blatt je Treffen, und freie dazu.", "klein", breit), "klein", { fill: INK3 }) +
+        vorschlaege
+          .map((m, i) =>
+            AB.bild(stillOf(m.cover), vx(i), 634 + ab, VB, 56, { r: 10, seed: `vs${m.id}`, ueber: AB.hauch(634 + ab, 690 + ab, 0, 0.7) }) +
+            AB.t(vx(i) + 8, 683 + ab, kuerzen(`${fmtDay(new Date(m.start)).split(" ")[0]} ${fmtTime(new Date(m.start))}`, "rubrik", VB - 12), "rubrik", { fill: WHITE, ls: 0.4 }),
+          )
+          .join("") +
         knopf(M.hauptY + dy, "Aufschlagen", "Das erste Blatt beginnen.") +
         AB.buchZu(RE - BUCH_KLEIN, 552 + dy, BUCH_KLEIN, buchArt(0))
       );
@@ -114,7 +128,7 @@ export function Ich() {
       knopf(M.hauptY + dy, "Aufschlagen", "Nur du siehst hinein.") +
       AB.buchZu(RE - BUCH_KLEIN, 552 + dy, BUCH_KLEIN, buchArt(d.pages.length))
     );
-  }, [letzte, d.pages.length, w, dy, ab, s.account]);
+  }, [letzte, d.pages.length, w, dy, ab, s.account, vorschlaege, VB]);
 
   const kacheln = useSzene(
     () =>
@@ -188,6 +202,7 @@ export function Ich() {
           <Szene html={buch} h={H} />
           {offen && <Tipp x={R - 8} y={M.hauptY + dy - 28} w={220} label={letzte ? `Notizbuch aufschlagen: ${letzte.title}. Nur du siehst hinein.` : "Notizbuch aufschlagen und das erste Blatt beginnen"} onTap={auf} />}
           {offen && <Tipp x={RE - BUCH_KLEIN} y={552 + dy} w={BUCH_KLEIN} h={bh} label="Notizbuch aufschlagen" onTap={auf} />}
+          {!letzte && s.account && vorschlaege.map((m, i) => <Tipp key={m.id} x={vx(i)} y={634 + ab} w={VB} h={56} label={`Offenes Treffen: ${m.title}, ${fmtDay(new Date(m.start))}`} onTap={() => nav.zeigeTreffen(m.id)} />)}
         </>
       ) : reiter === "beitraege" ? (
         <div className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>

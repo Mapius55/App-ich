@@ -12,6 +12,62 @@ const root = dirname(fileURLToPath(import.meta.url));
  * und die gezeichneten Bausteine (b-bilder.js) aus demselben Ordner wie das Heft
  * «Gestaltungsprinzipien». Wer dort eine Zahl ändert, ändert Heft und App.
  */
+/**
+ * Nur in der App, nicht in den Heften: Die Farben folgen dem Gerät (hell oder dunkel) und lassen sich während des Laufs
+ * umschalten. Darum werden die festen Farben des Werkzeugs zu Variablen, die `setThema` neu setzt.
+ * Hell: der Grund des Systems (Weiss) mit den Tinten des Hefts. Dunkel: der Grund des Systems (Schwarz), helle Tinten,
+ * und die Menschen als warme Lichter darin.
+ */
+function thema(src: string): string {
+  const muss = (alt: string, neu: string) => {
+    if (!src.includes(alt)) throw new Error(`Werkzeug hat sich geändert, fehlt: ${alt}`);
+    src = src.replace(alt, neu);
+  };
+  muss(
+    "const INK = '#1B2A3A', INK2 = '#3D5670', INK3 = '#5D7186', RED = '#E2553F', HAIR = '#D6DFE7', WHITE = '#FFFFFF', NIGHT = '#0B1826';",
+    `const THEMEN = {
+  hell: { INK: '#16222F', INK2: '#3A4C60', INK3: '#4E6074', RED: '#E8452B', HAIR: '#DCE2E8', GRUND: '#FFFFFF', FLAECHE: '#FFFFFF', SOFT: '#EFF2F5', GRAU: '#8494A3', LICHT: '#F0A01C' },
+  dunkel: { INK: '#F4F6F8', INK2: '#CDD5DE', INK3: '#9DA9B6', RED: '#FF5F43', HAIR: '#2C3137', GRUND: '#000000', FLAECHE: '#1C1C1E', SOFT: '#2A2D31', GRAU: '#6F7A86', LICHT: '#FFC44D' },
+};
+/** Tinte auf Papier (Notizbuch): bleibt in beiden Modi dunkel. */
+const TINTE = { INK: '#1B2A3A', INK2: '#3D5670', INK3: '#4E6378' };
+const WHITE = '#FFFFFF', NIGHT = '#0B1826';
+let INK, INK2, INK3, RED, HAIR, GRUND, FLAECHE, LICHT, SOFT, GRAU, DUNKEL_AN = false;
+function setThema(dunkel) {
+  const t = THEMEN[dunkel ? 'dunkel' : 'hell'];
+  ({ INK, INK2, INK3, RED, HAIR, GRUND, FLAECHE, LICHT, SOFT, GRAU } = t);
+  DUNKEL_AN = !!dunkel;
+}
+const istDunkel = () => DUNKEL_AN;
+setThema(typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches);`,
+  );
+  muss("const M = MASS, GRAU = '#8494A3', SOFT = '#EEF2F5', DUNKEL", "const M = MASS, DUNKEL");
+  // Auf einer Tintenfläche steht Grund-Farbe: hell auf dunkel, dunkel auf hell.
+  muss("ikon(o.zeichen ?? 'weiter', M.rand + 16.5, y, 18, { c: WHITE, w: 2.4 })", "ikon(o.zeichen ?? 'weiter', M.rand + 16.5, y, 18, { c: GRUND, w: 2.4 })");
+  // Ein Mensch als weisser Punkt (meist auf einem Foto): die Buchstaben bleiben dunkel.
+  muss("weight: 650, fill: o.ink ?? INK, anchor: 'middle' })", "weight: 650, fill: o.ink ?? TINTE.INK, anchor: 'middle' })");
+  // Von Hand geschrieben wird nur auf Papier.
+  muss('fill="${o.fill ?? INK}"${o.anchor', 'fill="${o.fill ?? TINTE.INK}"${o.anchor');
+  muss('height="${M.H - L.oben}" fill="#fff"/>', 'height="${M.H - L.oben}" fill="${GRUND}"/>');
+  // Schrift: kräftiger und grösser, wo sie führt (Titel, Kopf, Zahl). Die kleine Schrift einen Punkt grösser (Befund «kleine graue Schrift»).
+  muss(
+    "const ART = { rubrik: { weight: 650, ls: 1.3 }, klein: {}, text: {}, titel: { weight: 650, ls: -0.2 }, kopf: { weight: 650, ls: -0.4 }, zahl: { weight: 650, ls: -0.8 } };",
+    "const ART = { rubrik: { weight: 700, ls: 1.2 }, klein: {}, text: {}, titel: { weight: 700, ls: -0.3 }, kopf: { weight: 800, ls: -0.7 }, zahl: { weight: 800, ls: -1.1 } };",
+  );
+  src += "\nMASS.schrift.klein = 14; MASS.zeile.klein = 19; MASS.schrift.titel = 18; MASS.zeile.titel = 23; MASS.schrift.kopf = 26; MASS.zeile.kopf = 31; MASS.schrift.zahl = 32; MASS.zeile.zahl = 37; MASS.gewicht.stark = 700;";
+  // Im Dunkeln leuchten die Punkte: Rot bist du, das warme Licht sind die anderen. Ein weicher Hof aus drei Kreisen, ohne Filter.
+  src += `
+const _punkt = dot;
+dot = function (cx, cy, r, fill, seed) {
+  const hof = DUNKEL_AN && r >= 4 && (fill === RED || fill === LICHT)
+    ? [[2.6, 0.07], [1.9, 0.12], [1.4, 0.2]].map(([k, a]) => '<circle class="hof" cx="' + cx + '" cy="' + cy + '" r="' + (r * k).toFixed(1) + '" fill="' + fill + '" opacity="' + a + '"/>').join('')
+    : '';
+  return hof + _punkt(cx, cy, r, fill, seed);
+};`;
+  // Grau und Weich sind Teil des Themas: Wer AB.SOFT liest, bekommt die Farbe des jetzigen Modus.
+  return src + "\nObject.defineProperty(AB, 'SOFT', { get: () => SOFT, enumerable: true });\nObject.defineProperty(AB, 'GRAU', { get: () => GRAU, enumerable: true });";
+}
+
 function zeichnung(): Plugin {
   const id = "virtual:zeichnung";
   const resolved = "\0" + id;
@@ -39,16 +95,14 @@ function zeichnung(): Plugin {
         readFileSync(quelle("prinzip/b-bilder.js"), "utf8"),
       ]
         .join("\n")
-        .replace(/window\.BRAND/g, "BRAND")
-        // Nur in der App, nicht in den Heften: Die kleine graue Schrift ist einen Punkt grösser und dunkler
-        // (Befund aus dem simulierten Test: «kleine graue Schrift»). Kontrast auf Weiss rund 6:1 statt 5:1.
-        .replace("INK3 = '#5D7186'", "INK3 = '#4E6378'") + "\nMASS.schrift.klein = 14; MASS.zeile.klein = 19;";
+        .replace(/window\.BRAND/g, "BRAND");
       return `import * as BRAND from ${JSON.stringify(join(root, "src/ui/brand.ts"))};
 let bildUrl = (name) => "media/" + name + ".jpg";
 export function setBildUrl(f) { bildUrl = f; }
-${src}
-export { MASS, AB, SCREENS, GELAENDE, INK, INK2, INK3, RED, HAIR, WHITE, NIGHT, rng, hash, f1, sample, smoothNoise, brush, blob, dot, txt, esc, stroke, ridge, formKeys, yAt, shade };
+${thema(src)}
+export { MASS, AB, SCREENS, GELAENDE, INK, INK2, INK3, RED, HAIR, WHITE, NIGHT, GRUND, FLAECHE, LICHT, TINTE, setThema, istDunkel, rng, hash, f1, sample, smoothNoise, brush, blob, dot, txt, esc, stroke, ridge, formKeys, yAt, shade };
 `;
+
     },
   };
 }
