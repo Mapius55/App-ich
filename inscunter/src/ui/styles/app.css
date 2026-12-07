@@ -241,3 +241,8 @@ body {
 .spur-haengt--neu { animation: schwingt 1s cubic-bezier(.3, 1.4, .5, 1) backwards; transform-box: fill-box; transform-origin: 50% 0; }
 @keyframes schwingt { 0% { transform: rotate(-7deg) translateY(-6px); opacity: 0; } 30% { opacity: 1; } 60% { transform: rotate(3deg); } }
 @media (prefers-reduced-motion: reduce) { .spur-haengt--neu { animation: blende .2s linear backwards; } }
+
+/* Die Kapsel: Herz, Antworten, Merken quer in einem Stück Glas über dem Bild. */
+.kapsel { position: absolute; pointer-events: none; border-radius: 26px; background: rgba(14, 15, 18, .34); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 18px rgba(0, 0, 0, .18); }
+@media (prefers-reduced-transparency: reduce) { .kapsel { background: rgba(14, 15, 18, .78); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-contrast: more) { .kapsel { background: rgba(0, 0, 0, .82); box-shadow: inset 0 0 0 1.5px #fff; } }

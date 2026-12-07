@@ -1,5 +1,5 @@
 // «Entdecken»: ein Reel füllt den Bildschirm. Acht Teile, wie im Heft gezeichnet (AB_reel, AB_strecke):
-// Bild, drei Zeichen rechts, ein Satz, wer es war und was als Nächstes kommt, die Punkte, die Lupe, die Leiste.
+// Bild, drei Zeichen in einer Glas-Kapsel unten rechts, ein Satz, wer es war und was als Nächstes kommt, die Punkte, die Lupe, die Leiste.
 // Hat ein Bild Ton (ein Video, oder ein Lied liegt darüber), steht oben links der Schalter dafür.
 
 import { memo, useEffect, useRef, useState, type MouseEvent } from "react";
@@ -37,6 +37,31 @@ const mitte = M.tipp / 2;
 export const HERZ = [AB.ikon("herz", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("herz", mitte, mitte, GR, { c: WHITE, rand: true, voll: true })];
 export const BLASE = [AB.ikon("blase", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("blase", mitte, mitte, GR, { c: WHITE, rand: true, punkte: true })];
 export const MERKEN = [AB.ikon("merken", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("merken", mitte, mitte, GR, { c: WHITE, rand: true, voll: true })];
+
+/** Antworten auf ein Bild: Herz, Antworten, Merken liegen quer in einer Kapsel aus Glas, nicht als Spalte am Rand
+ *  (Befund Runde 7: «rechte Spalte wie TikTok»). Ein volles Herz ist rot: Rot bist du. */
+const KF = M.tipp, KPAD = 4;
+export const KAPSEL_B = 3 * KF + 2 * KPAD, KAPSEL_H = 52;
+const kz = (name: "herz" | "blase" | "merken", o: Record<string, unknown> = {}) => AB.ikon(name, mitte, mitte, 26, { c: WHITE, w: M.strich.zeichen, ...o });
+const K_HERZ = [kz("herz"), kz("herz", { c: "#FF4F36", voll: true })];
+const K_BLASE = [kz("blase"), kz("blase", { punkte: true })];
+const K_MERKEN = [kz("merken"), kz("merken", { voll: true })];
+export function Kapsel(p: { rechts: number; y: number; herz: boolean; geschrieben: boolean; gemerkt: boolean; labels: [string, string, string]; onHerz: () => void; onAntworten: () => void; onMerken: () => void }) {
+  const x0 = p.rechts - KAPSEL_B, cx = (i: number) => x0 + KPAD + KF / 2 + i * KF;
+  return (
+    <>
+      <div className="kapsel" style={{ left: x0, top: p.y - KAPSEL_H / 2, width: KAPSEL_B, height: KAPSEL_H }} aria-hidden="true" />
+      <Zeichen x={cx(0)} y={p.y} aus={K_HERZ[0]} an={K_HERZ[1]} ist={p.herz} />
+      <Zeichen x={cx(1)} y={p.y} aus={K_BLASE[0]} an={K_BLASE[1]} ist={p.geschrieben} />
+      <Zeichen x={cx(2)} y={p.y} aus={K_MERKEN[0]} an={K_MERKEN[1]} ist={p.gemerkt} />
+      <Tipp cx={cx(0)} cy={p.y} label={p.labels[0]} an={p.herz} onTap={p.onHerz} />
+      <Tipp cx={cx(1)} cy={p.y} label={p.labels[1]} onTap={p.onAntworten} />
+      <Tipp cx={cx(2)} cy={p.y} label={p.labels[2]} an={p.gemerkt} onTap={p.onMerken} />
+    </>
+  );
+}
+/** Mitte der Kapsel auf dem Reel: über dem Satz, rechts auf dem Rand. */
+export const KAPSEL_Y = M.satzY - 58;
 
 /** Glatte Linie durch Punkte (Catmull-Rom als Bézier), ohne Hand: Das Profil ist gemessen, nicht gezeichnet. */
 function glatt(P: [number, number][]): string {
@@ -100,7 +125,7 @@ function Strecke({ reel, aktiv }: { reel: Reel; aktiv: boolean }) {
     const leute = treffen ? treffen.attendeeIds.slice(0, 5) : [];
     const oben = hoehen.indexOf(Math.max(...hoehen)) / (hoehen.length - 1);
     const KA = 28, halb = ((leute.length - 1) * KA) / 2;
-    const gx0 = Math.min(Math.max(xAt(oben), R + 14 + halb), M.spalte.x - 44 - halb);
+    const gx0 = Math.min(Math.max(xAt(oben), R + 14 + halb), RE - 14 - halb);
     const koepfe = leute
       .map((id, i) => {
         const x = gx0 - halb + i * KA, y = yAt(x / M.B) - 15;
@@ -108,17 +133,18 @@ function Strecke({ reel, aktiv }: { reel: Reel; aktiv: boolean }) {
       })
       .join("");
     const ueberKoepfen = (x: number) => leute.length > 0 && Math.abs(x - gx0) < halb + 40;
-    // Die Fotos: über ihrer Stelle am Grat, nie unter den Zeichen rechts. Liegen zwei nah, steht das zweite höher.
+    // Die Fotos: über ihrer Stelle am Grat, nie unter der Kapsel. Liegen zwei nah, steht das zweite höher.
     let vorher = -99, hoch = false;
     const fotos = anteile(t)
       .map((f, k) => {
         const foto = stillOf(reel.slides[k]);
         const gx = xAt(f), gy = yAt(f);
-        const x = Math.min(Math.max(gx, R + 24), M.spalte.x - 54);
+        const x = Math.min(Math.max(gx, R + 24), RE - 24);
         hoch = Math.abs(x - vorher) < 52 ? !hoch : false;
         vorher = x;
         // Über den Köpfen auf dem Gipfel steht ein Foto höher.
-        const y = ueberKoepfen(x) ? Math.min(gy, yAt(gx0 / M.B)) - (hoch ? 104 : 72) : gy - (hoch ? 82 : 48);
+        const y0 = ueberKoepfen(x) ? Math.min(gy, yAt(gx0 / M.B)) - (hoch ? 104 : 72) : gy - (hoch ? 82 : 48);
+        const y = x + 24 > RE - KAPSEL_B - 8 ? Math.min(y0, KAPSEL_Y + dy - KAPSEL_H / 2 - 8 - 24) : y0;
         return (
           AB.strecke(gx, gy, x, y + 24, { w: 1.4, c: WHITE, opacity: 0.85 }) +
           dot(gx, gy, 4.2, WHITE, "pn" + k) +
@@ -240,7 +266,6 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
 
   if (!author) return <section className="reel" style={{ height: H }} />;
   const zumMenschen = () => (author.id === ME ? nav.go(ORT.ich) : nav.push({ k: "profil", userId: author.id }));
-  const sy = (i: number) => M.spalte.ys[i] + dy / 2;
 
   return (
     <section className="reel" style={{ height: H }} aria-label={`Einblick von ${name}: ${reel.caption}`} inert={!aktiv}>
@@ -258,18 +283,23 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
         </div>
       )}
       <Szene html={fest} h={H} />
-      <Zeichen x={M.spalte.x} y={sy(0)} aus={HERZ[0]} an={HERZ[1]} ist={herz} />
-      <Zeichen x={M.spalte.x} y={sy(1)} aus={BLASE[0]} an={BLASE[1]} ist={geschrieben} />
-      <Zeichen x={M.spalte.x} y={sy(2)} aus={MERKEN[0]} an={MERKEN[1]} ist={gemerkt} />
+      <Kapsel
+        rechts={RE}
+        y={KAPSEL_Y + dy}
+        herz={herz}
+        geschrieben={geschrieben}
+        gemerkt={gemerkt}
+        labels={["Herz", geschrieben ? "Antworten lesen und schreiben" : "Antworten", "Merken"]}
+        onHerz={() => nav.tun(() => toggleLike(app, reel.id))}
+        onAntworten={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))}
+        onMerken={() => nav.tun(() => toggleSave(app, reel.id))}
+      />
 
       <Tipp x={RE - M.zeichen.mittel / 2 - M.tipp / 2} y={M.oben} label="Leute finden" onTap={() => nav.open({ k: "suche" })} />
       {eigen && <Tipp cx={MEHR_X} cy={M.rubrikY} label="Mehr zu deinem Einblick: entfernen" onTap={() => nav.open({ k: "beitrag", reelId: reel.id })} />}
       {punkte && !eigen && <Tipp cx={MEHR_X} cy={M.rubrikY} label={`Mehr: Einblick von ${name} melden`} onTap={() => nav.open({ k: "melden", art: "einblick", sache: reel.id, wen: reel.authorId, was: `Einblick von ${name}` })} />}
       {liedZiel && <Verweis x={R + M.zeichen.mittel + 6} y={M.oben} w={breite(lied, "klein") + 8} href={liedZiel} label={`Lied: ${reel.song ? liedZeile(reel.song) : ""}. Bei der Quelle öffnen`} />}
       {hatTon && <Tipp x={R + M.zeichen.mittel / 2 - M.tipp / 2} y={M.oben} w={lied && !liedZiel ? M.tipp + 4 + breite(lied, "klein") : M.tipp} label={`${reel.song ? `Lied: ${reel.song.title}. ` : ""}${laut ? "Ton ausschalten" : "Ton einschalten"}`} an={laut} onTap={() => ton.setze(!laut)} />}
-      <Tipp cx={M.spalte.x} cy={sy(0)} label="Herz" an={herz} onTap={() => nav.tun(() => toggleLike(app, reel.id))} />
-      <Tipp cx={M.spalte.x} cy={sy(1)} label={geschrieben ? "Antworten lesen und schreiben" : "Antworten"} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
-      <Tipp cx={M.spalte.x} cy={sy(2)} label="Merken" an={gemerkt} onTap={() => nav.tun(() => toggleSave(app, reel.id))} />
       <Tipp cx={R + 20} cy={M.autorY + dy} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
       <Tipp
         x={R + 48}

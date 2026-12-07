@@ -17,7 +17,7 @@ import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, 
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, hash, kuerzen, stillOf, GRUND, HAIR, yAt, kopf as farbKopf } from "../z";
 import { artFarbe, feld, marke } from "../karte";
-import { BLASE, HERZ, MERKEN, Zeichen } from "./Reel";
+import { KAPSEL_B, KAPSEL_H, Kapsel } from "./Reel";
 
 /** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
 const KOPF = 96;
@@ -113,7 +113,8 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
   const geschrieben = w.comments.some((c) => c.reelId === reel.id);
   const weiter = next ? kuerzen(nextLine(next), "klein", BR - 48 - 20) : "";
   const schnitt = useMemo(() => AB.schnitt(0, 0, BR, IH, { seed: reel.id }), [reel.id]);
-  const xs = RE - 28, ys = [IH - 146, IH - 90, IH - 34];
+  // Die Kapsel liegt unten rechts im Bild, die Punkte der Bilder unten links auf derselben Höhe.
+  const ky = IH - 12 - KAPSEL_H / 2;
 
   const html = useSzene(() => {
     const wann = seit(reel.takenAt, now), wo = author?.region ?? "";
@@ -121,7 +122,7 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
       (reel.slides[akt]?.kind === "video" ? AB.ikon("spiel", R + 24, 24, 18, { c: WHITE, rand: true, voll: true }) : "") +
       // Ein Lied liegt darüber: Zu hören ist es, wenn der Beitrag gross geöffnet ist.
       (reel.song ? AB.ikon("note", R + (reel.slides[akt]?.kind === "video" ? 50 : 24), 24, 18, { c: WHITE, rand: true }) : "") +
-      (n > 1 ? AB.weg(n, akt, { y: IH - 18, mitte: M.B / 2 }) : "") +
+      (n > 1 ? AB.weg(n, akt, { y: ky, mitte: R + 18 + ((n - 1) * 14) / 2 }) : "") +
       AB.t(R, IH + 28, kuerzen(reel.caption, "text", BR), "text") +
       // Wer es war und was als Nächstes kommt: wie auf dem Reel, der Kreis führt zum Menschen, die Zeile zum Treffen.
       gesicht(author, R + 18, AY, { r: 18, fill: AB.SOFT, ink: INK }) +
@@ -146,15 +147,19 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
       </div>
       <div className="post-schleier" style={{ left: R, top: 0, width: BR, height: IH, clipPath: `path('${schnitt}')` }} />
       <Szene html={html} h={PH} />
-      <Zeichen x={xs} y={ys[0]} aus={HERZ[0]} an={HERZ[1]} ist={herz} />
-      <Zeichen x={xs} y={ys[1]} aus={BLASE[0]} an={BLASE[1]} ist={geschrieben} />
-      <Zeichen x={xs} y={ys[2]} aus={MERKEN[0]} an={MERKEN[1]} ist={gemerkt} />
-
-      <Tipp x={R} y={0} w={BR - 56} h={IH} label={`Einblick von ${name} gross ansehen: ${reel.caption}`} onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" />
-      <Tipp x={RE - 56} y={0} w={56} h={IH - 174} label="Einblick gross ansehen" onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" stumm />
-      <Tipp cx={xs} cy={ys[0]} label={`Herz für den Einblick von ${name}`} an={herz} onTap={() => nav.tun(() => toggleLike(app, reel.id))} />
-      <Tipp cx={xs} cy={ys[1]} label={`${geschrieben ? "Antworten lesen und schreiben" : "Antworten"} zum Einblick von ${name}`} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
-      <Tipp cx={xs} cy={ys[2]} label={`Einblick von ${name} merken`} an={gemerkt} onTap={() => nav.tun(() => toggleSave(app, reel.id))} />
+      <Tipp x={R} y={0} w={BR} h={IH - KAPSEL_H - 20} label={`Einblick von ${name} gross ansehen: ${reel.caption}`} onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" />
+      <Tipp x={R} y={IH - KAPSEL_H - 20} w={BR - KAPSEL_B - 8} h={KAPSEL_H + 20} label="Einblick gross ansehen" onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" stumm />
+      <Kapsel
+        rechts={RE - 8}
+        y={ky}
+        herz={herz}
+        geschrieben={geschrieben}
+        gemerkt={gemerkt}
+        labels={[`Herz für den Einblick von ${name}`, `${geschrieben ? "Antworten lesen und schreiben" : "Antworten"} zum Einblick von ${name}`, `Einblick von ${name} merken`]}
+        onHerz={() => nav.tun(() => toggleLike(app, reel.id))}
+        onAntworten={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))}
+        onMerken={() => nav.tun(() => toggleSave(app, reel.id))}
+      />
       <Tipp cx={R + 18} cy={AY} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
       {next ? (
         <Tipp x={R + 46} y={AY - 28} w={BR - 46} h={56} label={`${nextLine(next)}. Treffen ansehen`} onTap={() => nav.zeigeTreffen(next.id)} />
