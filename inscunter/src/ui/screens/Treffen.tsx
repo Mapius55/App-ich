@@ -2,7 +2,7 @@
 // und die Frage danach (AB_danach). Jeder Bildschirm ist so gesetzt wie im Heft «Gestaltungsprinzipien».
 
 import { kalenderEintrag } from "../../domain/kalender";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { AppContext } from "../../app/actions";
 import type { Id, LineForm, Meetup, Page } from "../../domain/types";
 import { ME } from "../../domain/types";
@@ -174,6 +174,22 @@ export function Woche() {
     return { reihe, breit: Math.max(M.B, x - WK.luecke + R) };
   }, [quelle, k]);
   const sichtbar = zeigtJetzt ? -1 : Math.min(sicht, lage.reihe.length - 1);
+  // Ist heute nichts los, beginnt die Kette beim ersten Tag mit Bergen: Der erste Blick zeigt, was kommt, nicht eine Lücke.
+  const angesprungen = useRef("");
+  useLayoutEffect(() => {
+    if (zeigtJetzt) return;
+    const schluessel = `${gegend ?? ""}|${dayKey(tage[0].d)}`;
+    if (angesprungen.current === schluessel) return;
+    angesprungen.current = schluessel;
+    const leer = (t: WTag) => !t.nah.length && !t.weg.length;
+    let i = 0;
+    if (!tage[0].nah.length) {
+      const nah = tage.findIndex((t) => t.nah.length > 0);
+      i = nah >= 0 ? nah : Math.max(0, tage.findIndex((t) => !leer(t)));
+    }
+    setSicht(i);
+    quer.current?.scrollTo({ left: i ? Math.max(0, lage.reihe[i].x0 - R) : 0 });
+  }, [tage, lage, gegend, zeigtJetzt]);
 
   // Fürs Vorlesen: wer auf dem Foto steht, mit Vornamen.
   const wer = (ids: string[]): string => {
