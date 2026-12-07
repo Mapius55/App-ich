@@ -97,7 +97,7 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
       <Tipp x={R} y={0} w={BR - 56} h={IH} label={`Einblick von ${name} gross ansehen: ${reel.caption}`} onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" />
       <Tipp x={RE - 56} y={0} w={56} h={IH - 174} label="Einblick gross ansehen" onTap={() => nav.zeigeReel(reel.id)} className="tipp--durch" stumm />
       <Tipp cx={xs} cy={ys[0]} label={`Herz für den Einblick von ${name}`} an={herz} onTap={() => nav.tun(() => toggleLike(app, reel.id))} />
-      <Tipp cx={xs} cy={ys[1]} label={`${geschrieben ? "Kommentare lesen und schreiben" : "Kommentar schreiben"} zum Einblick von ${name}`} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
+      <Tipp cx={xs} cy={ys[1]} label={`${geschrieben ? "Zurufe lesen und schreiben" : "Zuruf schreiben"} zum Einblick von ${name}`} onTap={() => nav.tun(() => nav.open({ k: "kommentare", reelId: reel.id }))} />
       <Tipp cx={xs} cy={ys[2]} label={`Einblick von ${name} merken`} an={gemerkt} onTap={() => nav.tun(() => toggleSave(app, reel.id))} />
       <Tipp cx={R + 18} cy={AY} label={`Steckbrief von ${name}`} onTap={zumMenschen} />
       {next ? (
