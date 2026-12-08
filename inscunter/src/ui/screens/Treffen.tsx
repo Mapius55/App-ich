@@ -85,7 +85,8 @@ const kommenZahl = (m: Meetup) => {
 // Runde 18 (simuliert): «spitz wie Zipfelmützen», «schmal wie Grabsteine». Die Berge sind breiter, mit weicheren Flanken,
 // und schieben sich weiter ineinander wie eine Kette.
 // Runde 22 (simuliert): «3 sind auch ne…» war beim zweiten Berg am Rand abgeschnitten. Die Berge sind etwas schmaler.
-const WK = { oben: 222, hw: 110, fhw: 96, ihw: 106, lhw: 90, ueber: 38, luecke: 40, band: 128, fband: 116 };
+// Runde 26 (simuliert): «Zusammen lernen in Café» war rechts abgeschnitten. Etwas schmaler und näher: Zwei Berge stehen ganz im Bild.
+const WK = { oben: 222, hw: 104, fhw: 96, ihw: 104, lhw: 90, ueber: 40, luecke: 40, band: 128, fband: 116 };
 type Gipfel =
   | { art: "treffen"; m: Meetup; weg: boolean; cx: number; hw: number; h: number }
   | { art: "idee"; i: Idea; cx: number; hw: number; h: number }
@@ -162,7 +163,7 @@ export function Woche() {
         else setze({ art: "idee", i: z, cx: x + WK.ihw, hw: WK.ihw, h: HOCH(296 + Math.min(z.joined.length, 4) * 8) });
       }
       if (t.weg.length) {
-        if (gipfel.length) x += 22;
+        if (gipfel.length) x += 10;
         wegX = x;
         for (const m of t.weg) setze({ art: "treffen", m, weg: true, cx: x + WK.fhw, hw: WK.fhw, h: HOCH(262 + Math.min(m.attendeeIds.length, 6) * 6) });
       }
@@ -332,7 +333,7 @@ export function Woche() {
                     ? ((zl: string[]) =>
                         AB.t(g.cx, BODEN - 62 - (zl.length - 1) * 16, zeit, "titel", { fill: f.fg, anchor: "middle" }) +
                         zl.map((z, j) => AB.t(g.cx, BODEN - 38 - (zl.length - 1 - j) * 16, z, "klein", { fill: f.fg, stark: true, anchor: "middle" })).join("") +
-                        AB.t(g.cx, BODEN - 16, kuerzen(wo, "klein", 2 * g.hw - 48), "klein", { fill: f.fg2, anchor: "middle" }))(zweiTitel(m.title, 2 * g.hw - 40, "klein"))
+                        AB.t(g.cx, BODEN - 16, kuerzen(wo, "klein", 2 * g.hw - 48), "klein", { fill: f.fg2, stark: true, anchor: "middle" }))(zweiTitel(m.title, 2 * g.hw - 40, "klein"))
                     : ((zl: string[]) =>
                         AB.t(g.cx, BODEN - 70 - (zl.length - 1) * 18, zeit, zeigtJetzt ? "titel" : "zahl", { fill: f.fg, anchor: "middle" }) +
                         zl.map((z, j) => AB.t(g.cx, BODEN - 42 - (zl.length - 1 - j) * 19, z, "text", { fill: f.fg, stark: true, anchor: "middle" })).join("") +

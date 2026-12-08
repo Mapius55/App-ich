@@ -155,18 +155,24 @@ function Zeigen({ als, bilder, lied, onLiedWahl, onClose, onZeigen, onVerwerfen 
   };
   const glasFlaeche = (x: number, y: number, b: number, h: number, an = false) => AB.flaeche(x, y, b, h, an ? WHITE : "rgba(255,255,255,.14)", { r: h / 2, amp: 0, ecke: 0, seed: "gz" + x + y });
   /** Eine Kapsel: Zeichen links, eine Zeile, darunter leise, was sie tut. Rechts bleibt Platz für ein Kreuz. */
-  const chip = (x: number, zeichen: string, titel: string, unter: string, kreuz = false) =>
-    glasFlaeche(x, CHIP_Y, CHIP_B, CHIP_H) +
-    zeichen +
-    AB.t(x + 44, CHIP_Y + 21, kuerzen(titel, "text", CHIP_B - 56 - (kreuz ? 22 : 0), true), "text", { stark: true, fill: WHITE }) +
-    AB.t(x + 44, CHIP_Y + 38, kuerzen(unter, "klein", CHIP_B - 56 - (kreuz ? 22 : 0)), "klein", { fill: W70 });
-  const liedChip = () => chip(R, AB.ikon("note", R + 22, CHIP_Y + CHIP_H / 2, 20, { c: WHITE, w: M.strich.zeichen }), lied ? lied.title : "Lied dazu", lied ? "Ändern" : "Läuft mit");
+  // Runde 26 (simuliert): «Lied und Strecke in zwei grauen Kapseln wie auf Insta». Keine Kapsel mehr: Beides steht auf einem
+  // eigenen kleinen Grat, wie alles in der App. Ist noch nichts gewählt, ist der Grat gestrichelt.
+  const chip = (x: number, zeichen: string, titel: string, unter: string, kreuz = false, da = true) => {
+    const platz = CHIP_B - 46 - (kreuz ? 22 : 0), t = kuerzen(titel, "text", platz, true), rest = platz - breite(t, "text", true) - 6;
+    return (
+      `<path d="${kamm(x + CHIP_B / 2, CHIP_B / 2, CHIP_Y + CHIP_H - 2, 14, "chip" + x, { schief: 0, sockel: 0.25 })}" fill="none" stroke="${WHITE}" stroke-width="1.4" stroke-linejoin="round" opacity="${da ? 0.6 : 0.4}"${da ? "" : ' stroke-dasharray="4 4"'}/>` +
+      zeichen +
+      AB.t(x + 38, CHIP_Y + 24, t, "text", { stark: true, fill: WHITE }) +
+      (breite(unter, "klein") <= rest ? AB.t(x + 38 + breite(t, "text", true) + 6, CHIP_Y + 24, unter, "klein", { fill: W70 }) : "")
+    );
+  };
+  const liedChip = () => chip(R, AB.ikon("note", R + 18, CHIP_Y + 19, 20, { c: WHITE, w: M.strich.zeichen }), lied ? lied.title : "Lied dazu", lied ? "Ändern" : "Läuft mit", false, !!lied);
   const streckeChip = () => {
     const x = R + CHIP_B + 8;
-    const linie = AB.spur(x + 12, CHIP_Y + 12, 22, CHIP_H - 24, strecke ? { punkte: strecke.points, amp: 0.2, schritt: 3 } : { amp: 0.2, schritt: 3 });
+    const linie = AB.spur(x + 6, CHIP_Y + 8, 22, 22, strecke ? { punkte: strecke.points, amp: 0.2, schritt: 3 } : { amp: 0.2, schritt: 3 });
     return (
-      chip(x, AB.zieh(linie.d, { w: 2, c: WHITE, wackel: 0.2 }), strecke ? fmtKm(strecke.km) : "Strecke dazu", strecke ? (strecke.up > 0 ? `${strecke.up} m hinauf` : "Am Schluss") : "GPX aus Strava", !!strecke) +
-      (strecke ? AB.ikon("zu", x + CHIP_B - 20, CHIP_Y + CHIP_H / 2, 14, { c: WHITE, w: 2 }) : "")
+      chip(x, AB.zieh(linie.d, { w: 2, c: WHITE, wackel: 0.2 }), strecke ? fmtKm(strecke.km) : "Strecke dazu", strecke ? (strecke.up > 0 ? `${strecke.up} hm` : "flach") : "GPX aus Strava", !!strecke, !!strecke) +
+      (strecke ? AB.ikon("zu", x + CHIP_B - 20, CHIP_Y + 19, 14, { c: WHITE, w: 2 }) : "")
     );
   };
   // Runde 24 (simuliert): «Zeigen ist die Insta-Story mit Milchglas unten», «Satz und Lied direkt an den Grat hängen».
@@ -185,7 +191,7 @@ function Zeigen({ als, bilder, lied, onLiedWahl, onClose, onZeigen, onVerwerfen 
   }, [farbWort, beitrag, strecke]);
   const verwerfenWort = sicher ? "Wirklich verwerfen?" : "Verwerfen";
   const knopfB = BR - breite(verwerfenWort, "text", true) - 16;
-  const hinweis = fehler || (beitrag ? "Wer einen Einblick zeigt, den findet die Suche." : bilder > 1 ? `Jedes der ${bilder} Bilder wird eine eigene Spur.` : "Ohne Satz: Was du sagen willst, steht im Bild.");
+  const hinweis = fehler || (beitrag ? "Alle in der App sehen es: in der Umschau und bei dir." : bilder > 1 ? `Jedes der ${bilder} Bilder wird eine eigene Spur.` : "Ohne Satz: Was du sagen willst, steht im Bild.");
   const html = useSzene(
     () =>
       // Runde 18 (simuliert): «Einblick | Spur ist einfach Beitrag und Story als Schalter». Jetzt bleibt, was man zeigt;
