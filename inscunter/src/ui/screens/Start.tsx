@@ -18,6 +18,7 @@ import { StandZeile, beschreibung, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, stillOf, umbruch, GRUND, HAIR, hash, yAt, kopf as farbKopf } from "../z";
 import { artFarbe, bergVerlauf, drinnen, feld, himmelAuslauf, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
 import { Zeichen } from "./Reel";
+import { FerneKette } from "../ferne";
 
 /** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
 const KOPF = 96;
@@ -505,6 +506,7 @@ export function Start() {
           {(
             <div className="quer" style={{ left: 0, top: KY, width: M.B, height: BERG_H }} role="group" aria-label="Bald: die nächsten Treffen und Spuren von heute, zur Seite wischen">
               <div className="inhalt" style={{ width: Math.max(M.B, reiheK) }}>
+                <FerneKette b={Math.max(M.B, reiheK)} h={BERG_H} boden={BODEN} seed="start" />
                 <Szene html={bald} h={BERG_H} w={Math.max(M.B, reiheK)} />
                 <Tipp x={R} y={0} w={2 * HWA + 4} h={BERG_H} label="Mit deinen Leuten abmachen: ein Satz, dann ein Link in euren Chat. Nur ihr seht das Treffen." onTap={() => nav.tun(() => nav.push({ k: "einladen" }))} />
                 {karten.map((m, i) => (

@@ -2,6 +2,7 @@
 // und die Frage danach (AB_danach). Jeder Bildschirm ist so gesetzt wie im Heft «Gestaltungsprinzipien».
 
 import { kalenderEintrag } from "../../domain/kalender";
+import { FerneKette } from "../ferne";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { AppContext } from "../../app/actions";
 import type { Id, LineForm, Meetup, Page } from "../../domain/types";
@@ -407,6 +408,7 @@ export function Woche() {
       ))}
       <div className="quer" ref={quer} style={{ left: 0, top: WK.oben, width: M.B, height: RH }} onScroll={rollt} role="group" aria-label="Deine Woche als Bergkette, zur Seite wischen">
         <div className="inhalt" style={{ width: lage.breit }}>
+          <FerneKette b={lage.breit} h={RH} boden={BODEN} seed="woche" />
           <Szene html={kette} h={RH} w={lage.breit} />
           {lage.reihe.flatMap((t, ti) =>
             t.gipfel.map((g, gi) => {
