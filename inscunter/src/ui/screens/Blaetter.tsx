@@ -519,9 +519,10 @@ const GRATE: [number, number][] = [
 // Kantons (SO, SZ); vorgelesen wird immer der ganze Name.
 const KARTE: Record<string, { lon: number; lat: number; kurz: string; dx: number; dy: number; a: "start" | "middle" | "end" }> = {
   Basel: { lon: 7.59, lat: 47.56, kurz: "Basel", dx: 0, dy: 15, a: "middle" },
-  "Thurgau und Schaffhausen": { lon: 9.0, lat: 47.6, kurz: "Thurgau · SH", dx: 12, dy: -14, a: "start" },
+  "Thurgau und Schaffhausen": { lon: 9.14, lat: 47.6, kurz: "Thurgau · SH", dx: 12, dy: -14, a: "start" },
   Aargau: { lon: 8.05, lat: 47.39, kurz: "Aargau", dx: 0, dy: 15, a: "middle" },
-  Winterthur: { lon: 8.73, lat: 47.5, kurz: "Winterthur", dx: -12, dy: -14, a: "end" },
+  // Runde 35 (simuliert): Links neben dem Berg las sich Winterthur wie ein Ort westlich von Zürich. Jetzt steht der Name darüber.
+  Winterthur: { lon: 8.73, lat: 47.5, kurz: "Winterthur", dx: 0, dy: -36, a: "middle" },
   "Biel und Solothurn": { lon: 7.45, lat: 47.21, kurz: "Biel · SO", dx: 0, dy: 15, a: "middle" },
   Zürich: { lon: 8.54, lat: 47.37, kurz: "Zürich", dx: 12, dy: 12, a: "start" },
   "St. Gallen": { lon: 9.37, lat: 47.4, kurz: "SG · Appenzell", dx: 10, dy: -2, a: "start" },
@@ -620,9 +621,9 @@ export function GegendBlatt() {
     ],
     [kommende],
   );
-  // Runde 3: Wer in Wattwil oder Disentis wohnt, fand seinen Ort nicht. Die Orte stehen jetzt unter «Mein Ort fehlt»:
-  // zuerst nur die Karte, die Liste mit den Orten nur für wen sie braucht.
-  const [orteOffen, setOrteOffen] = useState(false);
+  // Runde 3: Wer in Wattwil oder Disentis wohnt, fand seinen Ort nicht. Runde 35 (simuliert): Unter der Karte war die halbe
+  // Seite leer, und «Mein Ort fehlt» musste man erst finden. Die Liste mit allen Orten steht jetzt gleich unter der Karte.
+  const orteOffen = true;
   const rolle = useRef<HTMLDivElement>(null);
   const ZH = 66, ALLE_B = 156, FEHLT_Y = KARTE_UNTEN + 40, LISTE_Y = FEHLT_Y + 44;
   const gegenden = zeilen.filter((z) => z.name);
@@ -634,8 +635,7 @@ export function GegendBlatt() {
   const liste = useSzene(
     () =>
       // «Überall» ist ein Zeichen wie die Wahl beim Einladen: gewählt dunkel gefüllt, sonst weich.
-      AB.ikon("lupe", M.B / 2 - breite("Mein Ort fehlt", "klein", true) / 2 - 14, FEHLT_Y - 5, 14, { c: INK2 }) +
-      AB.t(M.B / 2 + 8, FEHLT_Y, "Mein Ort fehlt", "klein", { anchor: "middle", stark: true, fill: INK2 }) +
+      AB.t(R, FEHLT_Y + 20, "Oder such deinen Ort in der Liste", "rubrik", { fill: INK2 }) +
       (orteOffen
         ? gegenden
             .map((z, i) => {
@@ -652,9 +652,6 @@ export function GegendBlatt() {
         : ""),
     [gegenden, s.gegend, orteOffen, alleAn, alle],
   );
-  useEffect(() => {
-    if (orteOffen) rolle.current?.scrollTo({ top: LISTE_Y - 40, behavior: "smooth" });
-  }, [orteOffen, LISTE_Y]);
   const fest = useSzene(
     () =>
       AB.t(M.B / 2, 54, "Wo bist du meistens?", "titel", { anchor: "middle" }) +
@@ -678,7 +675,6 @@ export function GegendBlatt() {
                 return <Tipp key={"karte" + z.name} x={x0} y={y0} w={x1 - x0} h={y1 - y0} an={s.gegend === z.name} label={`${z.name}: ${wort(z)} diese Woche${z.orte!.length ? `, mit ${z.orte!.slice(0, 5).join(", ")}` : ""}`} onTap={() => zu(() => setGegend(app, z.name))} />;
               })}
               <Tipp x={M.B / 2 - ALLE_B / 2} y={ALLE_Y - 4} w={ALLE_B} h={56} an={alleAn} label={`Überall: ${wort(alle)} diese Woche, alle Treffen der Deutschschweiz`} onTap={() => zu(() => setGegend(app, null))} />
-              <Tipp x={M.B / 2 - 100} y={FEHLT_Y - 30} w={200} h={48} an={orteOffen} label={orteOffen ? "Orte wieder ausblenden" : "Mein Ort fehlt: alle Orte zeigen"} onTap={() => setOrteOffen(!orteOffen)} />
               {orteOffen &&
                 gegenden.map((z, i) => (
                   <Tipp key={"orte" + z.name} x={R} y={LISTE_Y + 6 + i * ZH} w={BR} h={ZH} an={s.gegend === z.name} label={`${z.name} mit ${z.orte!.slice(0, 8).join(", ")}`} onTap={() => zu(() => setGegend(app, z.name))} />

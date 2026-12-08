@@ -19,7 +19,7 @@ import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusage
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE, LEUTE_FARBEN, hash } from "../z";
-import { artFarbe, bergSchleier, bergVerlauf, drinnen, feld, haus, hausDach, hausWand, himmelTief, marke, sitzY, turm } from "../karte";
+import { artFarbe, bergVerlauf, drinnen, feld, haus, hausDach, hausWand, himmelTief, marke, sitzY, turm } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -151,7 +151,8 @@ export function Woche() {
   // Die Masse der Kette: Im niedrigen Fenster werden die Berge flacher, nie schmaler.
   const RH = M.hauptY + dy - 36 - WK.oben, BODEN = RH - 46;
   // Runde 9 und 13: Über den Bergen blieb ein leerer Streifen. Sie reichen jetzt fast bis unter die Woche im Kleinen;
-  // wer mehr Leute hat, ist immer noch höher, nur der Abstand ist kleiner.
+  // wer mehr Leute hat, ist immer noch höher, nur der Abstand ist kleiner. Runde 35 (simuliert): «ein halber Bildschirm
+  // leerer Himmel zwischen Woche und Kacheln». Die Kacheln stehen jetzt höher; die Leute machen sie noch höher.
   const k = (BODEN - 40) / 410, HOCH = (h: number) => Math.min(h * k, BODEN - 40);
   const lage = useMemo(() => {
     let x = R;
@@ -160,15 +161,15 @@ export function Woche() {
       let wegX: number | null = null;
       const setze = (g: Gipfel) => (gipfel.push(g), (x = g.cx + g.hw - WK.ueber));
       for (const z of t.nah) {
-        if (istTreffen(z)) setze({ art: "treffen", m: z, weg: false, cx: x + WK.hw, hw: WK.hw, h: HOCH(318 + Math.min(z.attendeeIds.length, 6) * 6) });
-        else setze({ art: "idee", i: z, cx: x + WK.ihw, hw: WK.ihw, h: HOCH(296 + Math.min(z.joined.length, 4) * 8) });
+        if (istTreffen(z)) setze({ art: "treffen", m: z, weg: false, cx: x + WK.hw, hw: WK.hw, h: HOCH(356 + Math.min(z.attendeeIds.length, 6) * 9) });
+        else setze({ art: "idee", i: z, cx: x + WK.ihw, hw: WK.ihw, h: HOCH(330 + Math.min(z.joined.length, 4) * 10) });
       }
       if (t.weg.length) {
         if (gipfel.length) x += 10;
         wegX = x;
-        for (const m of t.weg) setze({ art: "treffen", m, weg: true, cx: x + WK.fhw, hw: WK.fhw, h: HOCH(262 + Math.min(m.attendeeIds.length, 6) * 6) });
+        for (const m of t.weg) setze({ art: "treffen", m, weg: true, cx: x + WK.fhw, hw: WK.fhw, h: HOCH(300 + Math.min(m.attendeeIds.length, 6) * 7) });
       }
-      if (!gipfel.length) setze({ art: "leer", cx: x + WK.lhw, hw: WK.lhw, h: HOCH(250) });
+      if (!gipfel.length) setze({ art: "leer", cx: x + WK.lhw, hw: WK.lhw, h: HOCH(280) });
       const x1 = x + WK.ueber;
       x = x1 + WK.luecke;
       return { d: t.d, x0, x1, gipfel, wegX, nah: t.nah.length, weg: t.weg.length };
@@ -618,9 +619,11 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
           : kapsel(R, y, RE - 44 - R, "Ich komm mit", m.sample ? "Beispiel" : `${placesLeft(m)} frei`);
     return (
       AB.kopfbild(stillOf(m.cover), 556 + dy, AB.dach() + AB.hauch(396 + dy, 560 + dy, 0, 0.3)) +
-      // Runde 23 (simuliert): «der Berg ist nur eine dünne Linie übers Foto; gefüllt und farbig wie auf Start». Unter der
-      // Linie liegt jetzt derselbe Verlauf wie bei den Bergen auf Start, leicht durchscheinend.
-      bergSchleier(m, `tv${m.id}`, base - g.hh, base + 56) +
+      // Runde 35 (simuliert): Die farbige Fläche unter der Linie lag «wie ein Pool» über dem Foto. Jetzt scheint das Foto
+      // durch: oben nur ein Hauch der Farbe, unten ein dunkler Schatten, damit die Marken darauf lesbar bleiben.
+      `<defs><linearGradient id="tv${m.id}" x1="0" y1="${base - g.hh}" x2="0" y2="${556 + dy}" gradientUnits="userSpaceOnUse">` +
+      `<stop offset="0" stop-color="${artFarbe(m).bg}" stop-opacity="0.16"/><stop offset="0.55" stop-color="#071319" stop-opacity="0.12"/>` +
+      `<stop offset="1" stop-color="#071319" stop-opacity="0.5"/></linearGradient></defs>` +
       `<path d="${d}V${556 + dy}H-40Z" fill="url(#tv${m.id})"/>` +
       // Die Art in ihrer Farbe, unten auf dem Foto: dieselbe Farbe wie die Karte auf Start und in der Woche.
       artMarke +
