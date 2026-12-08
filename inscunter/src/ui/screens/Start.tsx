@@ -16,7 +16,7 @@ import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, stillOf, umbruch, GRUND, HAIR, hash, yAt, kopf as farbKopf } from "../z";
-import { artFarbe, bergVerlauf, drinnen, feld, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
+import { artFarbe, bergVerlauf, drinnen, feld, himmelAuslauf, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
 import { Zeichen } from "./Reel";
 
 /** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
@@ -389,10 +389,11 @@ export function Start() {
 
   // Runde 20 (simuliert): «oben weiss wie eine Bank-App», «so mutig wie die Strecke». Der Himmel der Stunde steht jetzt
   // ganz oben hinter dem Satz und reicht bis zum Fuss der Berge. Die Schrift darauf ist weiss.
-  const HIMMEL_H = KY + BODEN;
+  const HIMMEL_H = KY + BODEN, AUSLAUF = 380;
   const bild = useSzene(
     () =>
       himmelTief(M.B, HIMMEL_H, now.getHours()) +
+      himmelAuslauf(M.B, HIMMEL_H - 1, AUSLAUF, now.getHours()) +
       AB.rubrik(heute, { fill: WHITE, opacity: 0.72 }) +
       AB.t(R, 112, kuerzen(lage.gross, "zahl", BR), "zahl", { fill: WHITE }) +
       (stand ? "" : AB.t(R, 134, kuerzen(lage.klein, "klein", BR), "klein", { fill: WHITE, opacity: 0.8 })),
@@ -466,7 +467,7 @@ export function Start() {
       AB.t(R, TREFFEN_Y, "Bald", "kopf", { fill: WHITE }) +
       (karten.length ? AB.t(RE - 16, TREFFEN_Y, "Alle", "text", { fill: WHITE, stark: true, anchor: "end" }) + AB.ikon("weiter", RE - 4, TREFFEN_Y - 5, 11, { w: 2, c: WHITE }) : "") +
       rueckblick +
-      AB.t(R, beitraegeY, "Einblicke", "kopf") +
+      AB.t(R, beitraegeY, "Einblicke", "kopf", { fill: WHITE }) +
       (reels.length === 0 ? AB.t(R, erster + 20, "Noch hat niemand etwas gezeigt.", "text", { fill: INK3 }) : AB.t(M.B / 2, ende + 12, alleDa && reels.length >= w.reels.length ? "Das ist alles." : "Mehr kommt …", "klein", { fill: INK3, anchor: "middle" }))
     );
   }, [karten.length, reels.length, beitraegeY, erster, ende, alleDa, w.reels.length, rueckblick, blobs]);
@@ -497,7 +498,7 @@ export function Start() {
           if (nah) setZahl((z) => (z < w.reels.length ? Math.min(w.reels.length, z + 20) : z));
         }}>
         <div className="inhalt" style={{ height: h }}>
-          <Szene html={bild} h={HIMMEL_H} />
+          <Szene html={bild} h={HIMMEL_H + AUSLAUF} />
           <Szene html={text} h={h} />
 
           {karten.length > 0 && <Tipp x={RE - 64} y={TREFFEN_Y - 34} w={72} h={48} label="Alle Treffen ansehen" onTap={() => nav.go(ORT.treffen)} />}

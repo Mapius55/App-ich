@@ -238,6 +238,19 @@ export function himmelTief(b: number, hoch: number, stunde: number, dichte = 1):
     sterne
   );
 }
+/**
+ * Runde 28 (simuliert): «unter den Bergen wird es plötzlich weiss, wo die Einblicke anfangen». Unter dem Fuss der Berge
+ * läuft der Himmel weiter und verliert sich langsam in der Fläche der Seite (hell oder dunkel, wie das Gerät).
+ */
+export function himmelAuslauf(b: number, y: number, h: number, stunde: number): string {
+  const unten = HIMMEL_TIEF[himmelZeit(stunde)][1];
+  return (
+    `<defs><linearGradient id="himmel-aus" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="${unten}"/><stop offset="0.3" stop-color="${unten}" stop-opacity="0.92"/><stop offset="0.7" stop-color="${unten}" stop-opacity="0.35"/><stop offset="1" stop-color="${unten}" stop-opacity="0"/>` +
+    `</linearGradient></defs>` +
+    `<rect x="0" y="${y}" width="${b}" height="${h}" fill="url(#himmel-aus)"/>`
+  );
+}
 export function himmel(b: number, boden: number, stunde: number): string {
   const zeit = himmelZeit(stunde), [oben, unten] = HIMMEL[zeit][istDunkel() ? "dunkel" : "hell"];
   const nacht = zeit === "nacht";
