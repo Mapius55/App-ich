@@ -171,13 +171,13 @@ function leeresAlbum(x: number, y: number, name: string): string {
   let sterne = "";
   for (let k = 0; k < 16; k++) sterne += `<circle class="funkelt" style="animation-delay:${(z() * 2.4).toFixed(2)}s" cx="${(x + 12 + z() * (b - 24)).toFixed(1)}" cy="${(y + 10 + z() * 80).toFixed(1)}" r="${(0.7 + z() * 0.9).toFixed(1)}" fill="${WHITE}"/>`;
   return (
-    `<defs><linearGradient id="ib-nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A0F20"/><stop offset="1" stop-color="#25305A"/></linearGradient>` +
+    `<defs><linearGradient id="ib-nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071319"/><stop offset="1" stop-color="#17404A"/></linearGradient>` +
     `<linearGradient id="ib-falz" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="0.5" stop-color="#000" stop-opacity="0.5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>` +
     // Der eigene Berg trägt die Farben des eigenen Namens, wie beim Konto.
     `<linearGradient id="ib-farbe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${f1}"/><stop offset="1" stop-color="${f2}"/></linearGradient></defs>` +
     // Die Seiten darunter: zwei Kanten, die unten hervorschauen.
-    feld(x + 10, y + 10, b - 20, h, 22, "#25305A", ' opacity="0.3"') +
-    feld(x + 5, y + 5, b - 10, h, 22, "#25305A", ' opacity="0.55"') +
+    feld(x + 10, y + 10, b - 20, h, 22, "#17404A", ' opacity="0.3"') +
+    feld(x + 5, y + 5, b - 10, h, 22, "#17404A", ' opacity="0.55"') +
     feld(x, y, b, h, 22, "url(#ib-nacht)") +
     `<rect x="${mitte - 18}" y="${y}" width="36" height="${h}" fill="url(#ib-falz)"/>` +
     `<path d="M${mitte} ${y + 6}V${y + h - 6}" stroke="${WHITE}" stroke-opacity="0.1"/>` +

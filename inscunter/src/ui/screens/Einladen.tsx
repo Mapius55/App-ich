@@ -242,7 +242,7 @@ export function Einladen() {
     for (let k = 0; k < 18; k++) sterne += `<circle class="funkelt" style="animation-delay:${(nz() * 2.4).toFixed(2)}s" cx="${(R + 10 + nz() * (BR - 20)).toFixed(1)}" cy="${(NY + 8 + nz() * (NH * 0.55)).toFixed(1)}" r="${(0.6 + nz() * 0.8).toFixed(1)}" fill="${WHITE}"/>`;
     const NACHT = "#0A0F20";
     const berg =
-      `<defs><linearGradient id="ein-nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NACHT}"/><stop offset="1" stop-color="#25305A"/></linearGradient></defs>` +
+      `<defs><linearGradient id="ein-nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NACHT}"/><stop offset="1" stop-color="#17404A"/></linearGradient></defs>` +
       `<rect x="${R}" y="${NY}" width="${BR}" height="${NH}" rx="24" fill="url(#ein-nacht)"/>` +
       sterne +
       (bergF

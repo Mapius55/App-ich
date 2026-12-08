@@ -19,7 +19,7 @@ import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusage
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE, LEUTE_FARBEN, hash } from "../z";
-import { artFarbe, bergSchleier, bergVerlauf, dachlinie, drinnen, feld, fensterKreuz, haus, hausDach, hausWand, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
+import { artFarbe, bergSchleier, bergVerlauf, dachlinie, drinnen, feld, haus, hausDach, hausWand, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -325,7 +325,7 @@ export function Woche() {
                   (bild ? AB.bild(bild, g.cx - g.hw, top, 2 * g.hw, g.h - band + 24, { r: 0, amp: 0, ecke: 0, seed: id }) : "") +
                   // Weiter weg liegt Dunst über dem Foto, wie über Bergen in der Ferne.
                   (g.weg ? `<rect x="${g.cx - g.hw}" y="${top}" width="${2 * g.hw}" height="${g.h}" fill="${GRUND}" opacity="0.42"/>` : "") +
-                  (innen ? fensterKreuz(g.cx, g.hw, top, sy) + `<path d="${hausWand(g.cx, g.hw, BODEN, sy)}" fill="url(#${id}v)"/>` + hausDach(g.cx, g.hw, BODEN, g.h, g.m.id) : `<path d="${schneegrenze(g.cx, g.hw, BODEN, sy)}" fill="url(#${id}v)"/>`) +
+                  (innen ? `<path d="${hausWand(g.cx, g.hw, BODEN, sy)}" fill="url(#${id}v)"/>` + hausDach(g.cx, g.hw, BODEN, g.h, g.m.id, undefined, sy) : `<path d="${schneegrenze(g.cx, g.hw, BODEN, sy)}" fill="url(#${id}v)"/>`) +
                   "</g>" +
                   reihe(kreise, r - 1) +
                   // Runde 18 (simuliert): «"4 sind auch neu" nach oben zu den Köpfen». Die Marke steht gleich unter dem Gipfel.

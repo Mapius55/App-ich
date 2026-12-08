@@ -197,60 +197,65 @@ export function zeitKachel(m: Pick<Meetup, "group" | "title" | "short">, x: numb
 }
 
 /** Die Schneegrenze: Darüber das Foto, darunter die Farbe der Art. */
-type HausArt = "giebel" | "flach";
+type HausArt = "pult" | "flach";
 /**
  * Runde 30 (simuliert und auf Wunsch): «überall Berge wirkt wie ein Gag». Was drinnen läuft, steht als Haus da.
- * Runde 31 (simuliert): «sieht aus wie ein Berg, aus dem jemand ein Fenster geschnitten hat», «braucht ein richtiges Dach».
- * Ein Haus hat jetzt ein eigenes Dach: eine Platte mit Vorsprung über den Wänden, Schnee obendrauf und einen Kamin
- * (Giebel), oder ein Flachdach mit Sims und Aufbau. Der Umriss (für Foto und Sitzplätze) endet oben auf dem Dach.
+ * Runde 31 (simuliert): «braucht ein richtiges Dach». Runde 32 (simuliert): «Ziegeldach und Kamin wirken wie ein
+ * Bauernhof», «Giebel mit Fensterkreuz eher nach Kinderzeichnung», «lieber Glas und farbiges Licht».
+ * Ein Haus ist jetzt ein Neubau: Pultdach (eine Seite höher) oder Flachdach mit Vorsprung und hellem Aufbau.
+ * Unter der dunklen Dachplatte läuft ein Lichtband, die Front ist Glas mit feinen Sprossen (glasBis = Unterkante).
+ * Der Umriss (für Foto und Sitzplätze) endet oben auf dem Dach.
  */
-function hausForm(cx: number, hw: number, boden: number, h: number, seed: string, art?: HausArt): { d: string; dach: string } {
-  const r = rng(hash("haus" + seed)), wahl: HausArt = art ?? (r() < 0.7 ? "giebel" : "flach");
-  const p: [number, number][] = [], L = cx - hw, R_ = cx + hw, ein = Math.min(6, hw * 0.08), t = Math.max(6, Math.min(11, h * 0.06));
-  const Lt = L - 3, Rt = R_ + 3, f = (x: number) => x.toFixed(1);
-  const schnee = (pts: [number, number][]) => `<path d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>`;
-  if (wahl === "giebel") {
-    const first = boden - h + t, traufe = boden - h * 0.6;
-    const yU = (x: number) => first + ((traufe - first) * Math.abs(x - cx)) / hw, yT = (x: number) => yU(x) - t;
-    const kx = cx + hw * (0.38 + r() * 0.12) * (r() < 0.5 ? -1 : 1), kt = yT(kx) - 14;
-    const kamin: [number, number][] = [[kx - 5, yT(kx - 5)], [kx - 5, kt], [kx + 5, kt], [kx + 5, yT(kx + 5)]];
-    p.push([L + ein, boden], [L + ein, yU(L + ein)], [Lt, yU(Lt)], [Lt, yT(Lt)]);
-    if (kx < cx) p.push(...kamin, [cx, yT(cx)]);
-    else p.push([cx, yT(cx)], ...kamin);
-    p.push([Rt, yT(Rt)], [Rt, yU(Rt)], [R_ - ein, yU(R_ - ein)], [R_ - ein, boden]);
+const LICHT = "#FFE2A8", PLATTE = "#1B1F2A";
+function hausForm(cx: number, hw: number, boden: number, h: number, seed: string, art?: HausArt, glasBis?: number): { d: string; dach: string } {
+  const r = rng(hash("haus" + seed)), wahl: HausArt = art ?? (r() < 0.6 ? "pult" : "flach");
+  const p: [number, number][] = [], L = cx - hw, R_ = cx + hw, ein = Math.min(6, hw * 0.08), t = Math.max(5, Math.min(9, h * 0.05));
+  const f = (x: number) => x.toFixed(1);
+  const schnee = (pts: [number, number][]) => `<path d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.85"/>`;
+  const band = (x0: number, y0: number, x1: number, y1: number) =>
+    `<path d="M${f(x0)} ${f(y0 + 2)}L${f(x1)} ${f(y1 + 2)}" stroke="${LICHT}" stroke-width="9" stroke-opacity="0.16" stroke-linecap="round"/>` +
+    `<path d="M${f(x0)} ${f(y0 + 1)}L${f(x1)} ${f(y1 + 1)}" stroke="${LICHT}" stroke-width="2"/>`;
+  const sprossen = (unterkante: (x: number) => number) => {
+    if (glasBis == null) return "";
+    const n = hw > 60 ? 4 : 3, wl = L + ein, wr = R_ - ein;
+    let s = `<path d="M${f(wl)} ${f(glasBis)}L${f(wl + (wr - wl) * 0.42)} ${f(unterkante(wl + (wr - wl) * 0.42) + 4)}L${f(wl + (wr - wl) * 0.58)} ${f(unterkante(wl + (wr - wl) * 0.58) + 4)}L${f(wl + (wr - wl) * 0.16)} ${f(glasBis)}Z" fill="#FFFFFF" fill-opacity="0.09"/>`;
+    for (let i = 1; i < n; i++) {
+      const x = wl + ((wr - wl) * i) / n;
+      s += `<path d="M${f(x)} ${f(unterkante(x) + 3)}V${f(glasBis)}" stroke="#FFFFFF" stroke-opacity="0.42" stroke-width="1.5"/>`;
+    }
+    return s;
+  };
+  if (wahl === "pult") {
+    const links = r() < 0.5, hoch = boden - h + t, tief = boden - h * (0.66 + r() * 0.1);
+    const Lt = L - (links ? 4 : 2), Rt = R_ + (links ? 2 : 4);
+    const yU = (x: number) => (links ? hoch + ((tief - hoch) * (x - Lt)) / (Rt - Lt) : tief + ((hoch - tief) * (x - Lt)) / (Rt - Lt));
+    p.push([L + ein, boden], [L + ein, yU(L + ein)], [Lt, yU(Lt)], [Lt, yU(Lt) - t], [Rt, yU(Rt) - t], [Rt, yU(Rt)], [R_ - ein, yU(R_ - ein)], [R_ - ein, boden]);
     const dach =
-      `<rect x="${f(kx - 5)}" y="${f(kt)}" width="10" height="${f(yU(kx) - kt)}" fill="#6E2F22"/>` +
-      `<path d="M${f(Lt)} ${f(yU(Lt))}L${cx} ${f(yU(cx))}L${f(Rt)} ${f(yU(Rt))}L${f(Rt)} ${f(yT(Rt))}L${cx} ${f(yT(cx))}L${f(Lt)} ${f(yT(Lt))}Z" fill="#9A4330"/>` +
-      `<path d="M${f(Lt)} ${f(yU(Lt))}L${cx} ${f(yU(cx))}L${f(Rt)} ${f(yU(Rt))}" fill="none" stroke="#0B0C0E" stroke-opacity="0.35" stroke-width="1.5"/>` +
-      schnee([[Lt + 1, yT(Lt + 1)], [cx, yT(cx)], [Rt - 1, yT(Rt - 1)]]) +
-      schnee([[kx - 4, kt], [kx + 4, kt]]);
+      sprossen(yU) +
+      `<path d="M${f(Lt)} ${f(yU(Lt))}L${f(Rt)} ${f(yU(Rt))}L${f(Rt)} ${f(yU(Rt) - t)}L${f(Lt)} ${f(yU(Lt) - t)}Z" fill="${PLATTE}"/>` +
+      band(L + ein + 2, yU(L + ein + 2), R_ - ein - 2, yU(R_ - ein - 2)) +
+      schnee([[Lt + 1, yU(Lt + 1) - t], [Rt - 1, yU(Rt - 1) - t]]);
     return { d: "M" + p.map(([x, y]) => `${f(x)} ${f(y)}`).join("L"), dach };
   }
-  const oben = boden - h * 0.84, aw = hw * (0.34 + r() * 0.16), ax = cx + (r() - 0.5) * hw * 0.5, a0 = ax - aw / 2, a1 = ax + aw / 2, at = boden - h;
+  const oben = boden - h * 0.86, aw = hw * (0.62 + r() * 0.18), rechts = r() < 0.5, ax = cx + (rechts ? 1 : -1) * hw * (0.2 + r() * 0.15);
+  const a0 = ax - aw / 2, a1 = ax + aw / 2, at = boden - h, Lt = L - (rechts ? 3 : 12), Rt = R_ + (rechts ? 12 : 3);
   p.push([L + ein, boden], [L + ein, oben + t], [Lt, oben + t], [Lt, oben], [a0, oben], [a0, at], [a1, at], [a1, oben], [Rt, oben], [Rt, oben + t], [R_ - ein, oben + t], [R_ - ein, boden]);
-  const fw = Math.min(14, aw * 0.3);
   const dach =
-    `<rect x="${f(a0)}" y="${f(at)}" width="${f(aw)}" height="${f(oben - at)}" fill="#3A3F4D"/>` +
-    `<rect x="${f(ax - fw / 2)}" y="${f(at + (oben - at) * 0.3)}" width="${f(fw)}" height="${f(Math.max(6, (oben - at) * 0.4))}" rx="1.5" fill="#FFB14A" opacity="0.9"/>` +
-    `<rect x="${f(Lt)}" y="${f(oben)}" width="${f(Rt - Lt)}" height="${f(t)}" fill="#2E3340"/>` +
-    schnee([[Lt + 1, oben], [a0, oben]]) + schnee([[a1, oben], [Rt - 1, oben]]) + schnee([[a0, at], [a1, at]]);
+    sprossen(() => oben + t) +
+    `<rect x="${f(a0)}" y="${f(at)}" width="${f(aw)}" height="${f(oben - at)}" fill="${PLATTE}"/>` +
+    `<rect x="${f(a0 + 4)}" y="${f(at + (oben - at) * 0.34)}" width="${f(aw - 8)}" height="${f(Math.max(3, (oben - at) * 0.3))}" rx="1" fill="${LICHT}" opacity="0.9"/>` +
+    `<rect x="${f(a0 - 2)}" y="${f(at - 3)}" width="${f(aw + 4)}" height="3" fill="${PLATTE}"/>` +
+    `<rect x="${f(Lt)}" y="${f(oben)}" width="${f(Rt - Lt)}" height="${f(t)}" fill="${PLATTE}"/>` +
+    band(L + ein + 2, oben + t, R_ - ein - 2, oben + t) +
+    schnee([[Lt + 1, oben], [a0, oben]]) + schnee([[a1, oben], [Rt - 1, oben]]) + schnee([[a0 - 1, at - 3], [a1 + 1, at - 3]]);
   return { d: "M" + p.map(([x, y]) => `${f(x)} ${f(y)}`).join("L"), dach };
 }
 export function haus(cx: number, hw: number, boden: number, h: number, seed: string, art?: HausArt): string {
   return hausForm(cx, hw, boden, h, seed, art).d;
 }
-/** Das Dach (Platte, Kamin, Schnee) über dem Foto im Haus. Gehört zum selben Umriss wie haus(). */
-export function hausDach(cx: number, hw: number, boden: number, h: number, seed: string, art?: HausArt): string {
-  return hausForm(cx, hw, boden, h, seed, art).dach;
-}
-
-/** Über dem Foto im Haus liegt ein Fensterkreuz: Man schaut von draussen in einen hellen Raum. */
-export function fensterKreuz(cx: number, hw: number, oben: number, unten: number): string {
-  const mitte = oben + (unten - oben) * 0.5, st = `stroke="#0B0C0E" stroke-opacity="0.62" stroke-width="3.5"`;
-  return (
-    `<rect x="${cx - hw}" y="${oben}" width="${2 * hw}" height="${unten - oben}" fill="#FFB14A" fill-opacity="0.1"/>` +
-    `<path d="M${(cx - hw / 3).toFixed(1)} ${oben}V${unten}M${(cx + hw / 3).toFixed(1)} ${oben}V${unten}M${cx - hw} ${mitte.toFixed(1)}H${cx + hw}" ${st}/>`
-  );
+/** Dachplatte, Lichtband und (mit glasBis) die Glasfront über dem Foto im Haus. Gehört zum selben Umriss wie haus(). */
+export function hausDach(cx: number, hw: number, boden: number, h: number, seed: string, art?: HausArt, glasBis?: number): string {
+  return hausForm(cx, hw, boden, h, seed, art, glasBis).dach;
 }
 
 /** Unter dem Fenster: die Hauswand mit einem geraden Sims statt der gewellten Schneegrenze. */
@@ -298,11 +303,13 @@ export function himmelZeit(stunde: number): keyof typeof HIMMEL {
  * der Stunde als Kopf ganz oben, tief und satt in beiden Modi, damit weisse Schrift darauf gut lesbar bleibt.
  * Der Grund der Seite folgt weiter dem Gerät; nur dieser Kopf ist immer ein Himmel.
  */
+// Runde 32 (simuliert): «weg vom lila Standard-Nachthimmel hin zu einer eigenen Farbe», «nicht alles in Lila».
+// Früh und nachts jetzt Gletscherblau (Petrol bis Eis) statt Violett bis Rosa; der Abend behält sein Orange unten.
 const HIMMEL_TIEF = {
-  frueh: ["#231C46", "#B8656A"],
+  frueh: ["#0A2230", "#3F8C93"],
   tag: ["#0C2F5E", "#3F7DBA"],
-  abend: ["#22183F", "#C9673F"],
-  nacht: ["#0A0F20", "#25305A"],
+  abend: ["#12203A", "#C9673F"],
+  nacht: ["#071319", "#17404A"],
 } as const;
 export function himmelTief(b: number, hoch: number, stunde: number, dichte = 1): string {
   const zeit = himmelZeit(stunde), [oben, unten] = HIMMEL_TIEF[zeit];

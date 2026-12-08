@@ -583,7 +583,7 @@ function gegendKarte(zeilen: { name: string | null; ms: Meetup[] }[], gewaehlt: 
     })
     .join("");
   return (
-    `<defs><linearGradient id="karte-nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A0F20"/><stop offset="1" stop-color="#1E2750"/></linearGradient>` +
+    `<defs><linearGradient id="karte-nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071319"/><stop offset="1" stop-color="#17404A"/></linearGradient>` +
     `<linearGradient id="karte-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F2A55"/><stop offset="0.55" stop-color="#2A3769"/><stop offset="1" stop-color="#46578F"/></linearGradient>` +
     `<radialGradient id="karte-licht"><stop offset="0" stop-color="#FFD27A" stop-opacity="0.55"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>` +
     `<clipPath id="karte-rand"><rect x="${R}" y="0" width="${BR}" height="${KARTE_UNTEN}" rx="24"/></clipPath></defs>` +
@@ -809,7 +809,7 @@ const knopfBreit = (y: number, wort: string, an: boolean, laeuft = false, verlau
   const d = KNOPF_GRAT(y);
   const gipfel = d.slice(1).split("L").map((q) => q.split(" ").map(Number)).reduce((p, q) => (q[1] < p[1] ? q : p));
   return (
-    `<defs><linearGradient id="kbk-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A0F20"/><stop offset="1" stop-color="#25305A"/></linearGradient>` +
+    `<defs><linearGradient id="kbk-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071319"/><stop offset="1" stop-color="#17404A"/></linearGradient>` +
     `<clipPath id="kbk-c"><rect x="${R}" y="${y}" width="${BR}" height="56" rx="28"/></clipPath></defs>` +
     `<rect x="${R}" y="${y}" width="${BR}" height="56" rx="28" fill="url(#kbk-n)"/>` +
     `<g clip-path="url(#kbk-c)"><path d="${d}Z" fill="url(#kb-farbe)"/><path d="${d}" fill="none" stroke="${WHITE}" stroke-opacity=".55" stroke-width="1.4"/></g>` +
@@ -1020,7 +1020,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
               for (let k = 0; k < 6; k++) sterne += `<circle class="funkelt" style="animation-delay:${(z() * 2.4).toFixed(2)}s" cx="${(x + 10 + z() * (KB - 20)).toFixed(1)}" cy="${(y + 8 + z() * 30).toFixed(1)}" r="${(0.6 + z() * 0.7).toFixed(1)}" fill="${WHITE}"/>`;
               return (
                 `<g opacity="${blass ? 0.42 : 1}">` +
-                `<defs><linearGradient id="alt-n${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A0F20"/><stop offset="1" stop-color="#25305A"/></linearGradient>` +
+                `<defs><linearGradient id="alt-n${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071319"/><stop offset="1" stop-color="#17404A"/></linearGradient>` +
                 `<linearGradient id="alt-f${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${i ? f2 : f1}"/><stop offset="1" stop-color="${i ? f1 : f2}"/></linearGradient>` +
                 `<clipPath id="alt-c${i}"><rect x="${x}" y="${y}" width="${KB}" height="${KH_}" rx="20"/></clipPath></defs>` +
                 `<rect x="${x}" y="${y}" width="${KB}" height="${KH_}" rx="20" fill="url(#alt-n${i})"/>` +
