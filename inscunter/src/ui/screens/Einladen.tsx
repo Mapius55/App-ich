@@ -10,8 +10,8 @@ import { IDEE_AB, ideenOf } from "../../app/ideen";
 import { ME } from "../../domain/types";
 import { Feld, Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { MOMENT, useAuswahl } from "../bild";
-import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, breite, dot, hash, k3x, rng, kuerzen, stillOf, knopf, nameFarben, wartetSatz, yAt } from "../z";
-import { GRUEN, artFarbe, bergVerlauf } from "../karte";
+import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, breite, dot, hash, k3x, rng, kuerzen, stillOf, knopf, nameFarben, wartetSatz } from "../z";
+import { GRUEN, artFarbe, bergVerlauf, drinnen, kamm, sitzY } from "../karte";
 import { treffenTeilen } from "./Treffen";
 
 /** Passt kein Foto zum Ort, nimmt die App freie Bilder statt Privatem aus fremden Einblicken.
@@ -147,10 +147,14 @@ export function Einladen() {
   // wo vorher die drei Zeilen waren; V ist, was er mehr braucht.
   const V = 24;
   const BODEN = 392, BHW = 132, BHOCH = 150, BTOP = BODEN - BHOCH, BCX = M.B / 2;
-  const bergPfad = (dy: number) => {
-    const b = BODEN + dy, t = BTOP + dy, h6 = b - BHOCH * 0.62;
-    return `M${BCX - BHW} ${b}C${BCX - BHW * 0.8} ${h6} ${BCX - BHW * 0.42} ${t} ${BCX} ${t}C${BCX + BHW * 0.42} ${t} ${BCX + BHW * 0.8} ${h6} ${BCX + BHW} ${b}`;
-  };
+  // Runde 24 (simuliert): ein Kamm wie auf Start statt einer Kuppe. Seine Nebengipfel kommen aus dem, was ihr macht:
+  // Mit jedem Wort wird er ein anderer Berg; draussen Fels, drinnen weiche Hügel. Der Gipfel bleibt in der Mitte.
+  const bergPfad = (dy: number) =>
+    kamm(BCX, BHW, BODEN + dy, BHOCH, "ein" + (gut.was ? wasWert.trim().toLowerCase() : ""), {
+      schief: 0,
+      sockel: 0.62,
+      weich: gut.was ? drinnen({ group: "", title: wasWert, short: "" }) : false,
+    });
   const bergF = gut.was ? artFarbe({ group: "", title: wasWert, short: "" }) : null;
   const OBEN = 84, BOGEN = (offen ? 724 : 540 + ANF_ZEILE) + V + 124 - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
 
@@ -175,19 +179,14 @@ export function Einladen() {
     // Runde 21 (simuliert): «fast alle lila-blau und gleich geformt». Oben die Farbe der Art (Sport grün, Essen orange …),
     // unten eine Farbe aus dem Wort; dazu je Wort eine eigene Form: höher oder flacher, spitzer oder runder, leicht schief.
     const v = hash(wort), fa = artFarbe({ group: "", title: wort, short: "" }).bg, fb = nameFarben(wort)[1];
-    const x = anfX(i), b = anfY(i) + o, hw = ANF_B / 2 - 8, h = 32 + (v % 4) * 5, px = x + (((v >> 2) % 5) - 2) * 3, r = 0.28 + ((v >> 5) % 4) * 0.06;
-    const grat = `M${x - hw} ${b}C${x - hw * 0.7} ${b - h * 0.62} ${px - hw * r} ${b - h} ${px} ${b - h}C${px + hw * r} ${b - h} ${x + hw * 0.7} ${b - h * 0.62} ${x + hw} ${b}`;
-    // Runde 23 (simuliert): «acht fast gleiche, glatte Hügel», «eher wie 3D-Objekte». Jeder Hügel hat jetzt eine
-    // Licht- und eine Schattenseite (vom Gipfel schräg hinunter) und einen weichen Schatten am Boden.
-    const schatten = `M${px} ${b - h}L${px + hw * 0.18} ${b}L${x + hw + 2} ${b}L${x + hw + 2} ${b - h - 2}Z`;
+    const x = anfX(i), b = anfY(i) + o, hw = ANF_B / 2 - 8, h = 34 + (v % 4) * 5;
+    // Runde 24 (simuliert): «sehen aus wie billige Zelte», «Plastik-Hügel». Jedes Wort ist jetzt ein kleiner Kamm wie die
+    // Treffen auf Start: draussen Fels mit Nebengipfeln, drinnen weiche Hügel. Kein Schatten mehr, nur ein heller Grat.
+    const kammWort = { group: "", title: wort, short: "" }, grat = kamm(x, hw, b, h, "anf" + wort, { weich: drinnen(kammWort), sockel: 0.5 });
     return (
-      `<defs><linearGradient id="anf${i}" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${fa}"/><stop offset="1" stop-color="${fb}"/></linearGradient>` +
-      `<clipPath id="anfc${i}"><path d="${grat}Z"/></clipPath></defs>` +
-      `<ellipse cx="${x + 3}" cy="${b + 1}" rx="${hw}" ry="3.5" fill="#0A0F20" opacity="0.14"/>` +
+      `<defs><linearGradient id="anf${i}" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${fa}"/><stop offset="1" stop-color="${fb}"/></linearGradient></defs>` +
       `<path d="${grat}Z" fill="url(#anf${i})"/>` +
-      `<path d="${schatten}" fill="#0A0F20" opacity="0.24" clip-path="url(#anfc${i})"/>` +
-      `<path d="${grat}" fill="none" stroke="${WHITE}" stroke-width="1.2" opacity="0.45"/>` +
-      `<circle cx="${px}" cy="${b - h + 6}" r="2.4" fill="${WHITE}" opacity="0.9"/>` +
+      `<path d="${grat}" fill="none" stroke="${WHITE}" stroke-width="1.2" opacity="0.35"/>` +
       AB.t(x, b + 18, wort, "klein", { anchor: "middle", stark: true })
     );
   }).join("") + AB.t(R, ANF_Y - 58 + o, "Oder fang mit einem Wort an:", "klein", { fill: INK3 });
@@ -226,7 +225,7 @@ export function Einladen() {
         : `<path d="${d}Z" fill="${WHITE}" fill-opacity="0.08"/><path d="${d}" fill="none" stroke="${WHITE}" stroke-opacity="0.7" stroke-width="1.6" stroke-dasharray="6 6"/>`) +
       `<path d="M${R + 14} ${boden}H${RE - 14}" stroke="${WHITE}" stroke-opacity="0.25"/>` +
       Array.from({ length: plaetzeN }, (_, k) => {
-        const x = sitz(k), y = yAt(d, x) - 11;
+        const x = sitz(k), y = sitzY(d, x, top, Math.floor(k / 2) + 1) - 11;
         return dot(x, y, 11, NACHT, `pl${k}`) + `<circle cx="${x}" cy="${y}" r="8.5" fill="none" stroke="${WHITE}" stroke-opacity="0.8" stroke-width="1.6" stroke-dasharray="3 3"/>`;
       }).join("") +
       dot(cx, top - 12, 14, NACHT, "vdu-w") +

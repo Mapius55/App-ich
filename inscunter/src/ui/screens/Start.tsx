@@ -16,7 +16,7 @@ import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, stillOf, umbruch, GRUND, HAIR, hash, yAt, kopf as farbKopf } from "../z";
-import { artFarbe, bergVerlauf, feld, himmelTief, marke, schneegrenze } from "../karte";
+import { artFarbe, bergVerlauf, drinnen, feld, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
 import { Zeichen } from "./Reel";
 
 /** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
@@ -35,23 +35,12 @@ const TREFFEN_Y = FOBEN + 40, KY = TREFFEN_Y + 4, BERG_H = 280, BODEN = BERG_H -
 // Runde 20 (simuliert): «In 4 Ta…», der zweite Berg war abgeschnitten. Jetzt stehen der eigene Hügel und zwei Treffen ganz im Bild.
 const HWA = 46;
 const bx = (i: number) => (i === 0 ? R + HWA : R + 2 * HWA + 4 + HW + (i - 1) * BSCHRITT);
-/** Der Grat eines Bergs (offen) und seine Fläche (geschlossen). */
-function grat(cx: number, h: number, HW_ = HW, form = { schief: 0, rund: 0.42 }): string {
-  const top = BODEN - h, HW = HW_;
-  // Eine Kuppe: steil unten, oben breit und rund. So hat der Text darin Platz und die Leute sitzen oben bequem.
-  const h6 = BODEN - (BODEN - top) * 0.62, px = cx + form.schief * HW, r = form.rund;
-  return `M${cx - HW} ${BODEN}C${cx - HW * 0.8} ${h6} ${px - HW * r} ${top} ${px} ${top}C${px + HW * r} ${top} ${cx + HW * 0.8} ${h6} ${cx + HW} ${BODEN}`;
-}
 /** Runde 21 (simuliert): «alle gleich grün und gleich geformt». Jeder Berg hat aus seiner Kennung eine eigene Form
- *  (leicht schief, runder oder spitzer) und einen Verlauf von seiner Farbe hinunter ins Dunkel des Himmels. */
-// Runde 22 (simuliert): «ein Gamen-Abend drinnen sollte nicht aussehen wie ein Wanderberg». Was drinnen läuft (Spiele,
-// Essen, Musik, Kreatives), ist eine runde Kuppe; was draussen läuft, ein Gipfel.
-const DRINNEN = new Set(["Spiele", "Essen", "Musik", "Kreativ"]);
-function bergForm(m: Meetup): { schief: number; rund: number; tief: number } {
-  const v = hash(m.id), tief = 0.72 + ((v >> 6) % 3) * 0.06;
-  return DRINNEN.has(artFarbe(m).name)
-    ? { schief: 0, rund: 0.78 + ((v >> 3) % 3) * 0.06, tief }
-    : { schief: ((v % 7) - 3) * 0.05, rund: 0.22 + ((v >> 3) % 4) * 0.05, tief };
+ *  und einen Verlauf von seiner Farbe hinunter ins Dunkel des Himmels. */
+// Runde 24 (simuliert): «Grabsteine», «Kirchenfenster». Statt einer Kuppe ein Kamm mit Nebengipfeln (siehe kamm);
+// was drinnen läuft, steht als weiche Hügel, was draussen läuft, als Fels.
+function bergForm(m: Meetup): { weich: boolean; tief: number } {
+  return { weich: drinnen(m), tief: 0.72 + ((hash(m.id) >> 6) % 3) * 0.06 };
 }
 // Runde 11: Die Berge auf Start waren «nur Farbe mit Text». Jetzt höher, oben mit dem Foto des Treffens wie in der Woche.
 const bergHoehe = (n: number) => 196 + Math.min(n, 6) * 5;
@@ -59,8 +48,7 @@ const SCHNEE = BODEN - 112;
 /** Spuren ohne Treffen: kleine Hügel aus ihrem Foto, hinten im Panorama. */
 const SHW = 54, SSCHRITT = 120, SHOCH = 132;
 function spurHuegel(cx: number, src: string, wort: string, blass: boolean, seed: string, k: number, neu: boolean): string {
-  const top = BODEN - SHOCH, h6 = BODEN - SHOCH * 0.62;
-  const d = `M${cx - SHW} ${BODEN}C${cx - SHW * 0.8} ${h6} ${cx - SHW * 0.42} ${top} ${cx} ${top}C${cx + SHW * 0.42} ${top} ${cx + SHW * 0.8} ${h6} ${cx + SHW} ${BODEN}Z`;
+  const top = BODEN - SHOCH, d = kamm(cx, SHW, BODEN, SHOCH, "sh" + seed, { weich: true }) + "Z";
   const mk = marke(0, 0, wort, { bg: "#FFFFFF", fg: "#0B0C0E" });
   return (
     `<g class="${neu ? "berg berg--neu" : "berg"}" style="animation-delay:${(0.3 + 0.06 * k).toFixed(2)}s"${blass ? ' opacity="0.55"' : ""}>` +
@@ -75,7 +63,7 @@ function spurHuegel(cx: number, src: string, wort: string, blass: boolean, seed:
 
 /** Der erste Berg: selbst abmachen, mit den eigenen Leuten. Er ist dunkel, wo die anderen farbig sind; auf dem Gipfel du. */
 function abmachBerg(): string {
-  const cx = bx(0), d = grat(cx, 168, HWA), gy = yAt(d, cx);
+  const cx = bx(0), d = kamm(cx, HWA, BODEN, 168, "abmachen", { schief: 0, sockel: 0.62, weich: true }), gy = Math.min(yAt(d, cx), BODEN - 160);
   return (
     `<path d="${d}Z" fill="${INK}"/>` +
     dot(cx, gy - 18, 22, GRUND, "abm-w") +
@@ -139,7 +127,7 @@ function berg(
   i: number,
   o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; frei: number; bild: string; spur: string; spurNeu: boolean; marke: string; dabei: boolean; gast: boolean; neu: boolean; dazu: ReadonlySet<Id>; jetzt: boolean; neu2: number },
 ): string {
-  const f = artFarbe(m), cx = bx(i), hoch = bergHoehe(m.attendeeIds.length), form = bergForm(m), d = grat(cx, hoch, HW, form), top = BODEN - hoch;
+  const f = artFarbe(m), cx = bx(i), hoch = bergHoehe(m.attendeeIds.length), form = bergForm(m), d = kamm(cx, HW, BODEN, hoch, m.id, { weich: form.weich }), top = BODEN - hoch;
   const fid = `bf${m.id}`, fuell = bergVerlauf(m, fid, cx - HW, SCHNEE - 10, cx + HW, BODEN, form.tief);
   // Wer seit dem letzten Mal dazukam, trägt einen Ring in der Farbe des Bergs und springt beim Öffnen auf den Gipfel.
   const wachs = o.jetzt && o.dazu.size > 0, warte = (o.neu ? 0.7 : 0.15) + 0.08 * i;
@@ -163,8 +151,9 @@ function berg(
     );
   }
   const c = sitz.length, xs = sitz.map((_, k) => cx + (k - (c - 1) / 2) * 25);
-  const leute = sitz.map((zeichne, k) => zeichne(xs[k], yAt(d, xs[k]) - 13, k)).join("");
-  const mehr = o.mehr > 0 && c ? AB.t(xs[c - 1] + 22, yAt(d, xs[c - 1]) - 8, `+${o.mehr}`, "klein", { fill: INK2, stark: true }) : "";
+  const sy = (k: number) => sitzY(d, xs[k], top, k - (c - 1) / 2);
+  const leute = sitz.map((zeichne, k) => zeichne(xs[k], sy(k) - 13, k)).join("");
+  const mehr = o.mehr > 0 && c ? AB.t(xs[c - 1] + 22, sy(c - 1) - 8, `+${o.mehr}`, "klein", { fill: INK2, stark: true }) : "";
   // Runde 14 (simuliert): «eine Stelle für Neue». Kommen hier mindestens zwei, die noch niemanden kennen, steht es unten.
   const unten = o.dabei ? "Du kommst" : o.frei === 0 ? "voll" : o.neu2 >= 2 ? `${o.neu2} sind auch neu` : leer ? "" : `${o.frei} frei`;
   const neuPille = !o.dabei && o.frei > 0 && o.neu2 >= 2, pilleB = Math.min(2 * HW - 16, Math.ceil(breite(unten, "text", true) * 0.9) + 24);

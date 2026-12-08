@@ -18,7 +18,7 @@ import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusage
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE, LEUTE_FARBEN, hash } from "../z";
-import { artFarbe, bergVerlauf, feld, himmelTief, marke, schneegrenze } from "../karte";
+import { artFarbe, bergSchleier, bergVerlauf, drinnen, feld, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -257,11 +257,14 @@ export function Woche() {
         return (
           t.gipfel
             .map((g, gi) => {
-              const id = `wk${ti}_${gi}`, d = wgrat(g.cx, g.hw, BODEN, g.h), top = BODEN - g.h;
+              const id = `wk${ti}_${gi}`, top = BODEN - g.h;
+              // Runde 24 (simuliert): «Torbögen», «Kirchenfenster». Ein Kamm mit Nebengipfeln statt einer Kuppe; Ideen und
+              // leere Tage als weiche Hügel, Treffen draussen als Fels, drinnen als Hügel.
+              const d = g.art === "treffen" ? kamm(g.cx, g.hw, BODEN, g.h, g.m.id, { weich: drinnen(g.m) }) : g.art === "idee" ? kamm(g.cx, g.hw, BODEN, g.h, g.i.id, { weich: true, schief: 0 }) : wgrat(g.cx, g.hw, BODEN, g.h);
               const auf = (svg: string) => `<g class="${frisch ? "berg berg--neu" : "berg"}" style="animation-delay:${(0.06 * n++).toFixed(2)}s">${svg}</g>`;
               const reihe = (kreise: ((x: number, y: number) => string)[], ab: number) => {
                 const c = kreise.length;
-                return kreise.map((z, j) => ((x: number) => z(x, yAt(d, x) - ab))(g.cx + (j - (c - 1) / 2) * (ab * 1.75 + 2))).join("");
+                return kreise.map((z, j) => ((x: number) => z(x, sitzY(d, x, top, j - (c - 1) / 2) - ab))(g.cx + (j - (c - 1) / 2) * (ab * 1.75 + 2))).join("");
               };
               if (g.art === "leer")
                 return auf(
@@ -303,7 +306,9 @@ export function Woche() {
               // Runde 23 (simuliert): «U18 · Beispiel · Wintert… abgeschnitten». Die gewählte Gegend steht schon oben gross.
               const ort = g.weg ? m.region : gast ? (gegend && liegtIn(m.region, gegend) ? "" : m.region) : m.place.split(",")[0] || m.region;
               // Runde 16 (simuliert): «U18 nicht als graue Marke mitten im Foto». Für wen es ist, steht jetzt unten bei Ort und «Beispiel».
-              const wo = [fuer, m.sample ? "Beispiel" : "", ort].filter(Boolean).join(" · ");
+              // Runde 24 (simuliert): «Skateh…, Olte… abgeschnitten». «Beispiel» steht jetzt als Marke über der Zeit, unten bleibt Platz für den Ort.
+              const wo = [fuer, ort].filter(Boolean).join(" · ");
+              const bsp = m.sample ? marke(0, 0, "Beispiel", { bg: "#0B0C0E", fg: WHITE }) : null;
               const zeit = zeigtJetzt ? inZeit(wann, now) : fmtTime(wann);
               // Runde 14 (simuliert): «schon auf dem Berg zeigen, ob dort auch andere neu sind». Erst ab zwei (neuHierSatz).
               const neuN = !g.weg && !m.privat && !dabei && (m.neuHier ?? 0) >= 2 ? (m.neuHier ?? 0) : 0;
@@ -322,6 +327,7 @@ export function Woche() {
                   reihe(kreise, r - 1) +
                   // Runde 18 (simuliert): «"4 sind auch neu" nach oben zu den Köpfen». Die Marke steht gleich unter dem Gipfel.
                   (nk ? marke(g.cx - nk.b / 2, top + 40, neuWort, { bg: "#FFFFFF", fg: "#0B0C0E", opacity: 0.94 }).svg : "") +
+                  (bsp ? marke(g.cx - bsp.b / 2, sy - 34, "Beispiel", { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
                   (g.weg
                     ? ((zl: string[]) =>
                         AB.t(g.cx, BODEN - 62 - (zl.length - 1) * 16, zeit, "titel", { fill: f.fg, anchor: "middle" }) +
@@ -600,8 +606,8 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       AB.kopfbild(stillOf(m.cover), 556 + dy, AB.dach() + AB.hauch(396 + dy, 560 + dy, 0, 0.3)) +
       // Runde 23 (simuliert): «der Berg ist nur eine dünne Linie übers Foto; gefüllt und farbig wie auf Start». Unter der
       // Linie liegt jetzt derselbe Verlauf wie bei den Bergen auf Start, leicht durchscheinend.
-      bergVerlauf(m, `tv${m.id}`, g.x0, base - g.hh, g.x1, base) +
-      `<path d="${d}Z" fill="url(#tv${m.id})" fill-opacity="0.82"/>` +
+      bergSchleier(m, `tv${m.id}`, base - g.hh, base + 56) +
+      `<path d="${d}V${556 + dy}H${g.x0}Z" fill="url(#tv${m.id})"/>` +
       // Die Art in ihrer Farbe, unten auf dem Foto: dieselbe Farbe wie die Karte auf Start und in der Woche.
       artMarke +
       // «Nur deine Leute»: Wer es sieht, hat den Link. Gleich daneben lässt er sich weitergeben.

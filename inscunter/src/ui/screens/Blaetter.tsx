@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { Altersgruppe, Id, Media, Meetup, User } from "../../domain/types";
-import { artFarbe, himmelTief } from "../karte";
+import { artFarbe, himmelTief, kamm } from "../karte";
 import { ME } from "../../domain/types";
 import { USERNAME_MAX, emailError, lastShared, lastSharedLine, meetupKinds, nameError, nextLine, nextMeetupOf, passwordError, recentPosters, searchMeetups, searchPeople, shortName, usernameError } from "../../domain/rules";
 import { fmtAgo, fmtDay, fmtWhen } from "../../domain/time";
@@ -794,10 +794,11 @@ const FELD_H = 52, FELD_Y = [152, 212, 272], WORT_B = 128;
 const PROFIL = { bild: 144, felder: [190, 250], knopf: 318, hinweis: 398 };
 const pille = (y: number, wort: string, seed: string) => AB.flaeche(R, y, BR, FELD_H, AB.SOFT, { r: 26, amp: 0.5, seed }) + AB.t(R + 20, y + 31, wort, "klein", { fill: INK2 });
 // Runde 22 (simuliert): «der graue Weiter-Knopf wirkt wie ein Formular». Beim neuen Konto trägt der Knopf die Farben
-// deines Namens wie der Berg oben: blass, solange etwas fehlt, voll, sobald es weitergeht.
+// deines Namens wie der Berg oben. Runde 24 (simuliert): «der blasse Weiter-Knopf wirkt wie ausgeschaltet». Er ist jetzt
+// immer voll; fehlt noch etwas, sagt ein Tipp darauf, was (siehe los).
 const knopfBreit = (y: number, wort: string, an: boolean, laeuft = false, verlauf = false) =>
   (verlauf
-    ? AB.flaeche(R, y, BR, 56, "url(#kb-farbe)", { r: 28, amp: 0.5, seed: "g1", ...(an || laeuft ? {} : { opacity: 0.38 }) })
+    ? AB.flaeche(R, y, BR, 56, "url(#kb-farbe)", { r: 28, amp: 0.5, seed: "g1" })
     : AB.flaeche(R, y, BR, 56, an || laeuft ? INK : AB.GRAU, { r: 28, amp: 0.5, seed: "g1" })) +
   (laeuft ? wartetSatz(M.B / 2, y + 34, "Einen Moment …", "titel", { fill: verlauf ? WHITE : GRUND, anchor: "middle" }) : AB.t(M.B / 2, y + 34, wort, "titel", { fill: verlauf ? WHITE : GRUND, anchor: "middle" }));
 /** Höchstens zwei Zeilen unter dem Knopf: ein Hinweis, oder was noch fehlt. */
@@ -829,8 +830,10 @@ const ALTER_FEHLT = "Wähl, wie alt du bist. Die App ist ab 14.";
 const KB = { cx: M.B / 2, boden: 170, hw: 122, hoch: 124 };
 export const KONTO_BERG_H = 116;
 function kontoBerg(gipfel: boolean[], steigt: number[], benutzer: string, altWort: string, tippt = 0, farbName = benutzer): string {
-  const { cx, boden, hw, hoch } = KB, top = boden - hoch, h6 = boden - hoch * 0.62;
-  const d = `M${cx - hw} ${boden}C${cx - hw * 0.8} ${h6} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${h6} ${cx + hw} ${boden}`;
+  const { cx, boden, hw, hoch } = KB, top = boden - hoch;
+  // Runde 24 (simuliert): «Der Berg sollte mit dem Namen auch seine Form ändern, nicht nur die Farbe». Er ist jetzt ein
+  // Kamm aus deinem Namen: Jeder Buchstabe gibt ihm andere Nebengipfel. Der Hauptgipfel bleibt in der Mitte.
+  const d = kamm(cx, hw, boden, hoch, "kb" + farbName, { schief: 0, sockel: 0.5 });
   const n = gipfel.filter(Boolean).length, voll = n === gipfel.length && n > 0;
   // Die Füllung steigt in Vierteln; das letzte Viertel reicht bis über den Gipfel.
   const stand = (k: number) => boden - (k / 4) * (hoch + 4);

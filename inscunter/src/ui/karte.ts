@@ -4,7 +4,7 @@
 
 import type { Meetup } from "../domain/types";
 import type { User } from "../domain/types";
-import { AB, WHITE, bildnis, breite, esc, hash, istDunkel, kuerzen, rng, stillOf, umbruch } from "./z";
+import { AB, WHITE, bildnis, breite, esc, hash, istDunkel, kuerzen, rng, stillOf, umbruch, yAt as yAtKamm } from "./z";
 
 export interface ArtFarbe {
   bg: string;
@@ -60,6 +60,60 @@ export function bergVerlauf(m: Pick<Meetup, "group" | "title" | "short">, id: st
   // Auf Gelb steht dunkle Schrift: Dort bleibt der Verlauf hell und warm, sonst wird die Schrift unlesbar.
   const unten = hell ? AB.misch(f.bg, 0.86, "#F08C00") : AB.misch(zweit, tief, "#0B1030");
   return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0.05" stop-color="${f.bg}"/><stop offset="0.5" stop-color="${hell ? AB.misch(f.bg, 0.93, "#F08C00") : AB.misch(zweit, 0.94, "#0B1030")}"/><stop offset="1" stop-color="${unten}"/></linearGradient></defs>`;
+}
+
+/**
+ * Runde 24 (simuliert): «Die Bögen sehen aus wie Grabsteine», «wie Torbögen oder Kirchenfenster», «mehr wie echte Berge».
+ * Ein Berg ist jetzt ein Kamm: ein Hauptgipfel, zwei oder drei Nebengipfel und Sättel dazwischen, alles aus seiner
+ * Kennung, also bei jedem Treffen anders und bei jedem Öffnen gleich. Draussen kantig wie Fels, drinnen weich wie
+ * Hügel. Unten bleibt ein breiter Sockel, damit Zeit und Titel Platz haben. Offener Pfad von links unten nach rechts unten.
+ */
+export function kamm(cx: number, hw: number, boden: number, h: number, seed: string, o: { weich?: boolean; schief?: number; sockel?: number } = {}): string {
+  const r = rng(hash(seed)), weich = !!o.weich, a = o.schief ?? (r() - 0.5) * 0.3, sockel = o.sockel ?? 0.46;
+  const gipfel = [{ c: a, s: 1, w: weich ? 0.7 : 1.02 }];
+  const n = weich ? 2 : 2 + Math.floor(r() * 2);
+  for (let k = 0; k < n; k++) {
+    const seite = k % 2 ? 1 : -1, c = a + seite * (weich ? 0.5 + r() * 0.16 : 0.32 + r() * 0.36);
+    gipfel.push({ c, s: (weich ? 0.66 : 0.55) + r() * (weich ? 0.16 : 0.24), w: weich ? 0.42 + r() * 0.1 : 0.3 + r() * 0.18 });
+  }
+  const N = weich ? 40 : 30, pts: [number, number][] = [];
+  for (let i = 0; i <= N; i++) {
+    const u = -1 + (2 * i) / N;
+    let f = sockel * (1 - Math.abs(u) ** 5);
+    for (const g of gipfel) {
+      const t = 1 - Math.abs(u - g.c) / g.w;
+      if (t > 0) f = Math.max(f, weich ? g.s * Math.sin((t * Math.PI) / 2) ** 1.25 : g.s * t ** 1.06);
+    }
+    f *= 1 - Math.abs(u) ** 4;
+    if (!weich && i > 0 && i < N) f += (r() - 0.5) * 0.035 * f;
+    pts.push([cx + u * hw, boden - f * h]);
+  }
+  const p = (v: [number, number]) => `${v[0].toFixed(1)} ${v[1].toFixed(1)}`;
+  if (!weich) return "M" + pts.map(p).join("L");
+  let d = `M${p(pts[0])}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    d += `C${p([p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6])} ${p([p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6])} ${p(p2)}`;
+  }
+  return d;
+}
+/** Was drinnen läuft (Spiele, Essen, Musik, Kreatives), steht als weiche Hügel; was draussen läuft, als Fels. */
+const DRINNEN = new Set(["Spiele", "Essen", "Musik", "Kreativ"]);
+export const drinnen = (m: Pick<Meetup, "group" | "title" | "short">): boolean => DRINNEN.has(artFarbe(m).name);
+/** Wo jemand auf einem Kamm sitzt: auf dem Grat, aber nie tiefer als ein flacher Bogen um den Gipfel. So rutscht an
+ *  einer steilen Flanke niemand den Berg hinunter, die Leute stehen dicht als Seilschaft oben. */
+export function sitzY(d: string, x: number, top: number, schritt: number): number {
+  return Math.min(yAtKamm(d, x), top + 9 * Math.abs(schritt));
+}
+
+/**
+ * Runde 24 (simuliert): «Der grüne Berg klebt mitten über dem Foto wie aus Powerpoint». Unter der Linie eines Treffens
+ * liegt jetzt ein Schleier statt einer Fläche: oben am Grat fast durchsichtig, unten die Farbe der Art und die zweite
+ * Farbe aus dem Titel. Das Foto atmet oben, unten trägt der Berg die Farbe. Senkrecht von y1 (oben) bis y2 (unten).
+ */
+export function bergSchleier(m: Pick<Meetup, "group" | "title" | "short">, id: string, y1: number, y2: number): string {
+  const f = artFarbe(m), wahl = ZWEIT.filter((c) => c !== f.bg), zweit = wahl[hash(m.title.trim().toLowerCase()) % wahl.length];
+  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="${f.bg}" stop-opacity="0.04"/><stop offset="0.55" stop-color="${f.bg}" stop-opacity="0.34"/><stop offset="1" stop-color="${AB.misch(zweit, 0.85, "#0B1030")}" stop-opacity="0.82"/></linearGradient></defs>`;
 }
 
 /** Ein abgerundetes Rechteck, glatt (keine Hand). */
