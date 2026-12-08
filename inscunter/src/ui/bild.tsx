@@ -10,7 +10,7 @@ import { applyLook, lookCss } from "../domain/looks";
 import { isImage, isVideo, prepareImage, probeVideo, recolorImage } from "../infra/media";
 import { useApp, useBlobs } from "./basis";
 import { ton as schalter, useTon } from "./ton";
-import { rememberBlob, srcOf, stillOf } from "./z";
+import { RED, rememberBlob, srcOf, stillOf } from "./z";
 
 const GESEHEN = new Map(CREDITS.map((c) => [c.id, c.seen]));
 
@@ -135,7 +135,7 @@ export function StandZeile({ text }: { text: string }): ReactNode {
     <>
       <svg className="wartet-zeile" width="30" height="16" viewBox="-3 -15 30 17" aria-hidden="true">
         <path d="M0 0L13 -12L26 0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity=".6" />
-        <circle className="wartet" cx="-0.4" cy="-5.6" r="3.4" fill="#E2553F" />
+        <circle className="wartet" cx="-0.4" cy="-5.6" r="3.4" fill={RED} />
       </svg>
       {text}
     </>

@@ -535,7 +535,7 @@ export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund 
           // Über der Blattkante bleibt das Foto frei (nur ein Hauch der Farbe), der Grat ist eine helle Linie mit Schatten.
           `<defs><linearGradient id="blatt-kante" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="0" y2="150"><stop offset="0" stop-color="${grat.farbe}" stop-opacity="0"/><stop offset="0.38" stop-color="${grat.farbe}" stop-opacity="0.22"/><stop offset="0.4" stop-color="${AB.misch(grat.farbe, 0.42, "#071319")}"/><stop offset="0.62" stop-color="#0D2A33"/><stop offset="1" stop-color="#071319"/></linearGradient></defs>` +
           `<path d="${grat.d}L${M.B + 40} ${h + 60}L-40 ${h + 60}Z" fill="url(#blatt-kante)"/>` +
-          `<path d="${grat.d}" fill="none" stroke="#0A0F20" stroke-opacity="0.35" stroke-width="5" stroke-linejoin="round"/>` +
+          `<path d="${grat.d}" fill="none" stroke="#071319" stroke-opacity="0.35" stroke-width="5" stroke-linejoin="round"/>` +
           `<path d="${grat.d}" fill="none" stroke="#FFFFFF" stroke-opacity="0.95" stroke-width="2.2" stroke-linejoin="round"/>` +
           (grat.gipfel ? `<circle cx="${grat.gipfel[0]}" cy="${grat.gipfel[1]}" r="7" fill="#FFFFFF"/><circle cx="${grat.gipfel[0]}" cy="${grat.gipfel[1]}" r="5" fill="${RED}"/>` : "")
         : glas ? "" : AB.flaeche(-4, 0, M.B + 8, h + 60, FLAECHE, { r: M.radius.blatt, amp: 1, ecke: 0.6, seed: `blatt${top}` })) +

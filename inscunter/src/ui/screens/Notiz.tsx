@@ -10,7 +10,7 @@ import { addPage, newId, removePage, savePage } from "../../app/actions";
 import { myPages } from "../../app/world";
 import { Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useRuhig, useSzene, useWorld } from "../basis";
 import { aufnehmen, beschreibung } from "../bild";
-import { AB, BR, M, R, RE, TINTE, breite, dot, formOf, grenze, stempel, stillOf, yAt } from "../z";
+import { AB, BR, M, R, RE, RED, TINTE, breite, dot, formOf, grenze, stempel, stillOf, yAt } from "../z";
 
 /** Auf Papier ist die Tinte dunkel, auch im dunklen Modus. */
 const { INK, INK2, INK3 } = TINTE;
@@ -58,7 +58,7 @@ function zettelHtml(it: Extract<PageItem, { kind: "zettel" }>): string {
     AB.t(x + 11, y + 20 + (n - 1) * 16 + (n > 1 ? 8 : 0), lines[n - 1] ?? "", "rubrik", { fill: INK, ls: 0.6, size: 11, weight: 700 }) +
     `</g>` +
     // Ein Zettel steckt mit einer roten Nadel, wie ein Gipfelpunkt.
-    `<circle cx="${x + 46}" cy="${y + 4}" r="6" fill="#000" fill-opacity="0.16"/><circle cx="${x + 45}" cy="${y + 2}" r="5.5" fill="#D9381E"/>`
+    `<circle cx="${x + 46}" cy="${y + 4}" r="6" fill="#000" fill-opacity="0.16"/><circle cx="${x + 45}" cy="${y + 2}" r="5.5" fill="${RED}"/>`
   );
 }
 

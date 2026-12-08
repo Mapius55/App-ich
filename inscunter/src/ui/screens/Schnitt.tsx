@@ -15,11 +15,11 @@ import { SONG_TITLE_MAX, postReel, postStory, storeBlob } from "../../app/action
 import { isAudio } from "../../infra/media";
 import { Blatt, Feld, Heim, NACH_ZURUECK, ORT, Szene, Tipp, Zurueck, useApp, useBuehne, useNav, useRuhig, useSzene, type ZeigeArt } from "../basis";
 import { glatt } from "./Reel";
-import { artFarbe, kamm } from "../karte";
+import { GLETSCHER, artFarbe, kamm } from "../karte";
 import { Bild, faerben } from "../bild";
 import { FARBEN, Vorlagen, teilHtml, useBildMass, wortX } from "../teile";
 import { probe, useLied } from "../ton";
-import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, grenze, kuerzen, rememberBlob, tonOf, umbruch, type ZeichenName, wartetSatz, GRUND } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, WHITE, breite, dot, grenze, kuerzen, rememberBlob, tonOf, umbruch, type ZeichenName, wartetSatz, GRUND, RED } from "../z";
 
 type Art = Part["kind"];
 /** Was gesetzt wird und zu den drei Teilen zählt. Striche mit dem Stift zählen für sich. */
@@ -198,7 +198,7 @@ function Zeigen({ als, bilder, lied, onLiedWahl, onClose, onZeigen, onVerwerfen 
       // wer will, schaltet nur «Nur 24 Stunden» ein. Ein leiser Schalter statt zwei gleich grosser Hälften.
       AB.t(R, 50, "Nur 24 Stunden", "text", { stark: true, fill: WHITE }) +
       AB.t(R, 69, beitrag ? "Aus: Es bleibt auf deinem Profil." : "An: Danach ist es weg.", "klein", { fill: W70 }) +
-      AB.flaeche(RE - 52, 38, 52, 32, beitrag ? "rgba(255,255,255,.2)" : "#34C759", { r: 16, amp: 0, ecke: 0, seed: "sch" }) +
+      AB.flaeche(RE - 52, 38, 52, 32, beitrag ? "rgba(255,255,255,.2)" : GLETSCHER, { r: 16, amp: 0, ecke: 0, seed: "sch" }) +
       `<circle cx="${beitrag ? RE - 36 : RE - 16}" cy="54" r="13" fill="${WHITE}"/>` +
       (beitrag
         ? // Der Satz steht weiss und gross auf dem Glas, wie später auf dem Bild. Ist er voll, steht es da.
@@ -217,7 +217,7 @@ function Zeigen({ als, bilder, lied, onLiedWahl, onClose, onZeigen, onVerwerfen 
       (laeuft !== null
         ? glasFlaeche(R, ZEIGEN_Y - 26, BR, 52) + AB.t(R + 22, ZEIGEN_Y + 6, kuerzen(laeuft ? `Lädt hoch … ${laeuft}` : "Lädt hoch …", "titel", BR - 44, true), "titel", { fill: WHITE })
         : (gut
-            ? AB.flaeche(R, ZEIGEN_Y - 26, knopfB, 52, "#E8452B", { r: 26, amp: 0, ecke: 0 }) + AB.t(R + 22, ZEIGEN_Y + 6, fehler ? "Noch einmal" : "Zeigen", "titel", { fill: WHITE }) + AB.ikon("weiter", R + knopfB - 24, ZEIGEN_Y, 16, { c: WHITE, w: 2.4 })
+            ? AB.flaeche(R, ZEIGEN_Y - 26, knopfB, 52, RED, { r: 26, amp: 0, ecke: 0 }) + AB.t(R + 22, ZEIGEN_Y + 6, fehler ? "Noch einmal" : "Zeigen", "titel", { fill: WHITE }) + AB.ikon("weiter", R + knopfB - 24, ZEIGEN_Y, 16, { c: WHITE, w: 2.4 })
             : glasFlaeche(R, ZEIGEN_Y - 26, knopfB, 52) + AB.t(R + 22, ZEIGEN_Y + 6, "Zuerst ein Satz", "titel", { fill: W70 })) +
           AB.t(RE, ZEIGEN_Y + 5, verwerfenWort, "text", { stark: true, anchor: "end", fill: WHITE })),
     [satz.length, gut, sicher, beitrag, bilder, mitte, laeuft, fehler, strecke, lied, hinweis, knopfB, verwerfenWort],

@@ -578,14 +578,14 @@ function gegendKarte(zeilen: { name: string | null; ms: Meetup[] }[], gewaehlt: 
         `<g class="berg berg--neu" style="animation-delay:${(0.12 + 0.05 * zi).toFixed(2)}s">${berge}</g>` +
         punkt +
         (an ? dot(x, y - hoechst - 10, 6, RED, "kg" + zi) : "") +
-        `<text x="${(x + kartenDx(k, n)).toFixed(1)}" y="${(y + k.dy).toFixed(1)}" font-size="13" font-weight="700" fill="${WHITE}" fill-opacity="${an || n ? 1 : 0.66}" stroke="#0A0F20" stroke-opacity="0.55" stroke-width="3" paint-order="stroke" text-anchor="${k.a}" font-family="Inter, sans-serif">${k.kurz}</text>`
+        `<text x="${(x + kartenDx(k, n)).toFixed(1)}" y="${(y + k.dy).toFixed(1)}" font-size="13" font-weight="700" fill="${WHITE}" fill-opacity="${an || n ? 1 : 0.66}" stroke="#071319" stroke-opacity="0.55" stroke-width="3" paint-order="stroke" text-anchor="${k.a}" font-family="Inter, sans-serif">${k.kurz}</text>`
       );
     })
     .join("");
   return (
     `<defs><linearGradient id="karte-nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071319"/><stop offset="1" stop-color="#17404A"/></linearGradient>` +
     `<linearGradient id="karte-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123540"/><stop offset="0.55" stop-color="#1B4A55"/><stop offset="1" stop-color="#2F6872"/></linearGradient>` +
-    `<radialGradient id="karte-licht"><stop offset="0" stop-color="#FFD27A" stop-opacity="0.55"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>` +
+    `<radialGradient id="karte-licht"><stop offset="0" stop-color="#FFE2A8" stop-opacity="0.55"/><stop offset="1" stop-color="#FFE2A8" stop-opacity="0"/></radialGradient>` +
     `<clipPath id="karte-rand"><rect x="${R}" y="0" width="${BR}" height="${KARTE_UNTEN}" rx="24"/></clipPath></defs>` +
     `<rect x="${R}" y="0" width="${BR}" height="${KARTE_UNTEN}" rx="24" fill="url(#karte-nacht)"/>` +
     `<g clip-path="url(#karte-rand)">` +
@@ -596,7 +596,7 @@ function gegendKarte(zeilen: { name: string | null; ms: Meetup[] }[], gewaehlt: 
     orte +
     // «Überall» liegt unten im Bild: gewählt hell, sonst als leiser Schleier.
     AB.flaeche(M.B / 2 - 78, ALLE_Y, 156, 48, WHITE, { r: 24, amp: 0.5, seed: "alle", ...(alleAn ? {} : { opacity: 0.16 }) }) +
-    AB.t(M.B / 2, ALLE_Y + 30, "Überall", "text", { anchor: "middle", stark: true, fill: alleAn ? "#0A0F20" : WHITE })
+    AB.t(M.B / 2, ALLE_Y + 30, "Überall", "text", { anchor: "middle", stark: true, fill: alleAn ? "#071319" : WHITE })
   );
 }
 
@@ -813,7 +813,7 @@ const knopfBreit = (y: number, wort: string, an: boolean, laeuft = false, verlau
     `<clipPath id="kbk-c"><rect x="${R}" y="${y}" width="${BR}" height="56" rx="28"/></clipPath></defs>` +
     `<rect x="${R}" y="${y}" width="${BR}" height="56" rx="28" fill="url(#kbk-n)"/>` +
     `<g clip-path="url(#kbk-c)"><path d="${d}Z" fill="url(#kb-farbe)"/><path d="${d}" fill="none" stroke="${WHITE}" stroke-opacity=".55" stroke-width="1.4"/></g>` +
-    (an && !laeuft ? `<g class="landet">${dot(gipfel[0], gipfel[1] - 1, 8, "#0A0F20", "kbk-r") + dot(gipfel[0], gipfel[1] - 1, 6, RED, "kbk-p")}</g>` : "") +
+    (an && !laeuft ? `<g class="landet">${dot(gipfel[0], gipfel[1] - 1, 8, "#071319", "kbk-r") + dot(gipfel[0], gipfel[1] - 1, 6, RED, "kbk-p")}</g>` : "") +
     (laeuft ? wartetSatz(R + 26, y + 34, "Einen Moment …", "titel", { fill: WHITE }) : AB.t(R + 26, y + 34, wort, "titel", { fill: WHITE }) + AB.ikon("weiter", R + 26 + breite(wort, "titel") + 14, y + 28.5, 14, { w: 2, c: WHITE }))
   );
 };
@@ -1031,7 +1031,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
                 (an ? `<rect x="${x + 1}" y="${y + 1}" width="${KB - 2}" height="${KH_ - 2}" rx="19" fill="none" stroke="${WHITE}" stroke-width="2"/>` : "") +
                 AB.t(x + 14, y + 30, a.wort, "text", { stark: true, fill: WHITE }) +
                 AB.t(x + 14, y + 50, i ? "ab 18" : "U18", "klein", { fill: WHITE, opacity: 0.7 }) +
-                (an ? `<g class="landet">${dot(cx, top - 1, 10, "#0A0F20", "altw" + i) + dot(cx, top - 1, 8, RED, "alt" + i)}</g>` : "") +
+                (an ? `<g class="landet">${dot(cx, top - 1, 10, "#071319", "altw" + i) + dot(cx, top - 1, 8, RED, "alt" + i)}</g>` : "") +
                 "</g>"
               );
             }).join("") +

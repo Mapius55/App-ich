@@ -270,7 +270,7 @@ export const wartetSatz = (x: number, y: number, satz: string, art: Art = "text"
  * Er sitzt halb auf der Ecke eines Fotos: Hier warst du. Rote Tinte, zwei Ringe, darin der Berg mit dem Punkt.
  */
 export function stempel(cx: number, cy: number, r: number, rot: number): string {
-  const RT = "#D9381E";
+  const RT = RED;
   const m = `M${cx - r * 0.52} ${cy + r * 0.28}L${cx - r * 0.16} ${cy - r * 0.26}L${cx + r * 0.04} ${cy - r * 0.02}L${cx + r * 0.24} ${cy - r * 0.36}L${cx + r * 0.56} ${cy + r * 0.28}`;
   return (
     `<g transform="rotate(${rot} ${cx} ${cy})" opacity="0.9">` +

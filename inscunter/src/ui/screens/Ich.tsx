@@ -44,7 +44,7 @@ export function eigeneKette(o: {
       const cx = B * (0.2 + 0.3 * i) + (z() - 0.5) * 30, hw = 70 + z() * 20, h = 70 + Math.min(f.leute, 8) * 9, top = boden - 30 - h, fb = boden - 30;
       // Runde 24 (simuliert): Kämme mit Nebengipfeln wie auf Start, keine glatten Bögen.
       const d = turm(cx, hw, fb, h, `fern${i}${o.name}`) + `V${boden}H${(cx - hw).toFixed(1)}Z`;
-      const lichter = Array.from({ length: Math.min(f.leute, 6) }, (_, j) => `<circle cx="${(cx + (j - (Math.min(f.leute, 6) - 1) / 2) * 7).toFixed(1)}" cy="${(top - 6).toFixed(1)}" r="1.8" fill="#FFE3A3"/>`).join("");
+      const lichter = Array.from({ length: Math.min(f.leute, 6) }, (_, j) => `<circle cx="${(cx + (j - (Math.min(f.leute, 6) - 1) / 2) * 7).toFixed(1)}" cy="${(top - 6).toFixed(1)}" r="1.8" fill="#FFE2A8"/>`).join("");
       return `<path d="${d}" fill="${f.farbe}" opacity="0.3"/>` + lichter;
     })
     .join("");
@@ -97,7 +97,7 @@ export function eigeneKette(o: {
   for (let j = 0; j < Math.min(o.lichter, 30); j++) {
     const x = 12 + z() * (B - 24), y = yAt(d, x);
     if (!Number.isFinite(y) || boden - y < 24) continue;
-    lichter += `<circle cx="${x.toFixed(1)}" cy="${(y + 10 + z() * (boden - y - 18)).toFixed(1)}" r="${(1.2 + z() * 0.9).toFixed(1)}" fill="#FFE3A3" opacity="${(0.55 + z() * 0.4).toFixed(2)}"/>`;
+    lichter += `<circle cx="${x.toFixed(1)}" cy="${(y + 10 + z() * (boden - y - 18)).toFixed(1)}" r="${(1.2 + z() * 0.9).toFixed(1)}" fill="#FFE2A8" opacity="${(0.55 + z() * 0.4).toFixed(2)}"/>`;
   }
   const [lx, ly] = gipfel[k - 1];
   return (
@@ -186,7 +186,7 @@ function leeresAlbum(x: number, y: number, name: string): string {
     sterne +
     `<path d="${d}" fill="url(#ib-farbe)"/>` +
     `<path d="${grat}" fill="none" stroke="${WHITE}" stroke-opacity="0.45" stroke-width="2"/>` +
-    `<circle cx="${cx}" cy="${top - 2}" r="17" fill="#0A0F20"/><circle cx="${cx}" cy="${top - 2}" r="14.5" fill="${RED}"/>` +
+    `<circle cx="${cx}" cy="${top - 2}" r="17" fill="#071319"/><circle cx="${cx}" cy="${top - 2}" r="14.5" fill="${RED}"/>` +
     AB.ikon("plus", cx, top - 2, 14, { c: WHITE, w: 2.4 }) +
     AB.t(x + 18, y + 190, "Dein erstes Blatt", "text", { fill: WHITE, stark: true }) +
     AB.t(x + 18, y + 211, "Fotos, wer dabei war,", "klein", { fill: WHITE, opacity: 0.8 }) +

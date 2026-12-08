@@ -14,7 +14,7 @@ import { Bild } from "../bild";
 import { Vorlagen } from "../teile";
 import { ton, useLied, useTon } from "../ton";
 import { liedZeile, spieltTon } from "../../data/musik";
-import { AB, BR, M, NIGHT, R, RE, WHITE, bildnis, breite, dot, gesicht, kopf, kuerzen, stillOf, tonOf } from "../z";
+import { AB, BR, M, NIGHT, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kopf, kuerzen, stillOf, tonOf } from "../z";
 import { artFarbe } from "../karte";
 
 const GR = M.zeichen.gross;
@@ -31,7 +31,7 @@ export function Zeichen({ x, y, aus, an, ist }: { x: number; y: number; aus: str
 
 /** Drei Punkte: mehr zum eigenen Beitrag. Weiss mit dunklem Rand wie die anderen Zeichen auf dem Bild. */
 const MEHR_X = RE - M.zeichen.mittel / 2 - M.tipp;
-const PUNKTE = (cx: number, cy: number) => [-8, 0, 8].map((d) => `<circle cx="${cx + d}" cy="${cy}" r="3.6" fill="#08101A" opacity="0.5"/>`).join("") + [-8, 0, 8].map((d, i) => dot(cx + d, cy, 2.4, WHITE, `mp${i}`)).join("");
+const PUNKTE = (cx: number, cy: number) => [-8, 0, 8].map((d) => `<circle cx="${cx + d}" cy="${cy}" r="3.6" fill="#071319" opacity="0.5"/>`).join("") + [-8, 0, 8].map((d, i) => dot(cx + d, cy, 2.4, WHITE, `mp${i}`)).join("");
 
 const mitte = M.tipp / 2;
 export const HERZ = [AB.ikon("herz", mitte, mitte, GR, { c: WHITE, rand: true }), AB.ikon("herz", mitte, mitte, GR, { c: WHITE, rand: true, voll: true })];
@@ -48,7 +48,7 @@ const kz = (name: "herz" | "blase" | "merken" | "berg", o: Record<string, unknow
 // Runde 8 (simuliert): Das Herz in der Kapsel las sich wie Instagram und TikTok. Jetzt setzt man sich selbst auf den Gipfel:
 // Ein Tipp, und dein roter Punkt springt auf den Berg (Rot bist du). Gezählt wird nichts.
 const GIPFEL_X = mitte - 3.25, GIPFEL_Y = mitte - 8.2;
-const K_HERZ = [kz("berg"), kz("berg") + `<g class="landet">${dot(GIPFEL_X, GIPFEL_Y - 5, 5.4, "#FF4F36", "kg")}</g>`];
+const K_HERZ = [kz("berg"), kz("berg") + `<g class="landet">${dot(GIPFEL_X, GIPFEL_Y - 5, 5.4, RED, "kg")}</g>`];
 const K_BLASE = [kz("blase"), kz("blase", { punkte: true })];
 const K_MERKEN = [kz("merken"), kz("merken", { voll: true })];
 export function Kapsel(p: { rechts: number; y: number; herz: boolean; geschrieben: boolean; gemerkt: boolean; labels: [string, string, string]; onHerz: () => void; onAntworten: () => void; onMerken: () => void }) {
@@ -248,8 +248,8 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
     () =>
       gipfel
         ? herz
-          ? `<g class="landet">${dot(gipfel.platz.x, gipfel.platz.y, 14, WHITE, "dp")}${dot(gipfel.platz.x, gipfel.platz.y, 11, "#FF4F36", "du")}</g>`
-          : `<circle cx="${gipfel.platz.x}" cy="${gipfel.platz.y}" r="13" fill="#08101A" fill-opacity="0.28" stroke="${WHITE}" stroke-width="2.4" stroke-dasharray="5 4"/>`
+          ? `<g class="landet">${dot(gipfel.platz.x, gipfel.platz.y, 14, WHITE, "dp")}${dot(gipfel.platz.x, gipfel.platz.y, 11, RED, "du")}</g>`
+          : `<circle cx="${gipfel.platz.x}" cy="${gipfel.platz.y}" r="13" fill="#071319" fill-opacity="0.28" stroke="${WHITE}" stroke-width="2.4" stroke-dasharray="5 4"/>`
         : "",
     [gipfel?.platz.x, gipfel?.platz.y, herz],
   );
