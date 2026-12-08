@@ -2,7 +2,7 @@
 // und die Frage danach (AB_danach). Jeder Bildschirm ist so gesetzt wie im Heft «Gestaltungsprinzipien».
 
 import { kalenderEintrag } from "../../domain/kalender";
-import { FerneKette } from "../ferne";
+import { FerneKette, Schnee } from "../ferne";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { AppContext } from "../../app/actions";
 import type { Id, LineForm, Meetup, Page } from "../../domain/types";
@@ -299,7 +299,7 @@ export function Woche() {
               const dabei = m.attendeeIds.includes(ME);
               // Runde 16 (simuliert): «Gesichter auf dem Gipfel winzig», «leere Kreise nur, wenn man will». Etwas grösser, und nur ein freier Platz.
               const r = g.weg ? 12 : 17;
-              const leute = m.attendeeIds.filter((pid) => pid !== ME).slice(0, (g.weg ? 2 : 3) - (dabei ? 1 : 0));
+              const leute = m.attendeeIds.filter((pid) => pid !== ME).sort((a, b) => Number(!!w.users[b]?.avatar) - Number(!!w.users[a]?.avatar)).slice(0, (g.weg ? 2 : 3) - (dabei ? 1 : 0));
               const kreise = [
                 ...(dabei ? [(px: number, py: number) => dot(px, py, r + 2, GRUND, `${id}iw`) + dot(px, py, r, RED, `${id}i`) + AB.t(px, py + 4, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" })] : []),
                 ...leute.map((pid, j) => (px: number, py: number) => dot(px, py, r + 2, GRUND, `${id}w${j}`) + (gast ? farbKopf(pid, undefined, px, py, r, true) : gesicht(w.users[pid], px, py, { r }))),
@@ -379,6 +379,7 @@ export function Woche() {
     <div className="ansicht">
       <h1 className="vorlesen">Treffen. Deine Woche</h1>
       <Szene html={oben} h={H} />
+      <Schnee b={M.B} h={WK.oben + BODEN} seed="woche" />
       {bald.length > 0 && (
         <Tipp
           x={BALD_X - baldB - 22}

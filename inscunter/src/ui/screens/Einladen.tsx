@@ -211,7 +211,6 @@ export function Einladen() {
       `<defs><linearGradient id="anf${i}" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${fa}"/><stop offset="1" stop-color="${fb}"/></linearGradient></defs>` +
       `<path d="${grat}Z" fill="url(#anf${i})"/>` +
       `<path d="${grat}" fill="none" stroke="${WHITE}" stroke-width="1.2" opacity="0.35"/>` +
-      (innenW ? hausDach(x, hw - 4, b, h + 4, "anf" + wort) : "") +
       piktogramm(wort, x, b - 12) +
       AB.t(x, b + 18, wort, "klein", { anchor: "middle", stark: true })
     );

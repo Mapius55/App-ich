@@ -18,7 +18,7 @@ import { StandZeile, beschreibung, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, stillOf, umbruch, GRUND, HAIR, hash, yAt, kopf as farbKopf } from "../z";
 import { artFarbe, bergVerlauf, drinnen, feld, fensterKreuz, haus, hausDach, hausWand, himmelAuslauf, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
 import { Zeichen } from "./Reel";
-import { FerneKette } from "../ferne";
+import { FerneKette, Schnee } from "../ferne";
 
 /** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
 const KOPF = 96;
@@ -441,7 +441,9 @@ export function Start() {
           const marken = [m.sample ? "Beispiel" : "", m.privat ? "Nur ihr" : "", m.fuer ? FUER_WORT[m.fuer] : ""].filter(Boolean);
           const neuDa = dazu.get(m.id) ?? NIEMAND;
           // Wer neu dazukam, sitzt vorne, damit man ihn auch sieht.
-          const andere = m.attendeeIds.filter((id) => id !== ME).sort((a, b) => Number(neuDa.has(b)) - Number(neuDa.has(a)));
+          // Runde 32 (simuliert): «echte Gesichter statt Farbkugeln». Wer neu dazukam, sitzt vorne, sonst zuerst wer ein Bild hat.
+          const mitBild = (id: Id) => Number(!!w.users[id]?.avatar);
+          const andere = m.attendeeIds.filter((id) => id !== ME).sort((a, b) => Number(neuDa.has(b)) - Number(neuDa.has(a)) || mitBild(b) - mitBild(a));
           const sp = spuren.proBerg.get(m.id) ?? [];
           return berg(m, j + 1, {
             tag: kuerzen(gast ? m.region : breite(mitOrt, "klein", true) <= 2 * HW - 36 ? mitOrt : tag, "klein", 2 * HW - 36, true),
@@ -504,6 +506,7 @@ export function Start() {
         }}>
         <div className="inhalt" style={{ height: h }}>
           <Szene html={bild} h={HIMMEL_H + AUSLAUF} />
+          <Schnee b={M.B} h={HIMMEL_H} seed="start" />
           <Szene html={text} h={h} />
 
           {karten.length > 0 && <Tipp x={RE - 64} y={TREFFEN_Y - 34} w={72} h={48} label="Alle Treffen ansehen" onTap={() => nav.go(ORT.treffen)} />}

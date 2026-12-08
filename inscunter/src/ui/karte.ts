@@ -99,7 +99,9 @@ export function kamm(cx: number, hw: number, boden: number, h: number, seed: str
 }
 /** Was drinnen läuft (Spiele, Essen, Musik, Kreatives), steht als weiche Hügel; was draussen läuft, als Fels. */
 const DRINNEN = new Set(["Spiele", "Essen", "Musik", "Kreativ"]);
-export const drinnen = (m: Pick<Meetup, "group" | "title" | "short">): boolean => DRINNEN.has(artFarbe(m).name);
+/** Runde 32 (simuliert): «Skaten in der Halle als Berg?». Was im Titel eine Halle, ein Café, einen Keller nennt, ist auch drinnen. */
+const DRINNEN_ORT = /(\bHalle\b|\bHallen|Café|Jugendhaus|Keller|Museum)/i;
+export const drinnen = (m: Pick<Meetup, "group" | "title" | "short">): boolean => DRINNEN.has(artFarbe(m).name) || DRINNEN_ORT.test(m.title);
 /** Wo jemand auf einem Kamm sitzt: auf dem Grat, aber nie tiefer als ein flacher Bogen um den Gipfel. So rutscht an
  *  einer steilen Flanke niemand den Berg hinunter, die Leute stehen dicht als Seilschaft oben. */
 export function sitzY(d: string, x: number, top: number, schritt: number): number {

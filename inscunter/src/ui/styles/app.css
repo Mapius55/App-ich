@@ -277,3 +277,9 @@ body {
 .feld--glas { color: #fff; caret-color: #fff; }
 .feld--glas::placeholder { color: rgba(255, 255, 255, .62); }
 .feld.feld--glas:not(.feld--hand):not(.feld--wort):focus-visible { background: none; }
+
+/* Runde 32: leiser Schnee im Himmel oben (November bis März). Nur Verschieben, nichts wird neu gezeichnet. */
+.schnee { position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; }
+.schnee i { position: absolute; top: -6px; border-radius: 50%; background: #ffffff; animation-name: fallen; animation-timing-function: linear; animation-iteration-count: infinite; will-change: transform; }
+@keyframes fallen { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--quer), var(--weg), 0); } }
+@media (prefers-reduced-motion: reduce) { .schnee { display: none; } }

@@ -60,3 +60,32 @@ export const FerneKette = memo(function FerneKette({ b, h, boden, seed }: Props)
     </>
   );
 });
+
+/**
+ * Runde 32 (simuliert): «beim Wischen leicht Schnee fallen lassen, damit es lebt und nicht nur ein schönes Bild ist».
+ * Von November bis März fällt im Himmel oben leiser Schnee. Die Flocken sind nur CSS (es wird nichts neu gezeichnet);
+ * wer am Gerät weniger Bewegung eingestellt hat, sieht keinen Schnee.
+ */
+export const Schnee = memo(function Schnee({ b, h, seed }: { b: number; h: number; seed: string }) {
+  if (![10, 11, 0, 1, 2].includes(new Date().getMonth())) return null;
+  const r = rng(hash("schnee" + seed));
+  const flocken = Array.from({ length: 26 }, (_, k) => {
+    const g = 1.6 + r() * 2.4, dauer = 7 + r() * 8;
+    const stil = {
+      left: Math.round(r() * b),
+      width: g,
+      height: g,
+      opacity: 0.4 + r() * 0.45,
+      animationDuration: `${dauer.toFixed(1)}s`,
+      animationDelay: `-${(r() * dauer).toFixed(1)}s`,
+      "--weg": `${h}px`,
+      "--quer": `${Math.round((r() - 0.5) * 40)}px`,
+    } as React.CSSProperties;
+    return <i key={k} style={stil} />;
+  });
+  return (
+    <div className="schnee" style={{ width: b, height: h }} aria-hidden="true">
+      {flocken}
+    </div>
+  );
+});
