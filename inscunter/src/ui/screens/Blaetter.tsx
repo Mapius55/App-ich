@@ -729,9 +729,13 @@ const FELD_H = 52, FELD_Y = [152, 212, 272], WORT_B = 128;
 /** Das Profil: Bild, zwei Felder, Knopf, Hinweis. */
 const PROFIL = { bild: 144, felder: [190, 250], knopf: 318, hinweis: 398 };
 const pille = (y: number, wort: string, seed: string) => AB.flaeche(R, y, BR, FELD_H, AB.SOFT, { r: 26, amp: 0.5, seed }) + AB.t(R + 20, y + 31, wort, "klein", { fill: INK2 });
-const knopfBreit = (y: number, wort: string, an: boolean, laeuft = false) =>
-  AB.flaeche(R, y, BR, 56, an || laeuft ? INK : AB.GRAU, { r: 28, amp: 0.5, seed: "g1" }) +
-  (laeuft ? wartetSatz(M.B / 2, y + 34, "Einen Moment …", "titel", { fill: GRUND, anchor: "middle" }) : AB.t(M.B / 2, y + 34, wort, "titel", { fill: GRUND, anchor: "middle" }));
+// Runde 22 (simuliert): «der graue Weiter-Knopf wirkt wie ein Formular». Beim neuen Konto trägt der Knopf die Farben
+// deines Namens wie der Berg oben: blass, solange etwas fehlt, voll, sobald es weitergeht.
+const knopfBreit = (y: number, wort: string, an: boolean, laeuft = false, verlauf = false) =>
+  (verlauf
+    ? AB.flaeche(R, y, BR, 56, "url(#kb-farbe)", { r: 28, amp: 0.5, seed: "g1", ...(an || laeuft ? {} : { opacity: 0.38 }) })
+    : AB.flaeche(R, y, BR, 56, an || laeuft ? INK : AB.GRAU, { r: 28, amp: 0.5, seed: "g1" })) +
+  (laeuft ? wartetSatz(M.B / 2, y + 34, "Einen Moment …", "titel", { fill: verlauf ? WHITE : GRUND, anchor: "middle" }) : AB.t(M.B / 2, y + 34, wort, "titel", { fill: verlauf ? WHITE : GRUND, anchor: "middle" }));
 /** Höchstens zwei Zeilen unter dem Knopf: ein Hinweis, oder was noch fehlt. */
 const hinweis = (y: number, text: string | string[], stark: boolean) =>
   (Array.isArray(text) ? text : umbruch(text, "klein", BR, stark))
@@ -933,14 +937,14 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
                 (an ? `<g class="landet">${dot(cx, top - 2, 10, GRUND, "altw" + i) + dot(cx, top - 2, 8, RED, "alt" + i)}</g>` : "")
               );
             }).join("") +
-            knopfBreit(KY, "Weiter", gut, laeuft) +
+            knopfBreit(KY, "Weiter", gut, laeuft, true) +
             (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ["Danach noch E-Mail und Passwort,", "damit du wieder reinkommst."], false))
           : AB.t(R, 88 + KONTO_BERG_H, "Wie kommst du wieder rein?", "kopf") +
             AB.t(R, 116 + KONTO_BERG_H, "Das sieht niemand ausser dir.", "text", { fill: INK2 }) +
             pille(FY_(0), "E-Mail", "k1") +
             pille(FY_(1), "Passwort", "k3") +
             auge +
-            knopfBreit(KY, "Konto erstellen", gut, laeuft) +
+            knopfBreit(KY, "Konto erstellen", gut, laeuft, true) +
             (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ruhig, false))) +
         AB.t(M.B / 2, LY, wechsel, "text", { stark: true, anchor: "middle" }) +
         fremde

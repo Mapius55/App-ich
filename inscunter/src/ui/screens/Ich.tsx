@@ -156,16 +156,23 @@ function karte(x: number, y: number, seed: string, o: { src?: string; oben?: str
 function leeresBlatt(x: number, y: number, name: string): string {
   const { b, h } = BLATT, cx = x + b / 2, boden = y + 128, top = boden - 76, hw = 52, [f1, f2] = nameFarben(name);
   const d = `M${cx - hw} ${boden}C${cx - hw * 0.8} ${boden - 47} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${boden - 47} ${cx + hw} ${boden}Z`;
+  // Runde 22 (simuliert): «Dein erstes Blatt ist eine graue Kachel». Jetzt ist es ein Stück Nachthimmel wie oben,
+  // mit deinem Berg darin und ein paar Sternen.
+  const z = rng(hash("ib" + name));
+  let sterne = "";
+  for (let k = 0; k < 9; k++) sterne += `<circle class="funkelt" style="animation-delay:${(z() * 2.4).toFixed(2)}s" cx="${(x + 10 + z() * (b - 20)).toFixed(1)}" cy="${(y + 10 + z() * 70).toFixed(1)}" r="${(0.7 + z() * 0.9).toFixed(1)}" fill="${WHITE}"/>`;
   return (
-    feld(x, y, b, h, 20, AB.SOFT) +
+    `<defs><linearGradient id="ib-nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A0F20"/><stop offset="1" stop-color="#25305A"/></linearGradient>` +
     // Der eigene Berg trägt die Farben des eigenen Namens, wie beim Konto.
-    `<defs><linearGradient id="ib-farbe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${f1}"/><stop offset="1" stop-color="${f2}"/></linearGradient></defs>` +
+    `<linearGradient id="ib-farbe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${f1}"/><stop offset="1" stop-color="${f2}"/></linearGradient></defs>` +
+    feld(x, y, b, h, 20, "url(#ib-nacht)") +
+    sterne +
     `<path d="${d}" fill="url(#ib-farbe)"/>` +
-    `<circle cx="${cx}" cy="${top - 2}" r="17" fill="${AB.SOFT}"/><circle cx="${cx}" cy="${top - 2}" r="14.5" fill="${RED}"/>` +
+    `<circle cx="${cx}" cy="${top - 2}" r="17" fill="#0A0F20"/><circle cx="${cx}" cy="${top - 2}" r="14.5" fill="${RED}"/>` +
     AB.ikon("plus", cx, top - 2, 14, { c: WHITE, w: 2.4 }) +
-    AB.t(x + 16, y + 160, "Dein erstes Blatt", "text", { fill: INK, stark: true }) +
-    AB.t(x + 16, y + 180, "Fotos, wer dabei war,", "klein", { fill: INK2 }) +
-    AB.t(x + 16, y + 197, "ein Satz. Nur für dich.", "klein", { fill: INK2 })
+    AB.t(x + 16, y + 160, "Dein erstes Blatt", "text", { fill: WHITE, stark: true }) +
+    AB.t(x + 16, y + 180, "Fotos, wer dabei war,", "klein", { fill: WHITE, opacity: 0.8 }) +
+    AB.t(x + 16, y + 197, "ein Satz. Nur für dich.", "klein", { fill: WHITE, opacity: 0.8 })
   );
 }
 /** Das Blatt fürs nächste Treffen: gestrichelt, das Foto des Treffens nur blass. */

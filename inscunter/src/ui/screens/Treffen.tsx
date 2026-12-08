@@ -84,7 +84,8 @@ const kommenZahl = (m: Meetup) => {
 
 // Runde 18 (simuliert): «spitz wie Zipfelmützen», «schmal wie Grabsteine». Die Berge sind breiter, mit weicheren Flanken,
 // und schieben sich weiter ineinander wie eine Kette.
-const WK = { oben: 222, hw: 122, fhw: 96, ihw: 106, lhw: 90, ueber: 38, luecke: 40, band: 128, fband: 116 };
+// Runde 22 (simuliert): «3 sind auch ne…» war beim zweiten Berg am Rand abgeschnitten. Die Berge sind etwas schmaler.
+const WK = { oben: 222, hw: 110, fhw: 96, ihw: 106, lhw: 90, ueber: 38, luecke: 40, band: 128, fband: 116 };
 type Gipfel =
   | { art: "treffen"; m: Meetup; weg: boolean; cx: number; hw: number; h: number }
   | { art: "idee"; i: Idea; cx: number; hw: number; h: number }
@@ -206,7 +207,8 @@ export function Woche() {
   // Runde 21: Wie auf Start und Ich steht oben der Himmel der Stunde, vom Rand bis zum Fuss der Berge; die Schrift ist weiss.
   const oben = useSzene(
     () =>
-      himmelTief(M.B, WK.oben + BODEN, now.getHours()) +
+      // Runde 22: «zu viel auf einmal, Sterne, Woche, Berge». Hier stehen nur halb so viele Sterne wie auf Start.
+      himmelTief(M.B, WK.oben + BODEN, now.getHours(), 0.5) +
       AB.rubrik(gegend ? "Diese Woche offen in" : "Diese Woche offen", { fill: WHITE, opacity: 0.72 }) +
       (bald.length > 0 ? (zeigtJetzt ? "" : dot(BALD_X - baldB - 10, M.rubrikY - 4, 4, RED, "bald")) + AB.t(BALD_X, M.rubrikY, baldWort, "klein", { stark: true, anchor: "end", fill: WHITE }) : "") +
       AB.ikon("lupe", RE - 12, M.rubrikY - 5, 22, { c: WHITE }) +

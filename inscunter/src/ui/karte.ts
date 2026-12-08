@@ -153,11 +153,11 @@ const HIMMEL_TIEF = {
   abend: ["#22183F", "#C9673F"],
   nacht: ["#0A0F20", "#25305A"],
 } as const;
-export function himmelTief(b: number, hoch: number, stunde: number): string {
+export function himmelTief(b: number, hoch: number, stunde: number, dichte = 1): string {
   const zeit = himmelZeit(stunde), [oben, unten] = HIMMEL_TIEF[zeit];
   const z = rng(hash("sterne-tief"));
   // Sterne nur nachts und in der Frühe, oben, wo der Himmel am dunkelsten ist.
-  const n = zeit === "nacht" ? Math.round(b / 9) : zeit === "frueh" ? Math.round(b / 30) : 0;
+  const n = Math.round((zeit === "nacht" ? b / 9 : zeit === "frueh" ? b / 30 : 0) * dichte);
   let sterne = "";
   for (let k = 0; k < n; k++) sterne += `<circle cx="${(z() * b).toFixed(1)}" cy="${(8 + z() * hoch * 0.5).toFixed(1)}" r="${(0.6 + z() * 1.1).toFixed(1)}" fill="#FFFFFF" opacity="${(0.35 + z() * 0.55).toFixed(2)}"/>`;
   return (
