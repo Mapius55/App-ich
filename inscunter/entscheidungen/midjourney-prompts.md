@@ -45,6 +45,7 @@ Inhalt:
 - Sonstige: 0 Bilder
 - Zusatz-Prompts für neue Bilder: 7
 - Übersichtstabelle und unbenutzte Bilder
+- Neue Profilbilder für Leute ohne Bild: 49 Bilder (b187 bis b235)
 
 ## Einblicke
 
@@ -2289,3 +2290,456 @@ Diese Bilder stehen in `beispiel-credits.json`, werden in der Beispiel-Welt aber
 - b147.jpg
 - b149.jpg
 - b151.jpg
+
+## Neue Profilbilder für Leute ohne Bild
+
+Runde 32 (simuliert): «auf den Bergen echte Gesichter statt «M» und «L»», «Fotos statt Buchstaben». 49 der 76 Beispiel-Leute haben heute kein Profilbild, die App zeigt dann einen farbigen Kreis mit dem ersten Buchstaben. Hier ist für jede dieser Personen ein Prompt für ein Profilbild mit Gesicht. Die Leute sind erfunden und bleiben als «Beispiel» markiert.
+
+Diese Prompts haben einen eigenen Stil-Zusatz: Das Gesicht soll zu sehen sein, aber wie ein Handyfoto von Freunden, nicht wie ein Bewerbungsfoto. Die Leute sind Jugendliche und junge Erwachsene (etwa 15 bis 20). Nimm Varianten, die alltäglich aussehen.
+
+Schick mir die Bilder einfach zurück (die Nummer im Dateinamen oder in der Nachricht hilft). Ich schneide sie auf 640 × 640, lege sie als neue Dateien an, trage den Nachweis ein und setze sie bei der Person als Profilbild, in der App und auf dem Server.
+
+```
+candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b187.jpg (Profilbild @flurin.derungs)
+
+- **Person:** Flurin Derungs (Domat/Ems): «dienstags spieleabend, komm vorbei»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person laughing over a board game at a cluttered kitchen table in the evening, warm lamp light, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b188.jpg (Profilbild @jonas.keller)
+
+- **Person:** Jonas Keller (Zürich): «brettspiele. verliere meistens»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person holding a handful of game cards, mock-serious face, living room with a shelf of board games behind, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b189.jpg (Profilbild @selam.tesfay)
+
+- **Person:** Selam Tesfay (Bern): «samstags laufen, sonst beats»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person after a morning run on a Bern river path, earphones around the neck, breath visible in cold air, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b190.jpg (Profilbild @arben.shala)
+
+- **Person:** Arben Shala (Landquart): «sonntagskick, ich organisier's»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person on a small-town artificial turf pitch on a Sunday, ball under one arm, floodlights behind, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b191.jpg (Profilbild @valon.gashi)
+
+- **Person:** Valon Gashi (St. Gallen): «informatik-lehre, stehe im tor»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person in goalkeeper gloves leaning on a goal post of a school football field, overcast sky, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b192.jpg (Profilbild @mia.schaerer)
+
+- **Person:** Mia Schärer (Bern): «polymech-lehre und bmx»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person sitting on a BMX at a concrete pump track, helmet pushed back, workshop hoodie, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b193.jpg (Profilbild @gianluca.bundi)
+
+- **Person:** Gian-Luca Bundi (Chur): «mittwochs in der kletterhalle»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person at an indoor climbing gym, chalk on the hands, colourful holds blurred behind, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b194.jpg (Profilbild @noah.luethi)
+
+- **Person:** Noah Lüthi (Bern): «bouldern und gipfel»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person on a rocky alpine ridge with a small backpack, wind in the hair, mountains far behind, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b195.jpg (Profilbild @tiago.dasilva)
+
+- **Person:** Tiago da Silva (Davos): «kochlehre, ski fahren»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person in a white kitchen jacket outside a mountain-village restaurant back door, snow on the ground, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b196.jpg (Profilbild @simon.jenny)
+
+- **Person:** Simon Jenny (Glarus): «Für Skitouren steh ich früh auf»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person at dawn on a ski touring ascent, headlamp still on the beanie, blue snow light, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b197.jpg (Profilbild @silvan.collenberg)
+
+- **Person:** Silvan Collenberg (Lumnezia): «fotos bei jedem wetter»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person holding a camera in light rain on a village road in a green alpine valley, hood up, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b198.jpg (Profilbild @linh.nguyen)
+
+- **Person:** Linh Nguyen (Luzern): «fotografiere analog 📷»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person looking down into an old film camera on a Lucerne lakeside promenade, soft overcast light, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b199.jpg (Profilbild @sarah.hug)
+
+- **Person:** Sarah Hug (St. Gallen): «übe noch an der töpferscheibe»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person at a potter's wheel with clay on the hands, small community workshop, window light, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b200.jpg (Profilbild @gion.cathomas)
+
+- **Person:** Gion Cathomas (Ilanz): «bass in einer kellerband»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with a bass guitar strap over the shoulder in a basement rehearsal room, string lights, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b201.jpg (Profilbild @flavia.casutt)
+
+- **Person:** Flavia Casutt (Chur): «singe und schreib eigene songs»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person singing softly with a notebook of lyrics on a stair landing in an old-town house, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b202.jpg (Profilbild @martina.deplazes)
+
+- **Person:** Martina Deplazes (Disentis): «freeride, wenn ich darf»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person in ski gear with goggles pushed up on a snowy slope, bright winter sun, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b203.jpg (Profilbild @marco.lardi)
+
+- **Person:** Marco Lardi (Chur): «freitags koch ich für alle»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person stirring a big pot in a shared flat kitchen, friends blurred at the table, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b204.jpg (Profilbild @fabio.rossi)
+
+- **Person:** Fabio Rossi (Zürich): «barista-lehre, kaffee-nerd»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person behind a small espresso machine in a neighbourhood café, steam in the light, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b205.jpg (Profilbild @ana.fernandes)
+
+- **Person:** Ana Fernandes (Chur): «mittwochs tanzen, selten laufen»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person mid-turn in a dance studio with a mirror wall, motion blur on the hands, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b206.jpg (Profilbild @thurka.siva)
+
+- **Person:** Thurka Sivakumar (Zürich): «zuerst zeichnen, dann coden»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with a sketchbook and a laptop side by side on a library table, pencil behind the ear, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b207.jpg (Profilbild @milan.petrovic)
+
+- **Person:** Milan Petrović (Zürich): «code und kaffee, komm vorbei»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with a laptop and a coffee at a long table in a coworking space, evening city window, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b208.jpg (Profilbild @jelena.jovanovic)
+
+- **Person:** Jelena Jovanović (Zürich): «yoga am see»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person sitting cross-legged on a yoga mat on a lakeside lawn in Zurich, morning haze, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b209.jpg (Profilbild @tamara.bieri)
+
+- **Person:** Tamara Bieri (Bern): «in der aare schwimmen»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with wet hair on the riverbank of a fast green river in summer, towel over the shoulders, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b210.jpg (Profilbild @nevio.kaufmann)
+
+- **Person:** Nevio Kaufmann (Zürich): «basketball bis es dunkel ist»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person holding a basketball on an outdoor court at dusk, streetlights coming on, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b211.jpg (Profilbild @alina.berisha)
+
+- **Person:** Alina Berisha (Zürich): «tanzen, filmen, schneiden»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person holding a phone gimbal in a city underpass, friends dancing blurred behind, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b212.jpg (Profilbild @leon.baumann)
+
+- **Person:** Leon Baumann (Winterthur): «elektrikerlehre und pumptrack»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with a helmet on a dirt pump track, work trousers with reflective stripes, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b213.jpg (Profilbild @selin.arslan)
+
+- **Person:** Selin Arslan (Winterthur): «pingpong, aber mit ehrgeiz»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with a table tennis bat at an outdoor concrete ping-pong table, focused grin, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b214.jpg (Profilbild @jael.schmid)
+
+- **Person:** Jael Schmid (Basel): «rheinschwimmen, auch im oktober»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person holding a dry bag by a wide city river in autumn light, old town roofs behind, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b215.jpg (Profilbild @kian.mohammadi)
+
+- **Person:** Kian Mohammadi (Basel): «basketball spielen und fotografieren»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with a camera around the neck on a basketball court, ball at the feet, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b216.jpg (Profilbild @nora.frei)
+
+- **Person:** Nora Frei (Bern): «bouldern statt lernen»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person at a bouldering wall with an open school book on the mat beside, chalk dust, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b217.jpg (Profilbild @elia.huber)
+
+- **Person:** Elia Huber (Emmen): «unihockey und mario kart»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person in a floorball jersey with a stick on the shoulder in a school sports hall, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b218.jpg (Profilbild @ayla.koch)
+
+- **Person:** Ayla Koch (Luzern): «spazieren, kamera immer dabei»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person walking on a lakeside path with a compact camera, wind in the scarf, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b219.jpg (Profilbild @matteo.graf)
+
+- **Person:** Matteo Graf (Wattwil): «snowboard fahren und filmen»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with a snowboard and an action camera on a snowy hill above a small town, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b220.jpg (Profilbild @lara.giger)
+
+- **Person:** Lara Giger (Appenzell): «volleyball und gitarre»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with a guitar on a wooden bench in front of a painted farmhouse, green hills, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b221.jpg (Profilbild @yannick.wenger)
+
+- **Person:** Yannick Wenger (Baden): «feuer machen, das auch brennt»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person crouching by a small fire pit in a forest clearing, smoke and evening light, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b222.jpg (Profilbild @mara.stalder)
+
+- **Person:** Mara Stalder (Aarau): «laufen an der aare»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person in running clothes on a riverside gravel path, early morning mist, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b223.jpg (Profilbild @tim.oberli)
+
+- **Person:** Tim Oberli (Langnau i.E.): «zimmermann-lehre, ski»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person in carpenter work clothes with sawdust, timber stacked behind, low winter sun, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b224.jpg (Profilbild @luana.kaelin)
+
+- **Person:** Luana Kälin (Entlebuch): «reiten und im stall helfen 🐴»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person stroking a horse in a stable doorway, hay on the jacket, soft barn light, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b225.jpg (Profilbild @dominik.egli)
+
+- **Person:** Dominik Egli (Wattwil): «gitarre im jugendhaus»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with an acoustic guitar on a worn sofa in a youth centre room, posters out of focus, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b226.jpg (Profilbild @lio.meier)
+
+- **Person:** Lio Meier (Basel): «skaten am rhein, auch im winter»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with a skateboard on a riverside concrete spot in winter, beanie and breath in the cold, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b227.jpg (Profilbild @sina.roth)
+
+- **Person:** Sina Roth (St. Gallen): «in der sek, will an die kanti»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with a school backpack at a bus stop in a city neighbourhood, after-school light, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b228.jpg (Profilbild @mael.gerber)
+
+- **Person:** Maël Gerber (Biel): «polymech-lehre, am see daheim»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person sitting on a lakeside jetty in Biel with work boots off, evening light on the water, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b229.jpg (Profilbild @zoe.studer)
+
+- **Person:** Zoe Studer (Olten): «kanti olten, lerne lieber zu zweit»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with a friend over open notebooks at a café window, only the friend's hands visible, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b230.jpg (Profilbild @nico.iten)
+
+- **Person:** Nico Iten (Zug): «zug, see, sonnenuntergang. fertig»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person on a lakeshore at sunset with a hoodie, golden light on the face, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b231.jpg (Profilbild @ronja.kaelin)
+
+- **Person:** Ronja Kälin (Einsiedeln): «schlitteln > ski»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with a wooden sled on a snowy village slope, cheeks red from the cold, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b232.jpg (Profilbild @lars.huber)
+
+- **Person:** Lars Huber (Frauenfeld): «fussball, schlecht aber gern»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person on a muddy amateur football pitch, shirt half untucked, laughing, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b233.jpg (Profilbild @amira.haddad)
+
+- **Person:** Amira Haddad (Schaffhausen): «fotografiere alles, was fliesst»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person holding a camera by a waterfall on a wide river, spray in the air, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b234.jpg (Profilbild @mauro.arnold)
+
+- **Person:** Mauro Arnold (Altdorf): «brettspiele und viel zu viel tee»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person with a mug of tea and a board game box on a windowsill, mountains outside, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
+
+### b235.jpg (Profilbild @elena.imboden)
+
+- **Person:** Elena Imboden (Brig): «wallis, schnee, schneeschuhe»
+- **Grösse:** 640 × 640, `--ar 1:1`
+
+```
+a young person in snowshoes on a snowy larch forest path, valley below, crisp blue sky, candid smartphone portrait taken by a friend in Switzerland, face clearly visible, three-quarter view, natural expression, not posing, natural available light, slightly tilted framing, mild grain, phone-camera softness, muted true-to-life colours, unpolished --ar 1:1 --style raw --stylize 50 --v 7 --no text, lettering, signage, logo, watermark, brand name, studio lighting, beauty retouching, heavy makeup, glamour
+```
