@@ -300,7 +300,8 @@ export function Woche() {
                 ...Array.from({ length: Math.min(placesLeft(m), 1) }, () => (px: number, py: number) => freierPlatz(px, py, r - 1)),
               ];
               const fuer = m.privat ? "Nur ihr" : m.fuer === "u18" ? "U18" : m.fuer === "ab18" ? "18+" : "";
-              const ort = g.weg ? m.region : gast ? m.region : m.place.split(",")[0] || m.region;
+              // Runde 23 (simuliert): «U18 · Beispiel · Wintert… abgeschnitten». Die gewählte Gegend steht schon oben gross.
+              const ort = g.weg ? m.region : gast ? (gegend && liegtIn(m.region, gegend) ? "" : m.region) : m.place.split(",")[0] || m.region;
               // Runde 16 (simuliert): «U18 nicht als graue Marke mitten im Foto». Für wen es ist, steht jetzt unten bei Ort und «Beispiel».
               const wo = [fuer, m.sample ? "Beispiel" : "", ort].filter(Boolean).join(" · ");
               const zeit = zeigtJetzt ? inZeit(wann, now) : fmtTime(wann);
@@ -337,7 +338,7 @@ export function Woche() {
       })
       .join("");
     return AB.haar(0, BODEN, lage.breit, INK3) + berge;
-  }, [lage, BODEN, frisch, gast, w.users, blobs, zeigtJetzt, now]);
+  }, [lage, BODEN, frisch, gast, w.users, blobs, zeigtJetzt, now, gegend]);
 
   const ideeTippen = (x: Idea) => {
     if (x.from === ME) return app.notice.say(`Deine Idee: ${nochFehlen(x)} fehlen noch. Sag es weiter.`);
@@ -597,6 +598,10 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
           : kapsel(R, y, RE - 44 - R, "Ich komm mit", m.sample ? "Beispiel" : `${placesLeft(m)} frei`);
     return (
       AB.kopfbild(stillOf(m.cover), 556 + dy, AB.dach() + AB.hauch(396 + dy, 560 + dy, 0, 0.3)) +
+      // Runde 23 (simuliert): «der Berg ist nur eine dünne Linie übers Foto; gefüllt und farbig wie auf Start». Unter der
+      // Linie liegt jetzt derselbe Verlauf wie bei den Bergen auf Start, leicht durchscheinend.
+      bergVerlauf(m, `tv${m.id}`, g.x0, base - g.hh, g.x1, base) +
+      `<path d="${d}Z" fill="url(#tv${m.id})" fill-opacity="0.82"/>` +
       // Die Art in ihrer Farbe, unten auf dem Foto: dieselbe Farbe wie die Karte auf Start und in der Woche.
       artMarke +
       // «Nur deine Leute»: Wer es sieht, hat den Link. Gleich daneben lässt er sich weitergeben.

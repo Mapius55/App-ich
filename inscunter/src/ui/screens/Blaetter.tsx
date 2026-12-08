@@ -990,15 +990,30 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
             // Runde 17: «Halbkreis-Knöpfe wirken abgeschnitten», «alles grau». Jetzt wie die Wort-Hügel beim Einladen:
             // ganze farbige Hügel (in den Farben deines Namens), das Wort darunter. Der gewählte trägt den roten Punkt.
             ALTER_WAHL.map((a, i) => {
-              // Runde 21 (simuliert): «man merkt nicht, welcher gewählt ist». Der gewählte wächst, der andere wird blass.
-              const an = alt === a.g, cx = R + (i + 0.5) * (BR / 2), hw = an ? 46 : 40, b = AY + 22, h = an ? 48 : 38, top = b - h, h6 = b - h * 0.62;
+              // Runde 23 (simuliert): «zwei lila Halbkreise», «sehen nicht wie Knöpfe aus». Jetzt zwei Kacheln aus dem
+              // Nachthimmel oben, je mit einem Hügel in den Farben deines Namens. Die gewählte hat einen hellen Rand, ihr
+              // Hügel wächst und trägt den roten Punkt; die andere wird blass.
+              const KB = (BR - 10) / 2, KH_ = 78, x = R + i * (KB + 10), y = AY - 34, an = alt === a.g, blass = !!alt && !an;
+              const cx = x + KB - 54, b = y + KH_, hw = an ? 50 : 44, h = an ? 50 : 40, top = b - h, h6 = b - h * 0.62;
               const d = `M${cx - hw} ${b}C${cx - hw * 0.8} ${h6} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${h6} ${cx + hw} ${b}Z`;
-              const farbe = nameFarben(benutzer)[i], blass = !!alt && !an;
+              const [f1, f2] = nameFarben(benutzer), z = rng(hash("alt" + a.g));
+              let sterne = "";
+              for (let k = 0; k < 6; k++) sterne += `<circle class="funkelt" style="animation-delay:${(z() * 2.4).toFixed(2)}s" cx="${(x + 10 + z() * (KB - 20)).toFixed(1)}" cy="${(y + 8 + z() * 30).toFixed(1)}" r="${(0.6 + z() * 0.7).toFixed(1)}" fill="${WHITE}"/>`;
               return (
-                `<path class="${an ? "waechst" : ""}" d="${d}" fill="${farbe}" opacity="${blass ? 0.3 : 1}"/>` +
-                `<path d="M${cx - hw - 10} ${b}H${cx + hw + 10}" stroke="${INK3}" stroke-width="1" opacity="0.5"/>` +
-                AB.t(cx, b + 21, a.wort, "text", { stark: true, anchor: "middle", fill: blass ? INK3 : INK }) +
-                (an ? `<g class="landet">${dot(cx, top - 2, 10, GRUND, "altw" + i) + dot(cx, top - 2, 8, RED, "alt" + i)}</g>` : "")
+                `<g opacity="${blass ? 0.42 : 1}">` +
+                `<defs><linearGradient id="alt-n${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A0F20"/><stop offset="1" stop-color="#25305A"/></linearGradient>` +
+                `<linearGradient id="alt-f${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${i ? f2 : f1}"/><stop offset="1" stop-color="${i ? f1 : f2}"/></linearGradient>` +
+                `<clipPath id="alt-c${i}"><rect x="${x}" y="${y}" width="${KB}" height="${KH_}" rx="20"/></clipPath></defs>` +
+                `<rect x="${x}" y="${y}" width="${KB}" height="${KH_}" rx="20" fill="url(#alt-n${i})"/>` +
+                `<g clip-path="url(#alt-c${i})">` + sterne +
+                `<path class="${an ? "waechst" : ""}" d="${d}" fill="url(#alt-f${i})"/>` +
+                `<path d="M${cx - hw * 0.62} ${b - h * 0.5}C${cx - hw * 0.4} ${top + 3} ${cx - hw * 0.2} ${top} ${cx} ${top}" fill="none" stroke="${WHITE}" stroke-opacity="0.5" stroke-width="1.6"/>` +
+                "</g>" +
+                (an ? `<rect x="${x + 1}" y="${y + 1}" width="${KB - 2}" height="${KH_ - 2}" rx="19" fill="none" stroke="${WHITE}" stroke-width="2"/>` : "") +
+                AB.t(x + 14, y + 30, a.wort, "text", { stark: true, fill: WHITE }) +
+                AB.t(x + 14, y + 50, i ? "ab 18" : "U18", "klein", { fill: WHITE, opacity: 0.7 }) +
+                (an ? `<g class="landet">${dot(cx, top - 1, 10, "#0A0F20", "altw" + i) + dot(cx, top - 1, 8, RED, "alt" + i)}</g>` : "") +
+                "</g>"
               );
             }).join("") +
             knopfBreit(KY, "Weiter", gut, laeuft, true) +
@@ -1159,7 +1174,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
               <>
                 {benutzerFeld(FY_(0))}
                 {ALTER_WAHL.map((a, i) => (
-                  <Tipp key={a.g} x={R + i * (BR / 2)} y={AY - 32} w={BR / 2} h={76} label={`Ich bin ${a.wort}`} an={alt === a.g} onTap={() => { setAntwort(""); setAlt(a.g); }} />
+                  <Tipp key={a.g} x={R + i * ((BR - 10) / 2 + 10)} y={AY - 34} w={(BR - 10) / 2} h={78} label={`Ich bin ${a.wort}`} an={alt === a.g} onTap={() => { setAntwort(""); setAlt(a.g); }} />
                 ))}
               </>
             )}

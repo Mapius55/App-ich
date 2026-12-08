@@ -15,7 +15,7 @@ import { SONG_TITLE_MAX, postReel, postStory, storeBlob } from "../../app/action
 import { isAudio } from "../../infra/media";
 import { Blatt, Feld, Heim, NACH_ZURUECK, ORT, Szene, Tipp, Zurueck, blattOben, useApp, useBuehne, useNav, useRuhig, useSzene, type ZeigeArt } from "../basis";
 import { glatt } from "./Reel";
-import { artFarbe } from "../karte";
+import { bergVerlauf } from "../karte";
 import { Bild, faerben } from "../bild";
 import { FARBEN, Vorlagen, teilHtml, useBildMass, wortX } from "../teile";
 import { probe, useLied } from "../ton";
@@ -480,13 +480,16 @@ export function Schnitt() {
   const profilSvg = useMemo(() => {
     const t = profil?.hoehen;
     if (!t || t.length < 2) return "";
-    const farbe = artFarbe({ group: "", title: profilSatz, short: "" });
     const boden = blattOben(ZEIGEN_OBEN, dy, kante) + 4, PH = 132;
     const P = t.map((h, i): [number, number] => [(i / (t.length - 1)) * M.B, boden - 12 - h * PH]);
     const d = glatt(P);
     const oben = P.reduce((a, b) => (b[1] < a[1] ? b : a));
     return (
-      `<g class="profil-steigt"><path d="${d}L${M.B} ${boden + 40}L0 ${boden + 40}Z" fill="${farbe.bg}"/>` +
+      // Runde 23 (simuliert): «der braune Berg deckt das halbe Foto zu», «flach orange wie ein Strava-Export». Jetzt derselbe
+      // Verlauf wie bei den Treffen-Bergen, und das Foto scheint durch.
+      `<g class="profil-steigt">` +
+      bergVerlauf({ group: "", title: profilSatz, short: "" }, "profil-v", 0, oben[1], M.B, boden + 40) +
+      `<path d="${d}L${M.B} ${boden + 40}L0 ${boden + 40}Z" fill="url(#profil-v)" fill-opacity="0.72"/>` +
       AB.zieh(d, { w: M.strich.linie, c: WHITE, wackel: 0.2 }) +
       dot(oben[0], oben[1], 7, WHITE, "pgw") + dot(oben[0], oben[1], 5, RED, "pg") +
       "</g>"

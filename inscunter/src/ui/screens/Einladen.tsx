@@ -10,8 +10,8 @@ import { IDEE_AB, ideenOf } from "../../app/ideen";
 import { ME } from "../../domain/types";
 import { Feld, Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { MOMENT, useAuswahl } from "../bild";
-import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, breite, dot, hash, k3x, kuerzen, stillOf, knopf, nameFarben, wartetSatz, yAt } from "../z";
-import { GRUEN, artFarbe } from "../karte";
+import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, breite, dot, hash, k3x, rng, kuerzen, stillOf, knopf, nameFarben, wartetSatz, yAt } from "../z";
+import { GRUEN, artFarbe, bergVerlauf } from "../karte";
 import { treffenTeilen } from "./Treffen";
 
 /** Passt kein Foto zum Ort, nimmt die App freie Bilder statt Privatem aus fremden Einblicken.
@@ -177,9 +177,15 @@ export function Einladen() {
     const v = hash(wort), fa = artFarbe({ group: "", title: wort, short: "" }).bg, fb = nameFarben(wort)[1];
     const x = anfX(i), b = anfY(i) + o, hw = ANF_B / 2 - 8, h = 32 + (v % 4) * 5, px = x + (((v >> 2) % 5) - 2) * 3, r = 0.28 + ((v >> 5) % 4) * 0.06;
     const grat = `M${x - hw} ${b}C${x - hw * 0.7} ${b - h * 0.62} ${px - hw * r} ${b - h} ${px} ${b - h}C${px + hw * r} ${b - h} ${x + hw * 0.7} ${b - h * 0.62} ${x + hw} ${b}`;
+    // Runde 23 (simuliert): «acht fast gleiche, glatte Hügel», «eher wie 3D-Objekte». Jeder Hügel hat jetzt eine
+    // Licht- und eine Schattenseite (vom Gipfel schräg hinunter) und einen weichen Schatten am Boden.
+    const schatten = `M${px} ${b - h}L${px + hw * 0.18} ${b}L${x + hw + 2} ${b}L${x + hw + 2} ${b - h - 2}Z`;
     return (
-      `<defs><linearGradient id="anf${i}" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${fa}"/><stop offset="1" stop-color="${fb}"/></linearGradient></defs>` +
+      `<defs><linearGradient id="anf${i}" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${fa}"/><stop offset="1" stop-color="${fb}"/></linearGradient>` +
+      `<clipPath id="anfc${i}"><path d="${grat}Z"/></clipPath></defs>` +
+      `<ellipse cx="${x + 3}" cy="${b + 1}" rx="${hw}" ry="3.5" fill="#0A0F20" opacity="0.14"/>` +
       `<path d="${grat}Z" fill="url(#anf${i})"/>` +
+      `<path d="${schatten}" fill="#0A0F20" opacity="0.24" clip-path="url(#anfc${i})"/>` +
       `<path d="${grat}" fill="none" stroke="${WHITE}" stroke-width="1.2" opacity="0.45"/>` +
       `<circle cx="${px}" cy="${b - h + 6}" r="2.4" fill="${WHITE}" opacity="0.9"/>` +
       AB.t(x, b + 18, wort, "klein", { anchor: "middle", stark: true })
@@ -205,17 +211,28 @@ export function Einladen() {
     const plaetzeN = gut.zahl && !fragen ? Math.min(zahl, 8) : 0;
     const sitz = (k: number) => cx + (k % 2 ? 1 : -1) * 24 * (Math.floor(k / 2) + 1);
     const etwas = gut.was || gut.wann || gut.wo;
+    // Runde 23 (simuliert): «den dunklen Nachthimmel von Start übernehmen statt Hellgrau». Der Berg entsteht jetzt in einem
+    // Stück Nachthimmel mit ein paar Sternen; gefüllt trägt er denselben Verlauf wie die Berge auf Start.
+    const NY = top - 34, NH = boden + 34 - NY, nz = rng(hash("einladen-nacht"));
+    let sterne = "";
+    for (let k = 0; k < 18; k++) sterne += `<circle class="funkelt" style="animation-delay:${(nz() * 2.4).toFixed(2)}s" cx="${(R + 10 + nz() * (BR - 20)).toFixed(1)}" cy="${(NY + 8 + nz() * (NH * 0.55)).toFixed(1)}" r="${(0.6 + nz() * 0.8).toFixed(1)}" fill="${WHITE}"/>`;
+    const NACHT = "#0A0F20";
     const berg =
-      (bergF ? `<path d="${d}Z" fill="${bergF.bg}"/>` : `<path d="${d}" fill="${AB.SOFT}" stroke="${INK3}" stroke-width="1.6" stroke-dasharray="6 6"/>`) +
-      AB.haar(R, boden, BR) +
+      `<defs><linearGradient id="ein-nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NACHT}"/><stop offset="1" stop-color="#25305A"/></linearGradient></defs>` +
+      `<rect x="${R}" y="${NY}" width="${BR}" height="${NH}" rx="24" fill="url(#ein-nacht)"/>` +
+      sterne +
+      (bergF
+        ? bergVerlauf({ group: "", title: wasWert, short: "" }, "ein-berg", cx - BHW, top, cx + BHW, boden) + `<path d="${d}Z" fill="url(#ein-berg)"/>`
+        : `<path d="${d}Z" fill="${WHITE}" fill-opacity="0.08"/><path d="${d}" fill="none" stroke="${WHITE}" stroke-opacity="0.7" stroke-width="1.6" stroke-dasharray="6 6"/>`) +
+      `<path d="M${R + 14} ${boden}H${RE - 14}" stroke="${WHITE}" stroke-opacity="0.25"/>` +
       Array.from({ length: plaetzeN }, (_, k) => {
         const x = sitz(k), y = yAt(d, x) - 11;
-        return dot(x, y, 11, GRUND, `pl${k}`) + `<circle cx="${x}" cy="${y}" r="8.5" fill="none" stroke="${INK2}" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+        return dot(x, y, 11, NACHT, `pl${k}`) + `<circle cx="${x}" cy="${y}" r="8.5" fill="none" stroke="${WHITE}" stroke-opacity="0.8" stroke-width="1.6" stroke-dasharray="3 3"/>`;
       }).join("") +
-      dot(cx, top - 12, 14, GRUND, "vdu-w") +
+      dot(cx, top - 12, 14, NACHT, "vdu-w") +
       dot(cx, top - 12, 12, RED, "vdu") +
       AB.t(cx, top - 8, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" }) +
-      AB.t(cx, boden + 24, etwas ? "Stimmt etwas nicht? Tipp im Berg darauf." : "Der Berg füllt sich, während du schreibst.", "klein", { fill: INK3, anchor: "middle" });
+      AB.t(cx, boden + 22, etwas ? "Stimmt etwas nicht? Tipp im Berg darauf." : "Der Berg füllt sich, während du schreibst.", "klein", { fill: WHITE, opacity: 0.75, anchor: "middle" });
     return (
       AB.flaeche(R, 88 + o, BR, 112, AB.SOFT) +
       AB.ikon("mikro", RE - 22, 181 + o, 18) +
@@ -267,7 +284,7 @@ export function Einladen() {
   }, [offen, anfaenge, V, bergF, zahl, gut.was, gut.wann, gut.wo, gut.zahl, zurZahl, vomOrt, fotos, gewaehlt, vonAndern, auswahl.stand, o, blobs, fragen, kannFragen, s.alter, nurGruppe, mitGruppe, privat, WAHL_Y, wahlSatz]);
 
   // Auf dem farbigen Berg schreiben die Felder in seiner Schrift; ohne Farbe in der Tinte der App.
-  const bergStil = { textAlign: "center", ...(bergF ? { color: bergF.fg, "--ph": bergF.fg2 } : {}) } as CSSProperties;
+  const bergStil = { textAlign: "center", ...(bergF ? { color: bergF.fg, "--ph": bergF.fg2 } : { color: "#FFFFFF", "--ph": "rgba(255, 255, 255, 0.78)" }) } as CSSProperties;
 
   const los = () => {
     if (!fertig) {

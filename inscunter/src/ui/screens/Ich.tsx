@@ -322,7 +322,10 @@ export function Ich() {
             const x = VX, y = VY(i);
             const wann = `${fmtDay(new Date(m.start)).split(" ")[0]} ${fmtTime(new Date(m.start))}`;
             // Runde 18 (simuliert): keine schrägen Fotos mit weissem Rand mehr. Runde Kacheln, Zeit und Titel im Bild.
-            return AB.bild(stillOf(m.cover), x, y, VB, 70, { r: 14, amp: 0, ecke: 0, seed: "vb" + m.id, ueber: AB.hauch(y + 4, y + 70, 0, 0.8) + AB.t(x + 12, y + 41, wann, "klein", { fill: WHITE }) + AB.t(x + 12, y + 60, kuerzen(m.title, "klein", VB - 22, true), "klein", { fill: WHITE, stark: true }) });
+            // Runde 23 (simuliert): «Rundlauf nach d… abgeschnitten». Der Titel darf jetzt zwei Zeilen haben.
+            const zl = umbruch(m.title, "klein", VB - 22, true);
+            const titel = zl.length > 2 ? [zl[0], kuerzen(zl.slice(1).join(" "), "klein", VB - 22, true)] : zl;
+            return AB.bild(stillOf(m.cover), x, y, VB, 70, { r: 14, amp: 0, ecke: 0, seed: "vb" + m.id, ueber: AB.hauch(y, y + 70, 0.2, 0.85) + AB.t(x + 12, y + (titel.length > 1 ? 24 : 41), wann, "klein", { fill: WHITE }) + titel.map((t, k) => AB.t(x + 12, y + 60 - (titel.length - 1 - k) * 17, t, "klein", { fill: WHITE, stark: true })).join("") });
           })
           .join("") +
         knopf(KNOPF_Y, "Aufschlagen", vorschlaege.length ? "Ein Treffen rechts füllt das erste Blatt." : "Das erste Blatt beginnen.")
