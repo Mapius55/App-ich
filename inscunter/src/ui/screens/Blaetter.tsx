@@ -796,11 +796,27 @@ const pille = (y: number, wort: string, seed: string) => AB.flaeche(R, y, BR, FE
 // Runde 22 (simuliert): «der graue Weiter-Knopf wirkt wie ein Formular». Beim neuen Konto trägt der Knopf die Farben
 // deines Namens wie der Berg oben. Runde 24 (simuliert): «der blasse Weiter-Knopf wirkt wie ausgeschaltet». Er ist jetzt
 // immer voll; fehlt noch etwas, sagt ein Tipp darauf, was (siehe los).
-const knopfBreit = (y: number, wort: string, an: boolean, laeuft = false, verlauf = false) =>
-  (verlauf
-    ? AB.flaeche(R, y, BR, 56, "url(#kb-farbe)", { r: 28, amp: 0.5, seed: "g1" })
-    : AB.flaeche(R, y, BR, 56, an || laeuft ? INK : AB.GRAU, { r: 28, amp: 0.5, seed: "g1" })) +
-  (laeuft ? wartetSatz(M.B / 2, y + 34, "Einen Moment …", "titel", { fill: verlauf ? WHITE : GRUND, anchor: "middle" }) : AB.t(M.B / 2, y + 34, wort, "titel", { fill: verlauf ? WHITE : GRUND, anchor: "middle" }));
+// Runde 26 (simuliert): «der lila Verlauf-Knopf ist sehr 2021». Beim neuen Konto ist der Knopf ein Stück Nachthimmel
+// wie die Alter-Kacheln darüber; rechts steht ein kleiner Grat in den Farben deines Namens. Stimmt alles, landet der rote
+// Punkt auf dem Gipfel: Dann geht es weiter.
+const KNOPF_GRAT = (y: number) => kamm(RE - 66, 78, y + 58, 38, "knopf-grat", { schief: 0, sockel: 0.4 });
+const knopfBreit = (y: number, wort: string, an: boolean, laeuft = false, verlauf = false) => {
+  if (!verlauf)
+    return (
+      AB.flaeche(R, y, BR, 56, an || laeuft ? INK : AB.GRAU, { r: 28, amp: 0.5, seed: "g1" }) +
+      (laeuft ? wartetSatz(M.B / 2, y + 34, "Einen Moment …", "titel", { fill: GRUND, anchor: "middle" }) : AB.t(M.B / 2, y + 34, wort, "titel", { fill: GRUND, anchor: "middle" }))
+    );
+  const d = KNOPF_GRAT(y);
+  const gipfel = d.slice(1).split("L").map((q) => q.split(" ").map(Number)).reduce((p, q) => (q[1] < p[1] ? q : p));
+  return (
+    `<defs><linearGradient id="kbk-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A0F20"/><stop offset="1" stop-color="#25305A"/></linearGradient>` +
+    `<clipPath id="kbk-c"><rect x="${R}" y="${y}" width="${BR}" height="56" rx="28"/></clipPath></defs>` +
+    `<rect x="${R}" y="${y}" width="${BR}" height="56" rx="28" fill="url(#kbk-n)"/>` +
+    `<g clip-path="url(#kbk-c)"><path d="${d}Z" fill="url(#kb-farbe)"/><path d="${d}" fill="none" stroke="${WHITE}" stroke-opacity=".55" stroke-width="1.4"/></g>` +
+    (an && !laeuft ? `<g class="landet">${dot(gipfel[0], gipfel[1] - 1, 8, "#0A0F20", "kbk-r") + dot(gipfel[0], gipfel[1] - 1, 6, RED, "kbk-p")}</g>` : "") +
+    (laeuft ? wartetSatz(R + 26, y + 34, "Einen Moment …", "titel", { fill: WHITE }) : AB.t(R + 26, y + 34, wort, "titel", { fill: WHITE }) + AB.ikon("weiter", R + 26 + breite(wort, "titel") + 14, y + 28.5, 14, { w: 2, c: WHITE }))
+  );
+};
 /** Höchstens zwei Zeilen unter dem Knopf: ein Hinweis, oder was noch fehlt. */
 const hinweis = (y: number, text: string | string[], stark: boolean) =>
   (Array.isArray(text) ? text : umbruch(text, "klein", BR, stark))

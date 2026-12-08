@@ -17,7 +17,7 @@ import { ideenOf, nochFehlen, type Idea, type IdeenState } from "../../app/ideen
 import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusagenMitLink } from "../../app/linkgast";
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE, LEUTE_FARBEN, hash } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE, LEUTE_FARBEN, hash } from "../z";
 import { artFarbe, bergSchleier, bergVerlauf, drinnen, feld, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
@@ -454,6 +454,12 @@ function lage(form: LineForm) {
   if (form === "g") return { x0: 70, x1: 320, hh: 190, start: 112, schritt: 28 };
   return { x0: 96, x1: 294, hh: 170, start: 128, schritt: 26 };
 }
+/** Runde 26 (simuliert): «die weisse Linie ist ein spitzes Dreieck über dem Foto», «wie ein Overlay aus einer Foto-App».
+ *  Über dem Foto eines Treffens steht jetzt ein Kamm über die ganze Breite wie eine echte Bergkette am Horizont, mit
+ *  Haupt- und Nebengipfeln aus seiner Kennung; drinnen weiche Hügel. Die Leute sitzen darauf wie bisher. */
+function detailGrat(m: Meetup, g: { hh: number }, base: number): string {
+  return kamm(M.B / 2, M.B / 2 + 40, base, g.hh, m.id + "d", { weich: drinnen(m), sockel: 0.16 });
+}
 /** Halbmesser der Gesichter auf der Linie eines Treffens (Runde 6: grösser, mit Bild statt Kürzel). */
 const LR = 13;
 
@@ -577,7 +583,7 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
 
   const html = useSzene(() => {
     if (!m) return AB.t(R + NACH_ZURUECK, M.rubrikY, "Treffen", "rubrik", { fill: INK3 }) + AB.t(R, 112, "Dieses Treffen gibt es nicht mehr.", "titel");
-    const g = lage(m.form), base = 500 + dy, d = AB.linie(formOf(m.form), g.x0, g.x1, base, g.hh), wann = new Date(m.start);
+    const g = lage(m.form), base = 500 + dy, d = detailGrat(m, g, base), wann = new Date(m.start);
     const andere = m.attendeeIds.filter((x) => x !== ME).slice(0, 6);
     const y = M.hauptY + dy;
     const art = marke(R, 524 + dy, m.group.split(" · ")[0] || artFarbe(m).name, { bg: artFarbe(m).bg, fg: artFarbe(m).fg });
@@ -607,7 +613,7 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       // Runde 23 (simuliert): «der Berg ist nur eine dünne Linie übers Foto; gefüllt und farbig wie auf Start». Unter der
       // Linie liegt jetzt derselbe Verlauf wie bei den Bergen auf Start, leicht durchscheinend.
       bergSchleier(m, `tv${m.id}`, base - g.hh, base + 56) +
-      `<path d="${d}V${556 + dy}H${g.x0}Z" fill="url(#tv${m.id})"/>` +
+      `<path d="${d}V${556 + dy}H-40Z" fill="url(#tv${m.id})"/>` +
       // Die Art in ihrer Farbe, unten auf dem Foto: dieselbe Farbe wie die Karte auf Start und in der Woche.
       artMarke +
       // «Nur deine Leute»: Wer es sieht, hat den Link. Gleich daneben lässt er sich weitergeben.
@@ -664,7 +670,7 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
   const andereZahl = m ? Math.min(6, m.attendeeIds.filter((x) => x !== ME).length) : 0;
   const gForm = m ? lage(m.form) : null;
   const g0 = gForm?.start ?? 0, gSchritt = gForm?.schritt ?? 0;
-  const leuteY = m && gForm ? yAt(AB.linie(formOf(m.form), gForm.x0, gForm.x1, 500 + dy, gForm.hh), g0 + ((andereZahl - 1) * gSchritt) / 2) - LR - 4 : 0;
+  const leuteY = m && gForm ? yAt(detailGrat(m, gForm, 500 + dy), g0 + ((andereZahl - 1) * gSchritt) / 2) - LR - 4 : 0;
 
   return (
     <div className="ansicht">

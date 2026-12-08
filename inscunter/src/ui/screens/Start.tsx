@@ -193,6 +193,19 @@ function berg(
 const FX = 8, FY = 14, FB = 390 - 16, FH = 520, AY = FY + FH - 38, ZY = FY + FH + 34, PH = ZY + 40;
 const ZW = 50, zx = (k: number) => FX + 4 + ZW / 2 + k * ZW;
 const SATZ_B = FB - 36;
+/**
+ * Runde 26: Oben endet jedes Bild an einem Grat statt an einer geraden Kante. Damit läuft die Landschaft
+ * von oben weiter, das Bild ist ein Berg und keine Karte wie überall. Jeder Einblick hat seinen eigenen Grat.
+ */
+const GRAT_BODEN = 72, GRAT_HOCH = 64, IY = FY + 96;
+function bildGrat(id: string): { d: string; clip: string; gipfel: [number, number] } {
+  const d = kamm(FB / 2, FB / 2 + 34, GRAT_BODEN, GRAT_HOCH, "ein" + id, { sockel: 0.3 });
+  const pts = d.slice(1).split("L").map((q) => q.split(" ").map(Number) as [number, number]);
+  const gipfel = pts.reduce((a, b) => (b[1] < a[1] ? b : a));
+  const r = 26;
+  const clip = `${d}L${FB + 34} ${FH - r}L${FB} ${FH - r}Q${FB} ${FH} ${FB - r} ${FH}L${r} ${FH}Q0 ${FH} 0 ${FH - r}L-34 ${FH - r}Z`;
+  return { d, clip, gipfel };
+}
 const PM = M.tipp / 2;
 const pz = (name: "blase" | "merken" | "berg", o: Record<string, unknown> = {}) => AB.ikon(name, PM, PM, 26, { c: INK, w: M.strich.zeichen, ...o });
 const P_GIPFEL = [pz("berg"), pz("berg") + `<g class="landet">${dot(PM - 3.25, PM - 13.2, 5.4, RED, "pg")}</g>`];
@@ -226,6 +239,7 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
   const geschrieben = w.comments.some((c) => c.reelId === reel.id);
   const weiter = next ? kuerzen(nextLine(next), "klein", FB - 90) : "";
   const TX = FX + 16 + 36 + 10;
+  const grat = useMemo(() => bildGrat(reel.id), [reel.id]);
 
   const html = useSzene(() => {
     const wann = seit(reel.takenAt, now), wo = author?.region ?? "";
@@ -235,10 +249,13 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
     const satzUnten = AY - 40;
     const video = reel.slides[akt]?.kind === "video";
     return (
-      (video ? AB.ikon("spiel", FX + 26, FY + 30, 18, { c: WHITE, rand: true, voll: true }) : "") +
+      // Der Grat oben: eine feine Linie und der rote Punkt auf dem Gipfel, wie auf den Bergen der Treffen.
+      `<g transform="translate(${FX} ${FY})"><path d="${grat.d}" fill="none" stroke="${INK3}" stroke-width="1.2" stroke-linejoin="round" opacity=".55"/></g>` +
+      dot(FX + grat.gipfel[0], FY + grat.gipfel[1] - 1, 6, RED, "eg" + reel.id) +
+      (video ? AB.ikon("spiel", FX + 26, IY, 18, { c: WHITE, rand: true, voll: true }) : "") +
       // Ein Lied liegt darüber: Zu hören ist es, wenn der Einblick gross geöffnet ist.
-      (reel.song ? AB.ikon("note", FX + (video ? 52 : 26), FY + 30, 18, { c: WHITE, rand: true }) : "") +
-      (n > 1 ? AB.weg(n, akt, { y: FY + 30, mitte: FX + FB - 22 - ((n - 1) * 14) / 2 }) : "") +
+      (reel.song ? AB.ikon("note", FX + (video ? 52 : 26), IY, 18, { c: WHITE, rand: true }) : "") +
+      (n > 1 ? AB.weg(n, akt, { y: IY, mitte: FX + FB - 22 - ((n - 1) * 14) / 2 }) : "") +
       zeilen.map((z, k) => AB.t(FX + 18, satzUnten - (zeilen.length - 1 - k) * 27, z, "titel", { fill: WHITE })).join("") +
       // Wer es war und was als Nächstes kommt: der Kreis führt zum Menschen, die Zeile zum Treffen.
       dot(FX + 16 + 18, AY, 20, WHITE, "bw" + reel.id) +
@@ -249,7 +266,7 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
         : wo ? AB.t(TX, AY + 15, kuerzen(wo, "klein", FB - (TX - FX) - 16), "klein", { fill: WHITE }) : "") +
       AB.t(RE, ZY + 5, kuerzen([wo, wann].filter(Boolean).join(" · "), "klein", RE - zx(2) - ZW / 2 - 8), "klein", { fill: INK3, anchor: "end" })
     );
-  }, [author, name, nameZeile, reel, akt, n, weiter, now, blobs]);
+  }, [author, name, nameZeile, reel, akt, n, weiter, now, blobs, grat]);
 
   if (!author) return null;
   const zumMenschen = () => (author.id === ME ? nav.go(ORT.ich) : nav.push({ k: "profil", userId: author.id }));
@@ -260,7 +277,7 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
   ];
   return (
     <article className="beitrag" style={{ top: y, height: PH }} aria-label={`Einblick von ${name}: ${reel.caption}`}>
-      <div className="buehne-foto" style={{ left: FX, top: FY, width: FB, height: FH }}>
+      <div className="buehne-foto" style={{ left: FX, top: FY, width: FB, height: FH, borderRadius: 0, clipPath: `path("${grat.clip}")` }}>
         <div className="post-bilder" style={{ left: 0, top: 0, width: FB, height: FH }} onScroll={(e) => setAkt(Math.round(e.currentTarget.scrollLeft / FB))} role="group" aria-label={n > 1 ? `${n} Bilder von ${name}, zur Seite rollen` : `Bild von ${name}`} tabIndex={n > 1 ? 0 : -1}>
           {reel.slides.map((m, i) => (
             <div className="post-bild" key={i}>
