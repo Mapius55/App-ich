@@ -14,7 +14,7 @@ import { Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, 
 import { StandZeile, useAuswahl } from "../bild";
 import { teileGipfel } from "../gipfelkarte";
 import { AB, BR, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, bildnis, breite, dot, grenze, hash, k3x, kachel, kuerzen, rng, stillOf, stempel, knopf, umbruch, nameFarben, yAt } from "../z";
-import { artFarbe, feld, himmelTief } from "../karte";
+import { artFarbe, feld, himmelTief, kamm } from "../karte";
 
 /**
  * Runde 20 (simuliert): «immer noch ein normales Profil», «die eigene Bergkette als Titelbild, die wächst», «zu viel Weiss».
@@ -42,7 +42,8 @@ export function eigeneKette(o: {
   const fernSvg = ferne
     .map((f, i) => {
       const cx = B * (0.2 + 0.3 * i) + (z() - 0.5) * 30, hw = 70 + z() * 20, h = 70 + Math.min(f.leute, 8) * 9, top = boden - 30 - h, fb = boden - 30;
-      const d = `M${(cx - hw).toFixed(1)} ${fb}C${(cx - hw * 0.7).toFixed(1)} ${(fb - h * 0.62).toFixed(1)} ${(cx - hw * 0.38).toFixed(1)} ${top.toFixed(1)} ${cx.toFixed(1)} ${top.toFixed(1)}C${(cx + hw * 0.38).toFixed(1)} ${top.toFixed(1)} ${(cx + hw * 0.7).toFixed(1)} ${(fb - h * 0.62).toFixed(1)} ${(cx + hw).toFixed(1)} ${fb}V${boden}H${(cx - hw).toFixed(1)}Z`;
+      // Runde 24 (simuliert): Kämme mit Nebengipfeln wie auf Start, keine glatten Bögen.
+      const d = kamm(cx, hw, fb, h, `fern${i}${o.name}`, { schief: 0 }) + `V${boden}H${(cx - hw).toFixed(1)}Z`;
       const lichter = Array.from({ length: Math.min(f.leute, 6) }, (_, j) => `<circle cx="${(cx + (j - (Math.min(f.leute, 6) - 1) / 2) * 7).toFixed(1)}" cy="${(top - 6).toFixed(1)}" r="1.8" fill="#FFE3A3"/>`).join("");
       return `<path d="${d}" fill="${f.farbe}" opacity="0.3"/>` + lichter;
     })
@@ -51,7 +52,7 @@ export function eigeneKette(o: {
   if (o.n === 0) {
     const hx = B * 0.34, top = boden - 64, kx = B * 0.7, ktop = boden - 150;
     const huegel = `M-10 ${boden}C${hx - 150} ${boden - 10} ${hx - 70} ${top} ${hx} ${top}C${hx + 80} ${top} ${hx + 130} ${boden - 30} ${B + 10} ${boden - 18}L${B + 10} ${boden}Z`;
-    const kommt = `M${kx - 90} ${boden}C${kx - 60} ${boden - 70} ${kx - 22} ${ktop} ${kx} ${ktop}C${kx + 22} ${ktop} ${kx + 60} ${boden - 70} ${kx + 90} ${boden}`;
+    const kommt = kamm(kx, 90, boden, boden - ktop, "kommt" + o.name, { schief: 0 });
     return (
       `<defs><linearGradient id="ich-kette" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>` +
       fernSvg +
@@ -59,7 +60,7 @@ export function eigeneKette(o: {
       // jetzt als heller Schleier im Himmel, wie ein Berg im Nebel, ohne Striche.
       `<defs><linearGradient id="ich-nebel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${WHITE}" stop-opacity="0.32"/><stop offset="1" stop-color="${WHITE}" stop-opacity="0.02"/></linearGradient></defs>` +
       `<path d="${kommt}Z" fill="url(#ich-nebel)"/>` +
-      `<path d="M${kx - 60} ${boden - 70}C${kx - 40} ${ktop + 20} ${kx - 22} ${ktop} ${kx} ${ktop}" fill="none" stroke="${WHITE}" stroke-opacity="0.5" stroke-width="1.6"/>` +
+      `<path d="${kommt}" fill="none" stroke="${WHITE}" stroke-opacity="0.5" stroke-width="1.6"/>` +
       `<path d="${huegel}" fill="url(#ich-kette)"/>` +
       dot(kx, ktop - 4, 15, WHITE, "ich-k1") +
       AB.ikon("plus", kx, ktop - 4, 14, { c: RED, w: 2.6 })
@@ -165,7 +166,7 @@ const ALBUM_H = 262;
  */
 function leeresAlbum(x: number, y: number, name: string): string {
   const b = BR, h = ALBUM_H, mitte = x + b / 2, cx = x + b / 4, boden = y + 148, top = boden - 84, hw = 58, [f1, f2] = nameFarben(name);
-  const d = `M${cx - hw} ${boden}C${cx - hw * 0.8} ${boden - 52} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${boden - 52} ${cx + hw} ${boden}Z`;
+  const grat = kamm(cx, hw, boden, boden - top, "ib" + name, { schief: 0, sockel: 0.5 }), d = grat + "Z";
   const z = rng(hash("ib" + name));
   let sterne = "";
   for (let k = 0; k < 16; k++) sterne += `<circle class="funkelt" style="animation-delay:${(z() * 2.4).toFixed(2)}s" cx="${(x + 12 + z() * (b - 24)).toFixed(1)}" cy="${(y + 10 + z() * 80).toFixed(1)}" r="${(0.7 + z() * 0.9).toFixed(1)}" fill="${WHITE}"/>`;
@@ -182,7 +183,7 @@ function leeresAlbum(x: number, y: number, name: string): string {
     `<path d="M${mitte} ${y + 6}V${y + h - 6}" stroke="${WHITE}" stroke-opacity="0.1"/>` +
     sterne +
     `<path d="${d}" fill="url(#ib-farbe)"/>` +
-    `<path d="M${cx - hw * 0.62} ${boden - 30}C${cx - hw * 0.4} ${top + 4} ${cx - hw * 0.2} ${top} ${cx} ${top}" fill="none" stroke="${WHITE}" stroke-opacity="0.45" stroke-width="2"/>` +
+    `<path d="${grat}" fill="none" stroke="${WHITE}" stroke-opacity="0.45" stroke-width="2"/>` +
     `<circle cx="${cx}" cy="${top - 2}" r="17" fill="#0A0F20"/><circle cx="${cx}" cy="${top - 2}" r="14.5" fill="${RED}"/>` +
     AB.ikon("plus", cx, top - 2, 14, { c: WHITE, w: 2.4 }) +
     AB.t(x + 18, y + 190, "Dein erstes Blatt", "text", { fill: WHITE, stark: true }) +
