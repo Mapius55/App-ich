@@ -2673,7 +2673,9 @@
    "von": "andri.tschuor",
    "bilder": [
     "b011",
-    "b012"
+    "b012",
+    "b185",
+    "b186"
    ],
    "satz": "gegenwind bis zur kurve. und danach auch",
    "wann": {
@@ -6724,14 +6726,14 @@
    "von": "remo.camenisch",
    "bild": "b051",
    "vor_std": 4.0,
-   "wort": "fotorunde im ersten schnee"
+   "wort": "fotorunde, erster schnee"
   },
   {
    "id": "bw-s-05",
    "von": "rahel.ammann",
    "bild": "b098",
    "vor_std": 5.2,
-   "wort": "letzte runde vor dem znacht 🛹"
+   "wort": "runde vor dem znacht 🛹"
   },
   {
    "id": "bw-s-06",
@@ -6759,7 +6761,7 @@
    "von": "annina.mengelt",
    "bild": "b114",
    "vor_std": 10.1,
-   "wort": "juna und ich, nebel unter uns"
+   "wort": "juna und ich überm nebel"
   },
   {
    "id": "bw-s-10",
@@ -6823,7 +6825,7 @@
    "von": "leon.baumann",
    "bild": "b015",
    "vor_std": 12.2,
-   "wort": "noch kurz ans wasser mit dem velo"
+   "wort": "mit dem velo ans wasser"
   }
  ]
 }
