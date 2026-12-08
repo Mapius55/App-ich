@@ -13,11 +13,74 @@ import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, useAuswahl } from "../bild";
 import { teileGipfel } from "../gipfelkarte";
-import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, bildnis, grenze, k3x, kachel, kuerzen, stillOf, stempel, knopf, umbruch, nameFarben } from "../z";
-import { feld } from "../karte";
+import { AB, BR, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, bildnis, breite, dot, grenze, hash, k3x, kachel, kuerzen, rng, stillOf, stempel, knopf, umbruch, nameFarben, yAt } from "../z";
+import { feld, himmelTief } from "../karte";
 
-/** Das Bild oben, solange jemand noch keines gewählt hat: eine Landschaft ohne Menschen, damit niemand denkt, das sei er. */
-const LEER_BILD = "media/r10.jpg";
+/**
+ * Runde 20 (simuliert): «immer noch ein normales Profil», «die eigene Bergkette als Titelbild, die wächst», «zu viel Weiss».
+ * Oben steht jetzt der Himmel der Stunde und darin deine Kette: jedes Treffen ein Gipfel, links das erste, rechts das
+ * letzte und höchste, auf ihm du. Ein verpasstes Treffen ist ein Tal (nur du siehst es). Die Lichter am Hang sind die
+ * Menschen, die du getroffen hast. Die Farben kommen aus deinem Namen. Wer ein eigenes Bild oben gewählt hat, behält es.
+ */
+export function eigeneKette(o: { n: number; taeler: number[]; lichter: number; name: string; boden: number; ich: (x: number, y: number) => string }): string {
+  const z = rng(hash("kette" + o.name)), k = Math.max(1, Math.min(o.n, 16)), B = M.B, boden = o.boden;
+  const [a, b] = nameFarben(o.name);
+  const x0 = 14, schritt = (B - 2 * x0) / k;
+  // Noch kein Treffen: ein flacher Hügel, und daneben gestrichelt der erste Gipfel, der kommt.
+  if (o.n === 0) {
+    const hx = B * 0.34, top = boden - 64, kx = B * 0.7, ktop = boden - 150;
+    const huegel = `M-10 ${boden}C${hx - 150} ${boden - 10} ${hx - 70} ${top} ${hx} ${top}C${hx + 80} ${top} ${hx + 130} ${boden - 30} ${B + 10} ${boden - 18}L${B + 10} ${boden}Z`;
+    const kommt = `M${kx - 90} ${boden}C${kx - 60} ${boden - 70} ${kx - 22} ${ktop} ${kx} ${ktop}C${kx + 22} ${ktop} ${kx + 60} ${boden - 70} ${kx + 90} ${boden}`;
+    return (
+      `<defs><linearGradient id="ich-kette" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>` +
+      `<path d="${kommt}" fill="none" stroke="${WHITE}" stroke-width="1.8" stroke-dasharray="5 6" opacity="0.7"/>` +
+      `<path d="${huegel}" fill="url(#ich-kette)"/>` +
+      dot(kx, ktop - 4, 15, WHITE, "ich-k1") +
+      AB.ikon("plus", kx, ktop - 4, 14, { c: RED, w: 2.6 })
+    );
+  }
+  // Die Gipfel wachsen nach rechts: das letzte Treffen ist das höchste.
+  const erst = o.n - k;
+  const gipfel: [number, number, boolean][] = [];
+  for (let i = 0; i < k; i++) {
+    const tal = o.taeler.includes(erst + i);
+    const wachs = k === 1 ? 1 : 0.5 + 0.5 * (i / (k - 1));
+    const h = tal ? 22 + z() * 10 : (56 + 96 * wachs) * (0.88 + z() * 0.24);
+    gipfel.push([x0 + schritt * (i + 0.5) + (z() - 0.5) * schritt * 0.2, boden - h, tal]);
+  }
+  let d = `M-10 ${boden}L-10 ${boden - 30}`;
+  let px = -10, py = boden - 30;
+  gipfel.forEach(([gx, gy], i) => {
+    const dx = gx - px;
+    d += `C${(px + dx * 0.45).toFixed(1)} ${py.toFixed(1)} ${(gx - dx * 0.28).toFixed(1)} ${gy.toFixed(1)} ${gx.toFixed(1)} ${gy.toFixed(1)}`;
+    const nx = i < k - 1 ? gipfel[i + 1][0] : B + 10, ny = i < k - 1 ? gipfel[i + 1][1] : boden - 26;
+    const sx = (gx + nx) / 2, sy = Math.min(boden - 12, Math.max(gy, ny) + 18 + z() * 22);
+    const ex = sx - gx;
+    d += `C${(gx + ex * 0.28).toFixed(1)} ${gy.toFixed(1)} ${(sx - ex * 0.45).toFixed(1)} ${sy.toFixed(1)} ${sx.toFixed(1)} ${sy.toFixed(1)}`;
+    px = sx;
+    py = sy;
+  });
+  d += `C${px + 30} ${py} ${B} ${boden - 24} ${B + 10} ${boden - 26}`;
+  const flaeche = d + `L${B + 10} ${boden}Z`;
+  // Die Lichter am Hang: je ein Mensch, höchstens dreissig.
+  let lichter = "";
+  for (let j = 0; j < Math.min(o.lichter, 30); j++) {
+    const x = 12 + z() * (B - 24), y = yAt(d, x);
+    if (!Number.isFinite(y) || boden - y < 24) continue;
+    lichter += `<circle cx="${x.toFixed(1)}" cy="${(y + 10 + z() * (boden - y - 18)).toFixed(1)}" r="${(1.2 + z() * 0.9).toFixed(1)}" fill="#FFE3A3" opacity="${(0.55 + z() * 0.4).toFixed(2)}"/>`;
+  }
+  const [lx, ly] = gipfel[k - 1];
+  return (
+    `<defs><linearGradient id="ich-kette" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>` +
+    `<path d="${flaeche}" fill="url(#ich-kette)"/>` +
+    `<path d="${d}" fill="none" stroke="${WHITE}" stroke-width="1.4" opacity="0.55"/>` +
+    lichter +
+    gipfel.slice(0, -1).map(([gx, gy, tal]) => (tal ? "" : `<circle cx="${gx.toFixed(1)}" cy="${(gy - 1).toFixed(1)}" r="2.6" fill="${WHITE}"/>`)).join("") +
+    // Auf dem letzten Gipfel stehst du: mit Profilbild, sonst als roter Punkt wie auf Start.
+    dot(lx, ly - 18, 19, WHITE, "ich-gw") +
+    (o.ich(lx, ly - 18) || dot(lx, ly - 18, 16, RED, "ich-gr") + AB.t(lx, ly - 13.5, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" }))
+  );
+}
 type Reiter = "buch" | "beitraege" | "gemerkt";
 const REITER: { k: Reiter; wort: string }[] = [
   { k: "buch", wort: "Notizbuch" },
@@ -150,32 +213,35 @@ export function Ich() {
   const LISTE = Y + 540 + ab, LISTE_H = H - LISTE;
   const gh = Math.max(LISTE_H, 12 + Math.ceil(gemerkt.length / 3) * 124 + 96);
   const eh = Math.max(LISTE_H, 12 + Math.ceil(eigene.length / 3) * 124 + 96);
-  const drittel = BR / 3;
+  const an = REITER.findIndex((r) => r.k === reiter);
+  const reiterB = REITER.map((r) => breite(r.wort, "titel", true));
+  const reiterX = reiterB.map((_, i) => R + reiterB.slice(0, i).reduce((a, b) => a + b + 28, 0));
 
+  const HIMMEL_H = Y + 484 + ab;
   const kopf = useSzene(() => {
-    const foto = stillOf(s.me.photo) || stillOf(d.naechstes?.cover) || LEER_BILD;
-    // Mit Profilbild rückt der Name daneben.
-    const ich = w.users[ME], portrait = bildnis(ich, R + 24, Y + 462 + ab, 24), nx = portrait ? R + 60 : R;
-    // Unter dem Namen: der eigene Satz. Ohne Satz steht da, was die Linie auf dem Bild bedeutet.
-    const linie = d.taeler.length ? "Ein Tal heisst verpasst. Nur du siehst es." : "Jedes Treffen ein Gipfel.";
+    const eigenes = stillOf(s.me.photo);
+    const ich = w.users[ME];
+    // Unter dem Namen: der eigene Satz. Ohne Satz steht da, was die Kette bedeutet.
+    const linie = d.gipfel === 0 ? "Jedes Treffen wird ein Gipfel." : d.taeler.length ? "Ein Tal heisst verpasst. Nur du siehst es." : "Jedes Treffen ein Gipfel.";
     const zweite = [s.account ? `@${s.account.username}` : "", s.me.about?.trim() || linie].filter(Boolean).join(" · ");
-    const an = REITER.findIndex((r) => r.k === reiter);
+    const zahl = d.gipfel === 1 ? "1 Gipfel" : `${d.gipfel} Gipfel`;
+    const leute = d.lichter === 1 ? "1 Mensch" : `${d.lichter} Menschen`;
     return (
-      AB.kopfbild(foto, KOPF + ab, AB.hauch(0, 120, 0.4, 0) + AB.hauch(KOPF - 130 + ab, KOPF + 4 + ab, 0, 0.55) + (d.gipfel
-          ? AB.kette(KOPF - 34 + ab, { seed: 7, n: d.gipfel, taeler: d.taeler, lichter: grenze(d.lichter * 4, 6, 34) })
-          : // Noch kein Treffen: keine Linie über dem Bild (Runde 18, simuliert: «Berge nur dort, wo sie etwas bedeuten»).
-            "")) +
-      portrait +
-      AB.t(nx, Y + 462 + ab, kuerzen(shortName(s.me.name) || "Du", "kopf", RE - nx - 110), "kopf") +
-      AB.t(nx, Y + 482 + ab, kuerzen(zweite, "klein", RE - nx), "klein", { fill: INK3 }) +
-      (d.gipfel ? AB.ikon("hinaus", RE - 10, M.rubrikY - 4, 20, { c: WHITE, rand: true }) : "") +
-      AB.t(RE, Y + 462 + ab, "Bearbeiten", "text", { stark: true, anchor: "end" }) +
-      // Die Reiter als Pillen wie die Tage unter «Treffen»: der gewählte gefüllt.
-      feld(R, Y + 500 + ab, BR, 42, 21, AB.SOFT) +
-      feld(R + an * drittel + 3, Y + 503 + ab, drittel - 6, 36, 18, INK) +
-      REITER.map((r, i) => AB.t(R + (i + 0.5) * drittel, Y + 526 + ab, r.wort, "text", i === an ? { stark: true, anchor: "middle", fill: GRUND } : { fill: INK2, stark: true, anchor: "middle" })).join("")
+      (eigenes
+        ? AB.kopfbild(eigenes, HIMMEL_H, AB.hauch(0, HIMMEL_H, 0.55, 0.2))
+        : himmelTief(M.B, HIMMEL_H, now.getHours())) +
+      eigeneKette({ n: d.gipfel, taeler: d.taeler, lichter: d.lichter, name: s.account?.username || s.me.name || "", boden: HIMMEL_H, ich: (x, y) => bildnis(ich, x, y, 16) }) +
+      AB.rubrik(d.gipfel ? `${zahl} · ${leute}` : "Deine Kette", { fill: WHITE, opacity: 0.72 }) +
+      AB.t(R, 112, kuerzen(shortName(s.me.name) || "Du", "zahl", RE - R - 104), "zahl", { fill: WHITE }) +
+      AB.t(R, 136, kuerzen(zweite, "klein", BR), "klein", { fill: WHITE, opacity: 0.8 }) +
+      (d.gipfel ? AB.ikon("hinaus", RE - 10, M.rubrikY - 4, 20, { c: WHITE }) : "") +
+      AB.t(RE, 112, "Bearbeiten", "text", { stark: true, anchor: "end", fill: WHITE }) +
+      // Runde 20 (simuliert): Die Pillen-Reiter wirkten wie ein normales Profil. Jetzt stehen drei Wörter da; das gewählte
+      // ist dunkel und trägt den roten Punkt wie unten die Leiste.
+      REITER.map((r, i) => AB.t(reiterX[i], Y + 524 + ab, r.wort, "titel", i === an ? { fill: INK } : { fill: INK3 })).join("") +
+      dot(reiterX[an] + reiterB[an] / 2, Y + 538 + ab, 3.4, RED, "ich-rt")
     );
-  }, [s.me, s.account, w.users, d, reiter, drittel, ab, blobs]);
+  }, [s.me, s.account, w.users, d, reiter, ab, blobs, now.getHours(), HIMMEL_H]);
 
   // Runde 8 (simuliert): «Das rote Buch wirkt wie Moleskine-Nostalgie», «lieber lebendige Seiten mit Fotos».
   // Jetzt liegen die letzten Blätter offen da, leicht schräg, mit dem, was darauf klebt. Ein Tipp schlägt das Blatt auf.
@@ -271,9 +337,9 @@ export function Ich() {
       <h1 className="vorlesen">{`Ich: ${shortName(s.me.name).replace(/\.$/, "")}, ${d.gipfel} Treffen bisher`}</h1>
       <Szene html={kopf} h={H} />
       {d.gipfel > 0 && <Tipp cx={RE - 10} cy={M.rubrikY - 4} label="Gipfelkarte teilen: deine Bergkette als Bild, ohne Täler" onTap={() => void gipfelTeilen()} className="tipp--oben" />}
-      <Tipp x={RE - 100} y={Y + 462 + ab - 36} w={108} label="Bearbeiten" onTap={() => nav.open({ k: "ich" })} />
+      <Tipp x={RE - 100} y={112 - 34} w={108} label="Bearbeiten" onTap={() => nav.open({ k: "ich" })} />
       {REITER.map((r, i) => (
-        <Tipp key={r.k} x={R + i * drittel} y={Y + 490 + ab} w={drittel} h={56} label={r.wort} an={reiter === r.k} onTap={() => setReiter(r.k)} />
+        <Tipp key={r.k} x={reiterX[i] - 12} y={Y + 492 + ab} w={reiterB[i] + 24} h={52} label={r.wort} an={reiter === r.k} onTap={() => setReiter(r.k)} />
       ))}
       {zeigen.feld}
       {reiter === "beitraege" && zeigen.stand && (

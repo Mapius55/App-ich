@@ -10,7 +10,7 @@ import { IDEE_AB, ideenOf } from "../../app/ideen";
 import { ME } from "../../domain/types";
 import { Feld, Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { MOMENT, useAuswahl } from "../bild";
-import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, breite, dot, k3x, kuerzen, stillOf, knopf, wartetSatz, yAt } from "../z";
+import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, breite, dot, k3x, kuerzen, stillOf, knopf, nameFarben, wartetSatz, yAt } from "../z";
 import { GRUEN, artFarbe } from "../karte";
 import { treffenTeilen } from "./Treffen";
 
@@ -30,7 +30,8 @@ const FREI: Record<string, { m: Media; wer: string }[]> = {
 };
 /** Zum Antippen, solange noch nichts dasteht: ein Wort genügt für den Anfang. Je nach Jahreszeit andere Wörter:
  *  Runde 16 (simuliert): «Baden im Dezember?», «Skaten, Snowboarden, Unihockey fehlen». November bis März ist Winter. */
-const ANF_WINTER = ["Gamen", "Unihockey", "Kochen", "Snowboarden", "Skaten", "Tanzen", "Fotos", "Schlitteln"];
+// Runde 20 (simuliert): «Basketball fehlt». Es ersetzt im Winter das Schlitteln (Hallen gibt es auch im Winter).
+const ANF_WINTER = ["Gamen", "Unihockey", "Kochen", "Snowboarden", "Skaten", "Tanzen", "Fotos", "Basketball"];
 const ANF_SOMMER = ["Gamen", "Biken", "Kochen", "Baden", "Basketball", "Tanzen", "Fotos", "Jassen"];
 const anfaengeFuer = (d: Date) => (d.getMonth() >= 10 || d.getMonth() <= 2 ? ANF_WINTER : ANF_SOMMER);
 /** Die Wörter stehen in zwei Reihen zu vier. */
@@ -166,12 +167,17 @@ export function Einladen() {
     [fertig, dy, gerollt, fragen, laeuft, sonst, gut.was, gut.wann, privat],
   );
 
-  // Kleine Hügel zum Antippen, je in der Farbe ihrer Art; das Wort steht darunter.
+  // Kleine Hügel zum Antippen; das Wort steht darunter. Runde 20 (simuliert): Die flachen Farben wirkten wie «Bauklötze».
+  // Jetzt trägt jeder Hügel einen Verlauf aus seinem Wort, wie der Berg mit deinem Namen, und einen hellen Grat.
   const ANF_B = BR / ANF_PRO, anfX = (i: number) => R + ANF_B * ((i % ANF_PRO) + 0.5), ANF_Y = 486, anfY = (i: number) => ANF_Y + Math.floor(i / ANF_PRO) * ANF_ZEILE;
   const anfaenge = ANFAENGE.map((wort, i) => {
-    const x = anfX(i), f = artFarbe({ group: "", title: wort, short: "" }), b = anfY(i) + o, hw = ANF_B / 2 - 8, h = 36;
+    const x = anfX(i), [fa, fb] = nameFarben(wort), b = anfY(i) + o, hw = ANF_B / 2 - 8, h = 40;
+    const grat = `M${x - hw} ${b}C${x - hw * 0.7} ${b - h * 0.62} ${x - hw * 0.4} ${b - h} ${x} ${b - h}C${x + hw * 0.4} ${b - h} ${x + hw * 0.7} ${b - h * 0.62} ${x + hw} ${b}`;
     return (
-      `<path d="M${x - hw} ${b}C${x - hw * 0.7} ${b - h * 0.62} ${x - hw * 0.4} ${b - h} ${x} ${b - h}C${x + hw * 0.4} ${b - h} ${x + hw * 0.7} ${b - h * 0.62} ${x + hw} ${b}Z" fill="${f.bg}"/>` +
+      `<defs><linearGradient id="anf${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${fa}"/><stop offset="1" stop-color="${fb}"/></linearGradient></defs>` +
+      `<path d="${grat}Z" fill="url(#anf${i})"/>` +
+      `<path d="${grat}" fill="none" stroke="${WHITE}" stroke-width="1.2" opacity="0.45"/>` +
+      `<circle cx="${x}" cy="${b - h + 6}" r="2.4" fill="${WHITE}" opacity="0.9"/>` +
       AB.t(x, b + 18, wort, "klein", { anchor: "middle", stark: true })
     );
   }).join("") + AB.t(R, ANF_Y - 58 + o, "Oder fang mit einem Wort an:", "klein", { fill: INK3 });

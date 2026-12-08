@@ -16,7 +16,7 @@ import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, stillOf, umbruch, GRUND, HAIR, yAt, kopf as farbKopf } from "../z";
-import { artFarbe, feld, himmel, marke, schneegrenze } from "../karte";
+import { artFarbe, feld, himmelTief, marke, schneegrenze } from "../karte";
 import { Zeichen } from "./Reel";
 
 /** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
@@ -29,11 +29,12 @@ const FOBEN = 146;
  * Die nächsten Treffen als Bergreihe (Runde 6, simuliert: «jedes Treffen so gross wie oben im Treffen, mit den Leuten
  * drauf»). Jeder Berg trägt die Farbe seiner Art und wird höher, je mehr Leute kommen. Die Leute sitzen auf dem Gipfel.
  */
-const TREFFEN_Y = FOBEN + 40, KY = TREFFEN_Y + 4, BERG_H = 280, BODEN = BERG_H - 2, HW = 78, BSCHRITT = 140, KARTEN = 8;
+const TREFFEN_Y = FOBEN + 40, KY = TREFFEN_Y + 4, BERG_H = 280, BODEN = BERG_H - 2, HW = 69, BSCHRITT = 122, KARTEN = 8;
 /** Runde 17 (simuliert): «mehr offene Runden sehen». Die Berge sind schmaler, der eigene Hügel vorne kleiner: So stehen
  *  neben ihm ein ganzer Berg und der nächste fast ganz im Bild. */
-const HWA = 58;
-const bx = (i: number) => (i === 0 ? R + HWA : R + 2 * HWA + 6 + HW + (i - 1) * BSCHRITT);
+// Runde 20 (simuliert): «In 4 Ta…», der zweite Berg war abgeschnitten. Jetzt stehen der eigene Hügel und zwei Treffen ganz im Bild.
+const HWA = 46;
+const bx = (i: number) => (i === 0 ? R + HWA : R + 2 * HWA + 4 + HW + (i - 1) * BSCHRITT);
 /** Der Grat eines Bergs (offen) und seine Fläche (geschlossen). */
 function grat(cx: number, h: number, HW_ = HW): string {
   const top = BODEN - h, HW = HW_;
@@ -69,10 +70,10 @@ function abmachBerg(): string {
     dot(cx, gy - 18, 22, GRUND, "abm-w") +
     dot(cx, gy - 18, 19, RED, "abm") +
     AB.ikon("plus", cx, gy - 18, 18, { c: WHITE, w: 2.6 }) +
-    AB.t(cx, BODEN - 70, "Mit deinen", "text", { fill: GRUND, stark: true, anchor: "middle" }) +
-    AB.t(cx, BODEN - 50, "Leuten", "text", { fill: GRUND, stark: true, anchor: "middle" }) +
-    AB.t(cx, BODEN - 30, "abmachen", "text", { fill: GRUND, stark: true, anchor: "middle" }) +
-    AB.t(cx, BODEN - 11, "per Link", "klein", { fill: HAIR, anchor: "middle" })
+    AB.t(cx, BODEN - 64, "Mit deinen", "text", { fill: GRUND, stark: true, anchor: "middle" }) +
+    AB.t(cx, BODEN - 45, "Leuten", "text", { fill: GRUND, stark: true, anchor: "middle" }) +
+    AB.t(cx, BODEN - 26, "abmachen", "text", { fill: GRUND, stark: true, anchor: "middle" }) +
+    AB.t(cx, BODEN - 9, "per Link", "klein", { fill: HAIR, anchor: "middle" })
   );
 }
 
@@ -366,12 +367,16 @@ export function Start() {
     return { gross: "Diese Woche draussen", klein: meine ? "Deine Spur steht bei den anderen in den Bergen." : "Schau rein, sag zu, wenn du magst." };
   }, [karten, meine, w.users, now, gast]);
 
+  // Runde 20 (simuliert): «oben weiss wie eine Bank-App», «so mutig wie die Strecke». Der Himmel der Stunde steht jetzt
+  // ganz oben hinter dem Satz und reicht bis zum Fuss der Berge. Die Schrift darauf ist weiss.
+  const HIMMEL_H = KY + BODEN;
   const bild = useSzene(
     () =>
-      AB.rubrik(heute, { fill: INK3 }) +
-      AB.t(R, 112, kuerzen(lage.gross, "zahl", BR), "zahl") +
-      (stand ? "" : AB.t(R, 134, kuerzen(lage.klein, "klein", BR), "klein", { fill: INK2 })),
-    [heute, lage, stand],
+      himmelTief(M.B, HIMMEL_H, now.getHours()) +
+      AB.rubrik(heute, { fill: WHITE, opacity: 0.72 }) +
+      AB.t(R, 112, kuerzen(lage.gross, "zahl", BR), "zahl", { fill: WHITE }) +
+      (stand ? "" : AB.t(R, 134, kuerzen(lage.klein, "klein", BR), "klein", { fill: WHITE, opacity: 0.8 })),
+    [heute, lage, stand, now.getHours()],
   );
 
 
@@ -400,7 +405,6 @@ export function Start() {
   // Die Berge der nächsten Treffen. Ein Gast sieht den Tag, nicht die Uhrzeit.
   const bald = useSzene(
     () =>
-      himmel(Math.max(M.B, reiheK), BODEN, now.getHours()) +
       abmachBerg() +
       karten
         .map((m, j) => {
@@ -413,7 +417,8 @@ export function Start() {
           const sp = spuren.proBerg.get(m.id) ?? [];
           return berg(m, j + 1, {
             tag: kuerzen(gast ? m.region : [tag, m.region || m.place.split(",")[0]].filter(Boolean).join(" · "), "klein", 2 * HW - 40, true),
-            zeit: kuerzen(gast ? tag : fmtTime(wann), "zahl", 2 * HW - 30),
+            // Ein Gast sieht den Tag kurz («Sa 12.»), damit er ganz in den Berg passt.
+            zeit: kuerzen(gast ? (dayDiff(wann, now) <= 1 ? gross(fmtRelDay(wann, now)) : `${WEEKDAYS[weekdayIndex(wann)]} ${wann.getDate()}.`) : fmtTime(wann), "zahl", 2 * HW - 24),
             leute: andere.slice(0, 3).map((id) => w.users[id]),
             mehr: Math.max(0, andere.length - 3),
             frei,
@@ -436,8 +441,8 @@ export function Start() {
 
   const text = useSzene(() => {
     return (
-      AB.t(R, TREFFEN_Y, "Bald", "kopf") +
-      (karten.length ? AB.t(RE, TREFFEN_Y, "Alle", "text", { fill: RED, stark: true, anchor: "end" }) : "") +
+      AB.t(R, TREFFEN_Y, "Bald", "kopf", { fill: WHITE }) +
+      (karten.length ? AB.t(RE - 16, TREFFEN_Y, "Alle", "text", { fill: WHITE, stark: true, anchor: "end" }) + AB.ikon("weiter", RE - 4, TREFFEN_Y - 5, 11, { w: 2, c: WHITE }) : "") +
       rueckblick +
       AB.t(R, beitraegeY, "Einblicke", "kopf") +
       (reels.length === 0 ? AB.t(R, erster + 20, "Noch hat niemand etwas gezeigt.", "text", { fill: INK3 }) : AB.t(M.B / 2, ende + 12, alleDa && reels.length >= w.reels.length ? "Das ist alles." : "Mehr kommt …", "klein", { fill: INK3, anchor: "middle" }))
@@ -448,10 +453,10 @@ export function Start() {
   // Nachrichten nur mit Konto. Ein roter Punkt, solange etwas ungelesen ist.
   const neu = chat.unread > 0;
   const zeichen = (c: string, rand: boolean) =>
-    (gast ? "" : AB.ikon("blase", BLASE_X, M.rubrikY, M.zeichen.mittel, { c, rand }) + (neu ? dot(BLASE_X + 10, M.rubrikY - 10, 5, INK, "neu") : "")) +
+    (gast ? "" : AB.ikon("blase", BLASE_X, M.rubrikY, M.zeichen.mittel, { c, rand }) + (neu ? dot(BLASE_X + 10, M.rubrikY - 10, 5, RED, "neu") : "")) +
     AB.ikon("plus", PLUS_X, M.rubrikY, M.zeichen.mittel, { c, rand }) +
     AB.ikon("lupe", RE - 12, M.rubrikY, M.zeichen.mittel, { c, rand });
-  const kopfHell = useSzene(() => zeichen(INK, false), [gast, neu]);
+  const kopfHell = useSzene(() => zeichen(WHITE, false), [gast, neu]);
   const kopfFest = useSzene(() => `<rect x="0" y="0" width="${M.B}" height="${KOPF}" fill="${GRUND}"/>` + AB.rubrik(heute, { fill: INK3 }) + zeichen(INK, false) + AB.haar(0, KOPF, M.B), [heute, gast, neu]);
 
   return (
@@ -470,7 +475,7 @@ export function Start() {
           if (nah) setZahl((z) => (z < w.reels.length ? Math.min(w.reels.length, z + 20) : z));
         }}>
         <div className="inhalt" style={{ height: h }}>
-          <Szene html={bild} h={FOBEN} />
+          <Szene html={bild} h={HIMMEL_H} />
           <Szene html={text} h={h} />
 
           {karten.length > 0 && <Tipp x={RE - 64} y={TREFFEN_Y - 34} w={72} h={48} label="Alle Treffen ansehen" onTap={() => nav.go(ORT.treffen)} />}

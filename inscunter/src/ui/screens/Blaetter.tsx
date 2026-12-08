@@ -497,7 +497,8 @@ const KARTE: Record<string, { x: number; y: number; kurz: string }> = {
   Winterthur: { x: 250, y: 118, kurz: "Winterthur" },
   "Biel und Solothurn": { x: 64, y: 182, kurz: "Biel · Solothurn" },
   Zürich: { x: 192, y: 182, kurz: "Zürich" },
-  "St. Gallen": { x: 318, y: 182, kurz: "St. Gallen" },
+  // Runde 20 (simuliert): «Appenzell fehlt». Es gehört zur Gegend St. Gallen; jetzt steht es auch auf der Karte.
+  "St. Gallen": { x: 318, y: 182, kurz: "SG · Appenzell" },
   Bern: { x: 52, y: 246, kurz: "Bern" },
   Luzern: { x: 142, y: 246, kurz: "Luzern" },
   "Zug und Schwyz": { x: 236, y: 246, kurz: "Zug · Schwyz" },

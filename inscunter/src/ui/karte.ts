@@ -142,6 +142,32 @@ const HIMMEL = {
 export function himmelZeit(stunde: number): keyof typeof HIMMEL {
   return stunde >= 5 && stunde < 9 ? "frueh" : stunde >= 9 && stunde < 17 ? "tag" : stunde >= 17 && stunde < 20 ? "abend" : "nacht";
 }
+/**
+ * Runde 20 (simuliert): «so mutig wie die Strecke», «oben weiss wirkt wie eine Bank-App». Auf Start steht der Himmel
+ * der Stunde als Kopf ganz oben, tief und satt in beiden Modi, damit weisse Schrift darauf gut lesbar bleibt.
+ * Der Grund der Seite folgt weiter dem Gerät; nur dieser Kopf ist immer ein Himmel.
+ */
+const HIMMEL_TIEF = {
+  frueh: ["#231C46", "#B8656A"],
+  tag: ["#0C2F5E", "#3F7DBA"],
+  abend: ["#22183F", "#C9673F"],
+  nacht: ["#0A0F20", "#25305A"],
+} as const;
+export function himmelTief(b: number, hoch: number, stunde: number): string {
+  const zeit = himmelZeit(stunde), [oben, unten] = HIMMEL_TIEF[zeit];
+  const z = rng(hash("sterne-tief"));
+  // Sterne nur nachts und in der Frühe, oben, wo der Himmel am dunkelsten ist.
+  const n = zeit === "nacht" ? Math.round(b / 9) : zeit === "frueh" ? Math.round(b / 30) : 0;
+  let sterne = "";
+  for (let k = 0; k < n; k++) sterne += `<circle cx="${(z() * b).toFixed(1)}" cy="${(8 + z() * hoch * 0.5).toFixed(1)}" r="${(0.6 + z() * 1.1).toFixed(1)}" fill="#FFFFFF" opacity="${(0.35 + z() * 0.55).toFixed(2)}"/>`;
+  return (
+    `<defs><linearGradient id="himmel-tief" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="${oben}"/><stop offset="0.5" stop-color="${oben}"/><stop offset="1" stop-color="${unten}"/>` +
+    `</linearGradient></defs>` +
+    `<rect x="0" y="0" width="${b}" height="${hoch}" fill="url(#himmel-tief)"/>` +
+    sterne
+  );
+}
 export function himmel(b: number, boden: number, stunde: number): string {
   const zeit = himmelZeit(stunde), [oben, unten] = HIMMEL[zeit][istDunkel() ? "dunkel" : "hell"];
   const nacht = zeit === "nacht";
