@@ -18,7 +18,7 @@ import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusage
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE, LEUTE_FARBEN, hash } from "../z";
-import { artFarbe, feld, himmel, marke, schneegrenze } from "../karte";
+import { artFarbe, feld, himmelTief, marke, schneegrenze } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -203,14 +203,16 @@ export function Woche() {
   // Die Woche im Kleinen: sieben Felder, je Tag eine winzige Kette.
   const SW = BR / 7, sx = (i: number) => R + i * SW, MM = { y: 146, h: 70, boden: 184, wort: 204 };
 
+  // Runde 21: Wie auf Start und Ich steht oben der Himmel der Stunde, vom Rand bis zum Fuss der Berge; die Schrift ist weiss.
   const oben = useSzene(
     () =>
-      AB.rubrik(gegend ? "Diese Woche offen in" : "Diese Woche offen", { fill: INK3 }) +
-      (bald.length > 0 ? (zeigtJetzt ? "" : dot(BALD_X - baldB - 10, M.rubrikY - 4, 4, RED, "bald")) + AB.t(BALD_X, M.rubrikY, baldWort, "klein", { stark: true, anchor: "end" }) : "") +
-      AB.ikon("lupe", RE - 12, M.rubrikY - 5, 22) +
-      AB.t(R, 112, kuerzen(titel, "zahl", BR - 40), "zahl") +
-      AB.ikon("weiter", R + titelB + 14, 101, 18, { c: INK }) +
-      AB.t(R, 134, zeigtJetzt ? "Was in den nächsten drei Stunden beginnt." : "Je höher der Berg, desto mehr kommen.", "klein", { fill: INK2 }) +
+      himmelTief(M.B, WK.oben + BODEN, now.getHours()) +
+      AB.rubrik(gegend ? "Diese Woche offen in" : "Diese Woche offen", { fill: WHITE, opacity: 0.72 }) +
+      (bald.length > 0 ? (zeigtJetzt ? "" : dot(BALD_X - baldB - 10, M.rubrikY - 4, 4, RED, "bald")) + AB.t(BALD_X, M.rubrikY, baldWort, "klein", { stark: true, anchor: "end", fill: WHITE }) : "") +
+      AB.ikon("lupe", RE - 12, M.rubrikY - 5, 22, { c: WHITE }) +
+      AB.t(R, 112, kuerzen(titel, "zahl", BR - 40), "zahl", { fill: WHITE }) +
+      AB.ikon("weiter", R + titelB + 14, 101, 18, { c: WHITE }) +
+      AB.t(R, 134, zeigtJetzt ? "Was in den nächsten drei Stunden beginnt." : "Je höher der Berg, desto mehr kommen.", "klein", { fill: WHITE, opacity: 0.8 }) +
       tage
         .map((t, i) => {
           const x = sx(i), an = i === sichtbar, n = Math.min(t.nah.length, 4), f = Math.min(t.weg.length, 4 - n);
@@ -224,16 +226,16 @@ export function Woche() {
                   return `<path d="M${cx - hw} ${MM.boden}C${cx - hw * 0.7} ${MM.boden - hh * 0.6} ${cx - hw * 0.4} ${top} ${cx} ${top}C${cx + hw * 0.4} ${top} ${cx + hw * 0.7} ${MM.boden - hh * 0.6} ${cx + hw} ${MM.boden}Z" fill="${fill}"${j >= n ? ' opacity="0.42"' : ""}/>`;
                 })
                 .join("")
-            : AB.haar(x + 12, MM.boden, x + SW - 12, INK3);
+            : `<path d="M${x + 12} ${MM.boden}H${x + SW - 12}" stroke="${WHITE}" stroke-width="1" opacity="0.4"/>`;
           return (
-            (an ? feld(x + 1, MM.y, SW - 2, MM.h, 16, AB.SOFT) : "") +
+            (an ? feld(x + 1, MM.y, SW - 2, MM.h, 16, WHITE, ' fill-opacity="0.16"') : "") +
             huegel +
-            AB.t(x + SW / 2, MM.wort, `${WEEKDAYS[weekdayIndex(t.d)]} ${t.d.getDate()}`, "klein", { anchor: "middle", stark: an, fill: an ? INK : INK3 })
+            AB.t(x + SW / 2, MM.wort, `${WEEKDAYS[weekdayIndex(t.d)]} ${t.d.getDate()}`, "klein", { anchor: "middle", stark: an, fill: WHITE, opacity: an ? 1 : 0.62 })
           );
         })
         .join("") +
       knopf(M.hauptY + dy, "Selbst einladen", "Oder frag erst, wer auch will.", { zeichen: "plus" }),
-    [tage, sichtbar, gegend, titel, titelB, bald.length, zeigtJetzt, baldWort, baldB, dy, SW],
+    [tage, sichtbar, gegend, titel, titelB, bald.length, zeigtJetzt, baldWort, baldB, dy, SW, BODEN, now],
   );
 
   const kette = useSzene(() => {
@@ -331,7 +333,7 @@ export function Woche() {
         );
       })
       .join("");
-    return himmel(lage.breit, BODEN, now.getHours()) + AB.haar(0, BODEN, lage.breit, INK3) + berge;
+    return AB.haar(0, BODEN, lage.breit, INK3) + berge;
   }, [lage, BODEN, frisch, gast, w.users, blobs, zeigtJetzt, now]);
 
   const ideeTippen = (x: Idea) => {
