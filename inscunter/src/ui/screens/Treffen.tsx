@@ -19,7 +19,7 @@ import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusage
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE, LEUTE_FARBEN, hash } from "../z";
-import { artFarbe, bergSchleier, bergVerlauf, dachlinie, drinnen, feld, haus, hausDach, hausWand, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
+import { artFarbe, bergSchleier, bergVerlauf, dachlinie, drinnen, feld, haus, hausDach, hausWand, himmelTief, kamm, marke, sitzY, turm } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -263,7 +263,7 @@ export function Woche() {
               // Runde 24 (simuliert): «Torbögen», «Kirchenfenster». Ein Kamm mit Nebengipfeln statt einer Kuppe; Ideen und
               // leere Tage als weiche Hügel, Treffen draussen als Fels, drinnen als Hügel.
               const innen = g.art === "treffen" && drinnen(g.m);
-              const d = g.art === "treffen" ? (innen ? haus(g.cx, g.hw, BODEN, g.h, g.m.id) : kamm(g.cx, g.hw, BODEN, g.h, g.m.id)) : g.art === "idee" ? kamm(g.cx, g.hw, BODEN, g.h, g.i.id, { weich: true, schief: 0 }) : wgrat(g.cx, g.hw, BODEN, g.h);
+              const d = g.art === "treffen" ? (innen ? haus(g.cx, g.hw, BODEN, g.h, g.m.id) : turm(g.cx, g.hw, BODEN, g.h, g.m.id)) : g.art === "idee" ? turm(g.cx, g.hw, BODEN, g.h, g.i.id) : wgrat(g.cx, g.hw, BODEN, g.h);
               const auf = (svg: string) => `<g class="${frisch ? "berg berg--neu" : "berg"}" style="animation-delay:${(0.06 * n++).toFixed(2)}s">${svg}</g>`;
               const reihe = (kreise: ((x: number, y: number) => string)[], ab: number) => {
                 const c = kreise.length;
@@ -325,7 +325,7 @@ export function Woche() {
                   (bild ? AB.bild(bild, g.cx - g.hw, top, 2 * g.hw, g.h - band + 24, { r: 0, amp: 0, ecke: 0, seed: id }) : "") +
                   // Weiter weg liegt Dunst über dem Foto, wie über Bergen in der Ferne.
                   (g.weg ? `<rect x="${g.cx - g.hw}" y="${top}" width="${2 * g.hw}" height="${g.h}" fill="${GRUND}" opacity="0.42"/>` : "") +
-                  (innen ? `<path d="${hausWand(g.cx, g.hw, BODEN, sy)}" fill="url(#${id}v)"/>` + hausDach(g.cx, g.hw, BODEN, g.h, g.m.id, undefined, sy) : `<path d="${schneegrenze(g.cx, g.hw, BODEN, sy)}" fill="url(#${id}v)"/>`) +
+                  (innen ? `<path d="${hausWand(g.cx, g.hw, BODEN, sy)}" fill="url(#${id}v)"/>` + hausDach(g.cx, g.hw, BODEN, g.h, g.m.id, undefined, sy) : `<path d="${hausWand(g.cx, g.hw, BODEN, sy)}" fill="url(#${id}v)"/>`) +
                   "</g>" +
                   reihe(kreise, r - 1) +
                   // Runde 18 (simuliert): «"4 sind auch neu" nach oben zu den Köpfen». Die Marke steht gleich unter dem Gipfel.
@@ -333,13 +333,14 @@ export function Woche() {
                   (bsp ? marke(g.cx - bsp.b / 2, sy - 34, "Beispiel", { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
                   (g.weg
                     ? ((zl: string[]) =>
-                        AB.t(g.cx, BODEN - 62 - (zl.length - 1) * 16, zeit, "titel", { fill: f.fg, anchor: "middle" }) +
-                        zl.map((z, j) => AB.t(g.cx, BODEN - 38 - (zl.length - 1 - j) * 16, z, "klein", { fill: f.fg, stark: true, anchor: "middle" })).join("") +
-                        AB.t(g.cx, BODEN - 16, kuerzen(wo, "klein", 2 * g.hw - 48), "klein", { fill: f.fg2, stark: true, anchor: "middle" }))(zweiTitel(m.title, 2 * g.hw - 40, "klein"))
+                        // Ein Mass: Zeit, erste Titelzeile und Ort stehen in jedem Berg auf derselben Linie.
+                        AB.t(g.cx, BODEN - 70, zeit, "titel", { fill: f.fg, anchor: "middle" }) +
+                        zl.map((z, j) => AB.t(g.cx, BODEN - 46 + j * 15, z, "klein", { fill: f.fg, stark: true, anchor: "middle" })).join("") +
+                        AB.t(g.cx, BODEN - 12, kuerzen(wo, "klein", 2 * g.hw - 48), "klein", { fill: f.fg2, stark: true, anchor: "middle" }))(zweiTitel(m.title, 2 * g.hw - 40, "klein"))
                     : ((zl: string[]) =>
-                        AB.t(g.cx, BODEN - 70 - (zl.length - 1) * 18, zeit, zeigtJetzt ? "titel" : "zahl", { fill: f.fg, anchor: "middle" }) +
-                        zl.map((z, j) => AB.t(g.cx, BODEN - 42 - (zl.length - 1 - j) * 19, z, "text", { fill: f.fg, stark: true, anchor: "middle" })).join("") +
-                        AB.t(g.cx, BODEN - 18, kuerzen(wo, "klein", 2 * g.hw - 56), "klein", { fill: f.fg2, stark: true, anchor: "middle" }))(zweiTitel(m.title, 2 * g.hw - 44))),
+                        AB.t(g.cx, BODEN - 86, zeit, zeigtJetzt ? "titel" : "zahl", { fill: f.fg, anchor: "middle" }) +
+                        zl.map((z, j) => AB.t(g.cx, BODEN - 58 + j * 19, z, "text", { fill: f.fg, stark: true, anchor: "middle" })).join("") +
+                        AB.t(g.cx, BODEN - 14, kuerzen(wo, "klein", 2 * g.hw - 56), "klein", { fill: f.fg2, stark: true, anchor: "middle" }))(zweiTitel(m.title, 2 * g.hw - 44))),
               );
             })
             .join("") + unter

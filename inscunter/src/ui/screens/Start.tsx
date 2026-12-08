@@ -15,8 +15,8 @@ import { upcomingMeetups, wochenRueckblick } from "../../app/world";
 import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, stillOf, umbruch, GRUND, HAIR, hash, yAt, kopf as farbKopf } from "../z";
-import { artFarbe, bergVerlauf, drinnen, feld, haus, hausDach, hausWand, himmelAuslauf, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, stillOf, umbruch, GRUND, hash, yAt, kopf as farbKopf } from "../z";
+import { PETROL, artFarbe, bergVerlauf, drinnen, feld, haus, hausDach, hausWand, himmelAuslauf, himmelTief, kamm, marke, sitzY, turm } from "../karte";
 import { Zeichen } from "./Reel";
 import { FerneKette, Schnee } from "../ferne";
 
@@ -66,16 +66,16 @@ function spurHuegel(cx: number, src: string, wort: string, blass: boolean, seed:
 
 /** Der erste Berg: selbst abmachen, mit den eigenen Leuten. Er ist dunkel, wo die anderen farbig sind; auf dem Gipfel du. */
 function abmachBerg(): string {
-  const cx = bx(0), d = kamm(cx, HWA, BODEN, 168, "abmachen", { schief: 0, sockel: 0.62, weich: true }), gy = Math.min(yAt(d, cx), BODEN - 160);
+  const cx = bx(0), d = turm(cx, HWA, BODEN, 168, "abmachen"), gy = yAt(d, cx);
   return (
-    `<path d="${d}Z" fill="${INK}"/>` +
+    `<path d="${d}Z" fill="${PETROL}"/>` +
     dot(cx, gy - 18, 22, GRUND, "abm-w") +
     dot(cx, gy - 18, 19, RED, "abm") +
     AB.ikon("plus", cx, gy - 18, 18, { c: WHITE, w: 2.6 }) +
-    AB.t(cx, BODEN - 64, "Mit deinen", "text", { fill: GRUND, stark: true, anchor: "middle" }) +
-    AB.t(cx, BODEN - 45, "Leuten", "text", { fill: GRUND, stark: true, anchor: "middle" }) +
-    AB.t(cx, BODEN - 26, "abmachen", "text", { fill: GRUND, stark: true, anchor: "middle" }) +
-    AB.t(cx, BODEN - 9, "per Link", "klein", { fill: HAIR, anchor: "middle" })
+    AB.t(cx, BODEN - 64, "Mit deinen", "text", { fill: WHITE, stark: true, anchor: "middle" }) +
+    AB.t(cx, BODEN - 45, "Leuten", "text", { fill: WHITE, stark: true, anchor: "middle" }) +
+    AB.t(cx, BODEN - 26, "abmachen", "text", { fill: WHITE, stark: true, anchor: "middle" }) +
+    AB.t(cx, BODEN - 9, "per Link", "klein", { fill: "#D6E6EA", anchor: "middle" })
   );
 }
 
@@ -131,7 +131,7 @@ function berg(
   o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; frei: number; bild: string; spur: string; spurNeu: boolean; marke: string; dabei: boolean; gast: boolean; neu: boolean; dazu: ReadonlySet<Id>; jetzt: boolean; neu2: number },
 ): string {
   const f = artFarbe(m), cx = bx(i), hoch = bergHoehe(m.attendeeIds.length), form = bergForm(m), innen = form.weich;
-  const d = innen ? haus(cx, HW, BODEN, hoch, m.id) : kamm(cx, HW, BODEN, hoch, m.id), top = BODEN - hoch;
+  const d = innen ? haus(cx, HW, BODEN, hoch, m.id) : turm(cx, HW, BODEN, hoch, m.id), top = BODEN - hoch;
   const fid = `bf${m.id}`, fuell = bergVerlauf(m, fid, cx - HW, SCHNEE - 10, cx + HW, BODEN, form.tief);
   // Wer seit dem letzten Mal dazukam, trägt einen Ring in der Farbe des Bergs und springt beim Öffnen auf den Gipfel.
   const wachs = o.jetzt && o.dazu.size > 0, warte = (o.neu ? 0.7 : 0.15) + 0.08 * i;
@@ -172,7 +172,7 @@ function berg(
     fuell +
     `<path d="${d}Z" fill="url(#${fid})"/>` +
     (o.bild ? AB.bild(o.bild, cx - HW, top, 2 * HW, SCHNEE - top + 14, { r: 0, amp: 0, ecke: 0, seed: "bb" + m.id }) : "") +
-    (innen ? `<path d="${hausWand(cx, HW, BODEN, SCHNEE)}" fill="url(#${fid})"/>` + hausDach(cx, HW, BODEN, hoch, m.id, undefined, SCHNEE) : `<path d="${schneegrenze(cx, HW, BODEN, SCHNEE)}" fill="url(#${fid})"/>`) +
+    (innen ? `<path d="${hausWand(cx, HW, BODEN, SCHNEE)}" fill="url(#${fid})"/>` + hausDach(cx, HW, BODEN, hoch, m.id, undefined, SCHNEE) : `<path d="${hausWand(cx, HW, BODEN, SCHNEE)}" fill="url(#${fid})"/>`) +
     "</g>" +
     (sp ? marke(cx - sp.b / 2, SCHNEE - 30, o.spur, o.spurNeu ? { bg: "#FFFFFF", fg: "#0B0C0E", opacity: 0.94 } : { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
     (mk ? marke(cx - mk.b / 2, SCHNEE - (sp ? 56 : 30), o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +

@@ -105,7 +105,28 @@ export function kamm(cx: number, hw: number, boden: number, h: number, seed: str
   }
   return d;
 }
-/** Was drinnen läuft (Spiele, Essen, Musik, Kreatives), steht als weiche Hügel; was draussen läuft, als Fels. */
+/**
+ * Ein Mass für alle Treffen (Wunsch Dezember 2026: «nichts harmonisch, viele Köche verderben den Brei»).
+ * Jedes Treffen ist eine Kachel mit senkrechten Seiten; oben eine Kappe, immer gleich hoch und im gleichen Winkel:
+ * draussen eine Bergkappe aus Fels (ein Gipfel, ein, zwei kleine daneben), drinnen das Pultdach (siehe hausForm).
+ * Wie viele kommen, zeigt die Höhe der Kachel, nicht die Steilheit. So gibt es keine Nadeln und keine Ausreisser.
+ */
+export const kappeVon = (hw: number, h: number): number => Math.min(h * 0.45, hw * 0.6);
+export function turm(cx: number, hw: number, boden: number, h: number, seed: string): string {
+  const r = rng(hash("turm" + seed)), kappe = kappeVon(hw, h), schulter = boden - h + kappe, a = (r() - 0.5) * 0.36;
+  const neben = [{ c: a + (r() < 0.5 ? -1 : 1) * (0.42 + r() * 0.2), s: 0.42 + r() * 0.18, w: 0.36 }];
+  const N = 28, pts: [number, number][] = [[cx - hw, boden]];
+  for (let i = 0; i <= N; i++) {
+    const u = -1 + (2 * i) / N;
+    let f = Math.max(0, 1 - Math.abs(u - a) / 1.05);
+    for (const g of neben) f = Math.max(f, g.s * Math.max(0, 1 - Math.abs(u - g.c) / g.w));
+    if (i > 0 && i < N) f += (r() - 0.5) * 0.05;
+    pts.push([cx + u * hw, schulter - Math.max(0, f) * kappe]);
+  }
+  pts.push([cx + hw, boden]);
+  return "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L");
+}
+/** Was drinnen läuft (Spiele, Essen, Musik, Kreatives), steht als Haus; was draussen läuft, als Fels. */
 const DRINNEN = new Set(["Spiele", "Essen", "Musik", "Kreativ"]);
 /** Runde 32 (simuliert): «Skaten in der Halle als Berg?». Was im Titel eine Halle, ein Café, einen Keller nennt, ist auch drinnen. */
 const DRINNEN_ORT = /(\bHalle\b|\bHallen|Café|Jugendhaus|Keller|Museum)/i;
@@ -216,7 +237,7 @@ type HausArt = "pult" | "flach";
  */
 const LICHT = "#FFE2A8", PLATTE = "#1B1F2A";
 function hausForm(cx: number, hw: number, boden: number, h: number, seed: string, art?: HausArt, glasBis?: number): { d: string; dach: string } {
-  const r = rng(hash("haus" + seed)), wahl: HausArt = art ?? (r() < 0.6 ? "pult" : "flach");
+  const r = rng(hash("haus" + seed)), wahl: HausArt = art ?? "pult";
   const p: [number, number][] = [], L = cx - hw, R_ = cx + hw, ein = Math.min(6, hw * 0.08), t = Math.max(5, Math.min(9, h * 0.05));
   const f = (x: number) => x.toFixed(1);
   const schnee = (pts: [number, number][]) => `<path d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.85"/>`;
@@ -234,7 +255,7 @@ function hausForm(cx: number, hw: number, boden: number, h: number, seed: string
     return s;
   };
   if (wahl === "pult") {
-    const links = r() < 0.5, hoch = boden - h + t, tief = boden - h * (0.66 + r() * 0.1);
+    const links = r() < 0.5, hoch = boden - h + t, tief = hoch + kappeVon(hw, h) - t;
     const Lt = L - (links ? 4 : 2), Rt = R_ + (links ? 2 : 4);
     const yU = (x: number) => (links ? hoch + ((tief - hoch) * (x - Lt)) / (Rt - Lt) : tief + ((hoch - tief) * (x - Lt)) / (Rt - Lt));
     p.push([L + ein, boden], [L + ein, yU(L + ein)], [Lt, yU(Lt)], [Lt, yU(Lt) - t], [Rt, yU(Rt) - t], [Rt, yU(Rt)], [R_ - ein, yU(R_ - ein)], [R_ - ein, boden]);
@@ -299,8 +320,8 @@ export function schneegrenze(cx: number, hw: number, boden: number, y: number): 
  */
 const HIMMEL = {
   frueh: { hell: ["#BFD9DC", "#EAF4F4"], dunkel: ["#16303A", "#2A4A52"] },
-  tag: { hell: ["#AFD3F0", "#E6F2FB"], dunkel: ["#1D2C3D", "#2C4054"] },
-  abend: { hell: ["#F09A76", "#FADBB5"], dunkel: ["#3C2A2B", "#6B4335"] },
+  tag: { hell: ["#BFDCDF", "#EAF4F4"], dunkel: ["#132A32", "#22424A"] },
+  abend: { hell: ["#E7B394", "#F6E3D3"], dunkel: ["#2A2220", "#5A3A28"] },
   nacht: { hell: ["#4F7A82", "#9DBDC2"], dunkel: ["#0C1A20", "#1C3A42"] },
 } as const;
 export function himmelZeit(stunde: number): keyof typeof HIMMEL {
@@ -312,11 +333,11 @@ export function himmelZeit(stunde: number): keyof typeof HIMMEL {
  * Der Grund der Seite folgt weiter dem Gerät; nur dieser Kopf ist immer ein Himmel.
  */
 // Runde 32 (simuliert): «weg vom lila Standard-Nachthimmel hin zu einer eigenen Farbe», «nicht alles in Lila».
-// Früh und nachts jetzt Gletscherblau (Petrol bis Eis) statt Violett bis Rosa; der Abend behält sein Orange unten.
+// Alle Stunden in einer Familie: früh und nachts Gletscherblau, tags heller Petrol, abends unten Kupfer.
 const HIMMEL_TIEF = {
   frueh: ["#0A2230", "#3F8C93"],
-  tag: ["#0C2F5E", "#3F7DBA"],
-  abend: ["#12203A", "#C9673F"],
+  tag: ["#0E2F3A", "#4A8A93"],
+  abend: ["#0E2330", "#A3501A"],
   nacht: ["#071319", "#17404A"],
 } as const;
 export function himmelTief(b: number, hoch: number, stunde: number, dichte = 1): string {
