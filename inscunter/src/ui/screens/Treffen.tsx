@@ -19,7 +19,7 @@ import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusage
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE, LEUTE_FARBEN, hash } from "../z";
-import { artFarbe, bergSchleier, bergVerlauf, drinnen, feld, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
+import { artFarbe, bergSchleier, bergVerlauf, dachlinie, drinnen, feld, fensterKreuz, haus, hausWand, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -216,7 +216,7 @@ export function Woche() {
       AB.ikon("lupe", RE - 12, M.rubrikY - 5, 22, { c: WHITE }) +
       AB.t(R, 112, kuerzen(titel, "zahl", BR - 40), "zahl", { fill: WHITE }) +
       AB.ikon("weiter", R + titelB + 14, 101, 18, { c: WHITE }) +
-      AB.t(R, 134, zeigtJetzt ? "Was in den nächsten drei Stunden beginnt." : "Je höher der Berg, desto mehr kommen.", "klein", { fill: WHITE, opacity: 0.8 }) +
+      AB.t(R, 134, zeigtJetzt ? "Was in den nächsten drei Stunden beginnt." : "Je höher, desto mehr kommen. Drinnen ist ein Haus.", "klein", { fill: WHITE, opacity: 0.8 }) +
       tage
         .map((t, i) => {
           const x = sx(i), an = i === sichtbar, n = Math.min(t.nah.length, 4), f = Math.min(t.weg.length, 4 - n);
@@ -262,11 +262,12 @@ export function Woche() {
               const id = `wk${ti}_${gi}`, top = BODEN - g.h;
               // Runde 24 (simuliert): «Torbögen», «Kirchenfenster». Ein Kamm mit Nebengipfeln statt einer Kuppe; Ideen und
               // leere Tage als weiche Hügel, Treffen draussen als Fels, drinnen als Hügel.
-              const d = g.art === "treffen" ? kamm(g.cx, g.hw, BODEN, g.h, g.m.id, { weich: drinnen(g.m) }) : g.art === "idee" ? kamm(g.cx, g.hw, BODEN, g.h, g.i.id, { weich: true, schief: 0 }) : wgrat(g.cx, g.hw, BODEN, g.h);
+              const innen = g.art === "treffen" && drinnen(g.m);
+              const d = g.art === "treffen" ? (innen ? haus(g.cx, g.hw, BODEN, g.h, g.m.id) : kamm(g.cx, g.hw, BODEN, g.h, g.m.id)) : g.art === "idee" ? kamm(g.cx, g.hw, BODEN, g.h, g.i.id, { weich: true, schief: 0 }) : wgrat(g.cx, g.hw, BODEN, g.h);
               const auf = (svg: string) => `<g class="${frisch ? "berg berg--neu" : "berg"}" style="animation-delay:${(0.06 * n++).toFixed(2)}s">${svg}</g>`;
               const reihe = (kreise: ((x: number, y: number) => string)[], ab: number) => {
                 const c = kreise.length;
-                return kreise.map((z, j) => ((x: number) => z(x, sitzY(d, x, top, j - (c - 1) / 2) - ab))(g.cx + (j - (c - 1) / 2) * (ab * 1.75 + 2))).join("");
+                return kreise.map((z, j) => ((x: number) => z(x, (innen ? yAt(d, x) : sitzY(d, x, top, j - (c - 1) / 2)) - ab))(g.cx + (j - (c - 1) / 2) * (ab * 1.75 + 2))).join("");
               };
               if (g.art === "leer")
                 return auf(
@@ -324,7 +325,7 @@ export function Woche() {
                   (bild ? AB.bild(bild, g.cx - g.hw, top, 2 * g.hw, g.h - band + 24, { r: 0, amp: 0, ecke: 0, seed: id }) : "") +
                   // Weiter weg liegt Dunst über dem Foto, wie über Bergen in der Ferne.
                   (g.weg ? `<rect x="${g.cx - g.hw}" y="${top}" width="${2 * g.hw}" height="${g.h}" fill="${GRUND}" opacity="0.42"/>` : "") +
-                  `<path d="${schneegrenze(g.cx, g.hw, BODEN, sy)}" fill="url(#${id}v)"/>` +
+                  (innen ? fensterKreuz(g.cx, g.hw, top, sy) + `<path d="${hausWand(g.cx, g.hw, BODEN, sy)}" fill="url(#${id}v)"/>` : `<path d="${schneegrenze(g.cx, g.hw, BODEN, sy)}" fill="url(#${id}v)"/>`) +
                   "</g>" +
                   reihe(kreise, r - 1) +
                   // Runde 18 (simuliert): «"4 sind auch neu" nach oben zu den Köpfen». Die Marke steht gleich unter dem Gipfel.
@@ -461,7 +462,8 @@ function lage(form: LineForm) {
  *  Über dem Foto eines Treffens steht jetzt ein Kamm über die ganze Breite wie eine echte Bergkette am Horizont, mit
  *  Haupt- und Nebengipfeln aus seiner Kennung; drinnen weiche Hügel. Die Leute sitzen darauf wie bisher. */
 function detailGrat(m: Meetup, g: { hh: number }, base: number): string {
-  return kamm(M.B / 2, M.B / 2 + 40, base, g.hh, m.id + "d", { weich: drinnen(m), sockel: 0.16 });
+  // Runde 30: Drinnen steht statt der Bergkette eine Dachlinie der Stadt über dem Foto.
+  return drinnen(m) ? dachlinie(-40, M.B + 40, base, g.hh, m.id) : kamm(M.B / 2, M.B / 2 + 40, base, g.hh, m.id + "d", { sockel: 0.16 });
 }
 /** Halbmesser der Gesichter auf der Linie eines Treffens (Runde 6: grösser, mit Bild statt Kürzel). */
 const LR = 13;

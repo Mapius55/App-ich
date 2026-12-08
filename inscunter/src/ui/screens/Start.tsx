@@ -16,7 +16,7 @@ import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, stillOf, umbruch, GRUND, HAIR, hash, yAt, kopf as farbKopf } from "../z";
-import { artFarbe, bergVerlauf, drinnen, feld, himmelAuslauf, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
+import { artFarbe, bergVerlauf, drinnen, feld, fensterKreuz, haus, hausWand, himmelAuslauf, himmelTief, kamm, marke, schneegrenze, sitzY } from "../karte";
 import { Zeichen } from "./Reel";
 import { FerneKette } from "../ferne";
 
@@ -128,7 +128,8 @@ function berg(
   i: number,
   o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; frei: number; bild: string; spur: string; spurNeu: boolean; marke: string; dabei: boolean; gast: boolean; neu: boolean; dazu: ReadonlySet<Id>; jetzt: boolean; neu2: number },
 ): string {
-  const f = artFarbe(m), cx = bx(i), hoch = bergHoehe(m.attendeeIds.length), form = bergForm(m), d = kamm(cx, HW, BODEN, hoch, m.id, { weich: form.weich }), top = BODEN - hoch;
+  const f = artFarbe(m), cx = bx(i), hoch = bergHoehe(m.attendeeIds.length), form = bergForm(m), innen = form.weich;
+  const d = innen ? haus(cx, HW, BODEN, hoch, m.id) : kamm(cx, HW, BODEN, hoch, m.id), top = BODEN - hoch;
   const fid = `bf${m.id}`, fuell = bergVerlauf(m, fid, cx - HW, SCHNEE - 10, cx + HW, BODEN, form.tief);
   // Wer seit dem letzten Mal dazukam, trägt einen Ring in der Farbe des Bergs und springt beim Öffnen auf den Gipfel.
   const wachs = o.jetzt && o.dazu.size > 0, warte = (o.neu ? 0.7 : 0.15) + 0.08 * i;
@@ -152,7 +153,8 @@ function berg(
     );
   }
   const c = sitz.length, xs = sitz.map((_, k) => cx + (k - (c - 1) / 2) * 25);
-  const sy = (k: number) => sitzY(d, xs[k], top, k - (c - 1) / 2);
+  // Auf einem Haus sitzen alle auf dem Dach, wo es ist; auf einem Berg dicht um den Gipfel.
+  const sy = (k: number) => (innen ? yAt(d, xs[k]) : sitzY(d, xs[k], top, k - (c - 1) / 2));
   const leute = sitz.map((zeichne, k) => zeichne(xs[k], sy(k) - 13, k)).join("");
   const mehr = o.mehr > 0 && c ? AB.t(xs[c - 1] + 22, sy(c - 1) - 8, `+${o.mehr}`, "klein", { fill: INK2, stark: true }) : "";
   // Runde 14 (simuliert): «eine Stelle für Neue». Kommen hier mindestens zwei, die noch niemanden kennen, steht es unten.
@@ -168,7 +170,7 @@ function berg(
     fuell +
     `<path d="${d}Z" fill="url(#${fid})"/>` +
     (o.bild ? AB.bild(o.bild, cx - HW, top, 2 * HW, SCHNEE - top + 14, { r: 0, amp: 0, ecke: 0, seed: "bb" + m.id }) : "") +
-    `<path d="${schneegrenze(cx, HW, BODEN, SCHNEE)}" fill="url(#${fid})"/>` +
+    (innen ? fensterKreuz(cx, HW, top, SCHNEE) + `<path d="${hausWand(cx, HW, BODEN, SCHNEE)}" fill="url(#${fid})"/>` : `<path d="${schneegrenze(cx, HW, BODEN, SCHNEE)}" fill="url(#${fid})"/>`) +
     "</g>" +
     (sp ? marke(cx - sp.b / 2, SCHNEE - 30, o.spur, o.spurNeu ? { bg: "#FFFFFF", fg: "#0B0C0E", opacity: 0.94 } : { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
     (mk ? marke(cx - mk.b / 2, SCHNEE - (sp ? 56 : 30), o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +

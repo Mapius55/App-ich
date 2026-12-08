@@ -10,8 +10,8 @@ import { IDEE_AB, ideenOf } from "../../app/ideen";
 import { ME } from "../../domain/types";
 import { Feld, Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { MOMENT, useAuswahl } from "../bild";
-import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, breite, dot, hash, k3x, rng, kuerzen, stillOf, knopf, nameFarben, wartetSatz } from "../z";
-import { GRUEN, artFarbe, bergVerlauf, drinnen, kamm, sitzY } from "../karte";
+import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, breite, dot, hash, k3x, rng, kuerzen, stillOf, knopf, nameFarben, wartetSatz, yAt } from "../z";
+import { GRUEN, artFarbe, bergVerlauf, drinnen, haus, kamm, sitzY } from "../karte";
 import { treffenTeilen } from "./Treffen";
 
 /** Passt kein Foto zum Ort, nimmt die App freie Bilder statt Privatem aus fremden Einblicken.
@@ -173,12 +173,12 @@ export function Einladen() {
   const BODEN = 392, BHW = 132, BHOCH = 150, BTOP = BODEN - BHOCH, BCX = M.B / 2;
   // Runde 24 (simuliert): ein Kamm wie auf Start statt einer Kuppe. Seine Nebengipfel kommen aus dem, was ihr macht:
   // Mit jedem Wort wird er ein anderer Berg; draussen Fels, drinnen weiche Hügel. Der Gipfel bleibt in der Mitte.
+  // Runde 30: Was drinnen läuft (Gamen, Kochen, Jassen …), wird beim Schreiben ein Haus statt eines Bergs.
+  const innen = gut.was && drinnen({ group: "", title: wasWert, short: "" });
   const bergPfad = (dy: number) =>
-    kamm(BCX, BHW, BODEN + dy, BHOCH, "ein" + (gut.was ? wasWert.trim().toLowerCase() : ""), {
-      schief: 0,
-      sockel: 0.62,
-      weich: gut.was ? drinnen({ group: "", title: wasWert, short: "" }) : false,
-    });
+    innen
+      ? haus(BCX, BHW, BODEN + dy, BHOCH, "ein" + wasWert.trim().toLowerCase())
+      : kamm(BCX, BHW, BODEN + dy, BHOCH, "ein" + (gut.was ? wasWert.trim().toLowerCase() : ""), { schief: 0, sockel: 0.62 });
   const bergF = gut.was ? artFarbe({ group: "", title: wasWert, short: "" }) : null;
   const OBEN = 84, BOGEN = (offen ? 724 : 540 + ANF_ZEILE) + V + 124 - OBEN, BOGEN_H = M.hauptOhneY + dy - 44 - OBEN, o = -OBEN;
 
@@ -206,7 +206,7 @@ export function Einladen() {
     const x = anfX(i), b = anfY(i) + o, hw = ANF_B / 2 - 8, h = 34 + (v % 4) * 5;
     // Runde 24 (simuliert): «sehen aus wie billige Zelte», «Plastik-Hügel». Jedes Wort ist jetzt ein kleiner Kamm wie die
     // Treffen auf Start: draussen Fels mit Nebengipfeln, drinnen weiche Hügel. Kein Schatten mehr, nur ein heller Grat.
-    const kammWort = { group: "", title: wort, short: "" }, grat = kamm(x, hw, b, h, "anf" + wort, { weich: drinnen(kammWort), sockel: 0.5 });
+    const kammWort = { group: "", title: wort, short: "" }, grat = drinnen(kammWort) ? haus(x, hw - 4, b, h + 4, "anf" + wort) : kamm(x, hw, b, h, "anf" + wort, { sockel: 0.5 });
     return (
       `<defs><linearGradient id="anf${i}" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${fa}"/><stop offset="1" stop-color="${fb}"/></linearGradient></defs>` +
       `<path d="${grat}Z" fill="url(#anf${i})"/>` +
@@ -250,7 +250,7 @@ export function Einladen() {
         : `<path d="${d}Z" fill="${WHITE}" fill-opacity="0.08"/><path d="${d}" fill="none" stroke="${WHITE}" stroke-opacity="0.7" stroke-width="1.6" stroke-dasharray="6 6"/>`) +
       `<path d="M${R + 14} ${boden}H${RE - 14}" stroke="${WHITE}" stroke-opacity="0.25"/>` +
       Array.from({ length: plaetzeN }, (_, k) => {
-        const x = sitz(k), y = sitzY(d, x, top, Math.floor(k / 2) + 1) - 11;
+        const x = sitz(k), y = (innen ? yAt(d, x) : sitzY(d, x, top, Math.floor(k / 2) + 1)) - 11;
         return dot(x, y, 11, NACHT, `pl${k}`) + `<circle cx="${x}" cy="${y}" r="8.5" fill="none" stroke="${WHITE}" stroke-opacity="0.8" stroke-width="1.6" stroke-dasharray="3 3"/>`;
       }).join("") +
       dot(cx, top - 12, 14, NACHT, "vdu-w") +

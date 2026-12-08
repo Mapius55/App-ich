@@ -194,6 +194,69 @@ export function zeitKachel(m: Pick<Meetup, "group" | "title" | "short">, x: numb
 }
 
 /** Die Schneegrenze: Darüber das Foto, darunter die Farbe der Art. */
+/**
+ * Runde 30 (simuliert und auf Wunsch): «überall Berge wirkt wie ein Gag», «Tanzen in einem Keller ist kein Gipfel»,
+ * «ein Gaming-Abend in Zürich muss nicht als Berg dastehen». Was drinnen läuft, steht als Haus in der Nacht: je nach
+ * Treffen mit Giebeldach (Altstadt), flachem Dach mit Aufbau (Wohnblock) oder Sheddach (Halle). Die Linie läuft wie
+ * ein Kamm von links unten nach rechts unten, damit Leute auf dem Dach sitzen und Fotos darin Platz haben.
+ */
+export function haus(cx: number, hw: number, boden: number, h: number, seed: string, art?: "giebel" | "flach" | "shed"): string {
+  const r = rng(hash("haus" + seed)), wahl = art ?? (["giebel", "flach", "shed"] as const)[Math.floor(r() * 3)];
+  const p: [number, number][] = [], L = cx - hw, R_ = cx + hw, ein = Math.min(6, hw * 0.08);
+  if (wahl === "giebel") {
+    const traufe = boden - h * 0.6, first = boden - h, kx = cx + hw * (0.38 + r() * 0.12) * (r() < 0.5 ? -1 : 1);
+    const dachY = (x: number) => first + ((traufe - first) * Math.abs(x - cx)) / hw;
+    p.push([L + ein, boden], [L + ein, traufe], [L, traufe]);
+    const kamin: [number, number][] = [[kx - 5, dachY(kx - 5)], [kx - 5, dachY(kx) - 15], [kx + 5, dachY(kx) - 15], [kx + 5, dachY(kx + 5)]];
+    if (kx < cx) p.push(...kamin, [cx, first]);
+    else p.push([cx, first], ...kamin);
+    p.push([R_, traufe], [R_ - ein, traufe], [R_ - ein, boden]);
+  } else if (wahl === "flach") {
+    const dach = boden - h * 0.84, aw = hw * (0.34 + r() * 0.16), ax = cx + (r() - 0.5) * hw * 0.5;
+    p.push([L + ein, boden], [L + ein, dach + 4], [L, dach + 4], [L, dach], [ax - aw / 2, dach], [ax - aw / 2, boden - h], [ax + aw / 2, boden - h], [ax + aw / 2, dach], [R_, dach], [R_, dach + 4], [R_ - ein, dach + 4], [R_ - ein, boden]);
+  } else {
+    const unten = boden - h * 0.7, n = hw > 60 ? 3 : 2, b = (2 * hw - 2 * ein) / n;
+    p.push([L + ein, boden], [L + ein, unten]);
+    for (let k = 0; k < n; k++) {
+      const x0 = L + ein + k * b;
+      p.push([x0, boden - h * (k % 2 ? 0.94 : 1)], [x0 + b, unten]);
+    }
+    p.push([R_ - ein, boden]);
+  }
+  return "M" + p.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L");
+}
+
+/** Über dem Foto im Haus liegt ein Fensterkreuz: Man schaut von draussen in einen hellen Raum. */
+export function fensterKreuz(cx: number, hw: number, oben: number, unten: number): string {
+  const mitte = oben + (unten - oben) * 0.5, st = `stroke="#0B0C0E" stroke-opacity="0.62" stroke-width="3.5"`;
+  return (
+    `<rect x="${cx - hw}" y="${oben}" width="${2 * hw}" height="${unten - oben}" fill="#FFB14A" fill-opacity="0.1"/>` +
+    `<path d="M${(cx - hw / 3).toFixed(1)} ${oben}V${unten}M${(cx + hw / 3).toFixed(1)} ${oben}V${unten}M${cx - hw} ${mitte.toFixed(1)}H${cx + hw}" ${st}/>`
+  );
+}
+
+/** Unter dem Fenster: die Hauswand mit einem geraden Sims statt der gewellten Schneegrenze. */
+export function hausWand(cx: number, hw: number, boden: number, y: number): string {
+  return `M${cx - hw - 2} ${y}H${cx + hw + 2}V${boden + 2}H${cx - hw - 2}Z`;
+}
+
+/** Eine Dachlinie über die ganze Breite (Treffen drinnen, gross): Häuser nebeneinander, das mittlere am höchsten. */
+export function dachlinie(x0: number, x1: number, base: number, hh: number, seed: string): string {
+  const r = rng(hash("dach" + seed)), p: [number, number][] = [[x0, base]];
+  let x = x0;
+  const mitte = (x0 + x1) / 2;
+  while (x < x1) {
+    const b = 34 + r() * 44, nah = 1 - Math.min(1, Math.abs(x + b / 2 - mitte) / ((x1 - x0) / 2)), hoch = hh * (0.28 + 0.62 * nah) * (0.75 + r() * 0.25);
+    const art = r();
+    if (art < 0.45) p.push([x, base - hoch * 0.62], [x + b / 2, base - hoch], [x + b, base - hoch * 0.62]);
+    else if (art < 0.8) p.push([x, base - hoch], [x + b, base - hoch]);
+    else p.push([x, base - hoch * 0.7], [x + b * 0.5, base - hoch], [x + b * 0.5, base - hoch * 0.7], [x + b, base - hoch]);
+    x += b;
+  }
+  p.push([x, base]);
+  return "M" + p.map(([a, y]) => `${a.toFixed(1)} ${y.toFixed(1)}`).join("L");
+}
+
 export function schneegrenze(cx: number, hw: number, boden: number, y: number): string {
   const x0 = cx - hw - 2, w = 2 * hw + 4;
   return `M${x0} ${y + 4}C${x0 + w * 0.22} ${y - 9} ${x0 + w * 0.4} ${y + 11} ${x0 + w * 0.58} ${y}S${x0 + w * 0.86} ${y - 8} ${x0 + w} ${y + 3}L${x0 + w} ${boden + 2}L${x0} ${boden + 2}Z`;

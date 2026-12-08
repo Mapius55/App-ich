@@ -710,7 +710,12 @@ export function Leiste({ dunkel, ruht }: { dunkel: boolean; ruht?: boolean }) {
       `<circle cx="${ax}" cy="${ay}" r="6.2" fill="${dunkel ? "#000" : GRUND}" fill-opacity="${dunkel ? 0.3 : 1}"/><circle cx="${ax}" cy="${ay}" r="4.6" fill="${RED}"/>` +
       ORTE.map((o, i) => {
         const c = i === nav.tab ? on : off, w = i === nav.tab ? M.strich.laut : M.strich.leise;
-        return o.zeichen === "sonne" || o.zeichen === "fernglas" ? eigenesZeichen(o.zeichen, kapselX(i), cy + 2, c, w, i === nav.tab) : AB.ikon(o.zeichen, kapselX(i), cy + 2, L.feld, { c, w });
+        // Runde 30: Auf Wunsch steht unter jedem Zeichen sein Wort («ich musste raten, was Feldstecher und Kreis heissen»).
+        const iy = cy - 3;
+        return (
+          (o.zeichen === "sonne" || o.zeichen === "fernglas" ? eigenesZeichen(o.zeichen, kapselX(i), iy, c, w, i === nav.tab) : AB.ikon(o.zeichen, kapselX(i), iy, L.feld, { c, w })) +
+          `<text x="${kapselX(i)}" y="${cy + 24}" font-size="11" font-weight="${i === nav.tab ? 700 : 600}" fill="${c}" text-anchor="middle" font-family="Inter, sans-serif" aria-hidden="true">${o.name}</text>`
+        );
       }).join("") +
       (rahmen ? AB.heim(on) : "")
     );
