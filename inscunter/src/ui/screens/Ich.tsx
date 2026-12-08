@@ -13,7 +13,7 @@ import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, useAuswahl } from "../bild";
 import { teileGipfel } from "../gipfelkarte";
-import { AB, BR, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, bildnis, breite, dot, grenze, hash, k3x, kachel, kuerzen, rng, stillOf, stempel, knopf, umbruch, nameFarben, yAt } from "../z";
+import { AB, BR, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, breite, gesicht, dot, grenze, hash, k3x, kachel, kuerzen, rng, stillOf, stempel, knopf, umbruch, nameFarben, yAt } from "../z";
 import { artFarbe, feld, himmelTief, turm } from "../karte";
 
 /**
@@ -64,8 +64,14 @@ export function eigeneKette(o: {
       `<path d="${kommt}Z" fill="url(#ich-nebel)"/>` +
       `<path d="${kommt}" fill="none" stroke="${WHITE}" stroke-opacity="0.5" stroke-width="1.6"/>` +
       `<path d="${huegel}" fill="url(#ich-kette)"/>` +
+      // Runde 35 (simuliert): «nur durchsichtige Flächen mit Pünktchen, da verstehe ich nichts», «mehr wie mein eigenes
+      // Level, mit einem kleinen Avatar». Du stehst jetzt mit deinem Bild auf deinem Hügel, und im Nebel steht in Worten,
+      // was dort kommt.
+      o.ich(hx, top - 20) +
       dot(gx, gy - 4, 15, WHITE, "ich-k1") +
-      AB.ikon("plus", gx, gy - 4, 14, { c: RED, w: 2.6 })
+      AB.ikon("plus", gx, gy - 4, 14, { c: RED, w: 2.6 }) +
+      AB.t(gx, gy + 34, "Dein erster", "klein", { anchor: "middle", fill: WHITE, stark: true }) +
+      AB.t(gx, gy + 51, "Gipfel", "klein", { anchor: "middle", fill: WHITE, stark: true })
     );
   }
   // Runde 21 (simuliert): «sonst ist es ein Leistungsbalken». Ein Gipfel ist so hoch, wie viele dabei waren, nicht wie
@@ -288,7 +294,7 @@ export function Ich() {
       (eigenes
         ? AB.kopfbild(eigenes, HIMMEL_H, AB.hauch(0, HIMMEL_H, 0.55, 0.2))
         : himmelTief(M.B, HIMMEL_H, now.getHours())) +
-      eigeneKette({ n: d.gipfel, taeler: d.taeler, lichter: d.lichter, name: s.account?.username || s.me.name || "", boden: HIMMEL_H, ich: (x, y) => bildnis(ich, x, y, 16), runden: d.runden, ferne: ferneRunden }) +
+      eigeneKette({ n: d.gipfel, taeler: d.taeler, lichter: d.lichter, name: s.account?.username || s.me.name || "", boden: HIMMEL_H, ich: (x, y) => dot(x, y, 18, WHITE, "ich-rand") + gesicht(ich, x, y, { r: 16 }), runden: d.runden, ferne: ferneRunden }) +
       AB.rubrik(d.gipfel ? `${zahl} · ${leute}` : "Deine Kette", { fill: WHITE, opacity: 0.72 }) +
       AB.t(R, 112, kuerzen(shortName(s.me.name) || "Du", "zahl", RE - R - 104), "zahl", { fill: WHITE }) +
       AB.t(R, 136, kuerzen(zweite, "klein", BR), "klein", { fill: WHITE, opacity: 0.8 }) +
