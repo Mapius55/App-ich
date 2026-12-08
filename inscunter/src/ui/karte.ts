@@ -107,13 +107,14 @@ export function sitzY(d: string, x: number, top: number, schritt: number): numbe
 }
 
 /**
- * Runde 24 (simuliert): «Der grüne Berg klebt mitten über dem Foto wie aus Powerpoint». Unter der Linie eines Treffens
- * liegt jetzt ein Schleier statt einer Fläche: oben am Grat fast durchsichtig, unten die Farbe der Art und die zweite
+ * Runde 24/25 (simuliert): «Der grüne Berg klebt mitten über dem Foto wie aus Powerpoint», «grosses grünes Dreieck wie
+ * aus einem Diagramm». Unter der Linie eines Treffens
+ * liegt jetzt nur unten ein Schleier: bis über die Mitte ganz durchsichtig, unten die Farbe der Art und die zweite
  * Farbe aus dem Titel. Das Foto atmet oben, unten trägt der Berg die Farbe. Senkrecht von y1 (oben) bis y2 (unten).
  */
 export function bergSchleier(m: Pick<Meetup, "group" | "title" | "short">, id: string, y1: number, y2: number): string {
   const f = artFarbe(m), wahl = ZWEIT.filter((c) => c !== f.bg), zweit = wahl[hash(m.title.trim().toLowerCase()) % wahl.length];
-  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="${f.bg}" stop-opacity="0.04"/><stop offset="0.55" stop-color="${f.bg}" stop-opacity="0.34"/><stop offset="1" stop-color="${AB.misch(zweit, 0.85, "#0B1030")}" stop-opacity="0.82"/></linearGradient></defs>`;
+  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="${f.bg}" stop-opacity="0"/><stop offset="0.6" stop-color="${f.bg}" stop-opacity="0.1"/><stop offset="1" stop-color="${AB.misch(zweit, 0.85, "#0B1030")}" stop-opacity="0.62"/></linearGradient></defs>`;
 }
 
 /** Ein abgerundetes Rechteck, glatt (keine Hand). */

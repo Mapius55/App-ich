@@ -459,6 +459,9 @@ interface BlattProps {
   grund?: number;
   /** Ein Blatt aus Glas: Was darunter liegt (ein Foto), bleibt verschwommen sichtbar. Schrift darauf ist weiss. */
   glas?: boolean;
+  /** Ein Blatt als Berg (Runde 24, simuliert: «Zeigen ist der Story-Editor mit Milchglas unten»): Seine obere Kante ist
+   *  ein Grat (offener Pfad, y über dem Blatt negativ), darunter Nachthimmel, am Grat die Farbe. Schrift darauf ist weiss. */
+  grat?: { d: string; farbe: string; gipfel?: [number, number] };
 }
 
 /** So weit oben darf ein Blatt höchstens beginnen: Darüber bleibt ein Streifen vom Bild, auch im niedrigen Fenster. */
@@ -472,7 +475,7 @@ export function useBlattHoehe(top: number): number {
 }
 
 /** Ein Blatt von unten: oben ein Griff, darüber bleibt das Bild sichtbar. Nach unten wischen schliesst es. */
-export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund = 0.38, glas }: BlattProps) {
+export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund = 0.38, glas, grat }: BlattProps) {
   const { H, dy, kante } = useBuehne();
   const ruhig = useRuhig();
   const tastatur = useTastatur();
@@ -527,9 +530,14 @@ export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund 
 
   const flaeche = useSzene(
     () => // Der Griff steht nur da, wenn sich das Blatt auch wegziehen lässt.
-      (glas ? "" : AB.flaeche(-4, 0, M.B + 8, h + 60, FLAECHE, { r: M.radius.blatt, amp: 1, ecke: 0.6, seed: `blatt${top}` })) +
-      (fest ? "" : AB.strecke(177, 14, 213, 14, { w: 4, c: glas ? "rgba(255,255,255,.55)" : HAIR, wackel: 0.2 })),
-    [h, top, fest, glas],
+      (grat
+        ? `<defs><linearGradient id="blatt-kante" gradientUnits="userSpaceOnUse" x1="0" y1="-60" x2="0" y2="150"><stop offset="0" stop-color="${grat.farbe}"/><stop offset="0.3" stop-color="${AB.misch(grat.farbe, 0.42, "#0A0F20")}"/><stop offset="0.6" stop-color="#121935"/><stop offset="1" stop-color="#0A0F20"/></linearGradient></defs>` +
+          `<path d="${grat.d}L${M.B + 40} ${h + 60}L-40 ${h + 60}Z" fill="url(#blatt-kante)"/>` +
+          `<path d="${grat.d}" fill="none" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.6" stroke-linejoin="round"/>` +
+          (grat.gipfel ? `<circle cx="${grat.gipfel[0]}" cy="${grat.gipfel[1]}" r="7" fill="#FFFFFF"/><circle cx="${grat.gipfel[0]}" cy="${grat.gipfel[1]}" r="5" fill="${RED}"/>` : "")
+        : glas ? "" : AB.flaeche(-4, 0, M.B + 8, h + 60, FLAECHE, { r: M.radius.blatt, amp: 1, ecke: 0.6, seed: `blatt${top}` })) +
+      (fest ? "" : AB.strecke(177, 14, 213, 14, { w: 4, c: glas || grat ? "rgba(255,255,255,.55)" : HAIR, wackel: 0.2 })),
+    [h, top, fest, glas, grat],
   );
 
   const down = (e: RPointerEvent) => {
@@ -556,7 +564,7 @@ export function Blatt({ top, onClose, fest, label, children, mitTastatur, grund 
     <div className="blatt-ebene" role="dialog" aria-modal="true" aria-label={label}>
       <div className="blatt-grund" style={{ background: `rgba(8,16,26,${grund})`, opacity: phase === "da" ? 1 : 0, transition: `opacity ${dauer}s linear` }} onClick={fest ? undefined : () => zu()} />
       <div className="blatt" style={stil} ref={blatt} tabIndex={-1}>
-        {glas && <div className="blatt-glas" style={{ height: h + 60 }} />}
+        {glas && !grat && <div className="blatt-glas" style={{ height: h + 60 }} />}
         <Szene html={flaeche} h={h + 60} className="blatt-flaeche" />
         <div className="blatt-griff" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
         {children(zu)}

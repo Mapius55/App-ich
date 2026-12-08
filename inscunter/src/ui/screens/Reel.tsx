@@ -168,10 +168,15 @@ function Strecke({ reel, aktiv }: { reel: Reel; aktiv: boolean }) {
       })
       .join("");
     const zahlen = [fmtKm(t.km), t.up > 0 ? `${t.up} m hinauf` : "", t.minutes > 0 ? fmtTrackTime(t.minutes) : ""].filter(Boolean).join(" · ");
+    // Runde 24 (simuliert): «11,4 km · 860 m hinauf oben ist genau Strava», «die Zahlen oben weglassen». Gross steht jetzt,
+    // mit wem man unterwegs war (oder der Satz); die Zahlen stehen leise darunter, für wen es wissen will.
+    const vornamen = s.account ? leute.filter((id) => id !== reel.authorId).map((id) => (w.users[id]?.name ?? "").trim().split(/\s+/)[0]).filter(Boolean).slice(0, 3) : [];
+    const mit = vornamen.length ? `Mit ${vornamen.length > 1 ? vornamen.slice(0, -1).join(", ") + " und " + vornamen[vornamen.length - 1] : vornamen[0]} hinauf` : reel.caption;
     return (
       AB.decke(0, 0, M.B, H) +
       AB.rubrik("Die Strecke", { fill: WHITE }) +
-      AB.t(R, 108, zahlen, "titel", { fill: WHITE }) +
+      AB.t(R, 106, kuerzen(mit, "titel", BR, true), "titel", { fill: WHITE }) +
+      AB.t(R, 128, zahlen, "klein", { fill: WHITE, opacity: 0.62 }) +
       // Die Linie zieht sich in 0,3 Sekunden: eine Maske gibt sie von vorne nach hinten frei.
       `<mask id="${maske}" maskUnits="userSpaceOnUse" x="0" y="0" width="${M.B}" height="${H}"><path class="spur-zug" d="${form.d}" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></mask>` +
       `<g mask="url(#${maske})">${AB.zieh(form.d, { w: M.strich.zeichen, c: WHITE, wackel: 0.3 })}</g>` +
