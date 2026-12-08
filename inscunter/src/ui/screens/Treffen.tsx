@@ -19,7 +19,7 @@ import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusage
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE, LEUTE_FARBEN, hash } from "../z";
-import { artFarbe, bergSchleier, bergVerlauf, dachlinie, drinnen, feld, haus, hausDach, hausWand, himmelTief, kamm, marke, sitzY, turm } from "../karte";
+import { artFarbe, bergSchleier, bergVerlauf, drinnen, feld, haus, hausDach, hausWand, himmelTief, marke, sitzY, turm } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -464,8 +464,9 @@ function lage(form: LineForm) {
  *  Über dem Foto eines Treffens steht jetzt ein Kamm über die ganze Breite wie eine echte Bergkette am Horizont, mit
  *  Haupt- und Nebengipfeln aus seiner Kennung; drinnen weiche Hügel. Die Leute sitzen darauf wie bisher. */
 function detailGrat(m: Meetup, g: { hh: number }, base: number): string {
-  // Runde 30: Drinnen steht statt der Bergkette eine Dachlinie der Stadt über dem Foto.
-  return drinnen(m) ? dachlinie(-40, M.B + 40, base, g.hh, m.id) : kamm(M.B / 2, M.B / 2 + 40, base, g.hh, m.id + "d", { sockel: 0.16 });
+  // Ein Mass (Wunsch Dezember 2026, «nichts harmonisch»): dieselbe Felskappe wie auf den Kacheln, im selben Winkel
+  // (Kappe = 0.6 × halbe Breite), drinnen dasselbe Pultdach. Keine Glockenkurve und keine Giebelreihe mehr.
+  return drinnen(m) ? haus(M.B / 2, M.B / 2 + 40, base, g.hh, m.id) : turm(M.B / 2, M.B / 2 + 40, base, g.hh, m.id + "d", (M.B / 2) * 0.6);
 }
 /** Halbmesser der Gesichter auf der Linie eines Treffens (Runde 6: grösser, mit Bild statt Kürzel). */
 const LR = 13;

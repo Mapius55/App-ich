@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { Altersgruppe, Id, Media, Meetup, User } from "../../domain/types";
-import { artFarbe, himmelTief, kamm } from "../karte";
+import { artFarbe, himmelTief, kamm, turm } from "../karte";
 import { ME } from "../../domain/types";
 import { USERNAME_MAX, emailError, lastShared, lastSharedLine, meetupKinds, nameError, nextLine, nextMeetupOf, passwordError, recentPosters, searchMeetups, searchPeople, shortName, usernameError } from "../../domain/rules";
 import { fmtAgo, fmtDay, fmtWhen } from "../../domain/time";
@@ -849,7 +849,7 @@ function kontoBerg(gipfel: boolean[], steigt: number[], benutzer: string, altWor
   const { cx, boden, hw, hoch } = KB, top = boden - hoch;
   // Runde 24 (simuliert): «Der Berg sollte mit dem Namen auch seine Form ändern, nicht nur die Farbe». Er ist jetzt ein
   // Kamm aus deinem Namen: Jeder Buchstabe gibt ihm andere Nebengipfel. Der Hauptgipfel bleibt in der Mitte.
-  const d = kamm(cx, hw, boden, hoch, "kb" + farbName, { schief: 0, sockel: 0.5 });
+  const d = turm(cx, hw, boden, hoch, "kb" + farbName);
   const n = gipfel.filter(Boolean).length, voll = n === gipfel.length && n > 0;
   // Die Füllung steigt in Vierteln; das letzte Viertel reicht bis über den Gipfel.
   const stand = (k: number) => boden - (k / 4) * (hoch + 4);

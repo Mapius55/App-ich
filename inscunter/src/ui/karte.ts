@@ -112,8 +112,8 @@ export function kamm(cx: number, hw: number, boden: number, h: number, seed: str
  * Wie viele kommen, zeigt die Höhe der Kachel, nicht die Steilheit. So gibt es keine Nadeln und keine Ausreisser.
  */
 export const kappeVon = (hw: number, h: number): number => Math.min(h * 0.45, hw * 0.6);
-export function turm(cx: number, hw: number, boden: number, h: number, seed: string): string {
-  const r = rng(hash("turm" + seed)), kappe = kappeVon(hw, h), schulter = boden - h + kappe, a = (r() - 0.5) * 0.36;
+export function turm(cx: number, hw: number, boden: number, h: number, seed: string, kappeFest?: number): string {
+  const r = rng(hash("turm" + seed)), kappe = kappeFest ?? kappeVon(hw, h), schulter = boden - h + kappe, a = (r() - 0.5) * 0.36;
   const neben = [{ c: a + (r() < 0.5 ? -1 : 1) * (0.42 + r() * 0.2), s: 0.42 + r() * 0.18, w: 0.36 }];
   const N = 28, pts: [number, number][] = [[cx - hw, boden]];
   for (let i = 0; i <= N; i++) {
