@@ -109,12 +109,13 @@ export function sitzY(d: string, x: number, top: number, schritt: number): numbe
 /**
  * Runde 24/25 (simuliert): «Der grüne Berg klebt mitten über dem Foto wie aus Powerpoint», «grosses grünes Dreieck wie
  * aus einem Diagramm». Unter der Linie eines Treffens
- * liegt jetzt nur unten ein Schleier: bis über die Mitte ganz durchsichtig, unten die Farbe der Art und die zweite
- * Farbe aus dem Titel. Das Foto atmet oben, unten trägt der Berg die Farbe. Senkrecht von y1 (oben) bis y2 (unten).
+ * liegt jetzt nur unten ein Schleier: unten die Farbe der Art und die zweite Farbe aus dem Titel. Das Foto atmet oben,
+ * unten trägt der Berg die Farbe. Runde 31 (simuliert): «die weisse Linie wirkt wie ein Kabel». Gleich unter der Linie ist
+ * der Berg jetzt schon getönt, wie Glas in der Farbe der Art. Senkrecht von y1 (oben) bis y2 (unten).
  */
 export function bergSchleier(m: Pick<Meetup, "group" | "title" | "short">, id: string, y1: number, y2: number): string {
   const f = artFarbe(m), wahl = ZWEIT.filter((c) => c !== f.bg), zweit = wahl[hash(m.title.trim().toLowerCase()) % wahl.length];
-  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="${f.bg}" stop-opacity="0"/><stop offset="0.6" stop-color="${f.bg}" stop-opacity="0.1"/><stop offset="1" stop-color="${AB.misch(zweit, 0.85, "#0B1030")}" stop-opacity="0.62"/></linearGradient></defs>`;
+  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="${f.bg}" stop-opacity="0.46"/><stop offset="0.5" stop-color="${f.bg}" stop-opacity="0.34"/><stop offset="1" stop-color="${AB.misch(zweit, 0.85, "#0B1030")}" stop-opacity="0.72"/></linearGradient></defs>`;
 }
 
 /** Ein abgerundetes Rechteck, glatt (keine Hand). */
@@ -194,36 +195,51 @@ export function zeitKachel(m: Pick<Meetup, "group" | "title" | "short">, x: numb
 }
 
 /** Die Schneegrenze: Darüber das Foto, darunter die Farbe der Art. */
+type HausArt = "giebel" | "flach";
 /**
- * Runde 30 (simuliert und auf Wunsch): «überall Berge wirkt wie ein Gag», «Tanzen in einem Keller ist kein Gipfel»,
- * «ein Gaming-Abend in Zürich muss nicht als Berg dastehen». Was drinnen läuft, steht als Haus in der Nacht: je nach
- * Treffen mit Giebeldach (Altstadt), flachem Dach mit Aufbau (Wohnblock) oder Sheddach (Halle). Die Linie läuft wie
- * ein Kamm von links unten nach rechts unten, damit Leute auf dem Dach sitzen und Fotos darin Platz haben.
+ * Runde 30 (simuliert und auf Wunsch): «überall Berge wirkt wie ein Gag». Was drinnen läuft, steht als Haus da.
+ * Runde 31 (simuliert): «sieht aus wie ein Berg, aus dem jemand ein Fenster geschnitten hat», «braucht ein richtiges Dach».
+ * Ein Haus hat jetzt ein eigenes Dach: eine Platte mit Vorsprung über den Wänden, Schnee obendrauf und einen Kamin
+ * (Giebel), oder ein Flachdach mit Sims und Aufbau. Der Umriss (für Foto und Sitzplätze) endet oben auf dem Dach.
  */
-export function haus(cx: number, hw: number, boden: number, h: number, seed: string, art?: "giebel" | "flach" | "shed"): string {
-  const r = rng(hash("haus" + seed)), wahl = art ?? (["giebel", "flach", "shed"] as const)[Math.floor(r() * 3)];
-  const p: [number, number][] = [], L = cx - hw, R_ = cx + hw, ein = Math.min(6, hw * 0.08);
+function hausForm(cx: number, hw: number, boden: number, h: number, seed: string, art?: HausArt): { d: string; dach: string } {
+  const r = rng(hash("haus" + seed)), wahl: HausArt = art ?? (r() < 0.7 ? "giebel" : "flach");
+  const p: [number, number][] = [], L = cx - hw, R_ = cx + hw, ein = Math.min(6, hw * 0.08), t = Math.max(6, Math.min(11, h * 0.06));
+  const Lt = L - 3, Rt = R_ + 3, f = (x: number) => x.toFixed(1);
+  const schnee = (pts: [number, number][]) => `<path d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>`;
   if (wahl === "giebel") {
-    const traufe = boden - h * 0.6, first = boden - h, kx = cx + hw * (0.38 + r() * 0.12) * (r() < 0.5 ? -1 : 1);
-    const dachY = (x: number) => first + ((traufe - first) * Math.abs(x - cx)) / hw;
-    p.push([L + ein, boden], [L + ein, traufe], [L, traufe]);
-    const kamin: [number, number][] = [[kx - 5, dachY(kx - 5)], [kx - 5, dachY(kx) - 15], [kx + 5, dachY(kx) - 15], [kx + 5, dachY(kx + 5)]];
-    if (kx < cx) p.push(...kamin, [cx, first]);
-    else p.push([cx, first], ...kamin);
-    p.push([R_, traufe], [R_ - ein, traufe], [R_ - ein, boden]);
-  } else if (wahl === "flach") {
-    const dach = boden - h * 0.84, aw = hw * (0.34 + r() * 0.16), ax = cx + (r() - 0.5) * hw * 0.5;
-    p.push([L + ein, boden], [L + ein, dach + 4], [L, dach + 4], [L, dach], [ax - aw / 2, dach], [ax - aw / 2, boden - h], [ax + aw / 2, boden - h], [ax + aw / 2, dach], [R_, dach], [R_, dach + 4], [R_ - ein, dach + 4], [R_ - ein, boden]);
-  } else {
-    const unten = boden - h * 0.7, n = hw > 60 ? 3 : 2, b = (2 * hw - 2 * ein) / n;
-    p.push([L + ein, boden], [L + ein, unten]);
-    for (let k = 0; k < n; k++) {
-      const x0 = L + ein + k * b;
-      p.push([x0, boden - h * (k % 2 ? 0.94 : 1)], [x0 + b, unten]);
-    }
-    p.push([R_ - ein, boden]);
+    const first = boden - h + t, traufe = boden - h * 0.6;
+    const yU = (x: number) => first + ((traufe - first) * Math.abs(x - cx)) / hw, yT = (x: number) => yU(x) - t;
+    const kx = cx + hw * (0.38 + r() * 0.12) * (r() < 0.5 ? -1 : 1), kt = yT(kx) - 14;
+    const kamin: [number, number][] = [[kx - 5, yT(kx - 5)], [kx - 5, kt], [kx + 5, kt], [kx + 5, yT(kx + 5)]];
+    p.push([L + ein, boden], [L + ein, yU(L + ein)], [Lt, yU(Lt)], [Lt, yT(Lt)]);
+    if (kx < cx) p.push(...kamin, [cx, yT(cx)]);
+    else p.push([cx, yT(cx)], ...kamin);
+    p.push([Rt, yT(Rt)], [Rt, yU(Rt)], [R_ - ein, yU(R_ - ein)], [R_ - ein, boden]);
+    const dach =
+      `<rect x="${f(kx - 5)}" y="${f(kt)}" width="10" height="${f(yU(kx) - kt)}" fill="#6E2F22"/>` +
+      `<path d="M${f(Lt)} ${f(yU(Lt))}L${cx} ${f(yU(cx))}L${f(Rt)} ${f(yU(Rt))}L${f(Rt)} ${f(yT(Rt))}L${cx} ${f(yT(cx))}L${f(Lt)} ${f(yT(Lt))}Z" fill="#9A4330"/>` +
+      `<path d="M${f(Lt)} ${f(yU(Lt))}L${cx} ${f(yU(cx))}L${f(Rt)} ${f(yU(Rt))}" fill="none" stroke="#0B0C0E" stroke-opacity="0.35" stroke-width="1.5"/>` +
+      schnee([[Lt + 1, yT(Lt + 1)], [cx, yT(cx)], [Rt - 1, yT(Rt - 1)]]) +
+      schnee([[kx - 4, kt], [kx + 4, kt]]);
+    return { d: "M" + p.map(([x, y]) => `${f(x)} ${f(y)}`).join("L"), dach };
   }
-  return "M" + p.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L");
+  const oben = boden - h * 0.84, aw = hw * (0.34 + r() * 0.16), ax = cx + (r() - 0.5) * hw * 0.5, a0 = ax - aw / 2, a1 = ax + aw / 2, at = boden - h;
+  p.push([L + ein, boden], [L + ein, oben + t], [Lt, oben + t], [Lt, oben], [a0, oben], [a0, at], [a1, at], [a1, oben], [Rt, oben], [Rt, oben + t], [R_ - ein, oben + t], [R_ - ein, boden]);
+  const fw = Math.min(14, aw * 0.3);
+  const dach =
+    `<rect x="${f(a0)}" y="${f(at)}" width="${f(aw)}" height="${f(oben - at)}" fill="#3A3F4D"/>` +
+    `<rect x="${f(ax - fw / 2)}" y="${f(at + (oben - at) * 0.3)}" width="${f(fw)}" height="${f(Math.max(6, (oben - at) * 0.4))}" rx="1.5" fill="#FFB14A" opacity="0.9"/>` +
+    `<rect x="${f(Lt)}" y="${f(oben)}" width="${f(Rt - Lt)}" height="${f(t)}" fill="#2E3340"/>` +
+    schnee([[Lt + 1, oben], [a0, oben]]) + schnee([[a1, oben], [Rt - 1, oben]]) + schnee([[a0, at], [a1, at]]);
+  return { d: "M" + p.map(([x, y]) => `${f(x)} ${f(y)}`).join("L"), dach };
+}
+export function haus(cx: number, hw: number, boden: number, h: number, seed: string, art?: HausArt): string {
+  return hausForm(cx, hw, boden, h, seed, art).d;
+}
+/** Das Dach (Platte, Kamin, Schnee) über dem Foto im Haus. Gehört zum selben Umriss wie haus(). */
+export function hausDach(cx: number, hw: number, boden: number, h: number, seed: string, art?: HausArt): string {
+  return hausForm(cx, hw, boden, h, seed, art).dach;
 }
 
 /** Über dem Foto im Haus liegt ein Fensterkreuz: Man schaut von draussen in einen hellen Raum. */
@@ -306,10 +322,12 @@ export function himmelTief(b: number, hoch: number, stunde: number, dichte = 1):
  * läuft der Himmel weiter und verliert sich langsam in der Fläche der Seite (hell oder dunkel, wie das Gerät).
  */
 export function himmelAuslauf(b: number, y: number, h: number, stunde: number): string {
-  const unten = HIMMEL_TIEF[himmelZeit(stunde)][1];
+  // Runde 31 (simuliert): «das braun-rosa Feld hinter Einblicke». Unter den Bergen liegt jetzt der dunkle Talboden
+  // (die tiefe Farbe des Himmels), nicht mehr der helle Horizont; er verliert sich langsam in der Fläche der Seite.
+  const tal = HIMMEL_TIEF[himmelZeit(stunde)][0];
   return (
     `<defs><linearGradient id="himmel-aus" x1="0" y1="0" x2="0" y2="1">` +
-    `<stop offset="0" stop-color="${unten}"/><stop offset="0.3" stop-color="${unten}" stop-opacity="0.92"/><stop offset="0.7" stop-color="${unten}" stop-opacity="0.35"/><stop offset="1" stop-color="${unten}" stop-opacity="0"/>` +
+    `<stop offset="0" stop-color="${tal}"/><stop offset="0.3" stop-color="${tal}" stop-opacity="0.9"/><stop offset="0.7" stop-color="${tal}" stop-opacity="0.32"/><stop offset="1" stop-color="${tal}" stop-opacity="0"/>` +
     `</linearGradient></defs>` +
     `<rect x="0" y="${y}" width="${b}" height="${h}" fill="url(#himmel-aus)"/>`
   );

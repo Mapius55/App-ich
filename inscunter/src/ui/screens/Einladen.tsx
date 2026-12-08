@@ -11,7 +11,7 @@ import { ME } from "../../domain/types";
 import { Feld, Heim, Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { MOMENT, useAuswahl } from "../bild";
 import { AB, BR, GRUND, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, breite, dot, hash, k3x, rng, kuerzen, stillOf, knopf, nameFarben, wartetSatz, yAt } from "../z";
-import { GRUEN, artFarbe, bergVerlauf, drinnen, haus, kamm, sitzY } from "../karte";
+import { GRUEN, artFarbe, bergVerlauf, drinnen, haus, hausDach, kamm, sitzY } from "../karte";
 import { treffenTeilen } from "./Treffen";
 
 /** Passt kein Foto zum Ort, nimmt die App freie Bilder statt Privatem aus fremden Einblicken.
@@ -206,11 +206,12 @@ export function Einladen() {
     const x = anfX(i), b = anfY(i) + o, hw = ANF_B / 2 - 8, h = 34 + (v % 4) * 5;
     // Runde 24 (simuliert): «sehen aus wie billige Zelte», «Plastik-Hügel». Jedes Wort ist jetzt ein kleiner Kamm wie die
     // Treffen auf Start: draussen Fels mit Nebengipfeln, drinnen weiche Hügel. Kein Schatten mehr, nur ein heller Grat.
-    const kammWort = { group: "", title: wort, short: "" }, grat = drinnen(kammWort) ? haus(x, hw - 4, b, h + 4, "anf" + wort) : kamm(x, hw, b, h, "anf" + wort, { sockel: 0.5 });
+    const kammWort = { group: "", title: wort, short: "" }, innenW = drinnen(kammWort), grat = innenW ? haus(x, hw - 4, b, h + 4, "anf" + wort) : kamm(x, hw, b, h, "anf" + wort, { sockel: 0.5 });
     return (
       `<defs><linearGradient id="anf${i}" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${fa}"/><stop offset="1" stop-color="${fb}"/></linearGradient></defs>` +
       `<path d="${grat}Z" fill="url(#anf${i})"/>` +
       `<path d="${grat}" fill="none" stroke="${WHITE}" stroke-width="1.2" opacity="0.35"/>` +
+      (innenW ? hausDach(x, hw - 4, b, h + 4, "anf" + wort) : "") +
       piktogramm(wort, x, b - 12) +
       AB.t(x, b + 18, wort, "klein", { anchor: "middle", stark: true })
     );
@@ -246,7 +247,7 @@ export function Einladen() {
       `<rect x="${R}" y="${NY}" width="${BR}" height="${NH}" rx="24" fill="url(#ein-nacht)"/>` +
       sterne +
       (bergF
-        ? bergVerlauf({ group: "", title: wasWert, short: "" }, "ein-berg", cx - BHW, top, cx + BHW, boden) + `<path d="${d}Z" fill="url(#ein-berg)"/>`
+        ? bergVerlauf({ group: "", title: wasWert, short: "" }, "ein-berg", cx - BHW, top, cx + BHW, boden) + `<path d="${d}Z" fill="url(#ein-berg)"/>` + (innen ? hausDach(BCX, BHW, boden, BHOCH, "ein" + wasWert.trim().toLowerCase()) : "")
         : `<path d="${d}Z" fill="${WHITE}" fill-opacity="0.08"/><path d="${d}" fill="none" stroke="${WHITE}" stroke-opacity="0.7" stroke-width="1.6" stroke-dasharray="6 6"/>`) +
       `<path d="M${R + 14} ${boden}H${RE - 14}" stroke="${WHITE}" stroke-opacity="0.25"/>` +
       Array.from({ length: plaetzeN }, (_, k) => {

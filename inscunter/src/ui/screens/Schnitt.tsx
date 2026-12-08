@@ -782,7 +782,7 @@ export function Schnitt() {
             : lied
               ? `Lied: ${lied.title}`
               : "";
-      const links = voll ? "Drei Teile: Mehr trägt ein Bild nicht." : parts.length > striche ? "Tipp ein Teil an, dann lässt es sich versetzen." : "Tipp unten auf Wort, Linie oder Kreis.";
+      const links = voll ? "Drei Teile: Mehr trägt ein Bild nicht." : parts.length > striche ? "Tipp ein Teil an, dann lässt es sich versetzen." : "Unten: Wort, Linie, Kreis.";
       const rb = rechts ? Math.min(palette ? RE - FX(FARBEN.length - 1) - 30 : 150, breite(rechts, "klein", zurueck)) : 0;
       oben =
         (palette

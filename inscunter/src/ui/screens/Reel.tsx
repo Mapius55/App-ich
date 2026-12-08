@@ -263,8 +263,8 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
       (hatTon || lied ? AB.ikon(hatTon ? (laut ? "ton" : "stumm") : "note", R + M.zeichen.mittel / 2, M.rubrikY, M.zeichen.mittel, { c: WHITE, rand: true }) + (lied ? AB.t(R + M.zeichen.mittel + 10, M.rubrikY + 5, lied, "klein", { fill: WHITE }) : "") : "") +
       // Auf der Strecke steht statt des Satzes, woher die Linie kommt.
       (aufStrecke
-        ? AB.t(R, M.satzY - 11 + dy, eigen ? "Aus deiner Uhr." : `Aus der Uhr von ${vorname}.`, "klein", { fill: WHITE }) +
-          AB.t(R, M.satzY + 7 + dy, "Anfang und Ende sind weggeschnitten.", "klein", { fill: WHITE })
+        ? // Runde 31 (simuliert): «die kleinen grauen Sätze weglassen». Eine Zeile statt zwei.
+          AB.t(R, M.satzY + dy, kuerzen(eigen ? "Aus deiner Uhr, ohne Start und Ziel." : `Aus der Uhr von ${vorname}, ohne Start und Ziel.`, "klein", BR), "klein", { fill: WHITE })
         : AB.t(R, M.satzY + dy, satz, "text", { fill: WHITE })) +
       AB.autor({ y: M.autorY + dy, ini, name: nameZeile, weiter, pfeilX }) +
       bildnis(author, R + 20, M.autorY + dy, 20) +
