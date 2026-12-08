@@ -155,9 +155,10 @@ export function bildnis(u: User | undefined, x: number, y: number, r: number): s
   return src ? AB.bild(src, x - r, y - r, 2 * r, 2 * r, { r, amp: 0.4, ecke: 0.6, seed: `bn${r}` }) : "";
 }
 
-/** Jeder Mensch hat sein eigenes Licht: eine Farbe, die immer zu ihm gehört. Rot bleibt dir.
- *  Alle sechs tragen weisse Buchstaben mit mindestens 4.5 : 1. */
-export const LEUTE_FARBEN = ["#6741D9", "#1971C2", "#0B7285", "#2B8A3E", "#9C36B5", "#9C6500"];
+/** Jeder Mensch hat seinen Ton: vier kühle Töne aus derselben Familie (Gletscher, Petrol, Stahl, Tanne), damit die
+ *  App nicht bunt wird (Wunsch: «nicht zu viele verschiedene Farben»). Rot bleibt dir. Alle tragen weisse
+ *  Buchstaben mit mindestens 5 : 1. */
+export const LEUTE_FARBEN = ["#1D6E74", "#2D5866", "#3B6F8C", "#24585E"];
 export function farbe(id: Id | undefined): string {
   if (!id) return LEUTE_FARBEN[0];
   if (id === ME) return RED;

@@ -55,8 +55,8 @@ export const FerneKette = memo(function FerneKette({ b, h, boden, seed }: Props)
     `<svg width="${breit}" height="${h}" viewBox="0 0 ${breit} ${h}" aria-hidden="true"><path d="${d}" fill="${farbe}" fill-opacity="${deckt}"/></svg>`;
   return (
     <>
-      <div ref={fern} className="ferne" style={{ width: breit, height: h }} dangerouslySetInnerHTML={{ __html: lage(fernGrat(breit, boden, h * 0.58, seed + "f"), "#9AA9E0", 0.17) }} />
-      <div ref={nah} className="ferne" style={{ width: breit, height: h }} dangerouslySetInnerHTML={{ __html: lage(fernGrat(breit, boden, h * 0.4, seed + "n"), "#7E8CC4", 0.28) }} />
+      <div ref={fern} className="ferne" style={{ width: breit, height: h }} dangerouslySetInnerHTML={{ __html: lage(fernGrat(breit, boden, h * 0.58, seed + "f"), "#8FB7BD", 0.17) }} />
+      <div ref={nah} className="ferne" style={{ width: breit, height: h }} dangerouslySetInnerHTML={{ __html: lage(fernGrat(breit, boden, h * 0.4, seed + "n"), "#6E9CA4", 0.28) }} />
     </>
   );
 });

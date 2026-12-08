@@ -584,7 +584,7 @@ function gegendKarte(zeilen: { name: string | null; ms: Meetup[] }[], gewaehlt: 
     .join("");
   return (
     `<defs><linearGradient id="karte-nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071319"/><stop offset="1" stop-color="#17404A"/></linearGradient>` +
-    `<linearGradient id="karte-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F2A55"/><stop offset="0.55" stop-color="#2A3769"/><stop offset="1" stop-color="#46578F"/></linearGradient>` +
+    `<linearGradient id="karte-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123540"/><stop offset="0.55" stop-color="#1B4A55"/><stop offset="1" stop-color="#2F6872"/></linearGradient>` +
     `<radialGradient id="karte-licht"><stop offset="0" stop-color="#FFD27A" stop-opacity="0.55"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>` +
     `<clipPath id="karte-rand"><rect x="${R}" y="0" width="${BR}" height="${KARTE_UNTEN}" rx="24"/></clipPath></defs>` +
     `<rect x="${R}" y="0" width="${BR}" height="${KARTE_UNTEN}" rx="24" fill="url(#karte-nacht)"/>` +

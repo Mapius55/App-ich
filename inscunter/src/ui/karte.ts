@@ -1,6 +1,7 @@
-// Farbige Karten für Treffen (Befund «sieht immer noch gleich aus», Dezember 2026).
-// Jede Art von Treffen hat eine kräftige Farbe: So sieht man auf einen Blick, was los ist, und die Seiten sind nicht mehr weiss und grau.
-// Die Farben tragen weisse Schrift (Kontrast mindestens 4,5:1), nur Kreatives ist gelb mit dunkler Schrift. In hell und dunkel gleich.
+// Farben für Treffen. Auf Wunsch (Dezember 2026): «Nimm nicht zu viele verschiedene Farben für die App.»
+// Statt acht Farben je Art und zehn Zweitfarben gibt es nur noch drei, und jede heisst etwas:
+// Gletscher (draussen), Kupfer (drinnen, warmes Licht), Petrol (sonst). Rot bleibt «du» und der wichtigste Knopf.
+// Alle drei tragen weisse Schrift mit mindestens 5:1. In hell und dunkel gleich.
 
 import type { Meetup } from "../domain/types";
 import type { User } from "../domain/types";
@@ -14,15 +15,18 @@ export interface ArtFarbe {
   name: string;
 }
 
+/** Draussen: Gletscher. Drinnen: Kupfer wie Licht hinter Fenstern. Sonst: Petrol. */
+export const GLETSCHER = "#1D6E74", KUPFER = "#A3501A", PETROL = "#2D5866";
+const DRAUSSEN_F = { bg: GLETSCHER, fg: WHITE, fg2: "#D4ECEC" }, DRINNEN_F = { bg: KUPFER, fg: WHITE, fg2: "#F6E0CF" };
 const F = {
-  schnee: { bg: "#2F6FD6", fg: WHITE, fg2: "#DCE8FB", name: "Schnee" },
-  sport: { bg: "#12865A", fg: WHITE, fg2: "#D2F0E4", name: "Sport" },
-  wasser: { bg: "#0B7F96", fg: WHITE, fg2: "#D3EEF3", name: "Wasser" },
-  musik: { bg: "#9C36B5", fg: WHITE, fg2: "#F3D9FA", name: "Musik" },
-  spiel: { bg: "#C2255C", fg: WHITE, fg2: "#F8D9E5", name: "Spiele" },
-  essen: { bg: "#B4500A", fg: WHITE, fg2: "#F6E0CF", name: "Essen" },
-  kreativ: { bg: "#FFC83D", fg: "#1A1400", fg2: "#4A3B05", name: "Kreativ" },
-  sonst: { bg: "#5F3DC4", fg: WHITE, fg2: "#E5DBFF", name: "Treffen" },
+  schnee: { ...DRAUSSEN_F, name: "Schnee" },
+  sport: { ...DRAUSSEN_F, name: "Sport" },
+  wasser: { ...DRAUSSEN_F, name: "Wasser" },
+  musik: { ...DRINNEN_F, name: "Musik" },
+  spiel: { ...DRINNEN_F, name: "Spiele" },
+  essen: { ...DRINNEN_F, name: "Essen" },
+  kreativ: { ...DRINNEN_F, name: "Kreativ" },
+  sonst: { bg: PETROL, fg: WHITE, fg2: "#D6E6EA", name: "Treffen" },
 } satisfies Record<string, ArtFarbe>;
 
 const ARTEN: [keyof typeof F, RegExp][] = [
@@ -40,6 +44,11 @@ export const GRUEN = F.sport.bg;
 
 /** Die Farbe eines Treffens nach seiner Art: zuerst die Rubrik («Schnee · …»), dann der Titel. */
 export function artFarbe(m: Pick<Meetup, "group" | "title" | "short">): ArtFarbe {
+  const f = artNach(m);
+  // Was in einer Halle, einem Café oder Keller läuft, steht als Haus da und trägt darum das Kupfer von drinnen.
+  return f.bg !== KUPFER && DRINNEN_ORT.test(m.title) ? { ...f, ...DRINNEN_F } : f;
+}
+function artNach(m: Pick<Meetup, "group" | "title" | "short">): ArtFarbe {
   const quelle = `${m.group.split(" · ")[0]} ${m.short}`.toLowerCase();
   for (const [k, re] of ARTEN) if (re.test(quelle)) return F[k];
   const titel = m.title.toLowerCase();
@@ -47,19 +56,18 @@ export function artFarbe(m: Pick<Meetup, "group" | "title" | "short">): ArtFarbe
   return F.sonst;
 }
 
-/** Die zweite Farbe eines Bergs: aus dem Titel, nie gleich wie die Farbe der Art. */
-const ZWEIT = ["#E8590C", "#C2255C", "#6741D9", "#1971C2", "#0B7285", "#2B8A3E", "#9C36B5", "#D6336C", "#5F3DC4", "#B4500A"];
+/** Unten läuft jeder Berg in die Nacht aus; wie tief, kommt aus dem Titel. So bleibt jeder Berg etwas anders,
+ *  ohne eine zweite Farbe. */
+const NACHT_GRUND = "#071319";
+const tiefe = (m: Pick<Meetup, "title">, basis: number) => basis - (hash(m.title.trim().toLowerCase()) % 4) * 0.05;
 /**
  * Runde 22 (simuliert): «Pingpong sieht gleich aus wie autorennen», «alle Berge grün». Jeder Berg läuft jetzt schräg
  * von der Farbe seiner Art in eine zweite Farbe aus seinem Titel, unten etwas dunkler. Die Art bleibt oben erkennbar,
  * und kein Treffen sieht aus wie das nächste. Gibt die Verlauf-Definition zurück; gefüllt wird mit url(#id).
  */
 export function bergVerlauf(m: Pick<Meetup, "group" | "title" | "short">, id: string, x1: number, y1: number, x2: number, y2: number, tief = 0.8): string {
-  const f = artFarbe(m), hell = /^#[0-3]/.test(f.fg);
-  const wahl = ZWEIT.filter((c) => c !== f.bg), zweit = wahl[hash(m.title.trim().toLowerCase()) % wahl.length];
-  // Auf Gelb steht dunkle Schrift: Dort bleibt der Verlauf hell und warm, sonst wird die Schrift unlesbar.
-  const unten = hell ? AB.misch(f.bg, 0.86, "#F08C00") : AB.misch(zweit, tief, "#0B1030");
-  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0.05" stop-color="${f.bg}"/><stop offset="0.5" stop-color="${hell ? AB.misch(f.bg, 0.93, "#F08C00") : AB.misch(zweit, 0.94, "#0B1030")}"/><stop offset="1" stop-color="${unten}"/></linearGradient></defs>`;
+  const f = artFarbe(m), unten = AB.misch(f.bg, tiefe(m, tief), NACHT_GRUND);
+  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0.05" stop-color="${f.bg}"/><stop offset="0.5" stop-color="${AB.misch(f.bg, 0.92, NACHT_GRUND)}"/><stop offset="1" stop-color="${unten}"/></linearGradient></defs>`;
 }
 
 /**
@@ -116,8 +124,8 @@ export function sitzY(d: string, x: number, top: number, schritt: number): numbe
  * der Berg jetzt schon getönt, wie Glas in der Farbe der Art. Senkrecht von y1 (oben) bis y2 (unten).
  */
 export function bergSchleier(m: Pick<Meetup, "group" | "title" | "short">, id: string, y1: number, y2: number): string {
-  const f = artFarbe(m), wahl = ZWEIT.filter((c) => c !== f.bg), zweit = wahl[hash(m.title.trim().toLowerCase()) % wahl.length];
-  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="${f.bg}" stop-opacity="0.46"/><stop offset="0.5" stop-color="${f.bg}" stop-opacity="0.34"/><stop offset="1" stop-color="${AB.misch(zweit, 0.85, "#0B1030")}" stop-opacity="0.72"/></linearGradient></defs>`;
+  const f = artFarbe(m);
+  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="${f.bg}" stop-opacity="0.46"/><stop offset="0.5" stop-color="${f.bg}" stop-opacity="0.34"/><stop offset="1" stop-color="${AB.misch(f.bg, tiefe(m, 0.8), NACHT_GRUND)}" stop-opacity="0.72"/></linearGradient></defs>`;
 }
 
 /** Ein abgerundetes Rechteck, glatt (keine Hand). */
@@ -287,13 +295,13 @@ export function schneegrenze(cx: number, hw: number, boden: number, y: number): 
 
 /**
  * Runde 14 (simuliert): «zwei Berge und viel Weiss», «Berge, die sich nach Tageszeit färben». Hinter jeder Bergreihe steht
- * der Himmel der Stunde: früh rosa, tags blau, abends orange, nachts dunkel mit Sternen und Mond. Oben läuft er ins Blatt aus.
+ * der Himmel der Stunde: früh und nachts gletscherblau, tags blau, abends orange, nachts mit Sternen und Mond. Oben läuft er ins Blatt aus.
  */
 const HIMMEL = {
-  frueh: { hell: ["#F4C3B4", "#FCE9DA"], dunkel: ["#3A2C3C", "#5B4148"] },
+  frueh: { hell: ["#BFD9DC", "#EAF4F4"], dunkel: ["#16303A", "#2A4A52"] },
   tag: { hell: ["#AFD3F0", "#E6F2FB"], dunkel: ["#1D2C3D", "#2C4054"] },
   abend: { hell: ["#F09A76", "#FADBB5"], dunkel: ["#3C2A2B", "#6B4335"] },
-  nacht: { hell: ["#56668F", "#97A6C6"], dunkel: ["#121A2D", "#26314F"] },
+  nacht: { hell: ["#4F7A82", "#9DBDC2"], dunkel: ["#0C1A20", "#1C3A42"] },
 } as const;
 export function himmelZeit(stunde: number): keyof typeof HIMMEL {
   return stunde >= 5 && stunde < 9 ? "frueh" : stunde >= 9 && stunde < 17 ? "tag" : stunde >= 17 && stunde < 20 ? "abend" : "nacht";
