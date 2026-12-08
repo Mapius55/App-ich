@@ -18,7 +18,7 @@ import { absagenMitLink, letzterVorname, linkZusage, linkZusageAufloesen, zusage
 import { gegendVon, liegtIn } from "../../domain/gegend";
 import { Feld, Heim, LEISTE, NACH_ZURUECK, ORT, Szene, Tipp, Verweis, Zurueck, kommtNach, useApp, useAppState, useBlobs, useBuehne, useEinmal, useNav, useNow, useSzene, useWorld } from "../basis";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, ZAHLWORT, breite, dot, formOf, gesicht, kuerzen, stillOf, yAt, knopf, NEBEN_ZEICHEN, GRUND, kopf as farbKopf, kapsel, umbruch, TINTE, LEUTE_FARBEN, hash } from "../z";
-import { artFarbe, feld, himmelTief, marke, schneegrenze } from "../karte";
+import { artFarbe, bergVerlauf, feld, himmelTief, marke, schneegrenze } from "../karte";
 
 const vorname = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
@@ -310,12 +310,13 @@ export function Woche() {
               const nk = neuN ? marke(0, 0, neuWort, { bg: "#FFFFFF", fg: "#0B0C0E" }) : null;
               return auf(
                 `<defs><clipPath id="${id}"><path d="${d}Z"/></clipPath></defs>` +
+                  bergVerlauf(m, `${id}v`, g.cx - g.hw, sy - 10, g.cx + g.hw, BODEN) +
                   `<g clip-path="url(#${id})">` +
-                  `<path d="${d}Z" fill="${f.bg}"/>` +
+                  `<path d="${d}Z" fill="url(#${id}v)"/>` +
                   (bild ? AB.bild(bild, g.cx - g.hw, top, 2 * g.hw, g.h - band + 24, { r: 0, amp: 0, ecke: 0, seed: id }) : "") +
                   // Weiter weg liegt Dunst über dem Foto, wie über Bergen in der Ferne.
                   (g.weg ? `<rect x="${g.cx - g.hw}" y="${top}" width="${2 * g.hw}" height="${g.h}" fill="${GRUND}" opacity="0.42"/>` : "") +
-                  `<path d="${schneegrenze(g.cx, g.hw, BODEN, sy)}" fill="${f.bg}"/>` +
+                  `<path d="${schneegrenze(g.cx, g.hw, BODEN, sy)}" fill="url(#${id}v)"/>` +
                   "</g>" +
                   reihe(kreise, r - 1) +
                   // Runde 18 (simuliert): «"4 sind auch neu" nach oben zu den Köpfen». Die Marke steht gleich unter dem Gipfel.

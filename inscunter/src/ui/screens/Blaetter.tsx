@@ -484,57 +484,120 @@ function gegendKette(ms: Meetup[], boden: number): string {
     .join("");
 }
 
-/** Runde 8 (simuliert): «Bei 05 statt einer langen Liste eine Schweizerkarte.» Oben im Blatt steht jede Gegend als
- *  kleine Bergkette ungefähr dort, wo sie liegt (von Hand gesetzt, nicht massstabsgetreu). Ein Berg pro Treffen der
- *  Woche, in der Farbe seiner Art, höher, je mehr Leute kommen. Ohne Treffen: ein gestrichelter Hügel. */
-// Runde 16: «nur die Berge, ohne die Liste darunter» (simuliert, Runde 15). Die Karte füllt jetzt das Blatt; die Reihen
-// liegen weiter auseinander, die Berge sind grösser. Die Liste mit den Orten kommt erst auf «Mein Ort fehlt».
-const KARTE_Y = (y: number) => 76 + ((y - 54) / 64) * 94, KARTE_UNTEN = KARTE_Y(310) + 40;
-const KARTE: Record<string, { x: number; y: number; kurz: string }> = {
-  Basel: { x: 70, y: 54, kurz: "Basel" },
-  "Thurgau und Schaffhausen": { x: 296, y: 54, kurz: "Thurgau · SH" },
-  Aargau: { x: 140, y: 118, kurz: "Aargau" },
-  Winterthur: { x: 250, y: 118, kurz: "Winterthur" },
-  "Biel und Solothurn": { x: 64, y: 182, kurz: "Biel · Solothurn" },
-  Zürich: { x: 192, y: 182, kurz: "Zürich" },
-  // Runde 20 (simuliert): «Appenzell fehlt». Es gehört zur Gegend St. Gallen; jetzt steht es auch auf der Karte.
-  "St. Gallen": { x: 318, y: 182, kurz: "SG · Appenzell" },
-  Bern: { x: 52, y: 246, kurz: "Bern" },
-  Luzern: { x: 142, y: 246, kurz: "Luzern" },
-  "Zug und Schwyz": { x: 236, y: 246, kurz: "Zug · Schwyz" },
-  Glarus: { x: 332, y: 246, kurz: "Glarus" },
-  Thun: { x: 84, y: 310, kurz: "Thun" },
-  "Uri und Wallis": { x: 196, y: 310, kurz: "Uri · Wallis" },
-  Graubünden: { x: 312, y: 310, kurz: "Graubünden" },
+/** Runde 8 (simuliert): «Bei 05 statt einer langen Liste eine Schweizerkarte.» Runde 22 (simuliert): «Die Hügel-Schweiz
+ *  sieht aus wie ein Balkendiagramm», «lieber eine echte Form der Schweiz», «Hügel, die leuchten, wenn etwas läuft».
+ *  Jetzt liegt der Umriss der Schweiz (vereinfacht, von Hand nachgezeichnet, die Westschweiz läuft aus dem Bild) als
+ *  Nachtrelief im Blatt. Jede Gegend steht ungefähr dort, wo sie liegt: ein Berg pro Treffen der Woche in der Farbe seiner
+ *  Art, mit einem Leuchten darunter. Ohne Treffen: ein kleiner Punkt. Die Namen stehen so, dass sie sich nicht decken. */
+const KX0 = 6.9, KX1 = 10.52, KY0 = 47.85, KY1 = 45.85, KT = 6;
+const K_LON = BR / (KX1 - KX0), K_LAT = K_LON / 0.6845, KH = Math.round((KY0 - KY1) * K_LAT);
+const kx = (lon: number) => R + (lon - KX0) * K_LON, ky = (lat: number) => KT + (KY0 - lat) * K_LAT;
+/** Wo «Überall» im Bild liegt und wo die Karte endet. */
+const ALLE_Y = KT + KH + 6, KARTE_UNTEN = ALLE_Y + 66;
+// Die Grenze der Schweiz, im Uhrzeigersinn ab Basel (Länge, Breite), grob vereinfacht.
+const GRENZE: [number, number][] = [
+  [7.56, 47.59], [7.7, 47.54], [7.8, 47.56], [7.95, 47.55], [8.1, 47.56], [8.22, 47.61], [8.3, 47.59], [8.42, 47.57], [8.45, 47.6],
+  [8.4, 47.67], [8.47, 47.76], [8.56, 47.81], [8.68, 47.79], [8.73, 47.72], [8.8, 47.74], [8.87, 47.7], [8.82, 47.66],
+  [8.95, 47.66], [9.1, 47.67], [9.2, 47.66], [9.3, 47.6], [9.45, 47.53], [9.56, 47.53], [9.65, 47.45], [9.62, 47.36], [9.55, 47.28],
+  [9.5, 47.23], [9.47, 47.06], [9.56, 47.05], [9.61, 47.06], [9.8, 47.02], [9.95, 46.99], [10.1, 46.93], [10.15, 46.85], [10.32, 46.93],
+  [10.42, 46.97], [10.49, 46.86], [10.47, 46.75], [10.4, 46.63], [10.49, 46.55], [10.45, 46.53], [10.3, 46.55], [10.24, 46.62], [10.1, 46.6],
+  [10.05, 46.5], [10.15, 46.4], [10.17, 46.25], [10.06, 46.22], [9.95, 46.32], [9.7, 46.3], [9.55, 46.3], [9.45, 46.38], [9.38, 46.5],
+  [9.28, 46.45], [9.25, 46.3], [9.1, 46.15], [9.03, 45.9], [9.0, 45.82], [8.9, 45.83], [8.85, 45.93], [8.78, 46.0], [8.72, 46.1],
+  [8.62, 46.12], [8.45, 46.24], [8.45, 46.42], [8.38, 46.47], [8.25, 46.42], [8.12, 46.3], [8.08, 46.25], [8.0, 46.18], [7.98, 46.05],
+  [7.87, 45.93], [7.73, 45.93], [7.55, 45.98], [7.3, 45.92], [7.18, 45.87], [7.04, 45.93], [6.95, 46.05], [6.87, 46.12], [6.8, 46.4],
+  [6.6, 46.45], [6.3, 46.37], [6.15, 46.25], [6.0, 46.15], [6.08, 46.3], [6.1, 46.4], [6.13, 46.53], [6.4, 46.73], [6.45, 46.85],
+  [6.48, 46.95], [6.7, 47.04], [6.85, 47.12], [6.95, 47.24], [7.05, 47.33], [6.92, 47.4], [6.94, 47.49], [7.02, 47.5], [7.15, 47.49],
+  [7.2, 47.44], [7.35, 47.43], [7.45, 47.47],
+];
+// Kleine Grate in den Alpen: nur Andeutung, damit der Süden wie Gebirge wirkt.
+const GRATE: [number, number][] = [
+  [7.35, 46.33], [7.7, 46.42], [8.05, 46.55], [8.4, 46.62], [8.75, 46.72], [9.1, 46.75], [9.45, 46.62], [9.85, 46.62], [10.2, 46.75],
+  [7.6, 46.12], [8.2, 46.4], [8.85, 46.45], [9.6, 46.45], [10.0, 46.82], [7.95, 46.3], [9.25, 46.6], [7.2, 46.2],
+];
+// Die Gegenden: wo sie ungefähr liegen, und wohin der Name kommt (dx, dy vom Punkt aus, Ausrichtung).
+// Wo die Namen stehen, ist ausgerechnet (keine zwei decken sich). Im dichten Norden steht bei zwei Gegenden das Kürzel des
+// Kantons (SO, SZ); vorgelesen wird immer der ganze Name.
+const KARTE: Record<string, { lon: number; lat: number; kurz: string; dx: number; dy: number; a: "start" | "middle" | "end" }> = {
+  Basel: { lon: 7.59, lat: 47.56, kurz: "Basel", dx: 0, dy: 15, a: "middle" },
+  "Thurgau und Schaffhausen": { lon: 9.0, lat: 47.6, kurz: "Thurgau · SH", dx: 12, dy: -14, a: "start" },
+  Aargau: { lon: 8.05, lat: 47.39, kurz: "Aargau", dx: 0, dy: 15, a: "middle" },
+  Winterthur: { lon: 8.73, lat: 47.5, kurz: "Winterthur", dx: -12, dy: -14, a: "end" },
+  "Biel und Solothurn": { lon: 7.45, lat: 47.21, kurz: "Biel · SO", dx: 0, dy: 15, a: "middle" },
+  Zürich: { lon: 8.54, lat: 47.37, kurz: "Zürich", dx: 12, dy: 12, a: "start" },
+  "St. Gallen": { lon: 9.37, lat: 47.4, kurz: "SG · Appenzell", dx: 10, dy: -2, a: "start" },
+  Bern: { lon: 7.45, lat: 46.95, kurz: "Bern", dx: -12, dy: -2, a: "end" },
+  Luzern: { lon: 8.3, lat: 47.05, kurz: "Luzern", dx: -6, dy: 15, a: "end" },
+  "Zug und Schwyz": { lon: 8.62, lat: 47.08, kurz: "Zug · SZ", dx: 0, dy: 28, a: "middle" },
+  Glarus: { lon: 9.07, lat: 47.0, kurz: "Glarus", dx: 12, dy: -2, a: "start" },
+  Thun: { lon: 7.65, lat: 46.72, kurz: "Thun", dx: 0, dy: 15, a: "middle" },
+  "Uri und Wallis": { lon: 7.95, lat: 46.38, kurz: "Uri · Wallis", dx: 0, dy: 15, a: "middle" },
+  Graubünden: { lon: 9.7, lat: 46.68, kurz: "Graubünden", dx: 0, dy: 15, a: "middle" },
 };
-function gegendKarte(zeilen: { name: string | null; ms: Meetup[] }[], gewaehlt: string | null): string {
-  return zeilen
-    .map((z, zi) => {
-      const k = z.name ? KARTE[z.name] : undefined;
-      if (!k) return "";
-      const an = gewaehlt === z.name, x = k.x, boden = KARTE_Y(k.y);
-      const n = Math.min(z.ms.length, 6), hw = 16, schritt = n > 1 ? 11 : 0, x0 = x - ((n - 1) * schritt) / 2;
-      const berge = n
-        ? z.ms
-            .slice(0, n)
-            .map((m, j) => {
-              const cx = x0 + j * schritt, h = 22 + Math.min(m.attendeeIds.length, 7) * 4, top = boden - h;
-              return `<path d="M${cx - hw} ${boden}C${cx - hw * 0.7} ${boden - h * 0.6} ${cx - hw * 0.4} ${top} ${cx} ${top}C${cx + hw * 0.4} ${top} ${cx + hw * 0.7} ${boden - h * 0.6} ${cx + hw} ${boden}Z" fill="${artFarbe(m).bg}" stroke="${GRUND}" stroke-width="1.2"/>`;
-            })
-            .join("")
-        : `<path d="M${x - 14} ${boden}C${x - 9} ${boden - 8} ${x - 5} ${boden - 12} ${x} ${boden - 12}C${x + 5} ${boden - 12} ${x + 9} ${boden - 8} ${x + 14} ${boden}" fill="none" stroke="${INK3}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
-      const hoechst = n ? Math.max(...z.ms.slice(0, n).map((m) => 22 + Math.min(m.attendeeIds.length, 7) * 4)) : 12;
-      // Runde 10: Die Namen waren zu klein und zu blass. Jetzt in Textgrösse und dunkel; die Zahl steht in der Liste darunter.
-      const voll = an || z.ms.length > 0, b = breite(k.kurz, "text", voll) / 2;
+/** Wo eine Gegend auf dem Bildschirm liegt, mit der Fläche ihres Namens (für das Tippen). */
+const K_SCHRITT = 5, K_MAX = 4;
+/** Der Name rückt seitlich so weit weg, wie die Berge der Gegend breit sind. */
+const kartenDx = (k: (typeof KARTE)[string], n: number) => (k.a === "middle" ? k.dx : k.dx + Math.sign(k.dx) * ((Math.max(n, 1) - 1) * K_SCHRITT) / 2);
+function kartenOrt(name: string, n: number): { x: number; y: number; tx: number; ty: number; b: number } | null {
+  const k = KARTE[name];
+  if (!k) return null;
+  const x = kx(k.lon), y = ky(k.lat), tx = x + kartenDx(k, n), ty = y + k.dy, b = (breite(k.kurz, "klein", true) * 13) / 14;
+  return { x, y, tx: k.a === "start" ? tx : k.a === "end" ? tx - b : tx - b / 2, ty, b };
+}
+function gegendKarte(zeilen: { name: string | null; ms: Meetup[] }[], gewaehlt: string | null, alleAn: boolean): string {
+  // Weich durch die Mitten der Grenzpunkte gezogen: So wirkt der Umriss gezeichnet und nicht gezackt.
+  const gp = GRENZE.map(([lo, la]) => [kx(lo), ky(la)] as const), mid = (a: readonly [number, number], b: readonly [number, number]) => `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`;
+  const umriss = `M${mid(gp[gp.length - 1], gp[0])}` + gp.map((p, i) => `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid(p, gp[(i + 1) % gp.length])}`).join("") + "Z";
+  const z = rng(hash("karte-sterne"));
+  let sterne = "";
+  for (let k = 0; k < 22; k++) sterne += `<circle class="funkelt" style="animation-delay:${(z() * 2.4).toFixed(2)}s" cx="${(R + 8 + z() * (BR - 16)).toFixed(1)}" cy="${(KT + 8 + z() * (KH - 16)).toFixed(1)}" r="${(0.6 + z() * 0.8).toFixed(1)}" fill="${WHITE}" opacity="0.7"/>`;
+  const grate = GRATE.map(([lo, la]) => {
+    const x = kx(lo), y = ky(la), w = 7 + ((hash(`${lo}${la}`) >> 2) % 5);
+    return `<path d="M${(x - w).toFixed(1)} ${(y + 4).toFixed(1)}L${x.toFixed(1)} ${(y - 4).toFixed(1)}L${(x + w).toFixed(1)} ${(y + 4).toFixed(1)}" fill="none" stroke="${WHITE}" stroke-opacity="0.22" stroke-width="1.3" stroke-linejoin="round"/>`;
+  }).join("");
+  const orte = zeilen
+    .map((zl, zi) => {
+      const o = zl.name ? kartenOrt(zl.name, Math.min(zl.ms.length, K_MAX)) : null;
+      if (!o || !zl.name) return "";
+      const k = KARTE[zl.name], an = gewaehlt === zl.name, { x, y } = o;
+      const n = Math.min(zl.ms.length, K_MAX), hw = 9, schritt = n > 1 ? K_SCHRITT : 0, x0 = x - ((n - 1) * schritt) / 2;
+      const hoehe = (m: Meetup) => 12 + Math.min(m.attendeeIds.length, 5) * 2;
+      const berge = zl.ms
+        .slice(0, n)
+        .map((m, j) => {
+          const cx = x0 + j * schritt, h = hoehe(m), top = y - h;
+          return `<path d="M${cx - hw} ${y}C${cx - hw * 0.6} ${y - h * 0.6} ${cx - hw * 0.3} ${top} ${cx} ${top}C${cx + hw * 0.3} ${top} ${cx + hw * 0.6} ${y - h * 0.6} ${cx + hw} ${y}Z" fill="${artFarbe(m).bg}" stroke="#141B38" stroke-width="1"/>`;
+        })
+        .join("");
+      const hoechst = n ? Math.max(...zl.ms.slice(0, n).map(hoehe)) : 0;
+      // Wo diese Woche etwas läuft, leuchtet es warm unter den Bergen.
+      const licht = n ? `<ellipse cx="${x}" cy="${y}" rx="${22 + n * 4}" ry="${9 + n}" fill="url(#karte-licht)"/>` : "";
+      const punkt = n ? "" : `<circle cx="${x}" cy="${y - 2}" r="3" fill="${WHITE}" opacity="0.45"/>`;
       return (
-        `<path d="M${x - 38} ${boden}H${x + 38}" stroke="${INK3}" stroke-width="1" opacity="0.5"/>` +
+        licht +
         // Runde 16 (simuliert): «Die Hügel stehen einfach still.» Beim Öffnen steigen sie nacheinander auf.
         `<g class="berg berg--neu" style="animation-delay:${(0.12 + 0.05 * zi).toFixed(2)}s">${berge}</g>` +
-        (an ? dot(x, boden - hoechst - 10, 6, RED, "kg" + zi) : "") +
-        AB.t(Math.min(Math.max(x, R + b), RE - b), boden + 22, k.kurz, "text", { anchor: "middle", stark: voll, fill: voll ? INK : INK3 })
+        punkt +
+        (an ? dot(x, y - hoechst - 10, 6, RED, "kg" + zi) : "") +
+        `<text x="${(x + kartenDx(k, n)).toFixed(1)}" y="${(y + k.dy).toFixed(1)}" font-size="13" font-weight="700" fill="${WHITE}" fill-opacity="${an || n ? 1 : 0.66}" stroke="#0A0F20" stroke-opacity="0.55" stroke-width="3" paint-order="stroke" text-anchor="${k.a}" font-family="Inter, sans-serif">${k.kurz}</text>`
       );
     })
     .join("");
+  return (
+    `<defs><linearGradient id="karte-nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A0F20"/><stop offset="1" stop-color="#1E2750"/></linearGradient>` +
+    `<linearGradient id="karte-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F2A55"/><stop offset="0.55" stop-color="#2A3769"/><stop offset="1" stop-color="#46578F"/></linearGradient>` +
+    `<radialGradient id="karte-licht"><stop offset="0" stop-color="#FFD27A" stop-opacity="0.55"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient>` +
+    `<clipPath id="karte-rand"><rect x="${R}" y="0" width="${BR}" height="${KARTE_UNTEN}" rx="24"/></clipPath></defs>` +
+    `<rect x="${R}" y="0" width="${BR}" height="${KARTE_UNTEN}" rx="24" fill="url(#karte-nacht)"/>` +
+    `<g clip-path="url(#karte-rand)">` +
+    sterne +
+    `<path d="${umriss}" fill="url(#karte-land)" stroke="${WHITE}" stroke-opacity="0.45" stroke-width="1.4" stroke-linejoin="round"/>` +
+    grate +
+    "</g>" +
+    orte +
+    // «Überall» liegt unten im Bild: gewählt hell, sonst als leiser Schleier.
+    AB.flaeche(M.B / 2 - 78, ALLE_Y, 156, 48, WHITE, { r: 24, amp: 0.5, seed: "alle", ...(alleAn ? {} : { opacity: 0.16 }) }) +
+    AB.t(M.B / 2, ALLE_Y + 30, "Überall", "text", { anchor: "middle", stark: true, fill: alleAn ? "#0A0F20" : WHITE })
+  );
 }
 
 /** Wo du bist: Die Woche zeigt zuerst, was dort offen ist. Zu jeder Gegend steht, wie viele Treffen diese Woche anstehen. */
@@ -561,18 +624,16 @@ export function GegendBlatt() {
   // zuerst nur die Karte, die Liste mit den Orten nur für wen sie braucht.
   const [orteOffen, setOrteOffen] = useState(false);
   const rolle = useRef<HTMLDivElement>(null);
-  const ZH = 66, ALLE_Y = KARTE_UNTEN + 12, ALLE_B = 156, FEHLT_Y = ALLE_Y + 96, LISTE_Y = FEHLT_Y + 44;
+  const ZH = 66, ALLE_B = 156, FEHLT_Y = KARTE_UNTEN + 40, LISTE_Y = FEHLT_Y + 44;
   const gegenden = zeilen.filter((z) => z.name);
   const alle = zeilen[0];
   const h = orteOffen ? LISTE_Y + gegenden.length * ZH + 24 : LISTE_H;
   const wort = (z: { name: string | null; zahl: number }) => (z.zahl === 0 ? "noch nichts" : z.zahl === 1 ? "1 Treffen" : `${z.zahl} Treffen`);
   const alleAn = !s.gegend;
-  const karte = useSzene(() => gegendKarte(zeilen, s.gegend ?? null), [zeilen, s.gegend]);
+  const karte = useSzene(() => gegendKarte(zeilen, s.gegend ?? null, !s.gegend), [zeilen, s.gegend]);
   const liste = useSzene(
     () =>
       // «Überall» ist ein Zeichen wie die Wahl beim Einladen: gewählt dunkel gefüllt, sonst weich.
-      AB.flaeche(M.B / 2 - ALLE_B / 2, ALLE_Y, ALLE_B, 48, alleAn ? INK : AB.SOFT, { r: 24, amp: 0.5, seed: "alle" }) +
-      AB.t(M.B / 2, ALLE_Y + 30, "Überall", "text", { anchor: "middle", stark: true, fill: alleAn ? GRUND : INK }) +
       AB.ikon("lupe", M.B / 2 - breite("Mein Ort fehlt", "klein", true) / 2 - 14, FEHLT_Y - 5, 14, { c: INK2 }) +
       AB.t(M.B / 2 + 8, FEHLT_Y, "Mein Ort fehlt", "klein", { anchor: "middle", stark: true, fill: INK2 }) +
       (orteOffen
@@ -610,8 +671,11 @@ export function GegendBlatt() {
               <Szene html={karte} h={KARTE_UNTEN} />
               <Szene html={liste} h={h} />
               {gegenden.map((z) => {
-                const k = KARTE[z.name!];
-                return k ? <Tipp key={"karte" + z.name} x={k.x - 46} y={KARTE_Y(k.y) - 56} w={92} h={84} an={s.gegend === z.name} label={`${z.name}: ${wort(z)} diese Woche${z.orte!.length ? `, mit ${z.orte!.slice(0, 5).join(", ")}` : ""}`} onTap={() => zu(() => setGegend(app, z.name))} /> : null;
+                const o = kartenOrt(z.name!, Math.min(z.ms.length, K_MAX));
+                if (!o) return null;
+                // Getippt wird auf den Berg oder auf den Namen: die Fläche umfasst beides.
+                const x0 = Math.min(o.x - 18, o.tx - 6), x1 = Math.max(o.x + 18, o.tx + o.b + 6), y0 = Math.min(o.y - 30, o.ty - 16), y1 = Math.max(o.y + 6, o.ty + 6);
+                return <Tipp key={"karte" + z.name} x={x0} y={y0} w={x1 - x0} h={y1 - y0} an={s.gegend === z.name} label={`${z.name}: ${wort(z)} diese Woche${z.orte!.length ? `, mit ${z.orte!.slice(0, 5).join(", ")}` : ""}`} onTap={() => zu(() => setGegend(app, z.name))} />;
               })}
               <Tipp x={M.B / 2 - ALLE_B / 2} y={ALLE_Y - 4} w={ALLE_B} h={56} an={alleAn} label={`Überall: ${wort(alle)} diese Woche, alle Treffen der Deutschschweiz`} onTap={() => zu(() => setGegend(app, null))} />
               <Tipp x={M.B / 2 - 100} y={FEHLT_Y - 30} w={200} h={48} an={orteOffen} label={orteOffen ? "Orte wieder ausblenden" : "Mein Ort fehlt: alle Orte zeigen"} onTap={() => setOrteOffen(!orteOffen)} />

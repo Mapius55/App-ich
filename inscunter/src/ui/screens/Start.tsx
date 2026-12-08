@@ -16,7 +16,7 @@ import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
 import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, stillOf, umbruch, GRUND, HAIR, hash, yAt, kopf as farbKopf } from "../z";
-import { artFarbe, feld, himmelTief, marke, schneegrenze } from "../karte";
+import { artFarbe, bergVerlauf, feld, himmelTief, marke, schneegrenze } from "../karte";
 import { Zeichen } from "./Reel";
 
 /** Der feste Kopf, sobald der Satz oben weggerollt ist: die Rubrik und zwei Zeichen. */
@@ -44,9 +44,14 @@ function grat(cx: number, h: number, HW_ = HW, form = { schief: 0, rund: 0.42 })
 }
 /** Runde 21 (simuliert): «alle gleich grün und gleich geformt». Jeder Berg hat aus seiner Kennung eine eigene Form
  *  (leicht schief, runder oder spitzer) und einen Verlauf von seiner Farbe hinunter ins Dunkel des Himmels. */
-function bergForm(id: string): { schief: number; rund: number; tief: number } {
-  const v = hash(id);
-  return { schief: ((v % 7) - 3) * 0.05, rund: 0.3 + ((v >> 3) % 5) * 0.05, tief: 0.62 + ((v >> 6) % 4) * 0.06 };
+// Runde 22 (simuliert): «ein Gamen-Abend drinnen sollte nicht aussehen wie ein Wanderberg». Was drinnen läuft (Spiele,
+// Essen, Musik, Kreatives), ist eine runde Kuppe; was draussen läuft, ein Gipfel.
+const DRINNEN = new Set(["Spiele", "Essen", "Musik", "Kreativ"]);
+function bergForm(m: Meetup): { schief: number; rund: number; tief: number } {
+  const v = hash(m.id), tief = 0.72 + ((v >> 6) % 3) * 0.06;
+  return DRINNEN.has(artFarbe(m).name)
+    ? { schief: 0, rund: 0.78 + ((v >> 3) % 3) * 0.06, tief }
+    : { schief: ((v % 7) - 3) * 0.05, rund: 0.22 + ((v >> 3) % 4) * 0.05, tief };
 }
 // Runde 11: Die Berge auf Start waren «nur Farbe mit Text». Jetzt höher, oben mit dem Foto des Treffens wie in der Woche.
 const bergHoehe = (n: number) => 196 + Math.min(n, 6) * 5;
@@ -134,10 +139,8 @@ function berg(
   i: number,
   o: { tag: string; zeit: string; leute: (User | undefined)[]; mehr: number; frei: number; bild: string; spur: string; spurNeu: boolean; marke: string; dabei: boolean; gast: boolean; neu: boolean; dazu: ReadonlySet<Id>; jetzt: boolean; neu2: number },
 ): string {
-  const f = artFarbe(m), cx = bx(i), hoch = bergHoehe(m.attendeeIds.length), form = bergForm(m.id), d = grat(cx, hoch, HW, form), top = BODEN - hoch;
-  // Dunkle Schrift (z. B. auf Gelb) braucht unten mehr Licht: Dort wird der Verlauf nur wenig dunkler.
-  const unten2 = AB.misch(f.bg, /^#[0-3]/.test(f.fg) ? 0.9 : form.tief, "#0B1030"), fid = `bf${m.id}`;
-  const fuell = `<defs><linearGradient id="${fid}" gradientUnits="userSpaceOnUse" x1="0" y1="${SCHNEE - 10}" x2="0" y2="${BODEN}"><stop offset="0" stop-color="${f.bg}"/><stop offset="1" stop-color="${unten2}"/></linearGradient></defs>`;
+  const f = artFarbe(m), cx = bx(i), hoch = bergHoehe(m.attendeeIds.length), form = bergForm(m), d = grat(cx, hoch, HW, form), top = BODEN - hoch;
+  const fid = `bf${m.id}`, fuell = bergVerlauf(m, fid, cx - HW, SCHNEE - 10, cx + HW, BODEN, form.tief);
   // Wer seit dem letzten Mal dazukam, trägt einen Ring in der Farbe des Bergs und springt beim Öffnen auf den Gipfel.
   const wachs = o.jetzt && o.dazu.size > 0, warte = (o.neu ? 0.7 : 0.15) + 0.08 * i;
   const sitz: ((x: number, y: number, k: number) => string)[] = o.leute.map((u, k) => (x, y) => {

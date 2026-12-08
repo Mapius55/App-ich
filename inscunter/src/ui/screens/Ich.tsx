@@ -47,7 +47,7 @@ export function eigeneKette(o: {
       return `<path d="${d}" fill="${f.farbe}" opacity="0.3"/>` + lichter;
     })
     .join("");
-  // Noch kein Treffen: ein flacher Hügel, und daneben gestrichelt der erste Gipfel, der kommt.
+  // Noch kein Treffen: ein flacher Hügel, und daneben im Nebel der erste Gipfel, der kommt.
   if (o.n === 0) {
     const hx = B * 0.34, top = boden - 64, kx = B * 0.7, ktop = boden - 150;
     const huegel = `M-10 ${boden}C${hx - 150} ${boden - 10} ${hx - 70} ${top} ${hx} ${top}C${hx + 80} ${top} ${hx + 130} ${boden - 30} ${B + 10} ${boden - 18}L${B + 10} ${boden}Z`;
@@ -55,7 +55,11 @@ export function eigeneKette(o: {
     return (
       `<defs><linearGradient id="ich-kette" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>` +
       fernSvg +
-      `<path d="${kommt}" fill="none" stroke="${WHITE}" stroke-width="1.8" stroke-dasharray="5 6" opacity="0.7"/>` +
+      // Runde 22 (simuliert): «wie ein leerer Fortschrittsbalken mit gestricheltem Plus». Der Gipfel, der kommt, steht
+      // jetzt als heller Schleier im Himmel, wie ein Berg im Nebel, ohne Striche.
+      `<defs><linearGradient id="ich-nebel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${WHITE}" stop-opacity="0.32"/><stop offset="1" stop-color="${WHITE}" stop-opacity="0.02"/></linearGradient></defs>` +
+      `<path d="${kommt}Z" fill="url(#ich-nebel)"/>` +
+      `<path d="M${kx - 60} ${boden - 70}C${kx - 40} ${ktop + 20} ${kx - 22} ${ktop} ${kx} ${ktop}" fill="none" stroke="${WHITE}" stroke-opacity="0.5" stroke-width="1.6"/>` +
       `<path d="${huegel}" fill="url(#ich-kette)"/>` +
       dot(kx, ktop - 4, 15, WHITE, "ich-k1") +
       AB.ikon("plus", kx, ktop - 4, 14, { c: RED, w: 2.6 })
@@ -152,27 +156,38 @@ function karte(x: number, y: number, seed: string, o: { src?: string; oben?: str
     }) + (o.stempelt ? stempel(x + b - 24, y + 24, 13, -12) : "")
   );
 }
-/** Das erste Blatt, noch leer: ein eigener kleiner Berg mit dem roten Plus, wie vorne auf «Start». */
-function leeresBlatt(x: number, y: number, name: string): string {
-  const { b, h } = BLATT, cx = x + b / 2, boden = y + 128, top = boden - 76, hw = 52, [f1, f2] = nameFarben(name);
-  const d = `M${cx - hw} ${boden}C${cx - hw * 0.8} ${boden - 47} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${boden - 47} ${cx + hw} ${boden}Z`;
-  // Runde 22 (simuliert): «Dein erstes Blatt ist eine graue Kachel». Jetzt ist es ein Stück Nachthimmel wie oben,
-  // mit deinem Berg darin und ein paar Sternen.
+/** Das leere Album: so hoch liegt es auf «Ich». */
+const ALBUM_H = 262;
+/**
+ * Das Notizbuch, noch leer, liegt offen da (Runde 22, simuliert: «das Notizbuch sollte direkt aufgehen wie ein Album»,
+ * «unter der Kette alles weiss», «graue Kachel»). Zwei Seiten aus demselben Nachthimmel wie oben, mit Falz in der Mitte
+ * und den Seiten des Buchs darunter. Links dein eigener Berg mit dem roten Plus, rechts klebt, was das Blatt füllen kann.
+ */
+function leeresAlbum(x: number, y: number, name: string): string {
+  const b = BR, h = ALBUM_H, mitte = x + b / 2, cx = x + b / 4, boden = y + 148, top = boden - 84, hw = 58, [f1, f2] = nameFarben(name);
+  const d = `M${cx - hw} ${boden}C${cx - hw * 0.8} ${boden - 52} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${boden - 52} ${cx + hw} ${boden}Z`;
   const z = rng(hash("ib" + name));
   let sterne = "";
-  for (let k = 0; k < 9; k++) sterne += `<circle class="funkelt" style="animation-delay:${(z() * 2.4).toFixed(2)}s" cx="${(x + 10 + z() * (b - 20)).toFixed(1)}" cy="${(y + 10 + z() * 70).toFixed(1)}" r="${(0.7 + z() * 0.9).toFixed(1)}" fill="${WHITE}"/>`;
+  for (let k = 0; k < 16; k++) sterne += `<circle class="funkelt" style="animation-delay:${(z() * 2.4).toFixed(2)}s" cx="${(x + 12 + z() * (b - 24)).toFixed(1)}" cy="${(y + 10 + z() * 80).toFixed(1)}" r="${(0.7 + z() * 0.9).toFixed(1)}" fill="${WHITE}"/>`;
   return (
     `<defs><linearGradient id="ib-nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A0F20"/><stop offset="1" stop-color="#25305A"/></linearGradient>` +
+    `<linearGradient id="ib-falz" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="0.5" stop-color="#000" stop-opacity="0.5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>` +
     // Der eigene Berg trägt die Farben des eigenen Namens, wie beim Konto.
     `<linearGradient id="ib-farbe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${f1}"/><stop offset="1" stop-color="${f2}"/></linearGradient></defs>` +
-    feld(x, y, b, h, 20, "url(#ib-nacht)") +
+    // Die Seiten darunter: zwei Kanten, die unten hervorschauen.
+    feld(x + 10, y + 10, b - 20, h, 22, "#25305A", ' opacity="0.3"') +
+    feld(x + 5, y + 5, b - 10, h, 22, "#25305A", ' opacity="0.55"') +
+    feld(x, y, b, h, 22, "url(#ib-nacht)") +
+    `<rect x="${mitte - 18}" y="${y}" width="36" height="${h}" fill="url(#ib-falz)"/>` +
+    `<path d="M${mitte} ${y + 6}V${y + h - 6}" stroke="${WHITE}" stroke-opacity="0.1"/>` +
     sterne +
     `<path d="${d}" fill="url(#ib-farbe)"/>` +
+    `<path d="M${cx - hw * 0.62} ${boden - 30}C${cx - hw * 0.4} ${top + 4} ${cx - hw * 0.2} ${top} ${cx} ${top}" fill="none" stroke="${WHITE}" stroke-opacity="0.45" stroke-width="2"/>` +
     `<circle cx="${cx}" cy="${top - 2}" r="17" fill="#0A0F20"/><circle cx="${cx}" cy="${top - 2}" r="14.5" fill="${RED}"/>` +
     AB.ikon("plus", cx, top - 2, 14, { c: WHITE, w: 2.4 }) +
-    AB.t(x + 16, y + 160, "Dein erstes Blatt", "text", { fill: WHITE, stark: true }) +
-    AB.t(x + 16, y + 180, "Fotos, wer dabei war,", "klein", { fill: WHITE, opacity: 0.8 }) +
-    AB.t(x + 16, y + 197, "ein Satz. Nur für dich.", "klein", { fill: WHITE, opacity: 0.8 })
+    AB.t(x + 18, y + 190, "Dein erstes Blatt", "text", { fill: WHITE, stark: true }) +
+    AB.t(x + 18, y + 211, "Fotos, wer dabei war,", "klein", { fill: WHITE, opacity: 0.8 }) +
+    AB.t(x + 18, y + 228, "ein Satz. Nur für dich.", "klein", { fill: WHITE, opacity: 0.8 })
   );
 }
 /** Das Blatt fürs nächste Treffen: gestrichelt, das Foto des Treffens nur blass. */
@@ -238,7 +253,7 @@ export function Ich() {
     [w, now, gegend],
   );
   // Die Vorschläge kleben rechts neben dem leeren Blatt, untereinander.
-  const VX = R + BLATT.b + 12, VB = RE - VX;
+  const VX = R + BR / 2 + 12, VB = RE - 12 - VX, VY = (i: number) => KY + 18 + i * 78;
 
   const gemerkt = useMemo(
     () => [
@@ -287,7 +302,7 @@ export function Ich() {
   // Jetzt liegen die letzten Blätter offen da, leicht schräg, mit dem, was darauf klebt. Ein Tipp schlägt das Blatt auf.
   const KY = Y + 566 + ab;
   // Runde 10: Zwischen den Blättern und dem Knopf klaffte eine Lücke. Der Knopf rückt unter die Blätter, höchstens bis an seinen üblichen Ort.
-  const KNOPF_Y = Math.min(M.hauptY + dy, KY + BLATT.h + 64);
+  const KNOPF_Y = Math.min(M.hauptY + dy, KY + (letzte ? BLATT.h : ALBUM_H) + 64);
   const karten = d.pages.slice(0, 2);
   // Ist noch Platz, liegt daneben schon das Blatt fürs nächste eigene Treffen, gestrichelt: Es füllt sich danach.
   const kommt = karten.length < 2 ? d.naechstes : undefined;
@@ -297,17 +312,17 @@ export function Ich() {
   ];
   const buch = useSzene(() => {
     if (!letzte) {
-      const leer = leeresBlatt(R, KY, s.account?.username ?? s.me.name ?? "");
+      const leer = leeresAlbum(R, KY, s.account?.username ?? s.me.name ?? "");
       // Ohne Konto gibt es kein Buch. Mit Konto liegt es bereit: Das erste Blatt beginnt, wer es aufschlägt.
-      if (!s.account) return leer + AB.t(RE, KY + 40, "Noch kein Blatt.", "titel", { anchor: "end" }) + AB.t(RE, KY + 62, "Nach deinem ersten Treffen", "klein", { fill: INK3, anchor: "end" }) + AB.t(RE, KY + 80, "liegt hier eines.", "klein", { fill: INK3, anchor: "end" });
+      if (!s.account) return leer + AB.t(VX, KY + 48, "Noch kein Blatt.", "titel", { fill: WHITE }) + AB.t(VX, KY + 72, "Nach deinem ersten", "klein", { fill: WHITE, opacity: 0.8 }) + AB.t(VX, KY + 90, "Treffen liegt hier eines.", "klein", { fill: WHITE, opacity: 0.8 });
       return (
         leer +
         vorschlaege
           .map((m, i) => {
-            const x = VX, y = KY + i * 74;
+            const x = VX, y = VY(i);
             const wann = `${fmtDay(new Date(m.start)).split(" ")[0]} ${fmtTime(new Date(m.start))}`;
             // Runde 18 (simuliert): keine schrägen Fotos mit weissem Rand mehr. Runde Kacheln, Zeit und Titel im Bild.
-            return AB.bild(stillOf(m.cover), x, y, VB, 66, { r: 16, amp: 0, ecke: 0, seed: "vb" + m.id, ueber: AB.hauch(y + 4, y + 66, 0, 0.8) + AB.t(x + 12, y + 37, wann, "klein", { fill: WHITE }) + AB.t(x + 12, y + 56, kuerzen(m.title, "klein", VB - 22, true), "klein", { fill: WHITE, stark: true }) });
+            return AB.bild(stillOf(m.cover), x, y, VB, 70, { r: 14, amp: 0, ecke: 0, seed: "vb" + m.id, ueber: AB.hauch(y + 4, y + 70, 0, 0.8) + AB.t(x + 12, y + 41, wann, "klein", { fill: WHITE }) + AB.t(x + 12, y + 60, kuerzen(m.title, "klein", VB - 22, true), "klein", { fill: WHITE, stark: true }) });
           })
           .join("") +
         knopf(KNOPF_Y, "Aufschlagen", vorschlaege.length ? "Ein Treffen rechts füllt das erste Blatt." : "Das erste Blatt beginnen.")
@@ -391,12 +406,12 @@ export function Ich() {
         <>
           <Szene html={buch} h={H} />
           {offen && <Tipp x={R - 8} y={KNOPF_Y - 28} w={BR} label={letzte ? `Notizbuch aufschlagen: ${letzte.title}. Nur du siehst hinein.` : "Notizbuch aufschlagen und das erste Blatt beginnen"} onTap={auf} />}
-          {!letzte && s.account && <Tipp x={R} y={KY} w={BLATT.b} h={BLATT.h} label="Das erste Blatt beginnen" onTap={auf} />}
+          {!letzte && s.account && <Tipp x={R} y={KY} w={BR / 2} h={ALBUM_H} label="Das erste Blatt beginnen" onTap={auf} />}
           {karten.map((p, i) => (
             <Tipp key={p.id} x={kartenLage[i].x} y={kartenLage[i].y} w={BLATT.b} h={BLATT.h} label={`Blatt «${p.title}» aufschlagen`} onTap={() => nav.zeigeNotiz(p.id, "buch")} />
           ))}
           {letzte && kommt && <Tipp x={kartenLage[karten.length].x} y={kartenLage[karten.length].y} w={BLATT.b} h={BLATT.h} label={`Kommt noch: ${kommt.title}, ${fmtDay(new Date(kommt.start))}. Danach klebst du hier`} onTap={() => nav.zeigeTreffen(kommt.id)} />}
-          {!letzte && s.account && vorschlaege.map((m, i) => <Tipp key={m.id} x={VX} y={KY + i * 74} w={VB} h={66} label={`Offenes Treffen: ${m.title}, ${fmtDay(new Date(m.start))}`} onTap={() => nav.zeigeTreffen(m.id)} />)}
+          {!letzte && s.account && vorschlaege.map((m, i) => <Tipp key={m.id} x={VX} y={VY(i)} w={VB} h={70} label={`Offenes Treffen: ${m.title}, ${fmtDay(new Date(m.start))}`} onTap={() => nav.zeigeTreffen(m.id)} />)}
         </>
       ) : reiter === "beitraege" ? (
         <div className="rolle" style={{ left: 0, top: LISTE, width: M.B, height: LISTE_H }}>
