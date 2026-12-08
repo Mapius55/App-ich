@@ -364,7 +364,8 @@ export function Start() {
       return { gross: `${gross(fmtRelDay(wann, now))} um ${fmtTime(wann)}`, klein: mit.length ? `${mein.title} mit ${mit.slice(0, 2).join(" und ")}${mit.length > 2 ? " und weiteren" : ""}` : mein.title };
     }
     // Runde 6 (simuliert): «Wer kommt mit raus?» war stillen Leuten zu direkt. Jetzt steht da, was läuft, ohne Aufforderung.
-    return { gross: "Diese Woche draussen", klein: meine ? "Deine Spur steht bei den anderen in den Bergen." : "Schau rein, sag zu, wenn du magst." };
+    // Runde 20 (simuliert): «Diese Woche draussen» las sich wie ein Befehl. Jetzt steht da, was läuft.
+    return { gross: "Was diese Woche läuft", klein: meine ? "Deine Spur steht bei den anderen in den Bergen." : "Schau rein, sag zu, wenn du magst." };
   }, [karten, meine, w.users, now, gast]);
 
   // Runde 20 (simuliert): «oben weiss wie eine Bank-App», «so mutig wie die Strecke». Der Himmel der Stunde steht jetzt
@@ -409,16 +410,18 @@ export function Start() {
       karten
         .map((m, j) => {
           const wann = new Date(m.start), dabei = m.attendeeIds.includes(ME), frei = placesLeft(m);
-          const tag = dayDiff(wann, now) > 6 ? fmtDay(wann) : gross(fmtRelDay(wann, now));
+          // Runde 20: «Heute · mon…», «In 3 Tagen ·…». Der Tag steht kurz; der Ort nur, wenn er ganz hineinpasst.
+          const tag = dayDiff(wann, now) <= 1 ? gross(fmtRelDay(wann, now)) : `${WEEKDAYS[weekdayIndex(wann)]} ${wann.getDate()}.`;
+          const ort = m.region || m.place.split(",")[0], mitOrt = [tag, ort].filter(Boolean).join(" · ");
           const marken = [m.sample ? "Beispiel" : "", m.privat ? "Nur ihr" : "", m.fuer ? FUER_WORT[m.fuer] : ""].filter(Boolean);
           const neuDa = dazu.get(m.id) ?? NIEMAND;
           // Wer neu dazukam, sitzt vorne, damit man ihn auch sieht.
           const andere = m.attendeeIds.filter((id) => id !== ME).sort((a, b) => Number(neuDa.has(b)) - Number(neuDa.has(a)));
           const sp = spuren.proBerg.get(m.id) ?? [];
           return berg(m, j + 1, {
-            tag: kuerzen(gast ? m.region : [tag, m.region || m.place.split(",")[0]].filter(Boolean).join(" · "), "klein", 2 * HW - 40, true),
+            tag: kuerzen(gast ? m.region : breite(mitOrt, "klein", true) <= 2 * HW - 36 ? mitOrt : tag, "klein", 2 * HW - 36, true),
             // Ein Gast sieht den Tag kurz («Sa 12.»), damit er ganz in den Berg passt.
-            zeit: kuerzen(gast ? (dayDiff(wann, now) <= 1 ? gross(fmtRelDay(wann, now)) : `${WEEKDAYS[weekdayIndex(wann)]} ${wann.getDate()}.`) : fmtTime(wann), "zahl", 2 * HW - 24),
+            zeit: kuerzen(gast ? tag : fmtTime(wann), "zahl", 2 * HW - 24),
             leute: andere.slice(0, 3).map((id) => w.users[id]),
             mehr: Math.max(0, andere.length - 3),
             frei,
