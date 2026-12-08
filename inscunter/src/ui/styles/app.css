@@ -200,6 +200,10 @@ body {
 .zieht { animation: zieht 9s cubic-bezier(.2, .6, .3, 1) both; transform-origin: 50% 60%; }
 @keyframes zieht { from { transform: scale(1); } to { transform: scale(1.07); } }
 @media (prefers-reduced-motion: reduce) { .zieht { animation: none; } }
+/* Sterne über dem eigenen Berg beim Konto: leise an und aus */
+.funkelt { animation: funkelt 2.4s ease-in-out infinite alternate; }
+@keyframes funkelt { from { opacity: .2; } to { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) { .funkelt { animation: none; opacity: .7; } }
 /* Diese Tippfläche liegt über einem Bild, das sich zur Seite wischen lässt. */
 .tipp--durch { touch-action: pan-x pan-y; border-radius: 0; }
 

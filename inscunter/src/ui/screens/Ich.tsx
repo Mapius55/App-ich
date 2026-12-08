@@ -14,7 +14,7 @@ import { Szene, Tipp, useApp, useAppState, useBlobs, useBuehne, useNav, useNow, 
 import { StandZeile, useAuswahl } from "../bild";
 import { teileGipfel } from "../gipfelkarte";
 import { AB, BR, INK, INK2, INK3, K3, M, R, RE, RED, WHITE, bildnis, breite, dot, grenze, hash, k3x, kachel, kuerzen, rng, stillOf, stempel, knopf, umbruch, nameFarben, yAt } from "../z";
-import { feld, himmelTief } from "../karte";
+import { artFarbe, feld, himmelTief } from "../karte";
 
 /**
  * Runde 20 (simuliert): «immer noch ein normales Profil», «die eigene Bergkette als Titelbild, die wächst», «zu viel Weiss».
@@ -22,10 +22,31 @@ import { feld, himmelTief } from "../karte";
  * letzte und höchste, auf ihm du. Ein verpasstes Treffen ist ein Tal (nur du siehst es). Die Lichter am Hang sind die
  * Menschen, die du getroffen hast. Die Farben kommen aus deinem Namen. Wer ein eigenes Bild oben gewählt hat, behält es.
  */
-export function eigeneKette(o: { n: number; taeler: number[]; lichter: number; name: string; boden: number; ich: (x: number, y: number) => string }): string {
+export function eigeneKette(o: {
+  n: number;
+  taeler: number[];
+  lichter: number;
+  name: string;
+  boden: number;
+  ich: (x: number, y: number) => string;
+  /** Wie viele bei jedem Treffen dabei waren, das älteste zuerst. */
+  runden?: number[];
+  /** Offene Treffen in der Gegend: Sie stehen blass in der Ferne, mit einem Licht je Mensch, der kommt. */
+  ferne?: { farbe: string; leute: number }[];
+}): string {
   const z = rng(hash("kette" + o.name)), k = Math.max(1, Math.min(o.n, 16)), B = M.B, boden = o.boden;
   const [a, b] = nameFarben(o.name);
   const x0 = 14, schritt = (B - 2 * x0) / k;
+  // Runde 21 (simuliert): «Wer etwas vorhat, sieht es in der Ferne.» Die nächsten offenen Runden stehen als blasse Berge hinten.
+  const ferne = (o.ferne ?? []).slice(0, 3);
+  const fernSvg = ferne
+    .map((f, i) => {
+      const cx = B * (0.2 + 0.3 * i) + (z() - 0.5) * 30, hw = 70 + z() * 20, h = 70 + Math.min(f.leute, 8) * 9, top = boden - 30 - h, fb = boden - 30;
+      const d = `M${(cx - hw).toFixed(1)} ${fb}C${(cx - hw * 0.7).toFixed(1)} ${(fb - h * 0.62).toFixed(1)} ${(cx - hw * 0.38).toFixed(1)} ${top.toFixed(1)} ${cx.toFixed(1)} ${top.toFixed(1)}C${(cx + hw * 0.38).toFixed(1)} ${top.toFixed(1)} ${(cx + hw * 0.7).toFixed(1)} ${(fb - h * 0.62).toFixed(1)} ${(cx + hw).toFixed(1)} ${fb}V${boden}H${(cx - hw).toFixed(1)}Z`;
+      const lichter = Array.from({ length: Math.min(f.leute, 6) }, (_, j) => `<circle cx="${(cx + (j - (Math.min(f.leute, 6) - 1) / 2) * 7).toFixed(1)}" cy="${(top - 6).toFixed(1)}" r="1.8" fill="#FFE3A3"/>`).join("");
+      return `<path d="${d}" fill="${f.farbe}" opacity="0.3"/>` + lichter;
+    })
+    .join("");
   // Noch kein Treffen: ein flacher Hügel, und daneben gestrichelt der erste Gipfel, der kommt.
   if (o.n === 0) {
     const hx = B * 0.34, top = boden - 64, kx = B * 0.7, ktop = boden - 150;
@@ -33,19 +54,21 @@ export function eigeneKette(o: { n: number; taeler: number[]; lichter: number; n
     const kommt = `M${kx - 90} ${boden}C${kx - 60} ${boden - 70} ${kx - 22} ${ktop} ${kx} ${ktop}C${kx + 22} ${ktop} ${kx + 60} ${boden - 70} ${kx + 90} ${boden}`;
     return (
       `<defs><linearGradient id="ich-kette" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>` +
+      fernSvg +
       `<path d="${kommt}" fill="none" stroke="${WHITE}" stroke-width="1.8" stroke-dasharray="5 6" opacity="0.7"/>` +
       `<path d="${huegel}" fill="url(#ich-kette)"/>` +
       dot(kx, ktop - 4, 15, WHITE, "ich-k1") +
       AB.ikon("plus", kx, ktop - 4, 14, { c: RED, w: 2.6 })
     );
   }
-  // Die Gipfel wachsen nach rechts: das letzte Treffen ist das höchste.
+  // Runde 21 (simuliert): «sonst ist es ein Leistungsbalken». Ein Gipfel ist so hoch, wie viele dabei waren, nicht wie
+  // viele Treffen es schon sind: Ein Abend zu zweit ist ein Hügel, eine grosse Runde ein hoher Berg.
   const erst = o.n - k;
   const gipfel: [number, number, boolean][] = [];
   for (let i = 0; i < k; i++) {
     const tal = o.taeler.includes(erst + i);
-    const wachs = k === 1 ? 1 : 0.5 + 0.5 * (i / (k - 1));
-    const h = tal ? 22 + z() * 10 : (56 + 96 * wachs) * (0.88 + z() * 0.24);
+    const leute = o.runden?.[erst + i] ?? 4;
+    const h = tal ? 22 + z() * 10 : (52 + Math.min(leute, 10) * 10) * (0.9 + z() * 0.2);
     gipfel.push([x0 + schritt * (i + 0.5) + (z() - 0.5) * schritt * 0.2, boden - h, tal]);
   }
   let d = `M-10 ${boden}L-10 ${boden - 30}`;
@@ -72,6 +95,7 @@ export function eigeneKette(o: { n: number; taeler: number[]; lichter: number; n
   const [lx, ly] = gipfel[k - 1];
   return (
     `<defs><linearGradient id="ich-kette" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>` +
+    fernSvg +
     `<path d="${flaeche}" fill="url(#ich-kette)"/>` +
     `<path d="${d}" fill="none" stroke="${WHITE}" stroke-width="1.4" opacity="0.55"/>` +
     lichter +
@@ -185,6 +209,7 @@ export function Ich() {
     return {
       gipfel: hist.length,
       taeler: hist.map((h, i) => (h.missed ? i : -1)).filter((i) => i >= 0),
+      runden: hist.map((h) => h.meetup.attendeeIds.length),
       lichter: peopleMet(w, ME, now),
       pages: myPages(w, s, now),
       naechstes: myUpcoming(w, now)[0],
@@ -196,6 +221,14 @@ export function Ich() {
   const vorschlaege = useMemo(
     () => (d.pages.length ? [] : upcomingMeetups(w, now).filter((m) => m.hostId !== ME && !m.attendeeIds.includes(ME) && liegtIn(m.region, gegend)).slice(0, 3)),
     [w, now, d.pages.length, gegend],
+  );
+  // In der Ferne hinter der eigenen Kette: die eigenen nächsten Treffen, sonst offene Runden aus der Gegend.
+  const ferneRunden = useMemo(
+    () =>
+      [...myUpcoming(w, now), ...upcomingMeetups(w, now).filter((m) => !m.privat && !m.attendeeIds.includes(ME) && liegtIn(m.region, gegend))]
+        .slice(0, 3)
+        .map((m) => ({ farbe: artFarbe(m).bg, leute: m.attendeeIds.length })),
+    [w, now, gegend],
   );
   // Die Vorschläge kleben rechts neben dem leeren Blatt, untereinander.
   const VX = R + BLATT.b + 12, VB = RE - VX;
@@ -230,7 +263,7 @@ export function Ich() {
       (eigenes
         ? AB.kopfbild(eigenes, HIMMEL_H, AB.hauch(0, HIMMEL_H, 0.55, 0.2))
         : himmelTief(M.B, HIMMEL_H, now.getHours())) +
-      eigeneKette({ n: d.gipfel, taeler: d.taeler, lichter: d.lichter, name: s.account?.username || s.me.name || "", boden: HIMMEL_H, ich: (x, y) => bildnis(ich, x, y, 16) }) +
+      eigeneKette({ n: d.gipfel, taeler: d.taeler, lichter: d.lichter, name: s.account?.username || s.me.name || "", boden: HIMMEL_H, ich: (x, y) => bildnis(ich, x, y, 16), runden: d.runden, ferne: ferneRunden }) +
       AB.rubrik(d.gipfel ? `${zahl} · ${leute}` : "Deine Kette", { fill: WHITE, opacity: 0.72 }) +
       AB.t(R, 112, kuerzen(shortName(s.me.name) || "Du", "zahl", RE - R - 104), "zahl", { fill: WHITE }) +
       AB.t(R, 136, kuerzen(zweite, "klein", BR), "klein", { fill: WHITE, opacity: 0.8 }) +
@@ -241,7 +274,7 @@ export function Ich() {
       REITER.map((r, i) => AB.t(reiterX[i], Y + 524 + ab, r.wort, "titel", i === an ? { fill: INK } : { fill: INK3 })).join("") +
       dot(reiterX[an] + reiterB[an] / 2, Y + 538 + ab, 3.4, RED, "ich-rt")
     );
-  }, [s.me, s.account, w.users, d, reiter, ab, blobs, now.getHours(), HIMMEL_H]);
+  }, [s.me, s.account, w.users, d, reiter, ab, blobs, now.getHours(), HIMMEL_H, ferneRunden]);
 
   // Runde 8 (simuliert): «Das rote Buch wirkt wie Moleskine-Nostalgie», «lieber lebendige Seiten mit Fotos».
   // Jetzt liegen die letzten Blätter offen da, leicht schräg, mit dem, was darauf klebt. Ein Tipp schlägt das Blatt auf.

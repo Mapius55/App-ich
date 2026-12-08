@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { Altersgruppe, Id, Media, Meetup, User } from "../../domain/types";
-import { artFarbe } from "../karte";
+import { artFarbe, himmelTief } from "../karte";
 import { ME } from "../../domain/types";
 import { USERNAME_MAX, emailError, lastShared, lastSharedLine, meetupKinds, nameError, nextLine, nextMeetupOf, passwordError, recentPosters, searchMeetups, searchPeople, shortName, usernameError } from "../../domain/rules";
 import { fmtAgo, fmtDay, fmtWhen } from "../../domain/time";
@@ -18,7 +18,7 @@ import { prepareImage } from "../../infra/media";
 import { Blatt, Feld, ORT, type MeldeArt, Szene, Tipp, Verweis, useApp, useAppState, useBlattHoehe, useBlobs, useNav, useNow, useSzene, useWorld } from "../basis";
 import { HEIM_SATZ, heim, useHeim } from "../heim";
 import { MOMENT, aufnehmen, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch, wartetSatz, GRUND, TINTE, nameFarben } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, hash, kuerzen, rng, srcOf, stillOf, umbruch, wartetSatz, GRUND, TINTE, nameFarben } from "../z";
 
 
 // ====================== Kommentare ======================
@@ -776,12 +776,21 @@ function kontoBerg(gipfel: boolean[], steigt: number[], benutzer: string, altWor
   // Runde 17 (simuliert): «alles grau, da sollte schon Farbe kommen». Der leere Berg trägt die Farben schon blass.
   const [fa, fb] = nameFarben(farbName);
   const verlauf = `<defs><linearGradient id="kb-farbe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${fa}"/><stop offset="1" stop-color="${fb}"/></linearGradient></defs>`;
-  const umriss = verlauf + `<path d="${d}Z" fill="${AB.SOFT}"/><path d="${d}Z" fill="url(#kb-farbe)" opacity="0.2"/>`;
+  // Runde 21 (simuliert): «der Berg oben ist blass und still». Er steht jetzt im Himmel der Stunde (wie auf Start und
+  // Ich), die Farben deines Namens leuchten schon leer durch, und ein paar Sterne funkeln darüber.
+  const r = M.radius.blatt, z = rng(hash("kb-sterne"));
+  let funkeln = "";
+  for (let k = 0; k < 14; k++) funkeln += `<circle class="funkelt" style="animation-delay:${(z() * 2.4).toFixed(2)}s" cx="${(z() * M.B).toFixed(1)}" cy="${(10 + z() * 90).toFixed(1)}" r="${(0.9 + z() * 1.2).toFixed(1)}" fill="${WHITE}"/>`;
+  const himmel =
+    `<defs><clipPath id="kb-himmel"><path d="M0 ${r}Q0 0 ${r} 0H${M.B - r}Q${M.B} 0 ${M.B} ${r}V${boden}H0Z"/></clipPath></defs>` +
+    `<g clip-path="url(#kb-himmel)">${himmelTief(M.B, boden, new Date().getHours())}${funkeln}</g>` +
+    `<path d="M177 14H213" stroke="${WHITE}" stroke-width="4" stroke-linecap="round" opacity="0.55"/>`;
+  const umriss = himmel + verlauf + `<path d="${d}Z" fill="url(#kb-farbe)" opacity="0.42"/><path d="${d}" fill="none" stroke="${WHITE}" stroke-width="1.4" opacity="0.5"/>`;
   // Die Schrift steht zweimal: dunkel über dem Leeren, hell in der Füllung. So wechselt sie genau an der Kante die Farbe.
   const name = benutzer ? `@${benutzer}` : "@dein.name";
   const zeilen = (hell: boolean) =>
-    AB.t(cx, boden - 38, kuerzen(name, "titel", hw * 1.25), "titel", { fill: hell ? WHITE : benutzer ? INK : INK3, anchor: "middle", stark: true }) +
-    AB.t(cx, boden - 16, kuerzen(altWort || "Wie alt?", "klein", hw * 1.25), "klein", { fill: hell ? WHITE : altWort ? INK : INK3, anchor: "middle", stark: true });
+    AB.t(cx, boden - 38, kuerzen(name, "titel", hw * 1.25), "titel", { fill: WHITE, opacity: hell || benutzer ? 1 : 0.72, anchor: "middle", stark: true }) +
+    AB.t(cx, boden - 16, kuerzen(altWort || "Wie alt?", "klein", hw * 1.25), "klein", { fill: WHITE, opacity: hell || altWort ? 1 : 0.72, anchor: "middle", stark: true });
   const fuellung =
     n > 0 || teil > 0
       ? `<clipPath id="${clip}"><rect class="${steigt.length ? "fuellt" : ""}" style="--von:${von.toFixed(1)}px" x="${cx - hw - 2}" y="${fy.toFixed(1)}" width="${hw * 2 + 4}" height="${(boden - fy + 2).toFixed(1)}"/></clipPath>` +
@@ -789,12 +798,11 @@ function kontoBerg(gipfel: boolean[], steigt: number[], benutzer: string, altWor
       : "";
   return (
     umriss +
-    AB.haar(R, boden, BR) +
     zeilen(false) +
     fuellung +
     (voll
       ? `<g class="landet">${dot(cx, top - 12, 14, GRUND, "kdu-w") + dot(cx, top - 12, 12, RED, "kdu") + AB.t(cx, top - 8, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" })}</g>`
-      : `<circle cx="${cx}" cy="${top - 12}" r="10" fill="${AB.SOFT}" stroke="${INK3}" stroke-width="1.4"/>`)
+      : `<circle cx="${cx}" cy="${top - 12}" r="10" fill="none" stroke="${WHITE}" stroke-width="1.6" stroke-dasharray="3.5 3.5"/>`)
   );
 }
 /** Welche Gipfel eben aufgestiegen sind; nach gut einer halben Sekunde ist keiner mehr «neu». */
@@ -904,8 +912,8 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
     if (modus === "neu") {
       return (
         kontoBerg(gipfel, steigt, benutzer.trim() && !usernameError(benutzer) ? benutzer.trim() : "", ALTER_WAHL.find((a) => a.g === alt)?.wort ?? "", usernameError(benutzer) ? benutzer.trim().length / 6 : 0, benutzer) +
-        spaeter +
-        AB.t(R, 58, `Schritt ${schritt} von 2`, "klein", { fill: INK3, stark: true }) +
+        (weglegbar ? AB.t(RE, 58, "Später", "text", { stark: true, anchor: "end", fill: WHITE }) : "") +
+        AB.t(R, 58, `Schritt ${schritt} von 2`, "klein", { fill: WHITE, opacity: 0.78, stark: true }) +
         (schritt === 1
           ? AB.t(R, 88 + KONTO_BERG_H, "Wer bist du hier?", "kopf") +
             AB.t(R, 116 + KONTO_BERG_H, "Das sehen die anderen, wenn du mitkommst.", "text", { fill: INK2 }) +
@@ -914,14 +922,15 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
             // Runde 17: «Halbkreis-Knöpfe wirken abgeschnitten», «alles grau». Jetzt wie die Wort-Hügel beim Einladen:
             // ganze farbige Hügel (in den Farben deines Namens), das Wort darunter. Der gewählte trägt den roten Punkt.
             ALTER_WAHL.map((a, i) => {
-              const cx = R + (i + 0.5) * (BR / 2), hw = 40, b = AY + 16, h = 42, top = b - h, h6 = b - h * 0.62, an = alt === a.g;
+              // Runde 21 (simuliert): «man merkt nicht, welcher gewählt ist». Der gewählte wächst, der andere wird blass.
+              const an = alt === a.g, cx = R + (i + 0.5) * (BR / 2), hw = an ? 46 : 40, b = AY + 22, h = an ? 48 : 38, top = b - h, h6 = b - h * 0.62;
               const d = `M${cx - hw} ${b}C${cx - hw * 0.8} ${h6} ${cx - hw * 0.42} ${top} ${cx} ${top}C${cx + hw * 0.42} ${top} ${cx + hw * 0.8} ${h6} ${cx + hw} ${b}Z`;
               const farbe = nameFarben(benutzer)[i], blass = !!alt && !an;
               return (
-                `<path d="${d}" fill="${farbe}" opacity="${blass ? 0.3 : 1}"/>` +
+                `<path class="${an ? "waechst" : ""}" d="${d}" fill="${farbe}" opacity="${blass ? 0.3 : 1}"/>` +
                 `<path d="M${cx - hw - 10} ${b}H${cx + hw + 10}" stroke="${INK3}" stroke-width="1" opacity="0.5"/>` +
                 AB.t(cx, b + 21, a.wort, "text", { stark: true, anchor: "middle", fill: blass ? INK3 : INK }) +
-                (an ? `<g class="landet">${dot(cx, top - 4, 12, GRUND, "altw" + i) + dot(cx, top - 4, 10, RED, "alt" + i)}</g>` : "")
+                (an ? `<g class="landet">${dot(cx, top - 2, 10, GRUND, "altw" + i) + dot(cx, top - 2, 8, RED, "alt" + i)}</g>` : "")
               );
             }).join("") +
             knopfBreit(KY, "Weiter", gut, laeuft) +
