@@ -252,8 +252,6 @@ export function Woche() {
         const wdB = Math.ceil(breite(zeigtJetzt ? rel : wd, "titel", true));
         const wegNah = t.wegX != null && t.wegX - t.x0 < wdB + 120;
         const unter =
-          AB.haar(t.x0, BODEN + 1, t.x0, INK3) +
-          `<path d="M${t.x0} ${BODEN}V${BODEN + 10}" stroke="${INK3}" stroke-width="1.4"/>` +
           AB.t(t.x0, BODEN + 32, zeigtJetzt ? rel : wd, "titel") +
           (zeigtJetzt ? "" : AB.t(t.x0 + wdB + 8, BODEN + 32, [rel, wegNah ? (t.nah ? "weiter weg" : "nur weiter weg") : ""].filter(Boolean).join(" · "), "klein", { fill: INK3 })) +
           (t.wegX != null && !wegNah ? AB.t(t.wegX, BODEN + 32, "weiter weg", "klein", { fill: INK3 }) : "");
@@ -300,11 +298,12 @@ export function Woche() {
               const dabei = m.attendeeIds.includes(ME);
               // Runde 16 (simuliert): «Gesichter auf dem Gipfel winzig», «leere Kreise nur, wenn man will». Etwas grösser, und nur ein freier Platz.
               const r = g.weg ? 12 : 17;
-              const leute = m.attendeeIds.filter((pid) => pid !== ME).sort((a, b) => Number(!!w.users[b]?.avatar) - Number(!!w.users[a]?.avatar)).slice(0, (g.weg ? 2 : 3) - (dabei ? 1 : 0));
+              const leute = m.attendeeIds.filter((pid) => pid !== ME).sort((a, b) => Number(!!w.users[b]?.avatar) - Number(!!w.users[a]?.avatar)).slice(0, (g.weg ? 2 : 2) - (dabei ? 1 : 0));
               const kreise = [
                 ...(dabei ? [(px: number, py: number) => dot(px, py, r + 2, GRUND, `${id}iw`) + dot(px, py, r, RED, `${id}i`) + AB.t(px, py + 4, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" })] : []),
                 ...leute.map((pid, j) => (px: number, py: number) => dot(px, py, r + 2, GRUND, `${id}w${j}`) + (gast ? farbKopf(pid, undefined, px, py, r, true) : gesicht(w.users[pid], px, py, { r }))),
-                ...Array.from({ length: Math.min(placesLeft(m), 1) }, () => (px: number, py: number) => freierPlatz(px, py, r - 1)),
+                // Runde 38 (simuliert): «zu viele Kreise». Höchstens drei auf einem Gipfel; weiter weg kein freier Platz.
+                ...Array.from({ length: g.weg ? 0 : Math.min(placesLeft(m), 1) }, () => (px: number, py: number) => freierPlatz(px, py, r - 1)),
               ];
               const fuer = m.privat ? "Nur ihr" : m.fuer === "u18" ? "U18" : m.fuer === "ab18" ? "18+" : "";
               // Runde 23 (simuliert): «U18 · Beispiel · Wintert… abgeschnitten». Die gewählte Gegend steht schon oben gross.
