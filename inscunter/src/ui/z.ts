@@ -159,6 +159,7 @@ export function bildnis(u: User | undefined, x: number, y: number, r: number): s
  *  App nicht bunt wird (Wunsch: «nicht zu viele verschiedene Farben»). Rot bleibt dir. Alle tragen weisse
  *  Buchstaben mit mindestens 5 : 1. */
 // Runde 40 (simuliert): «die Leute sind kalte blaue Kreise». Die Hälfte trägt jetzt das Kupfer der Palette, nicht nur Blau.
+const KETTE_FARBEN = ["#1D6E74", "#2D5866", "#3B6F8C", "#24585E"];
 export const LEUTE_FARBEN = ["#1D6E74", "#A3501A", "#2D5866", "#8A4A1F"];
 export function farbe(id: Id | undefined): string {
   if (!id) return LEUTE_FARBEN[0];
@@ -286,5 +287,7 @@ export function stempel(cx: number, cy: number, r: number, rot: number): string 
 /** Zwei Farben aus einem Namen: dieselben im Konto, auf dem ersten Blatt und überall, wo der Name Farbe bekommt. */
 export function nameFarben(name: string): [string, string] {
   const hn = hash(name.trim().toLowerCase() || "inscunter");
-  return [LEUTE_FARBEN[hn % LEUTE_FARBEN.length], LEUTE_FARBEN[(hn + 1 + ((hn >> 4) % (LEUTE_FARBEN.length - 1))) % LEUTE_FARBEN.length]];
+  // Runde 41 (simuliert): «der orange Hügel sieht aus wie ein Sandhaufen». Flächen bleiben kühl; Kupfer tragen nur die Köpfe.
+  const F = KETTE_FARBEN;
+  return [F[hn % F.length], F[(hn + 1 + ((hn >> 4) % (F.length - 1))) % F.length]];
 }
