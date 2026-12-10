@@ -640,7 +640,14 @@ export function GegendBlatt() {
         ? gegenden
             .map((z, i) => {
               const y = LISTE_Y + 26 + i * ZH, an = s.gegend === z.name;
-              const orte = `${z.orte!.slice(0, 6).join(", ")}${z.orte!.length > 6 ? " …" : ""}`;
+              // Runde 46 (simuliert): «Horge… abgeschnitten». Es stehen nur ganze Orte, der Rest als «+N».
+              const alleOrte = z.orte!, platz = RE - R - 24;
+              let orte = "";
+              for (let k = 0; k < alleOrte.length; k++) {
+                const rest = alleOrte.length - k - 1, versuch = (orte ? orte + ", " : "") + alleOrte[k] + (rest ? ` +${rest}` : "");
+                if (breite(versuch, "klein") > platz) { orte = (orte || alleOrte[0]) + ` +${alleOrte.length - Math.max(k, 1)}`; break; }
+                orte = (orte ? orte + ", " : "") + alleOrte[k];
+              }
               return (
                 (an ? dot(R + 6, y - 5, 6, RED, "g" + i) : "") +
                 AB.t(R + 24, y, z.name!, "titel", { stark: an }) +
