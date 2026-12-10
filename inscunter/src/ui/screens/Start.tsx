@@ -30,7 +30,7 @@ const FOBEN = 146;
  * Die nächsten Treffen als Bergreihe (Runde 6, simuliert: «jedes Treffen so gross wie oben im Treffen, mit den Leuten
  * drauf»). Jeder Berg trägt die Farbe seiner Art und wird höher, je mehr Leute kommen. Die Leute sitzen auf dem Gipfel.
  */
-const TREFFEN_Y = FOBEN + 40, KY = TREFFEN_Y + 4, BERG_H = 280, BODEN = BERG_H - 2, HW = 69, BSCHRITT = 122, KARTEN = 8;
+const TREFFEN_Y = FOBEN + 40, KY = TREFFEN_Y + 4, BERG_H = 280, BODEN = BERG_H - 2, HW = 83, BSCHRITT = 2 * 83 + 10, KARTEN = 8;
 /** Runde 17 (simuliert): «mehr offene Runden sehen». Die Berge sind schmaler, der eigene Hügel vorne kleiner: So stehen
  *  neben ihm ein ganzer Berg und der nächste fast ganz im Bild. */
 // Runde 20 (simuliert): «In 4 Ta…», der zweite Berg war abgeschnitten. Jetzt stehen der eigene Hügel und zwei Treffen ganz im Bild.
@@ -163,7 +163,8 @@ function berg(
   const unten = o.dabei ? "Du kommst" : o.frei === 0 ? "voll" : o.neu2 >= 2 ? `${o.neu2} sind auch neu` : leer ? "" : `${o.frei} frei`;
   const neuPille = !o.dabei && o.frei > 0 && o.neu2 >= 2, pilleB = Math.min(2 * HW - 16, Math.ceil(breite(unten, "text", true) * 0.9) + 24);
   const mk = o.marke ? marke(0, 0, o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.4 }) : null;
-  const sp = o.spur ? marke(0, 0, o.spur, { bg: "#FFFFFF", fg: "#0B0C0E" }) : null;
+  // Runde 39 (simuliert): «zu viele Marken auf einer Kachel». Höchstens eine Marke im Bild: «Beispiel» geht vor.
+  const sp = o.spur && !o.marke ? marke(0, 0, o.spur, { bg: "#FFFFFF", fg: "#0B0C0E" }) : null;
   return (
     `<g class="${o.neu ? "berg berg--neu" : "berg"}" style="animation-delay:${(0.08 * i).toFixed(2)}s">` +
     `<defs><clipPath id="bk${m.id}"><path d="${d}Z"/></clipPath></defs>` +
