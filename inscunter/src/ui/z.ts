@@ -1,7 +1,7 @@
 // Das Zeichenwerkzeug der App. Masse, Zeichen und Bausteine kommen aus denselben
 // Dateien wie das Heft «Gestaltungsprinzipien» (siehe vite.config.ts): eine Quelle für beides.
 
-import { AB, GELAENDE, INK3, MASS, RED, WHITE, esc, hash, setBildUrl, type Art, type FormArt, type Punkt } from "virtual:zeichnung";
+import { AB, GELAENDE, INK3, dot, MASS, RED, WHITE, esc, hash, setBildUrl, type Art, type FormArt, type Punkt } from "virtual:zeichnung";
 import { ME, type Id, type LineForm, type Media, type Song, type User } from "../domain/types";
 import { initials } from "../domain/rules";
 import { istTonUrl } from "../data/musik";
@@ -240,8 +240,20 @@ export function knopf(y: number, label: string, sub?: string, o: Parameters<type
     // Während es läuft: statt des Pfeils ein Ring, darin steigt der Punkt. Kein Knopf, der nach Tippen aussieht.
     return AB.ring(R + 16, y, 15, { c: AB.GRAU }) + wartet(R + 3, y + 6) + AB.t(R + 48, y + (sub ? -3 : 6), kuerzen(label, "titel", breit, true), "titel") + (sub ? AB.t(R + 48, y + 15, kuerzen(sub, "klein", breit), "klein", { fill: INK3 }) : "");
   // Der Hauptschritt liegt auf einer weichen Karte: Man sieht ihm an, dass man ihn tippen kann (Apple: prominenter Stil für den wahrscheinlichsten Schritt).
-  const ende = Math.min(RE + 8, R + 48 + breit + 8);
-  return AB.flaeche(R - 8, y - 30, ende - (R - 8), 60, AB.SOFT, { r: 22 }) + AB.knopf(y, kuerzen(label, "titel", breit, true), sub ? kuerzen(sub, "klein", breit) : sub, o);
+  // Runde 41 (simuliert): «die grauen Kapseln brechen den Look, sie sehen aus wie eine Notiz-App». Der Hauptschritt ist
+  // jetzt ein Stück Nachthimmel wie der Knopf beim Konto: dunkel, rechts ein leiser Grat, Wort und Pfeil weiss.
+  const ende = Math.min(RE + 8, R + 48 + breit + 8), x0 = R - 8, b = ende - x0, id = `kn${hash(label + y)}`;
+  const gx = x0 + b - 70, grat = `M${gx - 70} ${y + 30}L${gx - 30} ${y + 12}L${gx - 12} ${y + 18}L${gx + 14} ${y + 2}L${gx + 40} ${y + 16}L${gx + 80} ${y + 8}V${y + 30}Z`;
+  return (
+    `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071319"/><stop offset="1" stop-color="#17404A"/></linearGradient>` +
+    `<clipPath id="${id}c"><rect x="${x0}" y="${y - 30}" width="${b}" height="60" rx="22"/></clipPath></defs>` +
+    `<rect x="${x0}" y="${y - 30}" width="${b}" height="60" rx="22" fill="url(#${id})"/>` +
+    `<g clip-path="url(#${id}c)"><path d="${grat}" fill="#1D6E74" opacity="0.55"/></g>` +
+    dot(R + 16, y, 16, (o.fill as string | undefined) ?? WHITE, "k" + label) +
+    AB.ikon((o.zeichen as Parameters<typeof AB.ikon>[0] | undefined) ?? "weiter", R + 16.5, y, 18, { c: "#071319", w: 2.4 }) +
+    AB.t(R + 48, y + (sub ? -3 : 6), kuerzen(label, "titel", breit, true), "titel", { fill: WHITE }) +
+    (sub ? AB.t(R + 48, y + 15, kuerzen(sub, "klein", breit), "klein", { fill: WHITE, opacity: 0.72 }) : "")
+  );
 }
 
 /** Der eine hervorgehobene Schritt eines Bildschirms: eine volle Kapsel in Rot (Rot heisst: du tust es). */
