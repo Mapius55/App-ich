@@ -260,6 +260,7 @@ export function Ich() {
   const ferneRunden = useMemo(
     () =>
       [...myUpcoming(w, now), ...upcomingMeetups(w, now).filter((m) => !m.privat && !m.attendeeIds.includes(ME) && liegtIn(m.region, gegend))]
+        .filter((m, i, alle) => alle.findIndex((x) => x.id === m.id) === i)
         .slice(0, 3)
         .map((m) => ({ farbe: artFarbe(m).bg, leute: m.attendeeIds.length, wort: `${fmtDay(new Date(m.start)).split(" ")[0]} · ${m.short || m.title}` })),
     [w, now, gegend],
