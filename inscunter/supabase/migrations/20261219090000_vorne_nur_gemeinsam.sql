@@ -5,6 +5,6 @@
 do $$
 begin
   perform set_config('inscunter.pflege', '1', true);
-  update public.reels set mit_leuten = (id in ('bw-r-018', 'bw-r-027', 'bw-r-035', 'bw-r-045', 'bw-r-051', 'bw-r-052', 'bw-r-086', 'bw-r-090', 'bw-r-092', 'bw-r-100', 'bw-r-124')) where sample;
+  update public.reels set mit_leuten = (id in ('bw-r-018', 'bw-r-027', 'bw-r-045', 'bw-r-051', 'bw-r-052', 'bw-r-086', 'bw-r-090', 'bw-r-092', 'bw-r-124')) where sample;
   perform set_config('inscunter.pflege', '', true);
 end $$;
