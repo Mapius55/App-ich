@@ -1032,7 +1032,7 @@ export function Anmelden({ onFertig, frei, onWeg }: { onFertig: () => void; frei
               );
             }).join("") +
             knopfBreit(KY, "Weiter", gut, laeuft, true) +
-            (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ["Danach noch E-Mail und Passwort,", "damit du wieder reinkommst."], false))
+            (meldung ? hinweis(HY, meldung, true) : hinweis(HY, ["Danach noch E-Mail und Passwort."], false))
           : AB.t(R, 88 + KONTO_BERG_H, "Wie kommst du wieder rein?", "kopf") +
             AB.t(R, 116 + KONTO_BERG_H, "Das sieht niemand ausser dir.", "text", { fill: INK2 }) +
             pille(FY_(0), "E-Mail", "k1") +
