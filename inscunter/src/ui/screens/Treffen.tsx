@@ -87,7 +87,9 @@ const kommenZahl = (m: Meetup) => {
 // und schieben sich weiter ineinander wie eine Kette.
 // Runde 22 (simuliert): «3 sind auch ne…» war beim zweiten Berg am Rand abgeschnitten. Die Berge sind etwas schmaler.
 // Runde 26 (simuliert): «Zusammen lernen in Café» war rechts abgeschnitten. Etwas schmaler und näher: Zwei Berge stehen ganz im Bild.
-const WK = { oben: 222, hw: 104, fhw: 96, ihw: 104, lhw: 90, ueber: 40, luecke: 40, band: 128, fband: 116 };
+// Runde 39 (simuliert): «die zweite Kachel in die erste geschoben und halb abgeschnitten». Die Kacheln stehen jetzt
+// nebeneinander mit einer kleinen Fuge, alle gleich breit, und zwei passen ganz ins Bild.
+const WK = { oben: 222, hw: 83, fhw: 83, ihw: 83, lhw: 83, ueber: -10, luecke: 28, band: 128, fband: 116 };
 type Gipfel =
   | { art: "treffen"; m: Meetup; weg: boolean; cx: number; hw: number; h: number }
   | { art: "idee"; i: Idea; cx: number; hw: number; h: number }
