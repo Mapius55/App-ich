@@ -219,7 +219,7 @@ export function Woche() {
       AB.ikon("lupe", RE - 12, M.rubrikY - 5, 22, { c: WHITE }) +
       AB.t(R, 112, kuerzen(titel, "zahl", BR - 40), "zahl", { fill: WHITE }) +
       AB.ikon("weiter", R + titelB + 14, 101, 18, { c: WHITE }) +
-      AB.t(R, 134, zeigtJetzt ? "Was in den nächsten drei Stunden beginnt." : "Höher heisst: mehr kommen. Drinnen steht ein Haus.", "klein", { fill: WHITE, opacity: 0.8 }) +
+      AB.t(R, 134, zeigtJetzt ? "Was in den nächsten drei Stunden beginnt." : "Tippen, wo du mitkommen willst.", "klein", { fill: WHITE, opacity: 0.8 }) +
       tage
         .map((t, i) => {
           const x = sx(i), an = i === sichtbar, n = Math.min(t.nah.length, 4), f = Math.min(t.weg.length, 4 - n);

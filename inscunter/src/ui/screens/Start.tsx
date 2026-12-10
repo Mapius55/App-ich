@@ -35,7 +35,9 @@ const TREFFEN_Y = FOBEN + 40, KY = TREFFEN_Y + 4, BERG_H = 280, BODEN = BERG_H -
  *  neben ihm ein ganzer Berg und der nächste fast ganz im Bild. */
 // Runde 20 (simuliert): «In 4 Ta…», der zweite Berg war abgeschnitten. Jetzt stehen der eigene Hügel und zwei Treffen ganz im Bild.
 const HWA = 46;
-const bx = (i: number) => (i === 0 ? R + HWA : R + 2 * HWA + 4 + HW + (i - 1) * BSCHRITT);
+// Runde 40 (simuliert): «die Kachel rechts halb abgeschnitten, Heu…, 4 sind au…». Die Treffen stehen vorne, zwei ganz im Bild;
+// «Mit deinen Leuten abmachen» steht am Ende der Reihe (und oben bleibt das Plus).
+const bx = (i: number, n = 0) => (i === 0 ? R + n * BSCHRITT + HWA : R + HW + (i - 1) * BSCHRITT);
 /** Runde 21 (simuliert): «alle gleich grün und gleich geformt». Jeder Berg hat aus seiner Kennung eine eigene Form
  *  und einen Verlauf von seiner Farbe hinunter ins Dunkel des Himmels. */
 // Runde 24 (simuliert): «Grabsteine», «Kirchenfenster». Statt einer Kuppe ein Kamm mit Nebengipfeln (siehe kamm);
@@ -65,8 +67,8 @@ function spurHuegel(cx: number, src: string, wort: string, blass: boolean, seed:
 }
 
 /** Der erste Berg: selbst abmachen, mit den eigenen Leuten. Er ist dunkel, wo die anderen farbig sind; auf dem Gipfel du. */
-function abmachBerg(): string {
-  const cx = bx(0), d = turm(cx, HWA, BODEN, 168, "abmachen"), gy = yAt(d, cx);
+function abmachBerg(n: number): string {
+  const cx = bx(0, n), d = turm(cx, HWA, BODEN, 168, "abmachen"), gy = yAt(d, cx);
   return (
     `<path d="${d}Z" fill="${PETROL}"/>` +
     dot(cx, gy - 18, 22, GRUND, "abm-w") +
@@ -367,8 +369,8 @@ export function Start() {
 
   // Der erste Berg ist immer «Mit deinen Leuten»: Wer niemanden kennt in der App, macht mit seinen eigenen Leuten ab.
   const treffenEnde = KY + BERG_H;
-  const hx = (k: number) => bx(karten.length) + HW + 24 + SHW + k * SSCHRITT;
-  const reiheK = spuren.rest.length ? hx(spuren.rest.length - 1) + SHW + R : bx(karten.length) + HW + R;
+  const hx = (k: number) => bx(0, karten.length) + HWA + 24 + SHW + k * SSCHRITT;
+  const reiheK = spuren.rest.length ? hx(spuren.rest.length - 1) + SHW + R : bx(0, karten.length) + HWA + R;
   // Sonntags: die Woche in einer Karte. Nur wer bei einem Treffen war, sieht sie.
   const woche = useMemo(() => (gast ? null : wochenRueckblick(w, now)), [gast, w, now]);
   const RB_Y = treffenEnde + 58, RB_H = 112;
@@ -433,7 +435,7 @@ export function Start() {
   // Die Berge der nächsten Treffen. Ein Gast sieht den Tag, nicht die Uhrzeit.
   const bald = useSzene(
     () =>
-      abmachBerg() +
+      abmachBerg(karten.length) +
       karten
         .map((m, j) => {
           const wann = new Date(m.start), dabei = m.attendeeIds.includes(ME), frei = placesLeft(m);
@@ -517,13 +519,13 @@ export function Start() {
               <div className="inhalt" style={{ width: Math.max(M.B, reiheK) }}>
                 <FerneKette b={Math.max(M.B, reiheK)} h={BERG_H} boden={BODEN} seed="start" />
                 <Szene html={bald} h={BERG_H} w={Math.max(M.B, reiheK)} />
-                <Tipp x={R} y={0} w={2 * HWA + 4} h={BERG_H} label="Mit deinen Leuten abmachen: ein Satz, dann ein Link in euren Chat. Nur ihr seht das Treffen." onTap={() => nav.tun(() => nav.push({ k: "einladen" }))} />
+                <Tipp x={bx(0, karten.length) - HWA} y={0} w={2 * HWA + 4} h={BERG_H} label="Mit deinen Leuten abmachen: ein Satz, dann ein Link in euren Chat. Nur ihr seht das Treffen." onTap={() => nav.tun(() => nav.push({ k: "einladen" }))} />
                 {karten.map((m, i) => (
                   <Tipp
                     key={m.id}
-                    x={bx(i + 1) - BSCHRITT / 2}
+                    x={bx(i + 1) - HW}
                     y={0}
-                    w={BSCHRITT}
+                    w={2 * HW}
                     h={BERG_H}
                     label={`${m.sample ? "Beispiel: " : ""}${m.title}, ${gast ? fmtDay(new Date(m.start)) : `${fmtDay(new Date(m.start))}, ${fmtTime(new Date(m.start))}`}, ${m.region}${m.fuer ? `, nur ${FUER_WORT[m.fuer]}` : ""}, ${m.attendeeIds.includes(ME) ? "du kommst mit" : placesLeft(m) === 1 ? "noch 1 Platz" : `noch ${placesLeft(m)} Plätze`}`}
                     onTap={() => nav.zeigeTreffen(m.id)}

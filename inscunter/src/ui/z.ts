@@ -158,7 +158,8 @@ export function bildnis(u: User | undefined, x: number, y: number, r: number): s
 /** Jeder Mensch hat seinen Ton: vier kühle Töne aus derselben Familie (Gletscher, Petrol, Stahl, Tanne), damit die
  *  App nicht bunt wird (Wunsch: «nicht zu viele verschiedene Farben»). Rot bleibt dir. Alle tragen weisse
  *  Buchstaben mit mindestens 5 : 1. */
-export const LEUTE_FARBEN = ["#1D6E74", "#2D5866", "#3B6F8C", "#24585E"];
+// Runde 40 (simuliert): «die Leute sind kalte blaue Kreise». Die Hälfte trägt jetzt das Kupfer der Palette, nicht nur Blau.
+export const LEUTE_FARBEN = ["#1D6E74", "#A3501A", "#2D5866", "#8A4A1F"];
 export function farbe(id: Id | undefined): string {
   if (!id) return LEUTE_FARBEN[0];
   if (id === ME) return RED;
