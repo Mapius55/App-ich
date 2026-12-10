@@ -464,10 +464,16 @@ function lage(form: LineForm) {
 /** Runde 26 (simuliert): «die weisse Linie ist ein spitzes Dreieck über dem Foto», «wie ein Overlay aus einer Foto-App».
  *  Über dem Foto eines Treffens steht jetzt ein Kamm über die ganze Breite wie eine echte Bergkette am Horizont, mit
  *  Haupt- und Nebengipfeln aus seiner Kennung; drinnen weiche Hügel. Die Leute sitzen darauf wie bisher. */
+const GIPFEL_Y = 132;
 function detailGrat(m: Meetup, g: { hh: number }, base: number): string {
   // Ein Mass (Wunsch Dezember 2026, «nichts harmonisch»): dieselbe Felskappe wie auf den Kacheln, im selben Winkel
   // (Kappe = 0.6 × halbe Breite), drinnen dasselbe Pultdach. Keine Glockenkurve und keine Giebelreihe mehr.
-  return drinnen(m) ? haus(M.B / 2, M.B / 2 + 40, base, g.hh, m.id) : turm(M.B / 2, M.B / 2 + 40, base, g.hh, m.id + "d", (M.B / 2) * 0.6);
+  // Runde 36 (simuliert): Die Linie mitten im Foto wirkte «übers Bild gekritzelt», die Fläche darunter «wie ein Pool».
+  // Jetzt ist das Treffen dieselbe Kachel wie auf Start, nur gross: Der Gipfel steht oben (immer bei GIPFEL_Y), darüber
+  // der Himmel, und das Foto ist als Berg ausgeschnitten.
+  void g;
+  const hh = base - GIPFEL_Y;
+  return drinnen(m) ? haus(M.B / 2, M.B / 2 + 40, base, hh, m.id) : turm(M.B / 2, M.B / 2 + 40, base, hh, m.id + "d", (M.B / 2) * 0.6);
 }
 /** Halbmesser der Gesichter auf der Linie eines Treffens (Runde 6: grösser, mit Bild statt Kürzel). */
 const LR = 13;
@@ -618,13 +624,18 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
           ? AB.ring(R + 16, y, 14.8, { c: AB.GRAU }) + AB.t(R + 48, y - 3, "Voll", "titel", { fill: INK3 }) + AB.t(R + 48, y + 15, "Kein Platz mehr frei.", "klein", { fill: INK3 })
           : kapsel(R, y, RE - 44 - R, "Ich komm mit", m.sample ? "Beispiel" : `${placesLeft(m)} frei`);
     return (
-      AB.kopfbild(stillOf(m.cover), 556 + dy, AB.dach() + AB.hauch(396 + dy, 560 + dy, 0, 0.3)) +
-      // Runde 35 (simuliert): Die farbige Fläche unter der Linie lag «wie ein Pool» über dem Foto. Jetzt scheint das Foto
-      // durch: oben nur ein Hauch der Farbe, unten ein dunkler Schatten, damit die Marken darauf lesbar bleiben.
-      `<defs><linearGradient id="tv${m.id}" x1="0" y1="${base - g.hh}" x2="0" y2="${556 + dy}" gradientUnits="userSpaceOnUse">` +
-      `<stop offset="0" stop-color="${artFarbe(m).bg}" stop-opacity="0.16"/><stop offset="0.55" stop-color="#071319" stop-opacity="0.12"/>` +
-      `<stop offset="1" stop-color="#071319" stop-opacity="0.5"/></linearGradient></defs>` +
-      `<path d="${d}V${556 + dy}H-40Z" fill="url(#tv${m.id})"/>` +
+      // Der Himmel der Stunde, darin das Foto als Berg ausgeschnitten: dieselbe Form wie die Kacheln, nur gross.
+      himmelTief(M.B, 556 + dy, now.getHours(), 0.5) +
+      `<defs><clipPath id="tc${m.id}"><path d="${d}V${556 + dy}H-40Z"/></clipPath>` +
+      `<linearGradient id="tv${m.id}" x1="0" y1="${GIPFEL_Y}" x2="0" y2="${556 + dy}" gradientUnits="userSpaceOnUse">` +
+      `<stop offset="0" stop-color="#071319" stop-opacity="0"/><stop offset="0.72" stop-color="#071319" stop-opacity="0"/>` +
+      `<stop offset="1" stop-color="#071319" stop-opacity="0.55"/></linearGradient></defs>` +
+      `<g clip-path="url(#tc${m.id})">` +
+      `<rect x="0" y="${GIPFEL_Y - 10}" width="${M.B}" height="${566 + dy - GIPFEL_Y}" fill="${artFarbe(m).bg}"/>` +
+      (stillOf(m.cover) ? AB.bild(stillOf(m.cover), 0, GIPFEL_Y - 10, M.B, 566 + dy - GIPFEL_Y, { r: 0, amp: 0, ecke: 0, seed: "tb" + m.id }) : "") +
+      `<rect x="0" y="${GIPFEL_Y - 10}" width="${M.B}" height="${566 + dy - GIPFEL_Y}" fill="url(#tv${m.id})"/>` +
+      (drinnen(m) ? hausDach(M.B / 2, M.B / 2 + 40, base, base - GIPFEL_Y, m.id) : "") +
+      "</g>" +
       // Die Art in ihrer Farbe, unten auf dem Foto: dieselbe Farbe wie die Karte auf Start und in der Woche.
       artMarke +
       // «Nur deine Leute»: Wer es sieht, hat den Link. Gleich daneben lässt er sich weitergeben.

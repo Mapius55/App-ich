@@ -244,23 +244,15 @@ function hausForm(cx: number, hw: number, boden: number, h: number, seed: string
   const band = (x0: number, y0: number, x1: number, y1: number) =>
     `<path d="M${f(x0)} ${f(y0 + 2)}L${f(x1)} ${f(y1 + 2)}" stroke="${LICHT}" stroke-width="9" stroke-opacity="0.16" stroke-linecap="round"/>` +
     `<path d="M${f(x0)} ${f(y0 + 1)}L${f(x1)} ${f(y1 + 1)}" stroke="${LICHT}" stroke-width="2"/>`;
-  const sprossen = (unterkante: (x: number) => number) => {
-    if (glasBis == null) return "";
-    const n = hw > 60 ? 4 : 3, wl = L + ein, wr = R_ - ein;
-    let s = `<path d="M${f(wl)} ${f(glasBis)}L${f(wl + (wr - wl) * 0.42)} ${f(unterkante(wl + (wr - wl) * 0.42) + 4)}L${f(wl + (wr - wl) * 0.58)} ${f(unterkante(wl + (wr - wl) * 0.58) + 4)}L${f(wl + (wr - wl) * 0.16)} ${f(glasBis)}Z" fill="#FFFFFF" fill-opacity="0.09"/>`;
-    for (let i = 1; i < n; i++) {
-      const x = wl + ((wr - wl) * i) / n;
-      s += `<path d="M${f(x)} ${f(unterkante(x) + 3)}V${f(glasBis)}" stroke="#FFFFFF" stroke-opacity="0.42" stroke-width="1.5"/>`;
-    }
-    return s;
-  };
+  // Runde 36 (simuliert): «die Sprossen zerschneiden das Foto», «das Dach allein reicht». Das Foto bleibt randlos;
+  // das Haus erkennt man an Dachplatte und Lichtband.
+  void glasBis;
   if (wahl === "pult") {
     const links = r() < 0.5, hoch = boden - h + t, tief = hoch + kappeVon(hw, h) - t;
     const Lt = L - (links ? 4 : 2), Rt = R_ + (links ? 2 : 4);
     const yU = (x: number) => (links ? hoch + ((tief - hoch) * (x - Lt)) / (Rt - Lt) : tief + ((hoch - tief) * (x - Lt)) / (Rt - Lt));
     p.push([L + ein, boden], [L + ein, yU(L + ein)], [Lt, yU(Lt)], [Lt, yU(Lt) - t], [Rt, yU(Rt) - t], [Rt, yU(Rt)], [R_ - ein, yU(R_ - ein)], [R_ - ein, boden]);
     const dach =
-      sprossen(yU) +
       `<path d="M${f(Lt)} ${f(yU(Lt))}L${f(Rt)} ${f(yU(Rt))}L${f(Rt)} ${f(yU(Rt) - t)}L${f(Lt)} ${f(yU(Lt) - t)}Z" fill="${PLATTE}"/>` +
       band(L + ein + 2, yU(L + ein + 2), R_ - ein - 2, yU(R_ - ein - 2)) +
       schnee([[Lt + 1, yU(Lt + 1) - t], [Rt - 1, yU(Rt - 1) - t]]);
@@ -270,7 +262,6 @@ function hausForm(cx: number, hw: number, boden: number, h: number, seed: string
   const a0 = ax - aw / 2, a1 = ax + aw / 2, at = boden - h, Lt = L - (rechts ? 3 : 12), Rt = R_ + (rechts ? 12 : 3);
   p.push([L + ein, boden], [L + ein, oben + t], [Lt, oben + t], [Lt, oben], [a0, oben], [a0, at], [a1, at], [a1, oben], [Rt, oben], [Rt, oben + t], [R_ - ein, oben + t], [R_ - ein, boden]);
   const dach =
-    sprossen(() => oben + t) +
     `<rect x="${f(a0)}" y="${f(at)}" width="${f(aw)}" height="${f(oben - at)}" fill="${PLATTE}"/>` +
     `<rect x="${f(a0 + 4)}" y="${f(at + (oben - at) * 0.34)}" width="${f(aw - 8)}" height="${f(Math.max(3, (oben - at) * 0.3))}" rx="1" fill="${LICHT}" opacity="0.9"/>` +
     `<rect x="${f(a0 - 2)}" y="${f(at - 3)}" width="${f(aw + 4)}" height="3" fill="${PLATTE}"/>` +
