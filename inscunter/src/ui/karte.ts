@@ -16,8 +16,9 @@ export interface ArtFarbe {
 }
 
 /** Draussen: Gletscher. Drinnen: Kupfer wie Licht hinter Fenstern. Sonst: Petrol. */
-export const GLETSCHER = "#1D6E74", KUPFER = "#A3501A", PETROL = "#2D5866";
-const DRAUSSEN_F = { bg: GLETSCHER, fg: WHITE, fg2: "#D4ECEC" }, DRINNEN_F = { bg: KUPFER, fg: WHITE, fg2: "#F6E0CF" };
+// Runde 45 (simuliert): «alles gleich dunkel, nichts springt heraus», «wie ein Spa-Hotel». Dieselben drei Farben, aber satter.
+export const GLETSCHER = "#0A7C86", KUPFER = "#B8461B", PETROL = "#1F5F8B";
+const DRAUSSEN_F = { bg: GLETSCHER, fg: WHITE, fg2: "#E6F6F6" }, DRINNEN_F = { bg: KUPFER, fg: WHITE, fg2: "#FBEBDF" };
 const F = {
   schnee: { ...DRAUSSEN_F, name: "Schnee" },
   sport: { ...DRAUSSEN_F, name: "Sport" },
@@ -26,7 +27,7 @@ const F = {
   spiel: { ...DRINNEN_F, name: "Spiele" },
   essen: { ...DRINNEN_F, name: "Essen" },
   kreativ: { ...DRINNEN_F, name: "Kreativ" },
-  sonst: { bg: PETROL, fg: WHITE, fg2: "#D6E6EA", name: "Treffen" },
+  sonst: { bg: PETROL, fg: WHITE, fg2: "#E4EEF6", name: "Treffen" },
 } satisfies Record<string, ArtFarbe>;
 
 const ARTEN: [keyof typeof F, RegExp][] = [
@@ -327,12 +328,12 @@ export function himmelZeit(stunde: number): keyof typeof HIMMEL {
 // Runde 32 (simuliert): «weg vom lila Standard-Nachthimmel hin zu einer eigenen Farbe», «nicht alles in Lila».
 // Alle Stunden in einer Familie: früh und nachts Gletscherblau, tags heller Petrol, abends unten Kupfer.
 const HIMMEL_TIEF = {
-  frueh: ["#0E3444", "#5FA3AA"],
-  tag: ["#13506A", "#79B5BD"],
+  frueh: ["#0E3450", "#5CA6B8"],
+  tag: ["#0F5878", "#7DC0D0"],
   // Runde 43 (simuliert): «das Orange am Horizont wirkt wie ein Filter, wie ein Fleck». Abends wird es unten nur heller.
   // Runde 44 (simuliert): «wie wenn immer Nacht wäre», «tagsüber hell und frisch». Tag und Abend sind heller und klarer.
-  abend: ["#113A4E", "#5A97A1"],
-  nacht: ["#0B1E27", "#27535D"],
+  abend: ["#0E3350", "#4A92A8"],
+  nacht: ["#0A1C2C", "#24566E"],
 } as const;
 export function himmelTief(b: number, hoch: number, stunde: number, dichte = 1): string {
   const zeit = himmelZeit(stunde), [oben, unten] = HIMMEL_TIEF[zeit];

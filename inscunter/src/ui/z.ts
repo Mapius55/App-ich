@@ -159,8 +159,8 @@ export function bildnis(u: User | undefined, x: number, y: number, r: number): s
  *  App nicht bunt wird (Wunsch: «nicht zu viele verschiedene Farben»). Rot bleibt dir. Alle tragen weisse
  *  Buchstaben mit mindestens 5 : 1. */
 // Runde 40 (simuliert): «die Leute sind kalte blaue Kreise». Die Hälfte trägt jetzt das Kupfer der Palette, nicht nur Blau.
-const KETTE_FARBEN = ["#1D6E74", "#2D5866", "#3B6F8C", "#24585E"];
-export const LEUTE_FARBEN = ["#1D6E74", "#A3501A", "#2D5866", "#8A4A1F"];
+const KETTE_FARBEN = ["#0A7C86", "#1F5F8B", "#2F6F9C", "#0E6670"];
+export const LEUTE_FARBEN = ["#0A7C86", "#B8461B", "#1F5F8B", "#9A3F17"];
 export function farbe(id: Id | undefined): string {
   if (!id) return LEUTE_FARBEN[0];
   if (id === ME) return RED;
@@ -242,17 +242,18 @@ export function knopf(y: number, label: string, sub?: string, o: Parameters<type
   // Der Hauptschritt liegt auf einer weichen Karte: Man sieht ihm an, dass man ihn tippen kann (Apple: prominenter Stil für den wahrscheinlichsten Schritt).
   // Runde 41 (simuliert): «die grauen Kapseln brechen den Look, sie sehen aus wie eine Notiz-App». Der Hauptschritt ist
   // jetzt ein Stück Nachthimmel wie der Knopf beim Konto: dunkel, rechts ein leiser Grat, Wort und Pfeil weiss.
+  // Runde 45 (simuliert): «nichts springt heraus ausser Rot». Der Hauptschritt leuchtet jetzt von Gletscher zu Blau.
   const ende = Math.min(RE + 8, R + 48 + breit + 8), x0 = R - 8, b = ende - x0, id = `kn${hash(label + y)}`;
   const gx = x0 + b - 70, grat = `M${gx - 70} ${y + 30}L${gx - 30} ${y + 12}L${gx - 12} ${y + 18}L${gx + 14} ${y + 2}L${gx + 40} ${y + 16}L${gx + 80} ${y + 8}V${y + 30}Z`;
   return (
-    `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071319"/><stop offset="1" stop-color="#17404A"/></linearGradient>` +
+    `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A7C86"/><stop offset="1" stop-color="#1F5F8B"/></linearGradient>` +
     `<clipPath id="${id}c"><rect x="${x0}" y="${y - 30}" width="${b}" height="60" rx="22"/></clipPath></defs>` +
     `<rect x="${x0}" y="${y - 30}" width="${b}" height="60" rx="22" fill="url(#${id})"/>` +
-    `<g clip-path="url(#${id}c)"><path d="${grat}" fill="#1D6E74" opacity="0.55"/></g>` +
+    `<g clip-path="url(#${id}c)"><path d="${grat}" fill="#FFFFFF" opacity="0.14"/></g>` +
     dot(R + 16, y, 16, (o.fill as string | undefined) ?? WHITE, "k" + label) +
     AB.ikon((o.zeichen as Parameters<typeof AB.ikon>[0] | undefined) ?? "weiter", R + 16.5, y, 18, { c: "#071319", w: 2.4 }) +
     AB.t(R + 48, y + (sub ? -3 : 6), kuerzen(label, "titel", breit, true), "titel", { fill: WHITE }) +
-    (sub ? AB.t(R + 48, y + 15, kuerzen(sub, "klein", breit), "klein", { fill: WHITE, opacity: 0.72 }) : "")
+    (sub ? AB.t(R + 48, y + 15, kuerzen(sub, "klein", breit), "klein", { fill: WHITE, opacity: 0.92 }) : "")
   );
 }
 
