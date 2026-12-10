@@ -48,7 +48,8 @@ export function eigeneKette(o: {
       // Runde 38 (simuliert): «die Kette ist fast leer und wirkt traurig», «sofort sehen, wo man andere trifft». Ohne eigenes
       // Treffen steht über den Bergen in der Ferne, was dort läuft: so sind die Lichter Menschen, nicht Deko.
       const schild = o.n === 0 && f.wort && i < 2 ? AB.t(cx, top - 16, kuerzen(f.wort, "klein", 2 * hw - 10, true), "klein", { anchor: "middle", fill: WHITE, stark: true, opacity: 0.86 }) : "";
-      return `<path d="${d}" fill="${f.farbe}" opacity="0.3"/>` + lichter + schild;
+      // Runde 39 (simuliert): «die Pünktchen sehen aus wie eine Ladeanzeige». Mit Schild sagt das Wort, was dort ist.
+      return `<path d="${d}" fill="${f.farbe}" opacity="0.3"/>` + (schild ? "" : lichter) + schild;
     })
     .join("");
   // Noch kein Treffen: ein flacher Hügel, und daneben im Nebel der erste Gipfel, der kommt.
@@ -198,8 +199,7 @@ function leeresAlbum(x: number, y: number, name: string): string {
     `<circle cx="${cx}" cy="${top - 2}" r="17" fill="#071319"/><circle cx="${cx}" cy="${top - 2}" r="14.5" fill="${RED}"/>` +
     AB.ikon("plus", cx, top - 2, 14, { c: WHITE, w: 2.4 }) +
     AB.t(x + 18, y + 190, "Dein erstes Blatt", "text", { fill: WHITE, stark: true }) +
-    AB.t(x + 18, y + 211, "Fotos, wer dabei war,", "klein", { fill: WHITE, opacity: 0.8 }) +
-    AB.t(x + 18, y + 228, "ein Satz. Nur für dich.", "klein", { fill: WHITE, opacity: 0.8 })
+    AB.t(x + 18, y + 211, "Nur für dich.", "klein", { fill: WHITE, opacity: 0.8 })
   );
 }
 /** Das Blatt fürs nächste Treffen: gestrichelt, das Foto des Treffens nur blass. */
@@ -291,7 +291,8 @@ export function Ich() {
     const eigenes = stillOf(s.me.photo);
     const ich = w.users[ME];
     // Unter dem Namen: der eigene Satz. Ohne Satz steht da, was die Kette bedeutet.
-    const linie = d.gipfel === 0 ? "Jedes Treffen wird ein Gipfel." : d.taeler.length ? "Ein Tal heisst verpasst. Nur du siehst es." : "Jedes Treffen ein Gipfel.";
+    // Runde 39 (simuliert): «weniger erklären, mehr zeigen». Ohne Gipfel steht nur der Name; das Bild sagt den Rest.
+    const linie = d.gipfel === 0 ? "" : d.taeler.length ? "Ein Tal heisst verpasst. Nur du siehst es." : "Jedes Treffen ein Gipfel.";
     const zweite = [s.account ? `@${s.account.username}` : "", s.me.about?.trim() || linie].filter(Boolean).join(" · ");
     const zahl = d.gipfel === 1 ? "1 Gipfel" : `${d.gipfel} Gipfel`;
     const leute = d.lichter === 1 ? "1 Mensch" : `${d.lichter} Menschen`;
@@ -342,7 +343,7 @@ export function Ich() {
             return AB.bild(stillOf(m.cover), x, y, VB, 70, { r: 14, amp: 0, ecke: 0, seed: "vb" + m.id, ueber: AB.hauch(y, y + 70, 0.2, 0.85) + AB.t(x + 12, y + (titel.length > 1 ? 24 : 41), wann, "klein", { fill: WHITE }) + titel.map((t, k) => AB.t(x + 12, y + 60 - (titel.length - 1 - k) * 17, t, "klein", { fill: WHITE, stark: true })).join("") });
           })
           .join("") +
-        knopf(KNOPF_Y, "Aufschlagen", vorschlaege.length ? "Ein Treffen rechts füllt das erste Blatt." : "Das erste Blatt beginnen.")
+        knopf(KNOPF_Y, "Aufschlagen", vorschlaege.length ? "Mit einem Treffen von rechts" : "Das erste Blatt beginnen")
       );
     }
     return (
