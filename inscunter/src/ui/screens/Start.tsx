@@ -48,7 +48,7 @@ function bergForm(m: Meetup): { weich: boolean; tief: number } {
 // Runde 11: Die Berge auf Start waren «nur Farbe mit Text». Jetzt höher, oben mit dem Foto des Treffens wie in der Woche.
 const bergHoehe = (n: number) => 196 + Math.min(n, 6) * 5;
 /** Halbmesser der Gesichter auf den Gipfeln (Runde 31, simuliert: «die Leute grösser sehen»). */
-const GR = 17;
+const GR = 20;
 const SCHNEE = BODEN - 112;
 /** Spuren ohne Treffen: kleine Hügel aus ihrem Foto, hinten im Panorama. */
 const SHW = 54, SSCHRITT = 120, SHOCH = 132;
@@ -156,7 +156,7 @@ function berg(
       (o.frei > 1 ? AB.t(x, y + 4, `+${o.frei}`, "klein", { fill: INK2, stark: true, anchor: "middle" }) : ""),
     );
   // Die Gesichter stehen eng wie ein Stapel, damit sie gross sein dürfen.
-  const c = sitz.length, schritt = c >= 4 ? 27 : 31, xs = sitz.map((_, k) => cx + (k - (c - 1) / 2) * schritt);
+  const c = sitz.length, schritt = c >= 4 ? 32 : 37, xs = sitz.map((_, k) => cx + (k - (c - 1) / 2) * schritt);
   // Auf einem Haus sitzen alle auf dem Dach, wo es ist; auf einem Berg dicht um den Gipfel.
   const sy = (k: number) => (innen ? yAt(d, xs[k]) : sitzY(d, xs[k], top, k - (c - 1) / 2));
   const leute = sitz.map((zeichne, k) => zeichne(xs[k], sy(k) - GR + 1, k)).join("");

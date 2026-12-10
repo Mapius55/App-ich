@@ -299,7 +299,8 @@ export function Woche() {
               const bild = stillOf(m.cover);
               const dabei = m.attendeeIds.includes(ME);
               // Runde 16 (simuliert): «Gesichter auf dem Gipfel winzig», «leere Kreise nur, wenn man will». Etwas grösser, und nur ein freier Platz.
-              const r = g.weg ? 12 : 17;
+              // Runde 41 (simuliert): «die Gesichter grösser, die sind ja das Neue».
+              const r = g.weg ? 15 : 21;
               const leute = m.attendeeIds.filter((pid) => pid !== ME).sort((a, b) => Number(!!w.users[b]?.avatar) - Number(!!w.users[a]?.avatar)).slice(0, (g.weg ? 2 : 2) - (dabei ? 1 : 0));
               const kreise = [
                 ...(dabei ? [(px: number, py: number) => dot(px, py, r + 2, GRUND, `${id}iw`) + dot(px, py, r, RED, `${id}i`) + AB.t(px, py + 4, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" })] : []),
