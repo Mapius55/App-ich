@@ -154,7 +154,7 @@ function berg(
     sitz.push((x, y) =>
       dot(x, y, GR - 1, GRUND, `bl${m.id}`) +
       `<circle cx="${x}" cy="${y}" r="${GR - 3}" fill="none" stroke="${INK3}" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="3.5 3.5"/>` +
-      (o.frei > 1 ? AB.t(x, y + 4, `+${o.frei}`, "klein", { fill: INK2, stark: true, anchor: "middle" }) : ""),
+      (o.frei > 1 ? AB.t(x, y + 4, `+${o.frei}`, "klein", { fill: INK2, stark: true, anchor: "middle" }) : `<path d="M${x - 6} ${y}H${x + 6}M${x} ${y - 6}V${y + 6}" stroke="${INK2}" stroke-width="2" stroke-linecap="round"/>`),
     );
   // Die Gesichter stehen eng wie ein Stapel, damit sie gross sein dürfen.
   const c = sitz.length, schritt = c >= 4 ? 32 : 37, xs = sitz.map((_, k) => cx + (k - (c - 1) / 2) * schritt);
@@ -183,7 +183,7 @@ function berg(
     AB.t(cx, BODEN - (neuPille ? 98 : 90), o.tag, "klein", { fill: f.fg2, stark: true, anchor: "middle" }) +
     // Runde 37 (simuliert): «Morgen läuft aus der Kachel raus». Ein langes Wort wird kleiner, statt am Rand anzustossen.
     AB.t(cx, BODEN - (neuPille ? 68 : 58), o.zeit, "zahl", { fill: f.fg, anchor: "middle", size: Math.min(28, Math.floor((28 * (2 * HW - 32)) / Math.max(1, breite(o.zeit, "zahl", true)))) }) +
-    AB.t(cx, BODEN - (neuPille ? 45 : 34), kuerzen(m.title, "text", 2 * HW - 30, true), "text", { fill: f.fg, stark: true, anchor: "middle" }) +
+    AB.t(cx, BODEN - (neuPille ? 45 : 34), kuerzen(breite(m.title, "text", true) <= 2 * HW - 30 || !m.short ? m.title : m.short, "text", 2 * HW - 30, true), "text", { fill: f.fg, stark: true, anchor: "middle" }) +
     // Runde 17 (simuliert): «"2 sind auch neu" grösser, das ist das Wichtigste für mich». Jetzt eine helle Marke unten im Berg.
     (neuPille
       ? `<rect x="${cx - pilleB / 2}" y="${BODEN - 33}" width="${pilleB}" height="27" rx="13.5" fill="${WHITE}"/>` +

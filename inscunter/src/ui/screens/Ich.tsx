@@ -47,8 +47,9 @@ export function eigeneKette(o: {
       const lichter = Array.from({ length: Math.min(f.leute, 6) }, (_, j) => `<circle cx="${(cx + (j - (Math.min(f.leute, 6) - 1) / 2) * 7).toFixed(1)}" cy="${(top - 6).toFixed(1)}" r="1.8" fill="#FFE2A8"/>`).join("");
       // Runde 38 (simuliert): «die Kette ist fast leer und wirkt traurig», «sofort sehen, wo man andere trifft». Ohne eigenes
       // Treffen steht über den Bergen in der Ferne, was dort läuft: so sind die Lichter Menschen, nicht Deko.
-      const schild = o.n === 0 && f.wort && i < 2 ? AB.t(cx, top - 16, kuerzen(f.wort, "klein", 2 * hw - 10, true), "klein", { anchor: "middle", fill: WHITE, stark: true, opacity: 0.86 }) : "";
+      const schild = o.n === 0 && f.wort && i < 1 ? AB.t(cx, top - 16, kuerzen(f.wort, "klein", 2 * hw - 10, true), "klein", { anchor: "middle", fill: WHITE, stark: true, opacity: 0.86 }) : "";
       // Runde 39 (simuliert): «die Pünktchen sehen aus wie eine Ladeanzeige». Mit Schild sagt das Wort, was dort ist.
+      // Runde 44 (simuliert): «viele kleine Wörter überlappen fast». Nur noch ein Schild, links, weg vom ersten Gipfel.
       return `<path d="${d}" fill="${f.farbe}" opacity="0.3"/>` + (o.n === 0 ? "" : lichter) + schild;
     })
     .join("");

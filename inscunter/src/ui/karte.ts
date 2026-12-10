@@ -327,11 +327,12 @@ export function himmelZeit(stunde: number): keyof typeof HIMMEL {
 // Runde 32 (simuliert): «weg vom lila Standard-Nachthimmel hin zu einer eigenen Farbe», «nicht alles in Lila».
 // Alle Stunden in einer Familie: früh und nachts Gletscherblau, tags heller Petrol, abends unten Kupfer.
 const HIMMEL_TIEF = {
-  frueh: ["#0A2230", "#3F8C93"],
-  tag: ["#0E2F3A", "#4A8A93"],
+  frueh: ["#0E3444", "#5FA3AA"],
+  tag: ["#13506A", "#79B5BD"],
   // Runde 43 (simuliert): «das Orange am Horizont wirkt wie ein Filter, wie ein Fleck». Abends wird es unten nur heller.
-  abend: ["#0E2330", "#3E6670"],
-  nacht: ["#071319", "#17404A"],
+  // Runde 44 (simuliert): «wie wenn immer Nacht wäre», «tagsüber hell und frisch». Tag und Abend sind heller und klarer.
+  abend: ["#113A4E", "#5A97A1"],
+  nacht: ["#0B1E27", "#27535D"],
 } as const;
 export function himmelTief(b: number, hoch: number, stunde: number, dichte = 1): string {
   const zeit = himmelZeit(stunde), [oben, unten] = HIMMEL_TIEF[zeit];

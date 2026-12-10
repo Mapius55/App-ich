@@ -257,7 +257,8 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
     () =>
       AB.ikon("lupe", RE - M.zeichen.mittel / 2, M.rubrikY, M.zeichen.mittel, { c: WHITE, rand: true }) +
       // Wo bin ich? Der Ort steht oben in der Mitte, weil unten nur Zeichen stehen (Befund Runde 1). Ein Lied hat dort Vorrang.
-      (lied ? "" : AB.t(M.B / 2, M.rubrikY + 5, "Umschau", "rubrik", { anchor: "middle", fill: WHITE })) +
+      // Runde 44 (simuliert): «"Die Strecke" und "Umschau" überschneiden sich fast». Auf einer Strecke steht nur deren Name.
+      (lied || reel.track ? "" : AB.t(M.B / 2, M.rubrikY + 5, "Umschau", "rubrik", { anchor: "middle", fill: WHITE })) +
       // Drei Punkte: am eigenen Beitrag «Entfernen», an fremden «Melden».
       (punkte ? PUNKTE(MEHR_X, M.rubrikY) : "") +
       (hatTon || lied ? AB.ikon(hatTon ? (laut ? "ton" : "stumm") : "note", R + M.zeichen.mittel / 2, M.rubrikY, M.zeichen.mittel, { c: WHITE, rand: true }) + (lied ? AB.t(R + M.zeichen.mittel + 10, M.rubrikY + 5, lied, "klein", { fill: WHITE }) : "") : "") +
@@ -269,7 +270,7 @@ const ReelBild = memo(function ReelBild({ reel, aktiv, nah }: { reel: Reel; akti
       AB.autor({ y: M.autorY + dy, ini, name: nameZeile, weiter, pfeilX }) +
       bildnis(author, R + 20, M.autorY + dy, 20) +
       (n > 1 ? AB.weg(n, akt, { y: M.autorY + dy }) : ""),
-    [satz, ini, nameZeile, weiter, pfeilX, n, akt, dy, aufStrecke, eigen, punkte, vorname, author, blobs, hatTon, laut, lied],
+    [satz, ini, nameZeile, weiter, pfeilX, n, akt, dy, aufStrecke, eigen, punkte, vorname, author, blobs, hatTon, laut, lied, !!reel.track],
   );
 
   const geh = (i: number) => bilder.current?.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * M.B, behavior: ruhig ? "auto" : "smooth" });
