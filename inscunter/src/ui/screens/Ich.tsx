@@ -260,9 +260,10 @@ export function Ich() {
   const ferneRunden = useMemo(
     () =>
       [...myUpcoming(w, now), ...upcomingMeetups(w, now).filter((m) => !m.privat && !m.attendeeIds.includes(ME) && liegtIn(m.region, gegend))]
-        .filter((m, i, alle) => alle.findIndex((x) => x.id === m.id) === i)
-        .slice(0, 3)
-        .map((m) => ({ farbe: artFarbe(m).bg, leute: m.attendeeIds.length, wort: `${fmtDay(new Date(m.start)).split(" ")[0]} · ${m.short || m.title}` })),
+        .map((m) => ({ id: m.id, farbe: artFarbe(m).bg, leute: m.attendeeIds.length, wort: `${fmtDay(new Date(m.start)).split(" ")[0]} · ${m.short || m.title}` }))
+        // Zwei Treffen mit gleichem Tag und Namen stünden als Zwilling in der Ferne: nur eines zeigen.
+        .filter((f, i, alle) => alle.findIndex((x) => x.id === f.id || x.wort === f.wort) === i)
+        .slice(0, 3),
     [w, now, gegend],
   );
   // Die Vorschläge kleben rechts neben dem leeren Blatt, untereinander.
