@@ -15,7 +15,7 @@ import { upcomingMeetups, wochenRueckblick } from "../../app/world";
 import { useChat } from "./Chat";
 import { ORT, Szene, Tipp, useApp, useEinmal, useEndlos, useAppState, useBlobs, useBuehne, useNav, useNow, useSzene, useWorld } from "../basis";
 import { StandZeile, beschreibung, useAuswahl } from "../bild";
-import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, stillOf, umbruch, GRUND, hash, yAt, kopf as farbKopf } from "../z";
+import { AB, BR, INK, INK2, INK3, M, R, RE, RED, WHITE, bildnis, breite, dot, gesicht, kuerzen, srcOf, stillOf, umbruch, GRUND, hash, yAt, kopf as farbKopf } from "../z";
 import { PETROL, artFarbe, bergVerlauf, drinnen, feld, haus, hausDach, hausWand, himmelAuslauf, himmelTief, kamm, marke, sitzY, turm } from "../karte";
 import { Zeichen } from "./Reel";
 import { FerneKette, Schnee } from "../ferne";
@@ -221,6 +221,7 @@ const pz = (name: "blase" | "merken" | "berg", o: Record<string, unknown> = {}) 
 const P_GIPFEL = [pz("berg"), pz("berg") + `<g class="landet">${dot(PM - 3.25, PM - 13.2, 5.4, RED, "pg")}</g>`];
 const P_BLASE = [pz("blase"), pz("blase", { punkte: true })];
 const P_MERKEN = [pz("merken"), pz("merken", { voll: true })];
+const wenigBewegung = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const PLUS_X = RE - 12 - 56;
 const BLASE_X = PLUS_X - 56;
 
@@ -292,7 +293,13 @@ const Beitrag = memo(function Beitrag({ reel, y }: { reel: Reel; y: number }) {
           {reel.slides.map((m, i) => (
             <div className="post-bild" key={i}>
               {/* Ohne Datei bleibt die Fläche ruhig: kein Zeichen für ein kaputtes Bild. */}
-              {stillOf(m) && <img className="voll zieht" src={stillOf(m)} alt={beschreibung(m)} loading="lazy" draggable={false} />}
+              {/* Runde 47 (simuliert): «die Einblicke müssten sich bewegen wie ein Clip». Ein Clip läuft hier stumm und in
+                  Schleife, sobald er im Bild ist; wer am Gerät weniger Bewegung eingestellt hat, sieht das Standbild. */}
+              {m.kind === "video" && !wenigBewegung() && srcOf(m) ? (
+                <video className="voll" src={srcOf(m)} poster={stillOf(m) || undefined} muted loop autoPlay playsInline preload="metadata" aria-label={beschreibung(m)} />
+              ) : (
+                stillOf(m) && <img className="voll zieht" src={stillOf(m)} alt={beschreibung(m)} loading="lazy" draggable={false} />
+              )}
             </div>
           ))}
         </div>
