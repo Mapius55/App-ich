@@ -177,7 +177,8 @@ function berg(
     (sp ? marke(cx - sp.b / 2, SCHNEE - 30, o.spur, o.spurNeu ? { bg: "#FFFFFF", fg: "#0B0C0E", opacity: 0.94 } : { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
     (mk ? marke(cx - mk.b / 2, SCHNEE - (sp ? 56 : 30), o.marke, { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
     AB.t(cx, BODEN - (neuPille ? 98 : 90), o.tag, "klein", { fill: f.fg2, stark: true, anchor: "middle" }) +
-    AB.t(cx, BODEN - (neuPille ? 68 : 58), o.zeit, "zahl", { fill: f.fg, anchor: "middle" }) +
+    // Runde 37 (simuliert): «Morgen läuft aus der Kachel raus». Ein langes Wort wird kleiner, statt am Rand anzustossen.
+    AB.t(cx, BODEN - (neuPille ? 68 : 58), o.zeit, "zahl", { fill: f.fg, anchor: "middle", size: Math.min(28, Math.floor((28 * (2 * HW - 32)) / Math.max(1, breite(o.zeit, "zahl", true)))) }) +
     AB.t(cx, BODEN - (neuPille ? 45 : 34), kuerzen(m.title, "text", 2 * HW - 30, true), "text", { fill: f.fg, stark: true, anchor: "middle" }) +
     // Runde 17 (simuliert): «"2 sind auch neu" grösser, das ist das Wichtigste für mich». Jetzt eine helle Marke unten im Berg.
     (neuPille
