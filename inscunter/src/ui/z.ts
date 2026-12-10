@@ -177,7 +177,12 @@ export function kopf(id: Id | undefined, name: string | undefined, x: number, y:
   return (
     `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>` +
     `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${gid})"/>` +
-    (zeichen ? `<text x="${x}" y="${(y + r * 0.36).toFixed(1)}" font-size="${(r * 1.05).toFixed(1)}" font-weight="800" fill="${WHITE}" text-anchor="middle" font-family="Inter, sans-serif">${esc(zeichen)}</text>` : "")
+    (zeichen
+      ? `<text x="${x}" y="${(y + r * 0.36).toFixed(1)}" font-size="${(r * 1.05).toFixed(1)}" font-weight="800" fill="${WHITE}" text-anchor="middle" font-family="Inter, sans-serif">${esc(zeichen)}</text>`
+      : // Runde 46 (simuliert): «für Gäste statt leerer Kreise wenigstens etwas, sonst wirkt es unfertig». Ohne Namen steht
+        // eine kleine Gestalt im Kreis: Man sieht, dass dort ein Mensch ist, aber nicht wer (die Gast-Sperre bleibt).
+        `<circle cx="${x}" cy="${(y - r * 0.2).toFixed(1)}" r="${(r * 0.3).toFixed(1)}" fill="${WHITE}" opacity="0.88"/>` +
+        `<path d="M${(x - r * 0.56).toFixed(1)} ${(y + r * 0.62).toFixed(1)}Q${x} ${(y + r * 0.02).toFixed(1)} ${(x + r * 0.56).toFixed(1)} ${(y + r * 0.62).toFixed(1)}Z" fill="${WHITE}" opacity="0.88"/>`)
   );
 }
 
