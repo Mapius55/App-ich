@@ -335,8 +335,14 @@ const HIMMEL_TIEF = {
   abend: ["#0E3350", "#4A92A8"],
   nacht: ["#0A1C2C", "#24566E"],
 } as const;
+// Runde 49 (simuliert, 100 Personas): «zu dunkel» war einer der vier häufigsten Befunde. Im hellen Modus des Geräts steht
+// jetzt immer ein klarer Taghimmel (weisse Schrift darauf bleibt über 6:1); Abend und Nacht gibt es im dunklen Modus.
+const HIMMEL_HELL = ["#13607E", "#7CC3CF"] as const;
+function tiefFarben(stunde: number): readonly [string, string] {
+  return istDunkel() ? HIMMEL_TIEF[himmelZeit(stunde)] : HIMMEL_HELL;
+}
 export function himmelTief(b: number, hoch: number, stunde: number, dichte = 1): string {
-  const zeit = himmelZeit(stunde), [oben, unten] = HIMMEL_TIEF[zeit];
+  const zeit = istDunkel() ? himmelZeit(stunde) : "tag", [oben, unten] = tiefFarben(stunde);
   const z = rng(hash("sterne-tief"));
   // Sterne nur nachts und in der Frühe, oben, wo der Himmel am dunkelsten ist.
   const n = Math.round((zeit === "nacht" ? b / 9 : zeit === "frueh" ? b / 30 : 0) * dichte);
@@ -357,7 +363,7 @@ export function himmelTief(b: number, hoch: number, stunde: number, dichte = 1):
 export function himmelAuslauf(b: number, y: number, h: number, stunde: number): string {
   // Runde 31 (simuliert): «das braun-rosa Feld hinter Einblicke». Unter den Bergen liegt jetzt der dunkle Talboden
   // (die tiefe Farbe des Himmels), nicht mehr der helle Horizont; er verliert sich langsam in der Fläche der Seite.
-  const tal = HIMMEL_TIEF[himmelZeit(stunde)][0];
+  const tal = tiefFarben(stunde)[0];
   return (
     `<defs><linearGradient id="himmel-aus" x1="0" y1="0" x2="0" y2="1">` +
     `<stop offset="0" stop-color="${tal}"/><stop offset="0.3" stop-color="${tal}" stop-opacity="0.9"/><stop offset="0.7" stop-color="${tal}" stop-opacity="0.32"/><stop offset="1" stop-color="${tal}" stop-opacity="0"/>` +

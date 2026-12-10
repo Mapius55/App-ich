@@ -54,7 +54,7 @@ setThema(typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: 
     "const ART = { rubrik: { weight: 650, ls: 1.3 }, klein: {}, text: {}, titel: { weight: 650, ls: -0.2 }, kopf: { weight: 650, ls: -0.4 }, zahl: { weight: 650, ls: -0.8 } };",
     "const ART = { rubrik: { weight: 800, ls: -0.1 }, klein: {}, text: {}, titel: { weight: 700, ls: -0.3 }, kopf: { weight: 800, ls: -0.7 }, zahl: { weight: 800, ls: -1.1 } };",
   );
-  src += "\nMASS.schrift.klein = 14; MASS.zeile.klein = 19; MASS.schrift.titel = 18; MASS.zeile.titel = 23; MASS.schrift.kopf = 26; MASS.zeile.kopf = 31; MASS.schrift.zahl = 32; MASS.zeile.zahl = 37; MASS.gewicht.stark = 700; MASS.schrift.rubrik = 14; MASS.zeile.rubrik = 17;";
+  src += "\nMASS.schrift.klein = 15; MASS.zeile.klein = 20; MASS.schrift.titel = 18; MASS.zeile.titel = 23; MASS.schrift.kopf = 26; MASS.zeile.kopf = 31; MASS.schrift.zahl = 32; MASS.zeile.zahl = 37; MASS.gewicht.stark = 700; MASS.schrift.rubrik = 14; MASS.zeile.rubrik = 17;";
   // Junger, heutiger Look (Befund: «wirkt wie von einem 60-Jährigen»): Formen sind klar und geometrisch, nicht von Hand gezittert.
   // Punkte sind runde Kreise, Striche gleich dick, Bildkanten glatt. Die Linie des Tages (das Gelände) behält ihren Zug.
   muss("const rot = r() * Math.PI, ov = 1.05 + r() * 0.04; const k = 22; const pts = [];", "const rot = r() * Math.PI, ov = 1; const k = 40; const pts = [];");

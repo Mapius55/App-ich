@@ -589,8 +589,10 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
   // Bei «Nur deine Leute» steht das Teilen gross auf dem Foto: Der Link ist der einzige Weg hinein.
   const elternPille = gast && !!m?.privat && kommt && !!app.remote && !!(m && linkZusage(m.id));
   const linkPille = teilbar && !!m?.privat && !elternPille;
-  const ELTERN_B = Math.ceil(breite("Eltern Bescheid", "klein", true)) + 44;
-  const LINK_B = Math.ceil(breite("Link teilen", "klein", true)) + 50;
+  // Die Pillen auf dem Foto behalten 14 px, auch wenn die kleine Schrift sonst 15 px hat: sonst stossen sie an «Nur deine Leute».
+  const P14 = 14 / 15;
+  const ELTERN_B = Math.ceil(breite("Eltern Bescheid", "klein", true) * P14) + 40;
+  const LINK_B = Math.ceil(breite("Link teilen", "klein", true) * P14) + 46;
   // Runde 4: Die Kürzel auf der Linie las niemand als «Wer kommt». Darum steht es als Wort auf dem Foto.
   const kommenN = m ? m.attendeeIds.length + (m.gaeste?.length ?? 0) : 0;
   const kommenWort = `${kommenN} ${kommenN === 1 ? "kommt" : "kommen"}`;
@@ -640,10 +642,11 @@ export function Treffen({ id, neu }: { id: Id; neu?: boolean }) {
       // Die Art in ihrer Farbe, unten auf dem Foto: dieselbe Farbe wie die Karte auf Start und in der Woche.
       artMarke +
       // «Nur deine Leute»: Wer es sieht, hat den Link. Gleich daneben lässt er sich weitergeben.
-      (m.privat ? marke(R + artMarkeB + 6, 524 + dy, "Nur deine Leute", { bg: WHITE, fg: TINTE.INK }).svg : "") +
+      // Runde 50: Steht rechts eine Pille, heisst die Marke kurz «Nur ihr» (wie beim Einladen), damit nichts aneinanderstösst.
+      (m.privat ? marke(R + artMarkeB + 6, 524 + dy, linkPille || elternPille ? "Nur ihr" : "Nur deine Leute", { bg: WHITE, fg: TINTE.INK }).svg : "") +
       (kommenPille ? feld(RE - KOMMEN_B, 518 + dy, KOMMEN_B, 34, 17, WHITE) + AB.t(RE - KOMMEN_B + 16, 540 + dy, kommenWort, "klein", { fill: TINTE.INK, stark: true }) + AB.ikon("weiter", RE - 18, 535 + dy, 12, { c: TINTE.INK, w: 1.8 }) : "") +
-      (elternPille ? feld(RE - ELTERN_B, 518 + dy, ELTERN_B, 34, 17, WHITE) + AB.t(RE - ELTERN_B + 16, 540 + dy, "Eltern Bescheid", "klein", { fill: TINTE.INK, stark: true }) + AB.ikon("weiter", RE - 18, 535 + dy, 12, { c: TINTE.INK, w: 1.8 }) : "") +
-      (linkPille ? feld(RE - LINK_B, 518 + dy, LINK_B, 34, 17, WHITE) + AB.ikon("hinaus", RE - LINK_B + 20, 535 + dy, 16, { c: TINTE.INK }) + AB.t(RE - LINK_B + 34, 540 + dy, "Link teilen", "klein", { fill: TINTE.INK, stark: true }) : "") +
+      (elternPille ? feld(RE - ELTERN_B, 518 + dy, ELTERN_B, 34, 17, WHITE) + AB.t(RE - ELTERN_B + 16, 540 + dy, "Eltern Bescheid", "klein", { fill: TINTE.INK, stark: true, size: 14 }) + AB.ikon("weiter", RE - 18, 535 + dy, 12, { c: TINTE.INK, w: 1.8 }) : "") +
+      (linkPille ? feld(RE - LINK_B, 518 + dy, LINK_B, 34, 17, WHITE) + AB.ikon("hinaus", RE - LINK_B + 20, 535 + dy, 16, { c: TINTE.INK }) + AB.t(RE - LINK_B + 34, 540 + dy, "Link teilen", "klein", { fill: TINTE.INK, stark: true, size: 14 }) : "") +
       AB.t(R + NACH_ZURUECK, M.rubrikY, kuerzen(`${m.sample ? "Beispiel · " : ""}${m.fuer ? FUER_WORT[m.fuer] + " · " : ""}${m.group}`, "rubrik", BR - 40 - NACH_ZURUECK), "rubrik", { fill: WHITE }) +
       (teilbar ? AB.ikon("hinaus", RE - 10, M.rubrikY - 4, 20, { c: WHITE }) : "") +
       (meldbar ? [-7, 0, 7].map((d, i) => dot(PX + d, M.rubrikY - 4, 2.4, WHITE, `tp${i}`)).join("") : "") +
