@@ -46,7 +46,8 @@ function bergForm(m: Meetup): { weich: boolean; tief: number } {
   return { weich: drinnen(m), tief: 0.72 + ((hash(m.id) >> 6) % 3) * 0.06 };
 }
 // Runde 11: Die Berge auf Start waren «nur Farbe mit Text». Jetzt höher, oben mit dem Foto des Treffens wie in der Woche.
-const bergHoehe = (n: number) => 196 + Math.min(n, 6) * 5;
+// Runde 43 (simuliert): «verschieden hoch wirkt wie ein Fehler». Alle Kacheln gleich hoch; die Gesichter zeigen, wer kommt.
+const bergHoehe = (n: number) => (void n, 214);
 /** Halbmesser der Gesichter auf den Gipfeln (Runde 31, simuliert: «die Leute grösser sehen»). */
 const GR = 20;
 const SCHNEE = BODEN - 112;

@@ -248,7 +248,8 @@ function hausForm(cx: number, hw: number, boden: number, h: number, seed: string
   // das Haus erkennt man an Dachplatte und Lichtband.
   void glasBis;
   if (wahl === "pult") {
-    const links = r() < 0.5, hoch = boden - h + t, tief = hoch + kappeVon(hw, h) - t;
+    // Runde 43 (simuliert): «das Pultdach ist nur ein schräger Strich, wirkt schief». Das Dach liegt jetzt fast flach.
+    const links = r() < 0.5, hoch = boden - h + t, tief = hoch + Math.min(5, kappeVon(hw, h) - t);
     const Lt = L - (links ? 4 : 2), Rt = R_ + (links ? 2 : 4);
     const yU = (x: number) => (links ? hoch + ((tief - hoch) * (x - Lt)) / (Rt - Lt) : tief + ((hoch - tief) * (x - Lt)) / (Rt - Lt));
     p.push([L + ein, boden], [L + ein, yU(L + ein)], [Lt, yU(Lt)], [Lt, yU(Lt) - t], [Rt, yU(Rt) - t], [Rt, yU(Rt)], [R_ - ein, yU(R_ - ein)], [R_ - ein, boden]);
@@ -328,7 +329,8 @@ export function himmelZeit(stunde: number): keyof typeof HIMMEL {
 const HIMMEL_TIEF = {
   frueh: ["#0A2230", "#3F8C93"],
   tag: ["#0E2F3A", "#4A8A93"],
-  abend: ["#0E2330", "#A3501A"],
+  // Runde 43 (simuliert): «das Orange am Horizont wirkt wie ein Filter, wie ein Fleck». Abends wird es unten nur heller.
+  abend: ["#0E2330", "#3E6670"],
   nacht: ["#071319", "#17404A"],
 } as const;
 export function himmelTief(b: number, hoch: number, stunde: number, dichte = 1): string {

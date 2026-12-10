@@ -155,6 +155,9 @@ export function Woche() {
   // Runde 9 und 13: Über den Bergen blieb ein leerer Streifen. Sie reichen jetzt fast bis unter die Woche im Kleinen;
   // wer mehr Leute hat, ist immer noch höher, nur der Abstand ist kleiner. Runde 35 (simuliert): «ein halber Bildschirm
   // leerer Himmel zwischen Woche und Kacheln». Die Kacheln stehen jetzt höher; die Leute machen sie noch höher.
+  // Runde 43 (simuliert): «die Kacheln verschieden hoch, wirkt wie ein Fehler». Alle Kacheln sind gleich hoch; wie viele
+  // kommen, zeigen die Gesichter oben.
+  const KACHEL_H = 400;
   const k = (BODEN - 40) / 410, HOCH = (h: number) => Math.min(h * k, BODEN - 40);
   const lage = useMemo(() => {
     let x = R;
@@ -163,15 +166,17 @@ export function Woche() {
       let wegX: number | null = null;
       const setze = (g: Gipfel) => (gipfel.push(g), (x = g.cx + g.hw - WK.ueber));
       for (const z of t.nah) {
-        if (istTreffen(z)) setze({ art: "treffen", m: z, weg: false, cx: x + WK.hw, hw: WK.hw, h: HOCH(356 + Math.min(z.attendeeIds.length, 6) * 9) });
-        else setze({ art: "idee", i: z, cx: x + WK.ihw, hw: WK.ihw, h: HOCH(330 + Math.min(z.joined.length, 4) * 10) });
+        if (istTreffen(z)) setze({ art: "treffen", m: z, weg: false, cx: x + WK.hw, hw: WK.hw, h: HOCH(KACHEL_H) });
+        else setze({ art: "idee", i: z, cx: x + WK.ihw, hw: WK.ihw, h: HOCH(KACHEL_H) });
       }
       if (t.weg.length) {
         if (gipfel.length) x += 10;
         wegX = x;
-        for (const m of t.weg) setze({ art: "treffen", m, weg: true, cx: x + WK.fhw, hw: WK.fhw, h: HOCH(300 + Math.min(m.attendeeIds.length, 6) * 7) });
+        // Runde 43 (simuliert): «die zweite Kachel kleiner und schief daneben, sieht nach Fehler aus». Weiter weg ist jetzt
+        // gleich gross wie nah; den Unterschied sagt nur der Ort unten in der Kachel.
+        for (const m of t.weg) setze({ art: "treffen", m, weg: true, cx: x + WK.hw, hw: WK.hw, h: HOCH(KACHEL_H) });
       }
-      if (!gipfel.length) setze({ art: "leer", cx: x + WK.lhw, hw: WK.lhw, h: HOCH(280) });
+      if (!gipfel.length) setze({ art: "leer", cx: x + WK.lhw, hw: WK.lhw, h: HOCH(KACHEL_H) });
       const x1 = x + WK.ueber;
       x = x1 + WK.luecke;
       return { d: t.d, x0, x1, gipfel, wegX, nah: t.nah.length, weg: t.weg.length };
@@ -295,18 +300,18 @@ export function Woche() {
                     AB.t(g.cx, BODEN - 18, wort, "text", { stark: true, anchor: "middle", fill: mein || dabei ? INK3 : RED }),
                 );
               }
-              const m = g.m, f = artFarbe(m), wann = new Date(m.start), band = g.weg ? WK.fband : WK.band, sy = BODEN - band;
+              const m = g.m, f = artFarbe(m), wann = new Date(m.start), band = WK.band, sy = BODEN - band;
               const bild = stillOf(m.cover);
               const dabei = m.attendeeIds.includes(ME);
               // Runde 16 (simuliert): «Gesichter auf dem Gipfel winzig», «leere Kreise nur, wenn man will». Etwas grösser, und nur ein freier Platz.
               // Runde 41 (simuliert): «die Gesichter grösser, die sind ja das Neue».
-              const r = g.weg ? 15 : 21;
+              const r = 21;
               const leute = m.attendeeIds.filter((pid) => pid !== ME).sort((a, b) => Number(!!w.users[b]?.avatar) - Number(!!w.users[a]?.avatar)).slice(0, (g.weg ? 2 : 2) - (dabei ? 1 : 0));
               const kreise = [
                 ...(dabei ? [(px: number, py: number) => dot(px, py, r + 2, GRUND, `${id}iw`) + dot(px, py, r, RED, `${id}i`) + AB.t(px, py + 4, "du", "klein", { fill: WHITE, stark: true, anchor: "middle" })] : []),
                 ...leute.map((pid, j) => (px: number, py: number) => dot(px, py, r + 2, GRUND, `${id}w${j}`) + (gast ? farbKopf(pid, undefined, px, py, r, true) : gesicht(w.users[pid], px, py, { r }))),
                 // Runde 38 (simuliert): «zu viele Kreise». Höchstens drei auf einem Gipfel; weiter weg kein freier Platz.
-                ...Array.from({ length: g.weg ? 0 : Math.min(placesLeft(m), 1) }, () => (px: number, py: number) => freierPlatz(px, py, r - 1)),
+                ...Array.from({ length: Math.min(placesLeft(m), 1) }, () => (px: number, py: number) => freierPlatz(px, py, r - 1)),
               ];
               const fuer = m.privat ? "Nur ihr" : m.fuer === "u18" ? "U18" : m.fuer === "ab18" ? "18+" : "";
               // Runde 23 (simuliert): «U18 · Beispiel · Wintert… abgeschnitten». Die gewählte Gegend steht schon oben gross.
@@ -326,24 +331,16 @@ export function Woche() {
                   `<g clip-path="url(#${id})">` +
                   `<path d="${d}Z" fill="url(#${id}v)"/>` +
                   (bild ? AB.bild(bild, g.cx - g.hw, top, 2 * g.hw, g.h - band + 24, { r: 0, amp: 0, ecke: 0, seed: id }) : "") +
-                  // Weiter weg liegt Dunst über dem Foto, wie über Bergen in der Ferne.
-                  (g.weg ? `<rect x="${g.cx - g.hw}" y="${top}" width="${2 * g.hw}" height="${g.h}" fill="${GRUND}" opacity="0.42"/>` : "") +
                   (innen ? `<path d="${hausWand(g.cx, g.hw, BODEN, sy)}" fill="url(#${id}v)"/>` + hausDach(g.cx, g.hw, BODEN, g.h, g.m.id, undefined, sy) : `<path d="${hausWand(g.cx, g.hw, BODEN, sy)}" fill="url(#${id}v)"/>`) +
                   "</g>" +
                   reihe(kreise, r - 1) +
                   // Runde 18 (simuliert): «"4 sind auch neu" nach oben zu den Köpfen». Die Marke steht gleich unter dem Gipfel.
                   (nk ? marke(g.cx - nk.b / 2, top + 40, neuWort, { bg: "#FFFFFF", fg: "#0B0C0E", opacity: 0.94 }).svg : "") +
                   (bsp ? marke(g.cx - bsp.b / 2, sy - 34, "Beispiel", { bg: "#0B0C0E", fg: WHITE, opacity: 0.55 }).svg : "") +
-                  (g.weg
-                    ? ((zl: string[]) =>
-                        // Ein Mass: Zeit, erste Titelzeile und Ort stehen in jedem Berg auf derselben Linie.
-                        AB.t(g.cx, BODEN - 70, zeit, "titel", { fill: f.fg, anchor: "middle" }) +
-                        zl.map((z, j) => AB.t(g.cx, BODEN - 46 + j * 15, z, "klein", { fill: f.fg, stark: true, anchor: "middle" })).join("") +
-                        AB.t(g.cx, BODEN - 12, kuerzen(wo, "klein", 2 * g.hw - 48), "klein", { fill: f.fg2, stark: true, anchor: "middle" }))(zweiTitel(m.title, 2 * g.hw - 40, "klein"))
-                    : ((zl: string[]) =>
+                  ((zl: string[]) =>
                         AB.t(g.cx, BODEN - 86, zeit, zeigtJetzt ? "titel" : "zahl", { fill: f.fg, anchor: "middle" }) +
                         zl.map((z, j) => AB.t(g.cx, BODEN - 58 + j * 19, z, "text", { fill: f.fg, stark: true, anchor: "middle" })).join("") +
-                        AB.t(g.cx, BODEN - 14, kuerzen(wo, "klein", 2 * g.hw - 56), "klein", { fill: f.fg2, stark: true, anchor: "middle" }))(zweiTitel(m.title, 2 * g.hw - 44))),
+                        AB.t(g.cx, BODEN - 14, kuerzen(wo, "klein", 2 * g.hw - 56), "klein", { fill: f.fg2, stark: true, anchor: "middle" }))(zweiTitel(m.title, 2 * g.hw - 44)),
               );
             })
             .join("") + unter

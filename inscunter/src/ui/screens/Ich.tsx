@@ -49,7 +49,7 @@ export function eigeneKette(o: {
       // Treffen steht über den Bergen in der Ferne, was dort läuft: so sind die Lichter Menschen, nicht Deko.
       const schild = o.n === 0 && f.wort && i < 2 ? AB.t(cx, top - 16, kuerzen(f.wort, "klein", 2 * hw - 10, true), "klein", { anchor: "middle", fill: WHITE, stark: true, opacity: 0.86 }) : "";
       // Runde 39 (simuliert): «die Pünktchen sehen aus wie eine Ladeanzeige». Mit Schild sagt das Wort, was dort ist.
-      return `<path d="${d}" fill="${f.farbe}" opacity="0.3"/>` + (schild ? "" : lichter) + schild;
+      return `<path d="${d}" fill="${f.farbe}" opacity="0.3"/>` + (o.n === 0 ? "" : lichter) + schild;
     })
     .join("");
   // Noch kein Treffen: ein flacher Hügel, und daneben im Nebel der erste Gipfel, der kommt.
