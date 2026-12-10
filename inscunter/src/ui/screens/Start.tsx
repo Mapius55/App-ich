@@ -512,7 +512,7 @@ export function Start() {
 
           {karten.length > 0 && <Tipp x={RE - 64} y={TREFFEN_Y - 34} w={72} h={48} label="Alle Treffen ansehen" onTap={() => nav.go(ORT.treffen)} />}
           {(
-            <div className="quer" style={{ left: 0, top: KY, width: M.B, height: BERG_H }} role="group" aria-label="Bald: die nächsten Treffen und Spuren von heute, zur Seite wischen">
+            <div className="quer quer--blende" style={{ left: 0, top: KY, width: M.B, height: BERG_H }} role="group" aria-label="Bald: die nächsten Treffen und Spuren von heute, zur Seite wischen">
               <div className="inhalt" style={{ width: Math.max(M.B, reiheK) }}>
                 <FerneKette b={Math.max(M.B, reiheK)} h={BERG_H} boden={BODEN} seed="start" />
                 <Szene html={bald} h={BERG_H} w={Math.max(M.B, reiheK)} />

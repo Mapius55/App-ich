@@ -32,7 +32,7 @@ export function eigeneKette(o: {
   /** Wie viele bei jedem Treffen dabei waren, das älteste zuerst. */
   runden?: number[];
   /** Offene Treffen in der Gegend: Sie stehen blass in der Ferne, mit einem Licht je Mensch, der kommt. */
-  ferne?: { farbe: string; leute: number }[];
+  ferne?: { farbe: string; leute: number; wort?: string }[];
 }): string {
   const z = rng(hash("kette" + o.name)), k = Math.max(1, Math.min(o.n, 16)), B = M.B, boden = o.boden;
   const [a, b] = nameFarben(o.name);
@@ -45,7 +45,10 @@ export function eigeneKette(o: {
       // Runde 24 (simuliert): Kämme mit Nebengipfeln wie auf Start, keine glatten Bögen.
       const d = turm(cx, hw, fb, h, `fern${i}${o.name}`) + `V${boden}H${(cx - hw).toFixed(1)}Z`;
       const lichter = Array.from({ length: Math.min(f.leute, 6) }, (_, j) => `<circle cx="${(cx + (j - (Math.min(f.leute, 6) - 1) / 2) * 7).toFixed(1)}" cy="${(top - 6).toFixed(1)}" r="1.8" fill="#FFE2A8"/>`).join("");
-      return `<path d="${d}" fill="${f.farbe}" opacity="0.3"/>` + lichter;
+      // Runde 38 (simuliert): «die Kette ist fast leer und wirkt traurig», «sofort sehen, wo man andere trifft». Ohne eigenes
+      // Treffen steht über den Bergen in der Ferne, was dort läuft: so sind die Lichter Menschen, nicht Deko.
+      const schild = o.n === 0 && f.wort && i < 2 ? AB.t(cx, top - 16, kuerzen(f.wort, "klein", 2 * hw - 10, true), "klein", { anchor: "middle", fill: WHITE, stark: true, opacity: 0.86 }) : "";
+      return `<path d="${d}" fill="${f.farbe}" opacity="0.3"/>` + lichter + schild;
     })
     .join("");
   // Noch kein Treffen: ein flacher Hügel, und daneben im Nebel der erste Gipfel, der kommt.
@@ -258,7 +261,7 @@ export function Ich() {
     () =>
       [...myUpcoming(w, now), ...upcomingMeetups(w, now).filter((m) => !m.privat && !m.attendeeIds.includes(ME) && liegtIn(m.region, gegend))]
         .slice(0, 3)
-        .map((m) => ({ farbe: artFarbe(m).bg, leute: m.attendeeIds.length })),
+        .map((m) => ({ farbe: artFarbe(m).bg, leute: m.attendeeIds.length, wort: `${fmtDay(new Date(m.start)).split(" ")[0]} · ${m.short || m.title}` })),
     [w, now, gegend],
   );
   // Die Vorschläge kleben rechts neben dem leeren Blatt, untereinander.

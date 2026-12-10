@@ -410,7 +410,7 @@ export function Woche() {
           onTap={() => springe(i)}
         />
       ))}
-      <div className="quer" ref={quer} style={{ left: 0, top: WK.oben, width: M.B, height: RH }} onScroll={rollt} role="group" aria-label="Deine Woche als Bergkette, zur Seite wischen">
+      <div className="quer quer--blende" ref={quer} style={{ left: 0, top: WK.oben, width: M.B, height: RH }} onScroll={rollt} role="group" aria-label="Deine Woche als Bergkette, zur Seite wischen">
         <div className="inhalt" style={{ width: lage.breit }}>
           <FerneKette b={lage.breit} h={RH} boden={BODEN} seed="woche" />
           <Szene html={kette} h={RH} w={lage.breit} />
