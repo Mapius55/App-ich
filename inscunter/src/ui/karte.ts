@@ -227,7 +227,7 @@ export function zeitKachel(m: Pick<Meetup, "group" | "title" | "short">, x: numb
 }
 
 /** Die Schneegrenze: Darüber das Foto, darunter die Farbe der Art. */
-type HausArt = "pult" | "flach";
+type HausArt = "pult" | "flach" | "giebel";
 /**
  * Runde 30 (simuliert und auf Wunsch): «überall Berge wirkt wie ein Gag». Was drinnen läuft, steht als Haus da.
  * Runde 31 (simuliert): «braucht ein richtiges Dach». Runde 32 (simuliert): «Ziegeldach und Kamin wirken wie ein
@@ -238,7 +238,7 @@ type HausArt = "pult" | "flach";
  */
 const LICHT = "#FFE2A8", PLATTE = "#1B1F2A";
 function hausForm(cx: number, hw: number, boden: number, h: number, seed: string, art?: HausArt, glasBis?: number): { d: string; dach: string } {
-  const r = rng(hash("haus" + seed)), wahl: HausArt = art ?? "pult";
+  const r = rng(hash("haus" + seed)), wahl: HausArt = art ?? "giebel";
   const p: [number, number][] = [], L = cx - hw, R_ = cx + hw, ein = Math.min(6, hw * 0.08), t = Math.max(5, Math.min(9, h * 0.05));
   const f = (x: number) => x.toFixed(1);
   const schnee = (pts: [number, number][]) => `<path d="M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join("L")}" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.85"/>`;
@@ -248,6 +248,20 @@ function hausForm(cx: number, hw: number, boden: number, h: number, seed: string
   // Runde 36 (simuliert): «die Sprossen zerschneiden das Foto», «das Dach allein reicht». Das Foto bleibt randlos;
   // das Haus erkennt man an Dachplatte und Lichtband.
   void glasBis;
+  if (wahl === "giebel") {
+    // Runde 50 (simuliert): «die rechte Kachel sieht aus wie ein Brett», «die Drinnen-Kacheln als richtige moderne
+    // Häuser». Ein steiles, schlichtes Satteldach ohne Kamin und ohne Fensterkreuz, darunter warmes Licht. Es ist so
+    // hoch wie die Felskappe draussen (kappeVon): Berg und Haus enden beide in einer Spitze und passen nebeneinander.
+    const top = boden - h, eW = top + kappeVon(hw, h), Lt = L - 5, Rt = R_ + 5;
+    const yO = (x: number) => eW - (eW - top) * (1 - Math.abs(x - cx) / (cx - Lt));
+    const tk = t * 1.25;
+    p.push([L + ein, boden], [L + ein, yO(L + ein) + tk], [Lt, eW + tk], [Lt, eW], [cx, top], [Rt, eW], [Rt, eW + tk], [R_ - ein, yO(R_ - ein) + tk], [R_ - ein, boden]);
+    const dach =
+      `<path d="M${f(Lt)} ${f(eW)}L${f(cx)} ${f(top)}L${f(Rt)} ${f(eW)}L${f(Rt)} ${f(eW + tk)}L${f(cx)} ${f(top + tk * 1.3)}L${f(Lt)} ${f(eW + tk)}Z" fill="${PLATTE}" stroke-linejoin="round"/>` +
+      band(L + ein + 2, yO(L + ein + 2) + tk, cx, top + tk * 1.3) + band(cx, top + tk * 1.3, R_ - ein - 2, yO(R_ - ein - 2) + tk) +
+      schnee([[Lt + 1, eW - 0.5], [cx, top], [Rt - 1, eW - 0.5]]);
+    return { d: "M" + p.map(([x, y]) => `${f(x)} ${f(y)}`).join("L"), dach };
+  }
   if (wahl === "pult") {
     // Runde 43 (simuliert): «das Pultdach ist nur ein schräger Strich, wirkt schief». Das Dach liegt jetzt fast flach.
     const links = r() < 0.5, hoch = boden - h + t, tief = hoch + Math.min(5, kappeVon(hw, h) - t);

@@ -258,11 +258,11 @@ export function Woche() {
         const wd = `${WEEKDAYS[weekdayIndex(t.d)]} ${t.d.getDate()}`;
         const rel = zeigtJetzt ? "Heute noch" : dayDiff(t.d, now) === 0 ? "heute" : dayDiff(t.d, now) === 1 ? "morgen" : "";
         const wdB = Math.ceil(breite(zeigtJetzt ? rel : wd, "titel", true));
-        const wegNah = t.wegX != null && t.wegX - t.x0 < wdB + 120;
+        // Runde 50 (simuliert): «"weiter weg" steht allein in der Zeile, das versteht man nicht». Auf den Kacheln
+        // steht schon «Chur · weiter weg», darum trägt die Zeile unter dem Tag nur noch den Tag.
         const unter =
           AB.t(t.x0, BODEN + 32, zeigtJetzt ? rel : wd, "titel") +
-          (zeigtJetzt ? "" : AB.t(t.x0 + wdB + 8, BODEN + 32, [rel, wegNah ? (t.nah ? "weiter weg" : "nur weiter weg") : ""].filter(Boolean).join(" · "), "klein", { fill: INK3 })) +
-          (t.wegX != null && !wegNah ? AB.t(t.wegX, BODEN + 32, "weiter weg", "klein", { fill: INK3 }) : "");
+          (zeigtJetzt || !rel ? "" : AB.t(t.x0 + wdB + 8, BODEN + 32, rel, "klein", { fill: INK3 }));
         return (
           t.gipfel
             .map((g, gi) => {
