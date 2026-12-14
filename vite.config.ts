@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import { configDefaults } from "vitest/config";
 
 // GitHub Pages serves the app under /<repo-name>/ (CI sets VITE_BASE=/<repo>/, so the app also
 // still works at /App-ich/ until the repo is renamed). Locally the default is /bucket-list/.
@@ -40,4 +41,6 @@ export default defineConfig({
       },
     }),
   ],
+  // run-monitor/ is a separate app with its own dependencies and tests
+  test: { exclude: [...configDefaults.exclude, "run-monitor/**"] },
 });
