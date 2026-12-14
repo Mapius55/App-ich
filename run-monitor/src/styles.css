@@ -935,6 +935,9 @@ small {
 .t-btn:active {
   background: var(--foam);
 }
+.t-btn:disabled {
+  opacity: 0.3;
+}
 .t-play {
   width: 76px;
   background: var(--ink);

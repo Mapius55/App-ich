@@ -179,13 +179,13 @@ function ReviewRun({ run, mine, filmedBy }: { run: Run; mine: boolean; filmedBy:
         </div>
 
         <div className="transport">
-          <button className="t-btn" onClick={() => clock.step(-1)} aria-label="Ein Bild zurück">
+          <button className="t-btn" onClick={() => clock.step(-1)} disabled={video.status !== "ready"} aria-label="Ein Bild zurück">
             <IconStepBack />
           </button>
-          <button className="t-btn t-play" onClick={clock.toggle} aria-label={clock.playing ? "Pause" : "Abspielen"}>
+          <button className="t-btn t-play" onClick={clock.toggle} disabled={video.status !== "ready"} aria-label={clock.playing ? "Pause" : "Abspielen"}>
             {clock.playing ? <IconPause /> : <IconPlay />}
           </button>
-          <button className="t-btn" onClick={() => clock.step(1)} aria-label="Ein Bild vor">
+          <button className="t-btn" onClick={() => clock.step(1)} disabled={video.status !== "ready"} aria-label="Ein Bild vor">
             <IconStepForward />
           </button>
           <button
@@ -195,7 +195,7 @@ function ReviewRun({ run, mine, filmedBy }: { run: Run; mine: boolean; filmedBy:
           >
             {clock.rate === 1 ? "1×" : clock.rate === 0.5 ? "½×" : "¼×"}
           </button>
-          <button className="t-btn" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Ton ein" : "Ton aus"}>
+          <button className="t-btn" onClick={() => setMuted((m) => !m)} disabled={video.status !== "ready"} aria-label={muted ? "Ton ein" : "Ton aus"}>
             {muted ? <IconMute /> : <IconSound />}
           </button>
         </div>
