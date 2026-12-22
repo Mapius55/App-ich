@@ -54,6 +54,8 @@ const CONNECTION_TABLES: [string, string, string[]][] = [
   ["push_log", "*", ["id"]],
   // the weekly rhythms (their days are in events)
   ["series", "*", ["id"]],
+  // Linie (the sport app): her season plan, one document per account
+  ["sport_state", "*", ["user_id"]],
 ];
 
 /** All rows of a table, page by page; null when the table isn't there (migration not applied). */

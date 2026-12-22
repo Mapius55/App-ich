@@ -1,0 +1,176 @@
+/* Linie: design tokens.
+   The colours are taken from one place: an alpine river seen from above. Pale glacial water over
+   limestone by day, the deep pool at night, the red-white and green-white poles of a slalom gate, the
+   yellow number plate. Light and dark follow the system setting. */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---- water (the content layer's ground) ---- */
+  --water-1: #eaf4f1;
+  --water-2: #d3e9e4;
+  --water-3: #bfdfd9;
+  --caustic: rgba(255, 255, 255, 0.85);
+  --caustic-opacity: 0.55;
+
+  /* ---- bank (the ground of the year view: the river is seen from above) ---- */
+  --bank: #e9eeeb;
+  --bank-2: #dde5e1;
+  --bank-line: rgba(11, 31, 30, 0.1);
+
+  /* ---- text ---- */
+  --label: #0a1f1d;
+  --label-2: rgba(10, 31, 29, 0.7);
+  --label-3: rgba(10, 31, 29, 0.56);
+  --label-on-accent: #ffffff;
+
+  /* ---- content-layer materials (no glass here) ---- */
+  --cell: rgba(255, 255, 255, 0.74);
+  --cell-solid: #f6faf9;
+  --cell-2: rgba(255, 255, 255, 0.5);
+  --fill: rgba(10, 60, 55, 0.07);
+  --fill-2: rgba(10, 60, 55, 0.11);
+  --separator: rgba(10, 31, 29, 0.12);
+  --cell-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 10px 30px -18px rgba(8, 60, 54, 0.35);
+
+  /* ---- accent: jade water ---- */
+  --accent: #0b7a6e;
+  --accent-fill: #0b7a6e;
+  --accent-soft: rgba(11, 122, 110, 0.12);
+
+  /* ---- the gate ---- */
+  --gate-red: #d8342a;
+  --gate-green: #178a4c;
+  --gate-white: #ffffff;
+  --plate: #ffd23f;
+  --plate-ink: #1a1503;
+
+  /* ---- sport categories (river bands, charts) ---- */
+  --cat-wasser: #1fa596;
+  --cat-kraft: #d9952b;
+  --cat-ausdauer: #5a62d8;
+  --cat-anderes: #8a9896;
+  --cat-wasser-ink: #0b7a6e;
+  --cat-kraft-ink: #9a5f06;
+  --cat-ausdauer-ink: #434bc4;
+  --cat-anderes-ink: #55625f;
+
+  /* ---- signals ---- */
+  --good: #178a4c;
+  --warn: #b26a00;
+  --bad: #c62f26;
+
+  /* ---- Liquid Glass (functional layer only) ---- */
+  --glass-fill: rgba(255, 255, 255, 0.46);
+  --glass-fill-thick: rgba(246, 251, 250, 0.78);
+  --glass-rim: rgba(255, 255, 255, 0.85);
+  --glass-rim-low: rgba(255, 255, 255, 0.28);
+  --glass-shade: rgba(4, 50, 44, 0.12);
+  --glass-shadow: 0 12px 34px -10px rgba(4, 50, 44, 0.32), 0 2px 8px rgba(4, 50, 44, 0.1);
+  --glass-label: #0a1f1d;
+  --glass-label-2: rgba(10, 31, 29, 0.66);
+  --lens-fill: rgba(255, 255, 255, 0.62);
+  --scrim: rgba(6, 36, 32, 0.28);
+  --edge-fade: rgba(234, 244, 241, 0.92);
+
+  /* ---- type ---- */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+
+  /* ---- shape, space, motion ---- */
+  --r-tile: 26px;
+  --r-inner: 16px;
+  --r-small: 11px;
+  --gutter: 16px;
+  --tabbar-h: 62px;
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --bounce: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --t-fast: 0.18s;
+  --t: 0.34s;
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --water-1: #04120f;
+    --water-2: #071b1a;
+    --water-3: #0a2625;
+    --caustic: rgba(120, 230, 210, 0.9);
+    --caustic-opacity: 0.13;
+
+    --bank: #0a1413;
+    --bank-2: #0f1d1b;
+    --bank-line: rgba(220, 245, 240, 0.1);
+
+    --label: #f1faf8;
+    --label-2: rgba(232, 248, 244, 0.7);
+    --label-3: rgba(232, 248, 244, 0.56);
+    --label-on-accent: #03201c;
+
+    --cell: rgba(214, 245, 238, 0.075);
+    --cell-solid: #11221f;
+    --cell-2: rgba(214, 245, 238, 0.045);
+    --fill: rgba(214, 245, 238, 0.09);
+    --fill-2: rgba(214, 245, 238, 0.14);
+    --separator: rgba(220, 245, 240, 0.14);
+    --cell-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 14px 34px -20px rgba(0, 0, 0, 0.7);
+
+    --accent: #62d6c5;
+    --accent-fill: #62d6c5;
+    --accent-soft: rgba(98, 214, 197, 0.16);
+
+    --gate-red: #ff5a4d;
+    --gate-green: #37c878;
+    --gate-white: #f4f7f6;
+
+    --cat-wasser: #45c9b8;
+    --cat-kraft: #f0b24a;
+    --cat-ausdauer: #8b92f5;
+    --cat-anderes: #93a3a0;
+    --cat-wasser-ink: #62d6c5;
+    --cat-kraft-ink: #f3bb5f;
+    --cat-ausdauer-ink: #a3a9fa;
+    --cat-anderes-ink: #b3c1be;
+
+    --good: #37c878;
+    --warn: #f0b24a;
+    --bad: #ff6b5f;
+
+    --glass-fill: rgba(40, 62, 58, 0.42);
+    --glass-fill-thick: rgba(16, 32, 30, 0.8);
+    --glass-rim: rgba(255, 255, 255, 0.32);
+    --glass-rim-low: rgba(255, 255, 255, 0.08);
+    --glass-shade: rgba(0, 0, 0, 0.3);
+    --glass-shadow: 0 14px 38px -10px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.35);
+    --glass-label: #f1faf8;
+    --glass-label-2: rgba(232, 248, 244, 0.68);
+    --lens-fill: rgba(255, 255, 255, 0.16);
+    --scrim: rgba(0, 0, 0, 0.5);
+    --edge-fade: rgba(4, 18, 15, 0.9);
+  }
+}
+
+/* People who ask for more contrast or less transparency get solid surfaces and stronger lines. */
+@media (prefers-contrast: more) {
+  :root {
+    --label-2: var(--label);
+    --label-3: var(--label);
+    --separator: color-mix(in srgb, var(--label) 45%, transparent);
+    --cell: var(--cell-solid);
+    --glass-fill: var(--cell-solid);
+    --glass-fill-thick: var(--cell-solid);
+    --lens-fill: var(--fill-2);
+    --glass-rim-low: color-mix(in srgb, var(--label) 50%, transparent);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --cell: var(--cell-solid);
+    --glass-fill: var(--cell-solid);
+    --glass-fill-thick: var(--cell-solid);
+  }
+}

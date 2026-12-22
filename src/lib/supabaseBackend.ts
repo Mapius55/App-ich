@@ -114,6 +114,8 @@ const EXPORT_CONNECTION_TABLES: [string, string[]][] = [
   ["push_log", ["id"]],
   // the weekly rhythms (their days are in events)
   ["series", ["id"]],
+  // Linie (the sport app): her season plan, one document per account
+  ["sport_state", ["user_id"]],
 ];
 
 // A habit row with its embedded logs (only the days).

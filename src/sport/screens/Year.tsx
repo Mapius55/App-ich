@@ -1,0 +1,277 @@
+// Jahr: the season as a river seen from above. One week is one step downstream, the water is as wide
+// as the hours trained, races are gates, today is where the boat is.
+import { useEffect, useMemo, useRef } from "react";
+import { addDays, dayMonth, dayRange, daysBetween, MONTHS_SHORT, relativeDay, toDate, weekStart } from "../lib/dates";
+import { camps, phases, races } from "../lib/metrics";
+import { riverGeometry, riverWeeks, spreadLabels } from "../lib/river";
+import { CATEGORIES, CATEGORY_LABEL, PHASE_LABEL } from "../lib/sports";
+import { useDayMap, useEntries, useStore, useToday } from "../lib/store";
+import type { Camp, Day, Phase, Race } from "../lib/types";
+import { Icon } from "../ui/Icon";
+import { Boat, Gate, RiverArt } from "../ui/River";
+import { ToolButton, Toolbar, useUI } from "../ui/Shell";
+import { useWidth } from "../ui/useWidth";
+
+type Label =
+  | { kind: "race"; id: string; at: number; height: number; race: Race; n: number }
+  | { kind: "phase"; id: string; at: number; height: number; phase: Phase }
+  | { kind: "camp"; id: string; at: number; height: number; camp: Camp };
+
+export function resultLine(race: Race): string | null {
+  const r = race.result;
+  if (!r) return null;
+  const best = (r.runs ?? []).map((run) => (run.time ?? 0) + (run.penalties ?? 0)).filter((t) => t > 0);
+  const parts: string[] = [];
+  if (r.rank) parts.push(`Rang ${r.rank}`);
+  if (best.length) parts.push(`${Math.min(...best).toFixed(2)} s`);
+  return parts.length ? parts.join(" · ") : null;
+}
+
+export function Year() {
+  const now = useToday();
+  const doc = useStore((s) => s.doc);
+  const map = useDayMap(now);
+  const entries = useEntries(now);
+  const { open, go, setWeek, wide } = useUI();
+  const [ref, width] = useWidth<HTMLDivElement>();
+
+  const raceList = races(doc);
+  const phaseList = phases(doc);
+  const campList = camps(doc);
+
+  const { from, to } = useMemo(() => {
+    const firsts = [addDays(now, -12 * 7), entries[0]?.day, phaseList[0]?.start, raceList[0]?.day].filter((d): d is Day => !!d).sort();
+    const lasts = [addDays(now, 26 * 7), phaseList.at(-1)?.end, raceList.at(-1) && addDays(raceList.at(-1)!.day, 21), entries.at(-1)?.day].filter((d): d is Day => !!d).sort();
+    const from = firsts[0] < addDays(now, -60 * 7) ? addDays(now, -60 * 7) : firsts[0];
+    const last = lasts[lasts.length - 1];
+    return { from: weekStart(from), to: last > addDays(now, 90 * 7) ? addDays(now, 90 * 7) : last };
+  }, [now, entries, phaseList, raceList]);
+
+  // layout across: dates | river | labels
+  const STEP = wide ? 44 : 40;
+  const GUTTER = wide ? 64 : 54;
+  const riverZone = Math.round(Math.min(300, Math.max(96, width * 0.35)));
+  const meander = wide ? 16 : 9;
+  const axis = GUTTER + riverZone / 2;
+  const labelX = GUTTER + riverZone + (wide ? 30 : 24);
+  const labelW = Math.max(60, width - labelX);
+  // the date column: month names, then the line of the phases
+  const tickX = GUTTER - 18;
+  const phaseX = GUTTER - 14;
+
+  const geo = useMemo(() => {
+    const weeks = riverWeeks(doc, map, from, to, now);
+    const maxWidth = riverZone - 2 * meander;
+    return riverGeometry(weeks, { step: STEP, pxPerHour: maxWidth / 18, minWidth: 5, maxWidth, meander, orient: "down", axis });
+  }, [doc, map, from, to, now, riverZone, meander, axis, STEP]);
+
+  const height = geo.length;
+  const todayY = geo.along(now);
+  const inRange = (d: Day) => d >= from && d <= to;
+
+  const months = useMemo(() => {
+    const out: { y: number; label: string; year: number | null }[] = [];
+    for (let d = from; d <= to; d = addDays(d, 1)) {
+      const date = toDate(d);
+      if (date.getDate() === 1) out.push({ y: geo.along(d) - STEP / 14, label: MONTHS_SHORT[date.getMonth()], year: date.getMonth() === 0 ? date.getFullYear() : null });
+    }
+    return out;
+  }, [from, to, geo, STEP]);
+
+  const labels = useMemo(() => {
+    const perYear = new Map<number, number>();
+    const items: Label[] = [];
+    for (const race of raceList) {
+      const year = toDate(race.day).getFullYear();
+      const n = (perYear.get(year) ?? 0) + 1;
+      perYear.set(year, n);
+      // a long name takes a second line
+      const perLine = Math.max(6, Math.floor((labelW - 46) / 8.6));
+      if (inRange(race.day)) items.push({ kind: "race", id: race.id, at: geo.along(race.day), height: race.title.length > perLine ? 80 : 62, race, n });
+    }
+    for (const phase of phaseList) if (inRange(phase.start)) items.push({ kind: "phase", id: phase.id, at: geo.along(phase.start) - STEP / 14 + 18, height: 40, phase });
+    for (const camp of campList) if (inRange(camp.start)) items.push({ kind: "camp", id: camp.id, at: geo.along(camp.start) + 14, height: 40, camp });
+    return spreadLabels(items, 4);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [raceList, phaseList, campList, geo, from, to, labelW]);
+
+  // open at today: the boat sits a third down the screen
+  const jumpToToday = (smooth: boolean) => {
+    const el = ref.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: Math.max(0, top + todayY - window.innerHeight * 0.36), behavior: smooth ? "smooth" : "auto" });
+  };
+  const jumped = useRef(false);
+  useEffect(() => {
+    if (jumped.current || !width) return;
+    jumped.current = true;
+    jumpToToday(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [width]);
+
+  const empty = raceList.length === 0 && phaseList.length === 0;
+  const weeks = Math.round(height / STEP);
+
+  return (
+    <main className="screen" data-screen="jahr">
+      <Toolbar title="Jahr">
+        <ToolButton icon="locate" label="Zu heute springen" onClick={() => jumpToToday(true)} />
+        {!wide && <ToolButton icon="list" label="Saison als Liste" onClick={() => open({ kind: "season" })} />}
+      </Toolbar>
+      <header className="screen__head">
+        <div>
+          <p className="t-subhead t-2">Breite = Stunden pro Woche</p>
+          <h1 className="t-large">Jahr</h1>
+        </div>
+      </header>
+
+      <div className="legend year__legend">
+        {CATEGORIES.map((c) => (
+          <span key={c} className="legend__item" data-cat={c}>
+            <span className="swatch" />
+            {CATEGORY_LABEL[c]}
+          </span>
+        ))}
+        <span className="legend__item">
+          <span className="swatch swatch--plan" />
+          Plan
+        </span>
+      </div>
+
+      {empty && (
+        <div className="tile year__empty">
+          <p className="t-headline">Zeichne deine Saison</p>
+          <p className="t-subhead t-2">Phasen geben dem Fluss seine Breite, Rennen setzen die Tore.</p>
+          <div className="row" style={{ marginTop: 12, flexWrap: "wrap" }}>
+            <button type="button" className="btn btn--prominent" onClick={() => open({ kind: "phase" })}>
+              Phase anlegen
+            </button>
+            <button type="button" className="btn" onClick={() => open({ kind: "race" })}>
+              Rennen eintragen
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div ref={ref} className="river" style={{ height }}>
+        {width > 0 && (
+          <>
+            <svg className="river__svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+              {months.map((m) => (
+                <line key={m.y} className="river__tick" x1={tickX} y1={m.y} x2={GUTTER + riverZone + 4} y2={m.y} />
+              ))}
+              {phaseList.filter((p) => p.end >= from && p.start <= to).map((p) => {
+                const y1 = Math.max(0, geo.along(p.start) - STEP / 14) + 3;
+                const y2 = Math.min(height, geo.along(p.end) + STEP / 14) - 3;
+                const current = p.start <= now && now <= p.end;
+                return <line key={p.id} className="river__phase" data-current={current || undefined} x1={phaseX} y1={y1} x2={phaseX} y2={y2} />;
+              })}
+              {campList.filter((c) => c.end >= from && c.start <= to).map((c) => {
+                const a1 = Math.max(0, geo.along(c.start) - STEP / 14);
+                const a2 = Math.min(height, geo.along(c.end) + STEP / 14);
+                const x = GUTTER + riverZone + 12;
+                return <line key={c.id} className="river__camp" data-kind={c.kind} x1={x} y1={a1 + 3} x2={x} y2={a2 - 3} />;
+              })}
+              <RiverArt geo={geo} until={inRange(now) ? todayY : undefined} />
+              {Array.from({ length: weeks }, (_, i) => (
+                <rect
+                  key={i}
+                  className="river__week"
+                  x={GUTTER - 8}
+                  y={i * STEP}
+                  width={riverZone + 16}
+                  height={STEP}
+                  onClick={() => {
+                    setWeek(addDays(from, i * 7));
+                    go("woche");
+                  }}
+                />
+              ))}
+              {labels.map((l) => {
+                // a hairline from where the label had to move to back to its day on the river
+                const mid = l.top + l.height / 2;
+                if (l.kind !== "race") return Math.abs(mid - l.at) > 14 ? <path key={l.id} className="river__lead" d={`M ${labelX - 12} ${l.at} L ${labelX - 4} ${mid}`} /> : null;
+                const c = geo.centerAt(l.at);
+                const x0 = c + Math.max(geo.halfWidthAt(l.at), 5) + 4 + 22 + 3;
+                return <path key={l.id} className="river__lead" d={`M ${x0} ${l.at} L ${Math.max(x0, labelX - 14)} ${l.at} L ${labelX - 4} ${mid}`} />;
+              })}
+              {raceList.filter((r) => inRange(r.day)).map((r) => (
+                <Gate key={r.id} geo={geo} along={geo.along(r.day)} priority={r.priority} done={(r.endDay ?? r.day) < now} />
+              ))}
+              {inRange(now) && (
+                <>
+                  <line className="river__today" x1={tickX} y1={todayY} x2={GUTTER + riverZone + 4} y2={todayY} />
+                  <Boat geo={geo} along={todayY} />
+                </>
+              )}
+            </svg>
+
+            {months.map((m) => (
+              <div key={m.y} className="river__month-label" style={{ top: m.y + 4, width: tickX - 2 }}>
+                {m.year && <strong className="num">{m.year}</strong>}
+                <span>{m.label}</span>
+              </div>
+            ))}
+            {inRange(now) && (
+              <div className="river__today-label" style={{ top: todayY - 11 }}>
+                Heute
+              </div>
+            )}
+
+            <ol className="river__labels" style={{ left: labelX, width: labelW }}>
+              {labels.map((l) => (
+                <li key={l.id} style={{ top: l.top, height: l.height }}>
+                  {l.kind === "race" && <RaceLabel race={l.race} n={l.n} now={now} onOpen={() => open({ kind: "race", id: l.id })} />}
+                  {l.kind === "phase" && (
+                    <button type="button" className="rlabel rlabel--phase" data-current={(l.phase.start <= now && now <= l.phase.end) || undefined} onClick={() => open({ kind: "phase", id: l.id })}>
+                      <span className="rlabel__title">{l.phase.title || PHASE_LABEL[l.phase.kind]}</span>
+                      <span className="rlabel__meta">
+                        {l.phase.weeklyHours ? `${l.phase.weeklyHours} h` : PHASE_LABEL[l.phase.kind]} · bis {dayMonth(l.phase.end)}
+                      </span>
+                    </button>
+                  )}
+                  {l.kind === "camp" && (
+                    <button type="button" className="rlabel rlabel--camp" data-kind={l.camp.kind} onClick={() => open({ kind: "camp", id: l.id })}>
+                      <span className="rlabel__title">
+                        <Icon name={l.camp.kind === "lager" ? "tent" : "moon"} />
+                        <span>{l.camp.title}</span>
+                      </span>
+                      <span className="rlabel__meta">{dayRange(l.camp.start, l.camp.end)}</span>
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function RaceLabel({ race, n, now, onOpen }: { race: Race; n: number; now: Day; onOpen: () => void }) {
+  const past = (race.endDay ?? race.day) < now;
+  const result = resultLine(race);
+  const days = daysBetween(now, race.day);
+  return (
+    <button type="button" className="rlabel rlabel--race" data-prio={race.priority} data-past={past || undefined} onClick={onOpen}>
+      <span className="plate" aria-hidden="true">
+        {n}
+      </span>
+      <span className="rlabel__text">
+        <span className="rlabel__title" lang="de">
+          {race.title}
+        </span>
+        <span className="rlabel__meta">
+          {dayRange(race.day, race.endDay)}
+          <span className="rlabel__prio" data-prio={race.priority}>
+            {race.priority}
+            <span className="vh">-Rennen</span>
+          </span>
+        </span>
+        <span className="rlabel__when">{past ? (result ?? "Resultat eintragen") : days <= 0 ? "läuft" : relativeDay(race.day, now)}</span>
+      </span>
+    </button>
+  );
+}

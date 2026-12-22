@@ -1,4 +1,5 @@
-import { defineConfig } from "vite";
+import { fileURLToPath } from "node:url";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
@@ -6,8 +7,33 @@ import { VitePWA } from "vite-plugin-pwa";
 // still works at /App-ich/ until the repo is renamed). Locally the default is /bucket-list/.
 const base = process.env.VITE_BASE ?? "/bucket-list/";
 
+const page = (file: string) => fileURLToPath(new URL(file, import.meta.url));
+
+// Linie (the sport app, sport/index.html) is a second page of this project with its own web app
+// manifest (public/sport/manifest.webmanifest). The PWA plugin adds Bucket List's manifest link to
+// every page; on the sport page it is taken out again, so the phone installs "Linie" as its own app.
+function sportManifest(): Plugin {
+  return {
+    name: "linie-own-manifest",
+    enforce: "post",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        if (!ctx.path.includes("/sport/") && !ctx.filename.replaceAll("\\", "/").endsWith("/sport/index.html")) return html;
+        // Linie's own link carries data-app="linie"; every other manifest link goes
+        return html.replace(/\s*<link rel="manifest"(?![^>]*data-app="linie")[^>]*>/g, "");
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base,
+  build: {
+    rollupOptions: {
+      input: { main: page("index.html"), sport: page("sport/index.html") },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
@@ -39,5 +65,7 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}"],
       },
     }),
+    // after the PWA plugin, so its manifest link is already in the page
+    sportManifest(),
   ],
 });

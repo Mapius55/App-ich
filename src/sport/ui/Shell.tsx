@@ -1,0 +1,243 @@
+// The functional layer: tab bar (phone), sidebar (wide), toolbar buttons, the "Neu" menu, the toast.
+// These are the only places that wear Liquid Glass, besides sheets.
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { Day } from "../lib/types";
+import { Icon, type IconName } from "./Icon";
+
+export type Tab = "heute" | "woche" | "jahr" | "form";
+export const TABS: { id: Tab; label: string; icon: IconName }[] = [
+  { id: "heute", label: "Heute", icon: "boat" },
+  { id: "woche", label: "Woche", icon: "week" },
+  { id: "jahr", label: "Jahr", icon: "line" },
+  { id: "form", label: "Form", icon: "form" },
+];
+
+export type SheetState =
+  | { kind: "entry"; key: string }
+  | { kind: "session"; id?: string; day?: Day }
+  | { kind: "race"; id?: string; day?: Day }
+  | { kind: "phase"; id?: string }
+  | { kind: "camp"; id?: string }
+  | { kind: "season" }
+  | { kind: "profile"; login?: boolean }
+  | { kind: "welcome" }
+  | null;
+
+export interface UI {
+  tab: Tab;
+  go: (tab: Tab) => void;
+  sheet: SheetState;
+  open: (sheet: SheetState) => void;
+  /** the Monday the week view shows */
+  week: Day;
+  setWeek: (monday: Day) => void;
+  toast: (message: string, undo?: () => void) => void;
+  wide: boolean;
+}
+export const UIContext = createContext<UI | null>(null);
+export function useUI(): UI {
+  const ui = useContext(UIContext);
+  if (!ui) throw new Error("UIContext fehlt");
+  return ui;
+}
+
+// ---------- toolbar ----------
+
+/** Floating buttons at the top of a screen. The title fades in once the large title has scrolled away. */
+export function Toolbar({ title, left, children }: { title: string; left?: ReactNode; children?: ReactNode }) {
+  const { open, wide } = useUI();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 64);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return (
+    <div className="toolbar" data-scrolled={scrolled}>
+      <div className="toolbar__group">{left}</div>
+      <div className="toolbar__title" aria-hidden="true">
+        {wide ? "" : title}
+      </div>
+      <div className="toolbar__group">
+        {children}
+        {!wide && (
+          <button type="button" className="gbtn glass" aria-label="Profil und Konto" onClick={() => open({ kind: "profile" })}>
+            <Icon name="person" />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function ToolButton({ icon, label, onClick, disabled }: { icon: IconName; label: string; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button type="button" className="gbtn glass" aria-label={label} title={label} onClick={onClick} disabled={disabled}>
+      <Icon name={icon} />
+    </button>
+  );
+}
+
+// ---------- the "Neu" menu ----------
+
+const ADD_ITEMS: { icon: IconName; label: string; sub: string; sheet: SheetState }[] = [
+  { icon: "wave", label: "Training", sub: "Planen oder nachtragen", sheet: { kind: "session" } },
+  { icon: "gate", label: "Rennen", sub: "Ein Tor auf deiner Linie", sheet: { kind: "race" } },
+  { icon: "stretch", label: "Phase", sub: "Ein Abschnitt mit Wochenziel", sheet: { kind: "phase" } },
+  { icon: "tent", label: "Lager oder Pause", sub: "Tage ausserhalb des Alltags", sheet: { kind: "camp" } },
+];
+
+function AddMenu({ anchor, onClose }: { anchor: DOMRect; onClose: () => void }) {
+  const { open, tab, week } = useUI();
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    ref.current?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const below = anchor.top < window.innerHeight / 2;
+  const style: React.CSSProperties = below
+    ? { top: anchor.bottom + 8, left: anchor.left, ["--origin" as string]: "top left" }
+    : { bottom: window.innerHeight - anchor.top + 10, right: Math.max(12, window.innerWidth - anchor.right), ["--origin" as string]: "bottom right" };
+  return (
+    <>
+      <div className="menu-scrim" onClick={onClose} />
+      <div ref={ref} className="menu glass glass--thick" role="menu" aria-label="Neu" style={style}>
+        {ADD_ITEMS.map((item) => (
+          <button
+            key={item.label}
+            type="button"
+            role="menuitem"
+            className="menu__item"
+            onClick={() => {
+              onClose();
+              // from the week view, a new training lands in the week that is shown
+              open(item.sheet?.kind === "session" && tab === "woche" ? { kind: "session", day: week } : item.sheet);
+            }}
+          >
+            <Icon name={item.icon} />
+            <span>
+              {item.label}
+              <span className="menu__sub">{item.sub}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function useAddMenu() {
+  const [anchor, setAnchor] = useState<DOMRect | null>(null);
+  const toggle = (e: React.MouseEvent<HTMLElement>) => {
+    // read the place now: the event's target is gone by the time the state updater runs
+    const box = e.currentTarget.getBoundingClientRect();
+    setAnchor((a) => (a ? null : box));
+  };
+  const menu = anchor ? <AddMenu anchor={anchor} onClose={() => setAnchor(null)} /> : null;
+  return { open: !!anchor, toggle, menu };
+}
+
+// ---------- tab bar (phone) ----------
+
+export function TabBar() {
+  const { tab, go } = useUI();
+  const index = TABS.findIndex((t) => t.id === tab);
+  const [moving, setMoving] = useState(false);
+  const add = useAddMenu();
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    setMoving(true);
+    const t = window.setTimeout(() => setMoving(false), 520);
+    return () => window.clearTimeout(t);
+  }, [tab]);
+  return (
+    <>
+      {add.menu}
+      <div className="tabbar-wrap">
+        <nav className="tabbar glass" aria-label="Bereiche" data-moving={moving} style={{ "--tabs": TABS.length, "--index": index } as React.CSSProperties}>
+          <span className="tabbar__lens" />
+          {TABS.map((t) => (
+            <button key={t.id} type="button" className="tab" aria-current={t.id === tab ? "page" : undefined} onClick={() => go(t.id)}>
+              <Icon name={t.icon} />
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </nav>
+        <button type="button" className="tabbar-add glass" aria-label="Neu" aria-haspopup="menu" aria-expanded={add.open} onClick={add.toggle}>
+          <Icon name="plus" />
+        </button>
+      </div>
+    </>
+  );
+}
+
+// ---------- sidebar (wide) ----------
+
+export function Sidebar({ account, icon }: { account: string | null; icon: string }) {
+  const { tab, go, open } = useUI();
+  const add = useAddMenu();
+  return (
+    <>
+      {add.menu}
+      <nav className="sidebar glass" aria-label="Bereiche">
+        <div className="sidebar__brand">
+          <img src={icon} alt="" />
+          Linie
+        </div>
+        {TABS.map((t) => (
+          <button key={t.id} type="button" className="side-item" aria-current={t.id === tab ? "page" : undefined} onClick={() => go(t.id)}>
+            <Icon name={t.icon} />
+            {t.label}
+          </button>
+        ))}
+        <div className="sidebar__space" />
+        <button type="button" className="sidebar__add" aria-haspopup="menu" aria-expanded={add.open} onClick={add.toggle}>
+          <Icon name="plus" />
+          Neu
+        </button>
+        <button type="button" className="side-item" onClick={() => open({ kind: "season" })}>
+          <Icon name="list" />
+          Saison
+        </button>
+        <button type="button" className="side-item" onClick={() => open({ kind: "profile" })}>
+          <Icon name="person" />
+          {account ?? "Profil und Konto"}
+        </button>
+      </nav>
+    </>
+  );
+}
+
+// ---------- toast ----------
+
+export function Toast({ message, undo, onDone }: { message: string; undo?: () => void; onDone: () => void }) {
+  useEffect(() => {
+    const t = window.setTimeout(onDone, undo ? 6000 : 3200);
+    return () => window.clearTimeout(t);
+  }, [message, undo, onDone]);
+  return (
+    <div className="toast glass glass--thick" role="status">
+      <span>{message}</span>
+      {undo ? (
+        <button
+          type="button"
+          onClick={() => {
+            undo();
+            onDone();
+          }}
+        >
+          Widerrufen
+        </button>
+      ) : (
+        <span style={{ width: 10 }} />
+      )}
+    </div>
+  );
+}

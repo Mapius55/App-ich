@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#1bb3a2"/>
+      <stop offset="1" stop-color="#054740"/>
+    </linearGradient>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#bff0e6"/>
+    </linearGradient>
+    <clipPath id="p"><rect x="0" y="0" width="118" height="34" rx="17"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <path d="M338 -40C338 110 256 150 256 256S174 402 174 552" fill="none" stroke="url(#w)" stroke-width="96" stroke-linecap="round"/>
+  <path d="M338 -40C338 110 256 150 256 256S174 402 174 552" fill="none" stroke="#0a6f64" stroke-opacity="0.3" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 22"/>
+  <g transform="translate(58 239)">
+    <g clip-path="url(#p)">
+      <rect width="118" height="34" fill="#e2382d"/>
+      <rect x="23.600" width="23.600" height="34" fill="#fff"/>
+      <rect x="70.800" width="23.600" height="34" fill="#fff"/>
+    </g>
+  </g>
+  <g transform="translate(336 239)">
+    <g clip-path="url(#p)">
+      <rect width="118" height="34" fill="#e2382d"/>
+      <rect x="23.600" width="23.600" height="34" fill="#fff"/>
+      <rect x="70.800" width="23.600" height="34" fill="#fff"/>
+    </g>
+  </g>
+  <g transform="translate(256 256) rotate(22)">
+    <path d="M0 -54C13 -39 18 -20 18 0S13 39 0 54C-13 39 -18 20 -18 0S-13 -39 0 -54Z" fill="#ffd23f" stroke="#1a1503" stroke-width="5" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="2" rx="7.500" ry="12" fill="#1a1503"/>
+  </g>
+</svg>

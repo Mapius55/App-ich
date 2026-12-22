@@ -10,7 +10,9 @@ self.skipWaiting();
 clientsClaim();
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
-registerRoute(new NavigationRoute(createHandlerBoundToURL("index.html"), { denylist: [/\/functions\//, /\/rest\//, /\/auth\//] }));
+// Linie (the sport app) is its own page under sport/: its navigations get its own shell
+registerRoute(new NavigationRoute(createHandlerBoundToURL("sport/index.html"), { allowlist: [/\/sport(\/|$)/] }));
+registerRoute(new NavigationRoute(createHandlerBoundToURL("index.html"), { denylist: [/\/functions\//, /\/rest\//, /\/auth\//, /\/sport(\/|$)/] }));
 
 interface PushMessage {
   title?: string;
