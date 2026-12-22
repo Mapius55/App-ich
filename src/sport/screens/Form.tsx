@@ -197,7 +197,17 @@ function LoadChart({ points, raceList, now }: { points: LoadPoint[]; raceList: R
             <circle className="chart__dot chart__dot--fitness" cx={sx} cy={y1(shown.fitness)} r={5} />
             <circle className="chart__dot chart__dot--form" cx={sx} cy={y2(shown.form)} r={4} />
 
-            <rect className="chart__hit" x={PAD_L} y={0} width={innerW} height={height - AXIS} onPointerDown={scrub.pick} onPointerMove={scrub.pick} onPointerLeave={() => scrub.setAt(null)} onPointerUp={(e) => e.pointerType !== "mouse" && scrub.setAt(null)} />
+            <rect
+              className="chart__hit"
+              x={PAD_L}
+              y={0}
+              width={innerW}
+              height={height - AXIS}
+              onPointerDown={scrub.pick}
+              onPointerMove={scrub.pick}
+              onPointerLeave={() => scrub.setAt(null)}
+              onPointerUp={(e) => e.pointerType !== "mouse" && scrub.setAt(null)}
+            />
           </svg>
         )}
       </div>
@@ -291,20 +301,43 @@ function WeeksChart({ weeks, now }: { weeks: WeekBar[]; now: Day }) {
                   <g clipPath={`url(#${clip}-${i})`}>
                     {openTop !== null && <rect className="chart__open" x={x0} y={openTop} width={barW} height={Math.max(0, y(acc) - openTop - (acc > 0 ? 2 : 0))} />}
                     {segs.map((s, k) => (
-                      <rect key={s.c} className="chart__seg" data-cat={s.c} x={x0} y={s.y1 + (k < segs.length - 1 || openTop !== null ? 2 : 0)} width={barW} height={Math.max(0.5, s.y0 - s.y1 - (k < segs.length - 1 || openTop !== null ? 2 : 0))} />
+                      <rect
+                        key={s.c}
+                        className="chart__seg"
+                        data-cat={s.c}
+                        x={x0}
+                        y={s.y1 + (k < segs.length - 1 || openTop !== null ? 2 : 0)}
+                        width={barW}
+                        height={Math.max(0.5, s.y0 - s.y1 - (k < segs.length - 1 || openTop !== null ? 2 : 0))}
+                      />
                     ))}
                   </g>
                   {w.target !== null && <line className="chart__target" x1={x0 - 4} x2={x0 + barW + 4} y1={y(w.target)} y2={y(w.target)} />}
                   <text className="chart__tick chart__tick--x" x={cx} y={height - 6} textAnchor="middle">
                     {n > 14 && i % 2 === 1 ? "" : isoWeek(w.monday).week}
                   </text>
-                  <rect className="chart__hit" x={slot * i} y={0} width={slot} height={height} tabIndex={0} role="button" aria-label={`${label(w)}: ${total(w)}`} aria-pressed={on} onPointerEnter={(e) => e.pointerType === "mouse" && setPicked(i)} onPointerLeave={(e) => e.pointerType === "mouse" && setPicked(null)} onClick={() => setPicked(on ? null : i)} onFocus={() => setPicked(i)} onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setWeek(w.monday);
-                      go("woche");
-                    }
-                  }} />
+                  <rect
+                    className="chart__hit"
+                    x={slot * i}
+                    y={0}
+                    width={slot}
+                    height={height}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`${label(w)}: ${total(w)}`}
+                    aria-pressed={on}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && setPicked(i)}
+                    onPointerLeave={(e) => e.pointerType === "mouse" && setPicked(null)}
+                    onClick={() => setPicked(on ? null : i)}
+                    onFocus={() => setPicked(i)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setWeek(w.monday);
+                        go("woche");
+                      }
+                    }}
+                  />
                 </g>
               );
             })}
@@ -327,31 +360,31 @@ function WeeksChart({ weeks, now }: { weeks: WeekBar[]; now: Day }) {
       </div>
 
       <div className="vh">
-      <table>
-        <caption>Stunden pro Woche</caption>
-        <thead>
-          <tr>
-            <th>Woche</th>
-            {CATEGORIES.map((c) => (
-              <th key={c}>{CATEGORY_LABEL[c]}</th>
-            ))}
-            <th>Total</th>
-            <th>Ziel</th>
-          </tr>
-        </thead>
-        <tbody>
-          {weeks.map((w) => (
-            <tr key={w.monday}>
-              <th>{label(w)}</th>
+        <table>
+          <caption>Stunden pro Woche</caption>
+          <thead>
+            <tr>
+              <th>Woche</th>
               {CATEGORIES.map((c) => (
-                <td key={c}>{hm(w.done[c])}</td>
+                <th key={c}>{CATEGORY_LABEL[c]}</th>
               ))}
-              <td>{hm(w.doneMin)}</td>
-              <td>{w.target ? hm(w.target) : "–"}</td>
+              <th>Total</th>
+              <th>Ziel</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {weeks.map((w) => (
+              <tr key={w.monday}>
+                <th>{label(w)}</th>
+                {CATEGORIES.map((c) => (
+                  <td key={c}>{hm(w.done[c])}</td>
+                ))}
+                <td>{hm(w.doneMin)}</td>
+                <td>{w.target ? hm(w.target) : "–"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
@@ -416,7 +449,10 @@ export function Form() {
 
   const streak = weekStreak(map, now).weeks;
   const hasData = entries.some((e) => e.status === "erledigt");
-  const past = raceList.filter((r) => (r.endDay ?? r.day) < now).slice(-4).reverse();
+  const past = raceList
+    .filter((r) => (r.endDay ?? r.day) < now)
+    .slice(-4)
+    .reverse();
   const days = recovery.filter((r) => r.recovery !== null && r.day > addDays(now, -14) && r.day <= now);
   const avgRecovery = days.length ? Math.round(days.reduce((n, r) => n + (r.recovery ?? 0), 0) / days.length) : null;
 
@@ -463,8 +499,8 @@ export function Form() {
             <details className="explain">
               <summary>Wie das gerechnet wird</summary>
               <p>
-                Jede Einheit bekommt eine Belastung: Minuten mal Anstrengung (RPE). Fitness ist der Schnitt der letzten 42 Tage, Ermüdung der letzten 7 Tage. Form ist Fitness minus Ermüdung von gestern: über null bist du frisch,
-                darunter im Aufbau. Fitness {trend >= 0.5 ? `ist in einer Woche um ${round(trend)} gestiegen` : trend <= -0.5 ? `ist in einer Woche um ${round(-trend)} gesunken` : "hält sich seit einer Woche"}.
+                Jede Einheit bekommt eine Belastung: Minuten mal Anstrengung (RPE). Fitness ist der Schnitt der letzten 42 Tage, Ermüdung der letzten 7 Tage. Form ist Fitness minus Ermüdung von gestern: über null bist du frisch, darunter im
+                Aufbau. Fitness {trend >= 0.5 ? `ist in einer Woche um ${round(trend)} gestiegen` : trend <= -0.5 ? `ist in einer Woche um ${round(-trend)} gesunken` : "hält sich seit einer Woche"}.
               </p>
             </details>
           </section>
@@ -481,7 +517,13 @@ export function Form() {
               <h2 className="eyebrow">Letzte 4 Wochen</h2>
               <span className="t-footnote t-2">{month.sessions} Einheiten</span>
             </div>
-            <div className="mix" role="img" aria-label={CATEGORIES.filter((c) => month.mix[c] > 0).map((c) => `${CATEGORY_LABEL[c]} ${Math.round((month.mix[c] / Math.max(1, month.minutes)) * 100)} Prozent`).join(", ")}>
+            <div
+              className="mix"
+              role="img"
+              aria-label={CATEGORIES.filter((c) => month.mix[c] > 0)
+                .map((c) => `${CATEGORY_LABEL[c]} ${Math.round((month.mix[c] / Math.max(1, month.minutes)) * 100)} Prozent`)
+                .join(", ")}
+            >
               {CATEGORIES.filter((c) => month.mix[c] > 0).map((c) => (
                 <span key={c} data-cat={c} style={{ flexGrow: month.mix[c] }} />
               ))}

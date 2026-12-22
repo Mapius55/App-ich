@@ -1,6 +1,7 @@
 // Linie: the frame. Four areas, one sheet at a time, the water underneath.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { weekStart } from "./lib/dates";
+import { describeFrame, restoredFrame } from "./lib/hot";
 import { actions, useStore, useToday } from "./lib/store";
 import { Form } from "./screens/Form";
 import { Today } from "./screens/Today";
@@ -17,10 +18,19 @@ import { Water } from "./ui/Water";
 const ICON = `${import.meta.env.BASE_URL}sport/icon.svg`;
 const WIDE = "(min-width: 900px)";
 
+const isTab = (id: unknown): id is Tab => TABS.some((t) => t.id === id);
 const tabFromHash = (): Tab => {
   const id = location.hash.replace(/^#\/?/, "");
-  return TABS.some((t) => t.id === id) ? (id as Tab) : "heute";
+  return isTab(id) ? id : "heute";
 };
+const SHEET_KINDS = ["entry", "session", "race", "phase", "camp", "season", "profile"];
+/** the sheet that was open before the host reloaded the page (see lib/hot.ts) */
+function restoredSheet(): SheetState {
+  const s = restoredFrame().sheet as { kind?: unknown; key?: unknown } | null | undefined;
+  if (!s || typeof s !== "object" || typeof s.kind !== "string" || !SHEET_KINDS.includes(s.kind)) return null;
+  if (s.kind === "entry" && typeof s.key !== "string") return null;
+  return s as SheetState;
+}
 
 function useWide(): boolean {
   const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
@@ -50,8 +60,14 @@ export default function App() {
   const welcomed = useStore((s) => s.welcomed);
   const account = useStore((s) => s.account);
   const wide = useWide();
-  const [tab, setTab] = useState<Tab>(tabFromHash);
-  const [sheet, setSheet] = useState<SheetState>(null);
+  const [tab, setTab] = useState<Tab>(() => {
+    const kept = restoredFrame().tab;
+    return location.hash.length < 2 && isTab(kept) ? kept : tabFromHash();
+  });
+  const [sheet, setSheet] = useState<SheetState>(restoredSheet);
+  const frame = useRef({ tab, sheet });
+  frame.current = { tab, sheet };
+  useEffect(() => describeFrame(() => frame.current), []);
   const [week, setWeek] = useState(() => weekStart(now));
   const [toast, setToast] = useState<{ message: string; undo?: () => void; n: number } | null>(null);
   const scrolls = useRef<Partial<Record<Tab, number>>>({});

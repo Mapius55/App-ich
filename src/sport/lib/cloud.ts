@@ -253,8 +253,7 @@ function supabaseCloud(sb: SupabaseClient): Cloud {
       // the server did not go to the platform for these two: nothing to remember
       if (j.skipped === "running") return { ok: true, message: "Der Abgleich läuft gerade schon. Gleich ist alles da.", reason: "running" };
       if (j.skipped === "throttled") return { ok: false, message: said ?? "Nolio bittet um eine kurze Pause. Später nochmal.", reason: "throttled" };
-      const result: Refreshed =
-        j.ok === true ? { ok: true, message: null, reason: "done" } : { ok: false, message: said ?? "Der Abgleich mit Nolio hat nicht geklappt. Versuch es später nochmal.", reason: "error" };
+      const result: Refreshed = j.ok === true ? { ok: true, message: null, reason: "done" } : { ok: false, message: said ?? "Der Abgleich mit Nolio hat nicht geklappt. Versuch es später nochmal.", reason: "error" };
       lastRun = { at: Date.now(), result };
       return result;
     } catch (e) {
@@ -328,9 +327,7 @@ function supabaseCloud(sb: SupabaseClient): Cloud {
       // more and keep what falls on `from` or later.
       const plannedFrom = `${addDays(from, -1)}T00:00:00Z`;
       const [doneRows, plannedRows, recoveryRows, sync] = await Promise.all([
-        readAll((a, b, first) =>
-          timed(sb.from("nolio_trainings").select(DONE_COLUMNS, counted(first)).eq("user_id", uid).gte("day", from).order("day", { ascending: true }).order("id", { ascending: true }).range(a, b), READ_TIMEOUT_MS),
-        ),
+        readAll((a, b, first) => timed(sb.from("nolio_trainings").select(DONE_COLUMNS, counted(first)).eq("user_id", uid).gte("day", from).order("day", { ascending: true }).order("id", { ascending: true }).range(a, b), READ_TIMEOUT_MS)),
         readAll((a, b, first) =>
           timed(
             sb.from("events").select(PLANNED_COLUMNS, counted(first)).eq("user_id", uid).eq("source", "nolio").gte("starts_at", plannedFrom).order("starts_at", { ascending: true }).order("id", { ascending: true }).range(a, b),

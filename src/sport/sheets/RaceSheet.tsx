@@ -1,6 +1,7 @@
 // A race: a gate on the line. Before it: where, when, how important, what for. After it: rank and runs.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { addDays, dayMonth, relativeDay } from "../lib/dates";
+import { draftFor, dropDraft, keepDraft } from "../lib/hot";
 import { DISCIPLINES, PRIORITY_HINT } from "../lib/sports";
 import { actions, getState, useToday } from "../lib/store";
 import type { Day, Priority, RaceRun } from "../lib/types";
@@ -55,20 +56,27 @@ function DeleteButton({ id }: { id: string }) {
 export function RaceSheet({ id, day, onClose }: { id?: string; day?: Day; onClose: () => void }) {
   const now = useToday();
   const [old] = useState(() => (id ? getState().doc.races.find((r) => r.id === id && !r.deleted) : undefined));
-  const [f, setF] = useState(() => ({
-    title: old?.title ?? "",
-    day: old?.day ?? day ?? addDays(now, 28),
-    multi: !!old?.endDay && old.endDay !== old.day,
-    endDay: old?.endDay ?? addDays(old?.day ?? day ?? addDays(now, 28), 1),
-    location: old?.location ?? "",
-    priority: (old?.priority ?? "B") as Priority,
-    discipline: old?.discipline ?? getState().doc.profile.discipline ?? "",
-    goal: old?.goal ?? "",
-    notes: old?.notes ?? "",
-    rank: old?.result?.rank ? String(old.result.rank) : "",
-    runs: (old?.result?.runs?.length ? old.result.runs : [{}]).map((r: RaceRun): RunDraft => ({ time: r.time ? formatTime(r.time) : "", penalties: r.penalties ? String(r.penalties) : "" })),
-    resultNote: old?.result?.note ?? "",
-  }));
+  const draftKey = `race:${id ?? "neu"}`;
+  const [f, setF] = useState(() =>
+    draftFor(draftKey, () => ({
+      title: old?.title ?? "",
+      day: old?.day ?? day ?? addDays(now, 28),
+      multi: !!old?.endDay && old.endDay !== old.day,
+      endDay: old?.endDay ?? addDays(old?.day ?? day ?? addDays(now, 28), 1),
+      location: old?.location ?? "",
+      priority: (old?.priority ?? "B") as Priority,
+      discipline: old?.discipline ?? getState().doc.profile.discipline ?? "",
+      goal: old?.goal ?? "",
+      notes: old?.notes ?? "",
+      rank: old?.result?.rank ? String(old.result.rank) : "",
+      runs: (old?.result?.runs?.length ? old.result.runs : [{}]).map((r: RaceRun): RunDraft => ({ time: r.time ? formatTime(r.time) : "", penalties: r.penalties ? String(r.penalties) : "" })),
+      resultNote: old?.result?.note ?? "",
+    })),
+  );
+  useEffect(() => {
+    keepDraft(draftKey, f);
+    return () => dropDraft(draftKey);
+  }, [draftKey, f]);
   const set = <K extends keyof typeof f>(key: K, value: (typeof f)[K]) => setF((x) => ({ ...x, [key]: value }));
   const setRun = (i: number, patch: Partial<RunDraft>) => setF((x) => ({ ...x, runs: x.runs.map((r, k) => (k === i ? { ...r, ...patch } : r)) }));
   const started = f.day <= now;
@@ -135,7 +143,15 @@ export function RaceSheet({ id, day, onClose }: { id?: string; day?: Day; onClos
               <span className="runfield">
                 <input className="input" inputMode="decimal" aria-label={`Lauf ${i + 1}: Zeit in Sekunden`} placeholder="92.41" maxLength={8} value={r.time} onChange={(e) => setRun(i, { time: e.target.value })} />
                 <span className="t-footnote t-2">+</span>
-                <input className="input runfield__pen" inputMode="numeric" aria-label={`Lauf ${i + 1}: Strafsekunden`} placeholder="0" maxLength={3} value={r.penalties} onChange={(e) => setRun(i, { penalties: e.target.value.replace(/\D/g, "") })} />
+                <input
+                  className="input runfield__pen"
+                  inputMode="numeric"
+                  aria-label={`Lauf ${i + 1}: Strafsekunden`}
+                  placeholder="0"
+                  maxLength={3}
+                  value={r.penalties}
+                  onChange={(e) => setRun(i, { penalties: e.target.value.replace(/\D/g, "") })}
+                />
                 <span className="t-footnote t-2">s</span>
               </span>
             </Field>

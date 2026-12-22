@@ -1,7 +1,8 @@
 // The parts of the season plan that are not races: phases (a stretch with a weekly target), camps and
 // breaks, and the season as a list.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { addDays, dayMonth, dayRange, daysBetween, weekStart } from "../lib/dates";
+import { draftFor, dropDraft, keepDraft } from "../lib/hot";
 import { camps, phases, races } from "../lib/metrics";
 import { PHASE_HOURS, PHASE_KINDS, PHASE_LABEL } from "../lib/sports";
 import { actions, getState, useStore, useToday } from "../lib/store";
@@ -42,13 +43,20 @@ const weeksLabel = (start: string, end: string) => {
 export function PhaseSheet({ id, onClose }: { id?: string; onClose: () => void }) {
   const now = useToday();
   const [old] = useState(() => (id ? getState().doc.phases.find((p) => p.id === id && !p.deleted) : undefined));
-  const [f, setF] = useState(() => {
-    // a new phase starts where the last one ends
-    const last = phases(getState().doc).at(-1);
-    const start = old?.start ?? (last && last.end >= addDays(now, -14) ? addDays(last.end, 1) : weekStart(now));
-    const kind: PhaseKind = old?.kind ?? "grundlage";
-    return { kind, title: old?.title ?? "", start, end: old?.end ?? addDays(start, 27), hours: old?.weeklyHours ?? PHASE_HOURS[kind], focus: old?.focus ?? "", touched: !!old };
-  });
+  const draftKey = `phase:${id ?? "neu"}`;
+  const [f, setF] = useState(() =>
+    draftFor(draftKey, () => {
+      // a new phase starts where the last one ends
+      const last = phases(getState().doc).at(-1);
+      const start = old?.start ?? (last && last.end >= addDays(now, -14) ? addDays(last.end, 1) : weekStart(now));
+      const kind: PhaseKind = old?.kind ?? "grundlage";
+      return { kind, title: old?.title ?? "", start, end: old?.end ?? addDays(start, 27), hours: old?.weeklyHours ?? PHASE_HOURS[kind], focus: old?.focus ?? "", touched: !!old };
+    }),
+  );
+  useEffect(() => {
+    keepDraft(draftKey, f);
+    return () => dropDraft(draftKey);
+  }, [draftKey, f]);
   const set = <K extends keyof typeof f>(key: K, value: (typeof f)[K]) => setF((x) => ({ ...x, [key]: value }));
 
   const save = () => {
@@ -86,10 +94,17 @@ export function PhaseSheet({ id, onClose }: { id?: string; onClose: () => void }
 export function CampSheet({ id, onClose }: { id?: string; onClose: () => void }) {
   const now = useToday();
   const [old] = useState(() => (id ? getState().doc.camps.find((c) => c.id === id && !c.deleted) : undefined));
-  const [f, setF] = useState(() => {
-    const start = old?.start ?? addDays(weekStart(now), 14);
-    return { kind: (old?.kind ?? "lager") as Camp["kind"], title: old?.title ?? "", start, end: old?.end ?? addDays(start, 6), location: old?.location ?? "", notes: old?.notes ?? "" };
-  });
+  const draftKey = `camp:${id ?? "neu"}`;
+  const [f, setF] = useState(() =>
+    draftFor(draftKey, () => {
+      const start = old?.start ?? addDays(weekStart(now), 14);
+      return { kind: (old?.kind ?? "lager") as Camp["kind"], title: old?.title ?? "", start, end: old?.end ?? addDays(start, 6), location: old?.location ?? "", notes: old?.notes ?? "" };
+    }),
+  );
+  useEffect(() => {
+    keepDraft(draftKey, f);
+    return () => dropDraft(draftKey);
+  }, [draftKey, f]);
   const set = <K extends keyof typeof f>(key: K, value: (typeof f)[K]) => setF((x) => ({ ...x, [key]: value }));
   const fallback = f.kind === "lager" ? "Trainingslager" : "Pause";
 

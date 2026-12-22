@@ -6,7 +6,10 @@ import type { Category, EntryStatus } from "../lib/types";
 import { Icon } from "./Icon";
 
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
-  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  const index = Math.max(
+    0,
+    options.findIndex((o) => o.value === value),
+  );
   return (
     <div className="seg" role="radiogroup" aria-label={label} style={{ "--n": options.length, "--i": index } as React.CSSProperties}>
       <span className="seg__lens" />
@@ -42,11 +45,43 @@ export function Field({ label, children, stack, htmlFor }: { label: string; chil
   );
 }
 
-export function TextField({ label, value, onChange, placeholder, stack, type = "text", inputMode, autoComplete, maxLength = 200 }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; stack?: boolean; type?: string; inputMode?: "text" | "decimal" | "numeric"; autoComplete?: string; maxLength?: number }) {
+export function TextField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  stack,
+  type = "text",
+  inputMode,
+  autoComplete,
+  maxLength = 200,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  stack?: boolean;
+  type?: string;
+  inputMode?: "text" | "decimal" | "numeric";
+  autoComplete?: string;
+  maxLength?: number;
+}) {
   const id = useId();
   return (
     <Field label={label} stack={stack} htmlFor={id}>
-      <input id={id} className="input" type={type} inputMode={inputMode} autoComplete={autoComplete ?? "off"} autoCapitalize={type === "password" || autoComplete === "username" ? "none" : undefined} spellCheck={type === "password" || autoComplete === "username" ? false : undefined} value={value} placeholder={placeholder} maxLength={maxLength} onChange={(e) => onChange(e.target.value)} />
+      <input
+        id={id}
+        className="input"
+        type={type}
+        inputMode={inputMode}
+        autoComplete={autoComplete ?? "off"}
+        autoCapitalize={type === "password" || autoComplete === "username" ? "none" : undefined}
+        spellCheck={type === "password" || autoComplete === "username" ? false : undefined}
+        value={value}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        onChange={(e) => onChange(e.target.value)}
+      />
     </Field>
   );
 }

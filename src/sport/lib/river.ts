@@ -127,7 +127,12 @@ export function riverGeometry(weeks: RiverWeek[], o: RiverOptions): RiverGeometr
     return values[i] + (values[i + 1] - values[i]) * (3 * t * t - 2 * t * t * t);
   }
 
-  const channel = n ? ribbon(centers.map((c, i) => c - channelW[i] / 2), centers.map((c, i) => c + channelW[i] / 2)) : "";
+  const channel = n
+    ? ribbon(
+        centers.map((c, i) => c - channelW[i] / 2),
+        centers.map((c, i) => c + channelW[i] / 2),
+      )
+    : "";
 
   const bands: RiverGeometry["bands"] = [];
   if (n) {

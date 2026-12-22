@@ -61,9 +61,7 @@ export function Week() {
                 {hours1(sum.doneMin)}
                 <small>{goal ? `von ${hours1(goal)} h` : "h"}</small>
               </span>
-              <span className="stat__label">
-                {target ? `Wochenziel${phase ? ` ${phase.title || PHASE_LABEL[phase.kind]}` : ""}` : sum.openMin > 0 ? `${hm(sum.openMin)} h noch geplant` : "trainiert"}
-              </span>
+              <span className="stat__label">{target ? `Wochenziel${phase ? ` ${phase.title || PHASE_LABEL[phase.kind]}` : ""}` : sum.openMin > 0 ? `${hm(sum.openMin)} h noch geplant` : "trainiert"}</span>
             </div>
             <WeekBars monday={monday} now={now} map={map} onPick={scrollTo} />
           </div>

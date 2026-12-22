@@ -35,6 +35,20 @@ Ein persönlicher Coach für deine Zeit und für die Träume, die du in deinem L
 - **Installierbar als App** auf dem Handy (PWA), läuft auch offline weiter. Bei Fehlern gibt es „Nochmal versuchen“.
 - **Demo-Modus**: Solange Supabase nicht eingerichtet ist, läuft die App mit einem einfachen, vorgeschriebenen Coach ohne KI. Er versteht auch einfache Termine wie „Samstag um 9 Rennen“. So kannst du alles sofort ausprobieren.
 
+## Linie (Sport)
+
+Eine zweite App im selben Projekt, unter `…/sport/` (also https://mapius55.github.io/bucket-list/sport/ bzw. https://mapius55.github.io/App-ich/sport/). Sie plant die Saison und zeigt, was aus dem Training wird. Sie lässt sich wie Bucket List auf den Home-Bildschirm legen und hat ein eigenes Icon.
+
+- **Das Jahr als Fluss.** Du siehst deine Saison von oben: Der Fluss ist so breit, wie du pro Woche trainierst. Hinter dir liegt er in den Farben der Sportarten (Wasser, Kraft, Ausdauer, Anderes), vor dir als helles Bett, so breit wie die Phase es vorgibt. Rennen stehen als Slalomtore darin (rot-weiss für A-Rennen, grün-weiss für B und C), das gelbe Boot bist du heute.
+- **Vier Bereiche.** *Heute*: die Strecke bis zum nächsten Rennen, die Trainings von heute und morgen, die Woche und die Erholung. *Woche*: Tag für Tag, mit Soll und Ist. *Jahr*: der ganze Fluss mit Phasen, Lagern und Rennen. *Form*: Fitness, Ermüdung und Form als Kurven, Stunden pro Woche, Konstanz und Resultate.
+- **Planen.** Phasen mit Wochenziel in Stunden, Rennen mit Bedeutung, Ziel und später Resultat (Rang, Läufe mit Strafsekunden), Lager und Pausen, eigene Trainings. Zu jedem Training hältst du Anstrengung, Gefühl und eine Notiz fest.
+- **Daten.** Angemeldet wird mit demselben Konto wie in Bucket List. Dann liest Linie die Trainings aus Nolio und die Erholung von WHOOP aus den Tabellen, die Bucket List schon füllt, und schreibt selbst nichts dorthin. Die eigene Planung liegt auf dem Gerät und, sobald du angemeldet bist, in der Tabelle `sport_state` (ein Dokument pro Konto, nur für dich lesbar). Ohne Konto läuft alles auf dem Gerät, sichern und laden geht als Datei.
+- **Ausprobieren.** `…/sport/?demo=1` öffnet eine erfundene Saison. Sie lässt sich im Profil jederzeit entfernen.
+- **Gestaltung.** Glas liegt nur auf der Bedienebene (Tab-Leiste, Knöpfe, Blätter, Menü, Seitenleiste), die Inhalte stehen auf ruhigen Flächen. Hell und dunkel folgen dem Gerät, ebenso „Bewegung reduzieren“, „Transparenz reduzieren“ und „Kontrast erhöhen“. Ab 900 Pixel Breite wird aus der Tab-Leiste eine Seitenleiste.
+- **Wie gerechnet wird.** Belastung eines Trainings = Minuten × (Anstrengung + 1) / 6. Fitness ist der gleitende Schnitt über 42 Tage, Ermüdung über 7 Tage, Form die Differenz vom Vortag. Das sind Richtwerte aus deinen eigenen Angaben, keine Messung.
+
+Damit die Planung im Konto landet, muss die Migration `supabase/migrations/20261222000000_sport_state.sql` eingespielt sein. Das passiert wie bei den anderen beim Zusammenführen nach `main`.
+
 ## Einrichten (einmalig, etwa 15 Minuten)
 
 Alles läuft über GitHub: Du trägst einmal ein paar Schlüssel ein, danach bringen zwei Workflows App und Server automatisch online.
@@ -136,6 +150,14 @@ supabase/
   functions/account/             Konto löschen
   functions/voice/               Stimme und Spracherkennung (ElevenLabs)
   functions/_shared/             iCalendar- und Web-Push-Bausteine
+sport/index.html                 Einstieg von Linie (zweite Seite desselben Builds)
+src/sport/
+  screens/                       Heute, Woche, Jahr, Form
+  sheets/                        Training, Rennen, Phase, Lager, Saison, Profil
+  ui/River.tsx, lib/river.ts     der Fluss: Geometrie und Zeichnung
+  lib/metrics.ts                 Wochen, Phasen, Belastung, Form
+  lib/store.ts, merge.ts, cloud.ts   Daten auf dem Gerät, Abgleich mit dem Konto
+  styles/                        Farben und Masse, Glas, Bausteine
 tests/                           automatische Tests (vitest)
 docs/farben-recherche.md         Farbforschung und Plan für Wada-Kombinationen (pausiert)
 ```

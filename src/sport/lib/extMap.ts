@@ -104,11 +104,7 @@ export interface PlannedNotes {
 
 const MOMENT_WORDS: Record<string, Moment> = { morgens: "morgen", mittags: "mittag", nachmittags: "nachmittag", abends: "abend" };
 
-type Header =
-  | { kind: "priority"; priority: "A" | "B" }
-  | { kind: "start"; start: string }
-  | { kind: "moment"; moment: Moment }
-  | { kind: "volume"; minutes: number | null; distanceKm: number | null };
+type Header = { kind: "priority"; priority: "A" | "B" } | { kind: "start"; start: string } | { kind: "moment"; moment: Moment } | { kind: "volume"; minutes: number | null; distanceKm: number | null };
 
 /** "1 Std 30 · 12 km", "45 Min", "1 Std", "42,2 km" (the server's volumeLabel) → minutes and km. */
 function parseVolume(label: string): { minutes: number | null; distanceKm: number | null } | null {

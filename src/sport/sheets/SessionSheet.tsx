@@ -1,6 +1,7 @@
 // Plan a training or log one that is done.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { addDays } from "../lib/dates";
+import { draftFor, dropDraft, keepDraft } from "../lib/hot";
 import { CATEGORIES, CATEGORY_LABEL, FEELING_LABEL, MOMENTS, MOMENT_LABEL, RPE_LABEL, SPORTS, sportByKey } from "../lib/sports";
 import { actions, getState, useToday } from "../lib/store";
 import type { Category, Day, Moment, SessionStatus } from "../lib/types";
@@ -39,30 +40,37 @@ function DeleteButton({ id }: { id: string }) {
 export function SessionSheet({ id, day, onClose }: { id?: string; day?: Day; onClose: () => void }) {
   const now = useToday();
   const [old] = useState(() => (id ? getState().doc.sessions.find((s) => s.id === id && !s.deleted) : undefined));
-  const [f, setF] = useState(() => {
-    const startDay = old?.day ?? day ?? now;
-    let sport = old?.sport ?? "slalom-ww";
-    if (!old) {
-      try {
-        sport = localStorage.getItem(LAST_SPORT) ?? sport;
-      } catch {
-        // keep the default
+  const draftKey = `session:${id ?? "neu"}`;
+  const [f, setF] = useState(() =>
+    draftFor(draftKey, () => {
+      const startDay = old?.day ?? day ?? now;
+      let sport = old?.sport ?? "slalom-ww";
+      if (!old) {
+        try {
+          sport = localStorage.getItem(LAST_SPORT) ?? sport;
+        } catch {
+          // keep the default
+        }
       }
-    }
-    return {
-      day: startDay,
-      sport: sportByKey(sport).key,
-      title: old?.title ?? "",
-      moment: (old?.moment ?? null) as Moment | null,
-      time: old?.time ?? "",
-      status: (old?.status ?? (startDay < now ? "erledigt" : "geplant")) as SessionStatus,
-      minutes: old ? ((old.status === "erledigt" ? old.doneMin : undefined) ?? old.plannedMin ?? 0) : 75,
-      rpe: (old?.rpe ?? null) as number | null,
-      feeling: (old?.feeling ?? null) as number | null,
-      km: old?.distanceKm ? String(old.distanceKm) : "",
-      notes: old?.notes ?? "",
-    };
-  });
+      return {
+        day: startDay,
+        sport: sportByKey(sport).key,
+        title: old?.title ?? "",
+        moment: (old?.moment ?? null) as Moment | null,
+        time: old?.time ?? "",
+        status: (old?.status ?? (startDay < now ? "erledigt" : "geplant")) as SessionStatus,
+        minutes: old ? ((old.status === "erledigt" ? old.doneMin : undefined) ?? old.plannedMin ?? 0) : 75,
+        rpe: (old?.rpe ?? null) as number | null,
+        feeling: (old?.feeling ?? null) as number | null,
+        km: old?.distanceKm ? String(old.distanceKm) : "",
+        notes: old?.notes ?? "",
+      };
+    }),
+  );
+  useEffect(() => {
+    keepDraft(draftKey, f);
+    return () => dropDraft(draftKey);
+  }, [draftKey, f]);
   const [category, setCategory] = useState<Category>(() => sportByKey(f.sport).category);
   const set = <K extends keyof typeof f>(key: K, value: (typeof f)[K]) => setF((x) => ({ ...x, [key]: value }));
   const done = f.status === "erledigt";

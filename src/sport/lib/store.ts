@@ -34,6 +34,8 @@ const DOC_KEY = "linie.v1";
 const EXT_KEY = "linie.ext.v1";
 const HISTORY_DAYS = 420;
 const OFFLINE_BUILD = import.meta.env.VITE_LINIE_OFFLINE === "1";
+/** a build to look at, with no server behind it and inside a frame that allows no downloads: it opens on the invented season */
+export const PREVIEW_BUILD = OFFLINE_BUILD;
 
 /** recovery days are kept on the device no longer than the server keeps them */
 const RECOVERY_DAYS = 14;
@@ -76,9 +78,9 @@ function initial(): State {
     syncAt: null,
     syncMessage: null,
   };
-  let wantsDemo = false;
+  let wantsDemo = PREVIEW_BUILD;
   try {
-    wantsDemo = new URLSearchParams(location.search).get("demo") === "1";
+    wantsDemo ||= new URLSearchParams(location.search).get("demo") === "1";
   } catch {
     // no location (tests)
   }

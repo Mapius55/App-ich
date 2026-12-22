@@ -11,8 +11,7 @@ export const phases = (doc: SportDoc): Phase[] => alive(doc.phases).sort((a, b) 
 export const camps = (doc: SportDoc): Camp[] => alive(doc.camps).sort((a, b) => a.start.localeCompare(b.start));
 
 /** TSS-like load from duration and effort when the platform has none: minutes × (RPE + 1) / 6 */
-export const estimateLoad = (minutes: number | null, rpe: number | null): number | null =>
-  minutes === null || minutes <= 0 ? null : Math.round(((minutes * ((rpe ?? 5) + 1)) / 6) * 10) / 10;
+export const estimateLoad = (minutes: number | null, rpe: number | null): number | null => (minutes === null || minutes <= 0 ? null : Math.round(((minutes * ((rpe ?? 5) + 1)) / 6) * 10) / 10);
 
 /** Own sessions and the platform's planned and completed trainings as one list, oldest first. */
 export function buildEntries(doc: SportDoc, ext: ExtData, now: Day): Entry[] {

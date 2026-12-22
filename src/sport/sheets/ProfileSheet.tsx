@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { today } from "../lib/dates";
 import { DISCIPLINES } from "../lib/sports";
-import { actions, useStore, type SyncStatus } from "../lib/store";
+import { actions, PREVIEW_BUILD, useStore, type SyncStatus } from "../lib/store";
 import { Group, Stepper, TextField } from "../ui/controls";
 import { Icon } from "../ui/Icon";
 import { Sheet, useCloseSheet } from "../ui/Sheet";
@@ -139,16 +139,23 @@ function Data() {
     }
   };
   return (
-    <Group title="Daten" note="Deine Planung liegt auf diesem Gerät und, wenn du angemeldet bist, in deinem Konto. Die Datei enthält Rennen, Phasen, Lager, eigene Trainings und Notizen.">
-      <div className="btnrow">
-        <button type="button" className="btn" onClick={download}>
-          Sichern als Datei
-        </button>
-        <button type="button" className="btn" onClick={() => file.current?.click()}>
-          Aus Datei laden
-        </button>
-        <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => void upload(e.target.files?.[0])} />
-      </div>
+    <Group
+      title="Daten"
+      note={
+        PREVIEW_BUILD ? "In dieser Vorschau bleibt alles in diesem Browser." : "Deine Planung liegt auf diesem Gerät und, wenn du angemeldet bist, in deinem Konto. Die Datei enthält Rennen, Phasen, Lager, eigene Trainings und Notizen."
+      }
+    >
+      {!PREVIEW_BUILD && (
+        <div className="btnrow">
+          <button type="button" className="btn" onClick={download}>
+            Sichern als Datei
+          </button>
+          <button type="button" className="btn" onClick={() => file.current?.click()}>
+            Aus Datei laden
+          </button>
+          <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => void upload(e.target.files?.[0])} />
+        </div>
+      )}
       {demo ? (
         <button
           type="button"

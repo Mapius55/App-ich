@@ -12,10 +12,7 @@ import { Boat, Gate, RiverArt } from "../ui/River";
 import { ToolButton, Toolbar, useUI } from "../ui/Shell";
 import { useWidth } from "../ui/useWidth";
 
-type Label =
-  | { kind: "race"; id: string; at: number; height: number; race: Race; n: number }
-  | { kind: "phase"; id: string; at: number; height: number; phase: Phase }
-  | { kind: "camp"; id: string; at: number; height: number; camp: Camp };
+type Label = { kind: "race"; id: string; at: number; height: number; race: Race; n: number } | { kind: "phase"; id: string; at: number; height: number; phase: Phase } | { kind: "camp"; id: string; at: number; height: number; camp: Camp };
 
 export function resultLine(race: Race): string | null {
   const r = race.result;
@@ -161,18 +158,22 @@ export function Year() {
               {months.map((m) => (
                 <line key={m.y} className="river__tick" x1={tickX} y1={m.y} x2={GUTTER + riverZone + 4} y2={m.y} />
               ))}
-              {phaseList.filter((p) => p.end >= from && p.start <= to).map((p) => {
-                const y1 = Math.max(0, geo.along(p.start) - STEP / 14) + 3;
-                const y2 = Math.min(height, geo.along(p.end) + STEP / 14) - 3;
-                const current = p.start <= now && now <= p.end;
-                return <line key={p.id} className="river__phase" data-current={current || undefined} x1={phaseX} y1={y1} x2={phaseX} y2={y2} />;
-              })}
-              {campList.filter((c) => c.end >= from && c.start <= to).map((c) => {
-                const a1 = Math.max(0, geo.along(c.start) - STEP / 14);
-                const a2 = Math.min(height, geo.along(c.end) + STEP / 14);
-                const x = GUTTER + riverZone + 12;
-                return <line key={c.id} className="river__camp" data-kind={c.kind} x1={x} y1={a1 + 3} x2={x} y2={a2 - 3} />;
-              })}
+              {phaseList
+                .filter((p) => p.end >= from && p.start <= to)
+                .map((p) => {
+                  const y1 = Math.max(0, geo.along(p.start) - STEP / 14) + 3;
+                  const y2 = Math.min(height, geo.along(p.end) + STEP / 14) - 3;
+                  const current = p.start <= now && now <= p.end;
+                  return <line key={p.id} className="river__phase" data-current={current || undefined} x1={phaseX} y1={y1} x2={phaseX} y2={y2} />;
+                })}
+              {campList
+                .filter((c) => c.end >= from && c.start <= to)
+                .map((c) => {
+                  const a1 = Math.max(0, geo.along(c.start) - STEP / 14);
+                  const a2 = Math.min(height, geo.along(c.end) + STEP / 14);
+                  const x = GUTTER + riverZone + 12;
+                  return <line key={c.id} className="river__camp" data-kind={c.kind} x1={x} y1={a1 + 3} x2={x} y2={a2 - 3} />;
+                })}
               <RiverArt geo={geo} until={inRange(now) ? todayY : undefined} />
               {Array.from({ length: weeks }, (_, i) => (
                 <rect
@@ -196,9 +197,11 @@ export function Year() {
                 const x0 = c + Math.max(geo.halfWidthAt(l.at), 5) + 4 + 22 + 3;
                 return <path key={l.id} className="river__lead" d={`M ${x0} ${l.at} L ${Math.max(x0, labelX - 14)} ${l.at} L ${labelX - 4} ${mid}`} />;
               })}
-              {raceList.filter((r) => inRange(r.day)).map((r) => (
-                <Gate key={r.id} geo={geo} along={geo.along(r.day)} priority={r.priority} done={(r.endDay ?? r.day) < now} />
-              ))}
+              {raceList
+                .filter((r) => inRange(r.day))
+                .map((r) => (
+                  <Gate key={r.id} geo={geo} along={geo.along(r.day)} priority={r.priority} done={(r.endDay ?? r.day) < now} />
+                ))}
               {inRange(now) && (
                 <>
                   <line className="river__today" x1={tickX} y1={todayY} x2={GUTTER + riverZone + 4} y2={todayY} />

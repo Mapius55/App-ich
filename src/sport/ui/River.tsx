@@ -12,9 +12,7 @@ export function RiverArt({ geo, until }: { geo: RiverGeometry; until?: number })
   const far = 100000;
   return (
     <g>
-      {until !== undefined && (
-        <clipPath id={clip}>{down ? <rect x={x - far} y={y - far} width={2 * far} height={far + until} /> : <rect x={x - far} y={y - far} width={far + until} height={2 * far} />}</clipPath>
-      )}
+      {until !== undefined && <clipPath id={clip}>{down ? <rect x={x - far} y={y - far} width={2 * far} height={far + until} /> : <rect x={x - far} y={y - far} width={far + until} height={2 * far} />}</clipPath>}
       <path className="river__bed" d={geo.channel} />
       <g clipPath={until !== undefined ? `url(#${clip})` : undefined}>
         {geo.bands.map((b) => (

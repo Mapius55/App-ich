@@ -1,6 +1,7 @@
 import { Component, StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { boot } from "./lib/hot";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/glass.css";
@@ -27,10 +28,12 @@ class Fallback extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <Fallback>
-      <App />
-    </Fallback>
-  </StrictMode>,
+boot(() =>
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <Fallback>
+        <App />
+      </Fallback>
+    </StrictMode>,
+  ),
 );

@@ -68,7 +68,15 @@ export function demoDoc(now: Day): SportDoc {
     const race: Race = { id: `demo-race-${i}`, updatedAt: STAMP, title, day, priority, discipline };
     if (days > 1) race.endDay = addDays(day, days - 1);
     if (goal) race.goal = goal;
-    if (i === 0) race.result = { rank: 4, runs: [{ time: 96.84, penalties: 2 }, { time: 94.31, penalties: 0 }], note: "Zweiter Lauf sauber, oben zu vorsichtig." };
+    if (i === 0)
+      race.result = {
+        rank: 4,
+        runs: [
+          { time: 96.84, penalties: 2 },
+          { time: 94.31, penalties: 0 },
+        ],
+        note: "Zweiter Lauf sauber, oben zu vorsichtig.",
+      };
     return race;
   });
 

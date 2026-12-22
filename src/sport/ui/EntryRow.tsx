@@ -24,7 +24,11 @@ export function entryMeta(e: Entry): string {
     if (e.status === "offen") parts.push("nicht eingetragen");
     if (e.status === "ausgefallen") parts.push("ausgefallen");
   }
-  const hint = (e.description ?? e.notes ?? "").split("\n").map((l) => l.trim()).filter(Boolean).join(" · ");
+  const hint = (e.description ?? e.notes ?? "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .join(" · ");
   if (hint) parts.push(hint);
   return parts.join(" · ");
 }

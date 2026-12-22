@@ -54,7 +54,7 @@ const ICONS = {
     </>
   ),
   tent: <path {...S} d="M3.500 19.500 12 4.800l8.500 14.700ZM12 4.800V3M9.300 19.500 12 14.300l2.700 5.200" />,
-  stretch: <path {...S} strokeWidth={2.300} d="M4.500 6.500h8M4.500 12h15M4.500 17.500h11" />,
+  stretch: <path {...S} strokeWidth={2.3} d="M4.500 6.500h8M4.500 12h15M4.500 17.500h11" />,
   flag: <path {...S} d="M5.500 21V4.200M5.500 4.900c4.300-2.300 6.400 2.300 13 0v8.800c-6.600 2.300-8.700-2.300-13 0" />,
   target: (
     <>
@@ -71,12 +71,12 @@ const ICONS = {
   ),
 
   // ---- actions ----
-  plus: <path {...S} strokeWidth={2.300} d="M12 5v14M5 12h14" />,
-  check: <path {...S} strokeWidth={2.300} d="m5 12.700 4.500 4.500L19 7.500" />,
-  close: <path {...S} strokeWidth={2.200} d="m6.500 6.500 11 11m0-11-11 11" />,
-  "chevron-left": <path {...S} strokeWidth={2.300} d="M14.500 5.500 8 12l6.500 6.500" />,
-  "chevron-right": <path {...S} strokeWidth={2.300} d="M9.500 5.500 16 12l-6.500 6.500" />,
-  "chevron-down": <path {...S} strokeWidth={2.300} d="m5.500 9.300 6.500 6.400 6.500-6.400" />,
+  plus: <path {...S} strokeWidth={2.3} d="M12 5v14M5 12h14" />,
+  check: <path {...S} strokeWidth={2.3} d="m5 12.700 4.500 4.500L19 7.500" />,
+  close: <path {...S} strokeWidth={2.2} d="m6.500 6.500 11 11m0-11-11 11" />,
+  "chevron-left": <path {...S} strokeWidth={2.3} d="M14.500 5.500 8 12l6.500 6.500" />,
+  "chevron-right": <path {...S} strokeWidth={2.3} d="M9.500 5.500 16 12l-6.500 6.500" />,
+  "chevron-down": <path {...S} strokeWidth={2.3} d="m5.500 9.300 6.500 6.400 6.500-6.400" />,
   pencil: <path {...S} d="m4.500 19.500.9-4.100L16.100 4.700a1.900 1.900 0 0 1 2.700 0l.5.5a1.900 1.900 0 0 1 0 2.700L8.600 18.600ZM14.300 6.500l3.200 3.200" />,
   trash: <path {...S} d="M4.500 7h15M9.500 7V4.700h5V7M6.300 7l.9 12.300h9.600L17.700 7M10 10.700v5.300M14 10.700v5.300" />,
   refresh: <path {...S} d="M19.600 12a7.600 7.600 0 1 1-2.200-5.400M19.700 4.300v4.400h-4.400" />,
@@ -121,7 +121,7 @@ const ICONS = {
   info: (
     <>
       <circle {...S} cx="12" cy="12" r="8.600" />
-      <path {...S} strokeWidth={2.100} d="M12 11.200v5.300" />
+      <path {...S} strokeWidth={2.1} d="M12 11.200v5.300" />
       <circle {...F} cx="12" cy="7.900" r="1.200" />
     </>
   ),

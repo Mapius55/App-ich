@@ -46,10 +46,11 @@
   --plate-ink: #1a1503;
 
   /* ---- sport categories (river bands, charts) ---- */
-  --cat-wasser: #1fa596;
-  --cat-kraft: #d9952b;
+  /* checked for colour-blind separation and 3:1 against the tile (dataviz validator), light and dark */
+  --cat-wasser: #149184;
+  --cat-kraft: #c47d14;
   --cat-ausdauer: #5a62d8;
-  --cat-anderes: #8a9896;
+  --cat-anderes: #7f8d8a;
   --cat-wasser-ink: #0b7a6e;
   --cat-kraft-ink: #9a5f06;
   --cat-ausdauer-ink: #434bc4;
@@ -127,10 +128,10 @@
     --gate-green: #37c878;
     --gate-white: #f4f7f6;
 
-    --cat-wasser: #45c9b8;
-    --cat-kraft: #f0b24a;
-    --cat-ausdauer: #8b92f5;
-    --cat-anderes: #93a3a0;
+    --cat-wasser: #38b3a3;
+    --cat-kraft: #d08f34;
+    --cat-ausdauer: #838af0;
+    --cat-anderes: #8f9b98;
     --cat-wasser-ink: #62d6c5;
     --cat-kraft-ink: #f3bb5f;
     --cat-ausdauer-ink: #a3a9fa;
