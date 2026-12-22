@@ -75,10 +75,11 @@
   align-items: end;
   text-align: left;
 }
+/* no gap between the days: each one is touched across its whole column, the bar inside stays slim */
 .weekbars {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 5px;
+  gap: 0;
   height: 92px;
 }
 .weekbars__item {
@@ -87,7 +88,7 @@
   align-items: center;
   gap: 5px;
   min-width: 0;
-  padding: 0;
+  padding: 0 2.5px;
 }
 .weekbars__col {
   flex: 1 1 auto;
@@ -571,8 +572,13 @@ button.weekbars__item:active .weekbars__col {
   color: #fff;
   box-shadow: none;
 }
-.tile__head .link {
-  min-height: 24px;
+/* a small link in a tile's head: the words stay small, the place to touch is a full 44 high */
+.tile__head .link,
+.chart__when .link {
+  min-height: 44px;
+  margin-block: -12px;
+  padding-inline: 6px;
+  margin-inline: -6px;
   font-size: 0.8125rem;
 }
 .rlabel__meta,

@@ -1,6 +1,6 @@
 // Heute: what is on today, where the season stands, how the week is going.
 import { useMemo } from "react";
-import { addDays, dayLong, dayMonth, daysBetween, hm, hours1, MONTHS_SHORT, relativeDay, toDate, weekDays, weekStart, weekdayShort } from "../lib/dates";
+import { addDays, dayLong, dayRange, daysBetween, hm, hours1, MONTHS_SHORT, relativeDay, toDate, weekDays, weekStart, weekdayShort } from "../lib/dates";
 import { nextRaces, phaseAt, phases, races, sumWeek, weekTarget } from "../lib/metrics";
 import { riverGeometry, riverWeeks } from "../lib/river";
 import { CATEGORIES, CATEGORY_LABEL, PHASE_LABEL } from "../lib/sports";
@@ -82,7 +82,7 @@ function Stretch({ now }: { now: Day }) {
               <span className="pole" data-prio={next.priority} aria-hidden="true" />
               <span className="grow">
                 <span className="t-headline">{next.title}</span>
-                <span className="t-footnote t-2"> · {dayMonth(next.day)}</span>
+                <span className="t-footnote t-2"> · {dayRange(next.day, next.endDay)}</span>
               </span>
             </button>
           ) : (

@@ -20,8 +20,9 @@
 
   /* ---- text ---- */
   --label: #0a1f1d;
-  --label-2: rgba(10, 31, 29, 0.7);
-  --label-3: rgba(10, 31, 29, 0.62);
+  /* measured on every ground they stand on (tile, sheet, bank, open water): 4.5:1 or more */
+  --label-2: rgba(10, 31, 29, 0.74);
+  --label-3: rgba(10, 31, 29, 0.66);
   --label-on-accent: #ffffff;
 
   /* ---- content-layer materials (no glass here) ---- */
@@ -34,7 +35,8 @@
   --cell-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 10px 30px -18px rgba(8, 60, 54, 0.35);
 
   /* ---- accent: jade water ---- */
-  --accent: #0b7a6e;
+  /* the ink for words and lines is a step darker than the fill, so it also reads on glass and on the water */
+  --accent: #096057;
   --accent-fill: #0b7a6e;
   --accent-soft: rgba(11, 122, 110, 0.12);
 
@@ -48,9 +50,9 @@
   /* ---- sport categories (river bands, charts) ---- */
   /* checked for colour-blind separation and 3:1 against the tile (dataviz validator), light and dark */
   --cat-wasser: #149184;
-  --cat-kraft: #c47d14;
+  --cat-kraft: #b06f10;
   --cat-ausdauer: #5a62d8;
-  --cat-anderes: #7f8d8a;
+  --cat-anderes: #72807d;
   --cat-wasser-ink: #0b7a6e;
   --cat-kraft-ink: #9a5f06;
   --cat-ausdauer-ink: #434bc4;
@@ -111,7 +113,7 @@
 
     --label: #f1faf8;
     --label-2: rgba(232, 248, 244, 0.7);
-    --label-3: rgba(232, 248, 244, 0.56);
+    --label-3: rgba(232, 248, 244, 0.64);
     --label-on-accent: #03201c;
 
     --cell: rgba(214, 245, 238, 0.11);

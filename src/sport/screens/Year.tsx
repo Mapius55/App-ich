@@ -185,8 +185,11 @@ export function Year() {
       {suggest.length > 0 && (
         <div className="banner banner--plain year__suggest" role="note">
           <span className="grow">
-            Im Trainingsplan, noch nicht auf der Linie: <strong>{suggest[0].title}</strong>, {dayMonth(suggest[0].day)}
-            {suggest.length > 1 ? ` (und ${suggest.length - 1} ${suggest.length === 2 ? "weiteres" : "weitere"})` : ""}
+            <strong>{suggest[0].title}</strong> · {dayMonth(suggest[0].day)}
+            <span className="banner__sub">
+              Steht im Trainingsplan, noch nicht auf der Linie
+              {suggest.length > 1 ? ` (und ${suggest.length - 1} ${suggest.length === 2 ? "weiteres Rennen" : "weitere Rennen"})` : ""}
+            </span>
           </span>
           <button type="button" className="btn" onClick={() => open({ kind: "race", day: suggest[0].day, title: suggest[0].title })}>
             Tor setzen

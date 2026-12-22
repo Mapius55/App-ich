@@ -360,6 +360,11 @@ button.status:active .status__dot {
 .banner--plain {
   background: var(--cell);
 }
+.banner__sub {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--label-2);
+}
 .banner .btn {
   min-height: 36px;
   padding: 0 14px;
@@ -577,7 +582,7 @@ select.input {
 }
 @media (prefers-color-scheme: dark) {
   .seg__lens {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.16);
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset;
   }
 }
