@@ -281,7 +281,8 @@ export function Year() {
                 ))}
               {inRange(now) && (
                 <>
-                  <line className="river__today" x1={tickX} y1={todayY} x2={GUTTER + riverZone + 4} y2={todayY} />
+                  {/* on the wide layout the line starts right of the phase column, so it never runs through a phase's name */}
+                  <line className="river__today" x1={wide ? phaseX + 6 : tickX} y1={todayY} x2={GUTTER + riverZone + 4} y2={todayY} />
                   <Boat geo={geo} along={todayY} />
                 </>
               )}
