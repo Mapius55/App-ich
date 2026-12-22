@@ -289,15 +289,15 @@ button.weekbars__item:active .weekbars__col {
   position: relative;
   margin: 0 -4px;
   --river-bed: color-mix(in srgb, var(--cat-wasser) 17%, transparent);
-  --river-bed-line: color-mix(in srgb, var(--cat-wasser) 38%, transparent);
+  --river-bed-line: color-mix(in srgb, var(--cat-wasser) 92%, transparent);
 }
 .tile.stretch {
   --river-bed: color-mix(in srgb, var(--cat-wasser) 17%, transparent);
-  --river-bed-line: color-mix(in srgb, var(--cat-wasser) 38%, transparent);
+  --river-bed-line: color-mix(in srgb, var(--cat-wasser) 92%, transparent);
 }
 .year__legend {
   --river-bed: color-mix(in srgb, var(--cat-wasser) 17%, transparent);
-  --river-bed-line: color-mix(in srgb, var(--cat-wasser) 38%, transparent);
+  --river-bed-line: color-mix(in srgb, var(--cat-wasser) 92%, transparent);
 }
 .river__svg {
   position: absolute;
