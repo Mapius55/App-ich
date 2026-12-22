@@ -542,7 +542,7 @@ input[type="time"].input {
   background: var(--fill-2);
   padding: 6px 12px;
   text-align: center;
-  min-height: 36px;
+  min-height: 40px;
   font-variant-numeric: tabular-nums;
 }
 select.input {
@@ -633,6 +633,22 @@ select.input {
 .chip svg {
   width: 17px;
   height: 17px;
+}
+/* slim shapes, full-size places to touch: 44 high, whatever the shape measures */
+.chip,
+.banner .btn,
+.toast button {
+  position: relative;
+}
+.chip::after,
+.seg__opt::after,
+.banner .btn::after,
+.toast button::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 44px;
+  transform: translateY(-50%);
 }
 .chip:active {
   transform: scale(0.95);

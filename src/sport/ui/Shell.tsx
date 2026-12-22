@@ -1,6 +1,6 @@
 // The functional layer: tab bar (phone), sidebar (wide), toolbar buttons, the "Neu" menu, the toast.
 // These are the only places that wear Liquid Glass, besides sheets.
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { today, weekStart } from "../lib/dates";
 import type { Day } from "../lib/types";
 import { Icon, type IconName } from "./Icon";
@@ -149,12 +149,19 @@ function AddMenu({ anchor, onClose }: { anchor: DOMRect; onClose: () => void }) 
 
 function useAddMenu() {
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const toggle = (e: React.MouseEvent<HTMLElement>) => {
     // read the place now: the event's target is gone by the time the state updater runs
     const box = e.currentTarget.getBoundingClientRect();
+    opener.current = e.currentTarget;
     setAnchor((a) => (a ? null : box));
   };
-  const menu = anchor ? <AddMenu anchor={anchor} onClose={() => setAnchor(null)} /> : null;
+  // the keyboard goes back to the button the menu came from; a sheet opened from the menu returns there too
+  const close = useCallback(() => {
+    setAnchor(null);
+    opener.current?.focus({ preventScroll: true });
+  }, []);
+  const menu = anchor ? <AddMenu anchor={anchor} onClose={close} /> : null;
   return { open: !!anchor, toggle, menu };
 }
 

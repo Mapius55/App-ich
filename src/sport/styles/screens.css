@@ -944,7 +944,7 @@ button.weekbars__item:active .weekbars__col {
   cursor: pointer;
   color: var(--accent);
   font-weight: 500;
-  min-height: 32px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   list-style: none;
