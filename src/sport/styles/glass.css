@@ -453,6 +453,33 @@
 .sheet__bar > :last-child {
   justify-self: end;
 }
+/* very large type: the title takes a line of its own, the two buttons share the next, then stack */
+.sheet__head {
+  container-type: inline-size;
+}
+@container (max-width: 18rem) {
+  .sheet__bar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .sheet__bar .sheet__title {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .sheet__bar .gbtn--label {
+    min-width: 0;
+    padding-inline: 10px;
+    font-size: 0.875rem;
+  }
+}
+@container (max-width: 11rem) {
+  .sheet__bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sheet__bar > .gbtn--label {
+    justify-self: stretch;
+    width: 100%;
+  }
+}
 .sheet__title {
   min-width: 0;
   font-size: 1.0625rem;

@@ -572,8 +572,9 @@ button.weekbars__item:active .weekbars__col {
 }
 .rlabel__meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 2px 6px;
 }
 .rlabel__prio {
   flex: 0 0 auto;

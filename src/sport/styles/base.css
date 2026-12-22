@@ -335,10 +335,15 @@ html:has(.sheet) .water__caustics {
 }
 .section-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0 12px;
   padding: 0 6px 8px;
+}
+.section-head > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .section-head > :last-child {
   flex: none;
