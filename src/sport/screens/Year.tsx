@@ -2,7 +2,7 @@
 // as the hours trained, races are gates, today is where the boat is.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { addDays, dayMonth, dayRange, daysBetween, hm, hours1, isoWeek, MONTHS_SHORT, relativeDay, toDate, weekStart } from "../lib/dates";
-import { camps, phaseAt, phases, races } from "../lib/metrics";
+import { camps, looseRaces, phaseAt, phases, races } from "../lib/metrics";
 import { labelsEnd, riverGeometry, riverWeeks, spreadLabels, type RiverWeek } from "../lib/river";
 import { timeLabel } from "../sheets/RaceSheet";
 import { CATEGORIES, CATEGORY_LABEL, PHASE_LABEL } from "../lib/sports";
@@ -25,6 +25,8 @@ export function resultLine(race: Race): string | null {
   if (best.length) parts.push(timeLabel(Math.min(...best)));
   return parts.length ? parts.join(" · ") : null;
 }
+
+let placed = false;
 
 export function Year() {
   const now = useToday();
@@ -128,15 +130,17 @@ export function Year() {
     const top = el.getBoundingClientRect().top + window.scrollY;
     window.scrollTo({ top: Math.max(0, top + todayY - window.innerHeight * 0.36), behavior: smooth ? "smooth" : "auto" });
   };
-  const jumped = useRef(false);
+  // only the first visit opens at today: after that the view comes back where it was left
   useEffect(() => {
-    if (jumped.current || !width) return;
-    jumped.current = true;
+    if (placed || !width) return;
+    placed = true;
     jumpToToday(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [width]);
 
   const empty = raceList.length === 0 && phaseList.length === 0;
+  // competitions that stand in the training plan but have no gate yet
+  const suggest = useMemo(() => looseRaces(entries, raceList, now), [entries, raceList, now]);
   const weeks = Math.round(height / STEP);
 
   return (
@@ -177,6 +181,18 @@ export function Year() {
           </span>
         )}
       </div>
+
+      {suggest.length > 0 && (
+        <div className="banner banner--plain year__suggest" role="note">
+          <span className="grow">
+            Im Trainingsplan, noch nicht auf der Linie: <strong>{suggest[0].title}</strong>, {dayMonth(suggest[0].day)}
+            {suggest.length > 1 ? ` (und ${suggest.length - 1} ${suggest.length === 2 ? "weiteres" : "weitere"})` : ""}
+          </span>
+          <button type="button" className="btn" onClick={() => open({ kind: "race", day: suggest[0].day, title: suggest[0].title })}>
+            Tor setzen
+          </button>
+        </div>
+      )}
 
       {empty && (
         <div className="tile year__empty">

@@ -87,12 +87,13 @@ export function Gate({ geo, along, priority, done, plate }: { geo: RiverGeometry
 export function PhaseCuts({ geo, at }: { geo: RiverGeometry; at: number[] }) {
   return (
     <g>
-      {at.map((along) => {
+      {at.map((along, i) => {
         const c = geo.centerAt(along);
         const half = Math.max(geo.halfWidthAt(along), 5) + 5;
         const [x1, y1] = geo.point(along, c - half);
         const [x2, y2] = geo.point(along, c + half);
-        return <line key={along} className="river__cut" x1={x1} y1={y1} x2={x2} y2={y2} />;
+        // two phases may start on the same day: the place is no key
+        return <line key={i} className="river__cut" x1={x1} y1={y1} x2={x2} y2={y2} />;
       })}
     </g>
   );

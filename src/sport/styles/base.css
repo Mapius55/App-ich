@@ -224,6 +224,14 @@ html:has(.sheet) .water__caustics {
 .screen__head .t-large {
   margin-top: 2px;
 }
+/* a name without a space in it (a long phase, a long title) breaks instead of widening the page */
+.screen__head > div {
+  min-width: 0;
+}
+.screen__head p,
+.screen__head h1 {
+  overflow-wrap: anywhere;
+}
 .stack {
   display: flex;
   flex-direction: column;

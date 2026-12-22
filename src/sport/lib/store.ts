@@ -3,8 +3,8 @@
 // the training platform are read through that account.
 import { useSyncExternalStore } from "react";
 import type { Cloud, CloudAccount } from "./cloud";
-import { addDays, today } from "./dates";
-import { demoDoc, demoExt } from "./demo";
+import { addDays, isDay, today } from "./dates";
+import { DEMO_STAMP, demoDoc, demoExt } from "./demo";
 import { docEquals, mergeDocs, pruneTombstones, sanitizeDoc } from "./merge";
 import { buildEntries, byDay } from "./metrics";
 import { emptyDoc, emptyExt, type Camp, type Day, type Entry, type ExtData, type Mark, type Phase, type Profile, type Race, type Session, type SportDoc } from "./types";
@@ -64,10 +64,27 @@ function write(key: string, value: unknown) {
   }
 }
 
+/** What was kept of the platform's data, row by row: a damaged cache must not stop the app from starting. */
+function cleanExt(cached: unknown): ExtData {
+  const c = (cached && typeof cached === "object" ? cached : {}) as Partial<Record<keyof ExtData, unknown>>;
+  const rows = <T extends { day: Day }>(list: unknown, ok: (row: Record<string, unknown>) => boolean): T[] =>
+    Array.isArray(list) ? (list.filter((row) => row && typeof row === "object" && isDay((row as { day?: unknown }).day) && ok(row as Record<string, unknown>)) as T[]) : [];
+  const withId = (row: Record<string, unknown>) => typeof row.id === "string" && row.id !== "";
+  const oldest = addDays(today(), -RECOVERY_DAYS);
+  return {
+    done: rows<ExtData["done"][number]>(c.done, (r) => withId(r) && typeof r.minutes === "number"),
+    planned: rows<ExtData["planned"][number]>(c.planned, (r) => withId(r) && typeof r.title === "string"),
+    recovery: rows<ExtData["recovery"][number]>(c.recovery, () => true).filter((r) => r.day >= oldest),
+    fetchedAt: typeof c.fetchedAt === "number" ? c.fetchedAt : 0,
+    lastSyncAt: typeof c.lastSyncAt === "string" ? c.lastSyncAt : null,
+  };
+}
+
 function initial(): State {
   const stored = read<Stored>(DOC_KEY);
   const base: State = {
-    doc: stored ? sanitizeDoc(stored.doc) : emptyDoc(),
+    // removals older than three months need not be carried along any more, with or without an account
+    doc: stored ? pruneTombstones(sanitizeDoc(stored.doc), Date.now()) : emptyDoc(),
     ext: emptyExt(),
     demo: !!stored?.demo,
     welcomed: !!stored?.welcomed,
@@ -87,11 +104,8 @@ function initial(): State {
   if (base.demo) base.ext = demoExt(today());
   else if (wantsDemo && !base.welcomed) return { ...base, doc: demoDoc(today()), ext: demoExt(today()), demo: true, welcomed: true };
   else {
-    const cached = read<ExtData>(EXT_KEY);
-    if (cached && Array.isArray(cached.done) && Array.isArray(cached.planned)) {
-      const oldest = addDays(today(), -RECOVERY_DAYS);
-      base.ext = { ...emptyExt(), ...cached, recovery: Array.isArray(cached.recovery) ? cached.recovery.filter((r) => r.day >= oldest) : [] };
-    }
+    const cached = read<unknown>(EXT_KEY);
+    if (cached) base.ext = cleanExt(cached);
   }
   return base;
 }
@@ -213,7 +227,8 @@ function cloud(): Promise<Cloud | null> {
 
 let pushTimer: ReturnType<typeof setTimeout> | undefined;
 function schedulePush() {
-  if (!state.account) return;
+  // the invented season never goes to an account
+  if (!state.account || state.demo) return;
   clearTimeout(pushTimer);
   pushTimer = setTimeout(() => void syncDoc(), 1200);
 }
@@ -223,28 +238,34 @@ let syncing: Promise<void> | null = null;
 function syncDoc(): Promise<void> {
   syncing ??= (async () => {
     const c = await cloud();
-    if (!c || !state.account) return;
+    if (!c || !state.account || state.demo) return;
+    // whoever is signed in when the answer arrives: only the account that asked may take it
+    const uid = state.account.userId;
+    const same = () => state.account?.userId === uid && !state.demo;
     try {
       const remote = await c.pullDoc();
+      if (!same()) return;
       if (remote === "unavailable") {
         set({ sync: "ohne-ablage" });
         return;
       }
       const local = state.doc;
-      const merged = pruneTombstones(remote ? mergeDocs(local, remote) : local, Date.now());
-      // edits made while the request was on its way stay: merge again with what is there now
-      const next = state.doc === local ? merged : mergeDocs(state.doc, merged);
+      const next = pruneTombstones(remote ? mergeDocs(local, remote) : local, Date.now());
       if (!docEquals(next, state.doc)) set({ doc: next });
+      const sent = state.doc;
       if (!remote || !docEquals(next, remote)) {
         const pushed = await c.pushDoc(next);
+        if (!same()) return;
         if (pushed === "unavailable") {
           set({ sync: "ohne-ablage" });
           return;
         }
       }
+      // an edit made while the request was on its way goes out with the next one
+      if (state.doc !== sent) schedulePush();
       set({ sync: "aktuell", syncAt: Date.now(), syncMessage: null });
     } catch {
-      set({ sync: "offline" });
+      if (same()) set({ sync: "offline" });
     }
   })().finally(() => {
     syncing = null;
@@ -255,14 +276,20 @@ function syncDoc(): Promise<void> {
 async function loadExt() {
   const c = await cloud();
   if (!c || !state.account) return;
+  const uid = state.account.userId;
   const ext = await c.fetchExt(addDays(today(), -HISTORY_DAYS));
-  if (state.account) set({ ext });
+  if (state.account?.userId === uid && !state.demo) set({ ext });
 }
 
+/** The invented entries leave, also the marks on invented trainings (p-demo-…). What the person made stays, and so does a profile they wrote. */
 const stripDemo = (doc: SportDoc): SportDoc => {
-  const keep = <T extends { id: string }>(list: T[]) => list.filter((x) => !x.id.startsWith("demo-"));
-  return { ...doc, sessions: keep(doc.sessions), races: keep(doc.races), phases: keep(doc.phases), camps: keep(doc.camps), marks: keep(doc.marks), profile: { updatedAt: 0 } };
+  const keep = <T extends { id: string }>(list: T[]) => list.filter((x) => !/^(?:[pd]-)?demo-/.test(x.id));
+  const own = doc.profile.updatedAt > DEMO_STAMP;
+  return { ...doc, sessions: keep(doc.sessions), races: keep(doc.races), phases: keep(doc.phases), camps: keep(doc.camps), marks: keep(doc.marks), profile: own ? doc.profile : { updatedAt: 0 } };
 };
+
+/** the plan of another account, set aside on this device until that account signs in here again */
+const shelf = (userId: string) => `${DOC_KEY}.${userId}`;
 
 async function onAccount(account: CloudAccount | null) {
   const was = state.account;
@@ -284,8 +311,20 @@ async function onAccount(account: CloudAccount | null) {
   }
   const patch: Partial<State> = { account, accountKnown: true, welcomed: true, sync: "laden" };
   if (state.demo) Object.assign(patch, { demo: false, doc: stripDemo(state.doc), ext: emptyExt() });
-  // a plan that was kept in another account stays with that account: this one starts from its own
-  if (owner && owner !== account.userId) Object.assign(patch, { doc: emptyDoc(), ext: emptyExt() });
+  // a plan that was kept in another account stays with that account: it is set aside, this one starts from its own
+  if (owner && owner !== account.userId) {
+    write(shelf(owner), patch.doc ?? state.doc);
+    Object.assign(patch, { doc: emptyDoc(), ext: emptyExt() });
+  }
+  const aside = read<unknown>(shelf(account.userId));
+  if (aside) {
+    patch.doc = mergeDocs(patch.doc ?? state.doc, sanitizeDoc(aside));
+    try {
+      localStorage.removeItem(shelf(account.userId));
+    } catch {
+      // stays until next time
+    }
+  }
   owner = account.userId;
   set({ ...patch, doc: patch.doc ?? { ...state.doc } });
   await actions.refresh();
@@ -318,15 +357,20 @@ export const actions = {
   importJson(text: string): number {
     const raw = JSON.parse(text) as { doc?: unknown };
     const incoming = sanitizeDoc(raw && typeof raw === "object" && "doc" in raw ? raw.doc : raw);
-    const count = incoming.sessions.length + incoming.races.length + incoming.phases.length + incoming.camps.length;
+    const live = <T extends { deleted?: boolean }>(list: T[]) => list.filter((x) => !x.deleted).length;
+    const count = live(incoming.sessions) + live(incoming.races) + live(incoming.phases) + live(incoming.camps) + live(incoming.marks);
     if (!count && !incoming.profile.updatedAt) throw new Error("In dieser Datei ist keine Linie-Planung.");
     set({ doc: mergeDocs(state.doc, incoming), welcomed: true });
     schedulePush();
     return count;
   },
 
+  /** the invented season joins what is there: nothing of the person's own is replaced. Not with an account, whose plan it would mix into. */
   startDemo() {
-    set({ doc: demoDoc(today()), ext: demoExt(today()), demo: true, welcomed: true });
+    if (state.account) return;
+    const demo = demoDoc(today());
+    const doc = mergeDocs(state.doc, demo);
+    set({ doc: state.doc.profile.updatedAt > DEMO_STAMP ? { ...doc, profile: state.doc.profile } : doc, ext: demoExt(today()), demo: true, welcomed: true });
   },
   startEmpty() {
     set({ welcomed: true });
@@ -352,14 +396,16 @@ export const actions = {
   async refresh() {
     if (!state.account) return;
     set({ sync: "laden" });
+    // the two do not depend on each other: the plan is brought in line even when the trainings cannot be read
+    let read = true;
     try {
       await loadExt();
     } catch {
-      set({ sync: "offline" });
-      return;
+      read = false;
     }
     await syncDoc();
-    if (state.sync === "laden") set({ sync: "aktuell", syncAt: Date.now() });
+    if (!read) set({ sync: "offline" });
+    else if (state.sync === "laden") set({ sync: "aktuell", syncAt: Date.now() });
   },
   async refreshIfStale() {
     if (state.account && state.sync !== "laden" && Date.now() - (state.syncAt ?? 0) > 5 * 60_000) await actions.refresh();
@@ -384,6 +430,7 @@ if (typeof window !== "undefined" && !OFFLINE_BUILD) {
       return;
     }
     c.onAuth((a) => void onAccount(a));
+    window.addEventListener("online", () => void actions.refresh());
     try {
       await onAccount(await c.account());
     } catch {

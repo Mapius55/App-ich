@@ -391,6 +391,8 @@
 }
 .sheet[data-closing="true"] {
   animation: sheet-out 0.28s cubic-bezier(0.4, 0, 1, 1) both;
+  /* a sheet on its way out takes no more taps */
+  pointer-events: none;
 }
 @keyframes sheet-in {
   from {

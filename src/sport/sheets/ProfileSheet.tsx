@@ -117,6 +117,7 @@ function Account() {
 
 function Data() {
   const demo = useStore((s) => s.demo);
+  const account = useStore((s) => s.account);
   const { toast } = useUI();
   const close = useCloseSheet();
   const file = useRef<HTMLInputElement>(null);
@@ -130,9 +131,11 @@ function Data() {
   };
   const upload = async (f: File | undefined) => {
     if (!f) return;
+    // so that choosing the same file once more is a change again
+    if (file.current) file.current.value = "";
     try {
       const n = actions.importJson(await f.text());
-      toast(`${n} Einträge übernommen`);
+      toast(n === 1 ? "1 Eintrag gelesen" : n ? `${n} Einträge gelesen` : "Profil gelesen");
       close();
     } catch (err) {
       toast(err instanceof Error && err.message && !(err instanceof SyntaxError) ? err.message : "Diese Datei liess sich nicht lesen.");
@@ -169,16 +172,20 @@ function Data() {
           Beispielsaison entfernen
         </button>
       ) : (
-        <button
-          type="button"
-          className="btn btn--block btn--plain"
-          onClick={() => {
-            actions.startDemo();
-            close();
-          }}
-        >
-          Beispielsaison ansehen
-        </button>
+        // not with an account: the invented entries would mix into the plan kept there
+        !account && (
+          <button
+            type="button"
+            className="btn btn--block btn--plain"
+            onClick={() => {
+              actions.startDemo();
+              toast("Beispielsaison dazugelegt");
+              close();
+            }}
+          >
+            Beispielsaison ansehen
+          </button>
+        )
       )}
     </Group>
   );

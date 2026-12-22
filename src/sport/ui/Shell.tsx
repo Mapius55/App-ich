@@ -1,6 +1,7 @@
 // The functional layer: tab bar (phone), sidebar (wide), toolbar buttons, the "Neu" menu, the toast.
 // These are the only places that wear Liquid Glass, besides sheets.
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { today, weekStart } from "../lib/dates";
 import type { Day } from "../lib/types";
 import { Icon, type IconName } from "./Icon";
 
@@ -15,7 +16,7 @@ export const TABS: { id: Tab; label: string; icon: IconName }[] = [
 export type SheetState =
   | { kind: "entry"; key: string }
   | { kind: "session"; id?: string; day?: Day }
-  | { kind: "race"; id?: string; day?: Day; back?: "season" }
+  | { kind: "race"; id?: string; day?: Day; title?: string; back?: "season" }
   | { kind: "phase"; id?: string; back?: "season" }
   | { kind: "camp"; id?: string; back?: "season" }
   | { kind: "season" }
@@ -131,7 +132,7 @@ function AddMenu({ anchor, onClose }: { anchor: DOMRect; onClose: () => void }) 
             onClick={() => {
               onClose();
               // from the week view, a new training lands in the week that is shown
-              open(item.sheet?.kind === "session" && tab === "woche" ? { kind: "session", day: week } : item.sheet);
+              open(item.sheet?.kind === "session" && tab === "woche" && week !== weekStart(today()) ? { kind: "session", day: week } : item.sheet);
             }}
           >
             <Icon name={item.icon} />

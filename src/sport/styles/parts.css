@@ -357,6 +357,9 @@ button.status:active .status__dot {
   background: color-mix(in srgb, var(--plate) 26%, var(--cell));
   font-size: 0.9375rem;
 }
+.banner--plain {
+  background: var(--cell);
+}
 .banner .btn {
   min-height: 36px;
   padding: 0 14px;
@@ -391,6 +394,7 @@ button.status:active .status__dot {
 .stat__label {
   font-size: 0.8125rem;
   color: var(--label-2);
+  overflow-wrap: anywhere;
 }
 .stats {
   display: grid;
@@ -502,6 +506,11 @@ button.status:active .status__dot {
 }
 .field--stack .input {
   text-align: left;
+}
+.input[aria-invalid="true"] {
+  color: var(--bad);
+  box-shadow: 0 1.5px 0 var(--bad);
+  border-radius: 0;
 }
 .input::placeholder {
   color: var(--label-3);

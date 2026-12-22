@@ -72,7 +72,7 @@ export function PhaseSheet({ id, onClose }: { id?: string; onClose: () => void }
 
       <Group title="Dauer" note={`${weeksLabel(f.start, f.end < f.start ? f.start : f.end)} · ${dayRange(f.start, f.end)}`}>
         <DayField label="Von" value={f.start} onChange={(v) => setF((x) => ({ ...x, start: v, end: x.end < v ? addDays(v, 27) : x.end }))} />
-        <DayField label="Bis" value={f.end} min={f.start} onChange={(v) => set("end", v)} />
+        <DayField label="Bis" value={f.end} min={f.start} onChange={(v) => set("end", v < f.start ? f.start : v)} />
       </Group>
 
       <Group title="Wochenziel" note="So breit wird der Fluss in diesen Wochen. Die Woche misst sich daran.">
@@ -118,7 +118,7 @@ export function CampSheet({ id, onClose }: { id?: string; onClose: () => void })
 
       <Group title="Dauer" note={`${weeksLabel(f.start, f.end < f.start ? f.start : f.end)} · ${dayRange(f.start, f.end)}`}>
         <DayField label="Von" value={f.start} onChange={(v) => setF((x) => ({ ...x, start: v, end: x.end < v ? addDays(v, 6) : x.end }))} />
-        <DayField label="Bis" value={f.end} min={f.start} onChange={(v) => set("end", v)} />
+        <DayField label="Bis" value={f.end} min={f.start} onChange={(v) => set("end", v < f.start ? f.start : v)} />
       </Group>
 
       <Group>

@@ -254,8 +254,15 @@ button.weekbars__item:active .weekbars__col {
   background: var(--river-bed);
   box-shadow: inset 0 0 0 1px var(--label-3);
 }
-.year__empty {
+.year__empty,
+.year__suggest {
   margin-bottom: 18px;
+}
+.year__suggest {
+  max-width: 560px;
+}
+.entry__take {
+  margin-bottom: 16px;
 }
 .river {
   position: relative;
@@ -305,6 +312,9 @@ button.weekbars__item:active .weekbars__col {
   to {
     stroke-dashoffset: -16;
   }
+}
+.boat {
+  pointer-events: none;
 }
 .river__cut {
   stroke: var(--label);
@@ -442,6 +452,7 @@ button.weekbars__item:active .weekbars__col {
   line-clamp: 1;
   overflow: hidden;
   /* long German compounds break at a syllable, with a hyphen, not in the middle of a word */
+  max-width: 100%;
   overflow-wrap: break-word;
   -webkit-hyphens: auto;
   hyphens: auto;
@@ -1036,6 +1047,12 @@ button.weekbars__item:active .weekbars__col {
   align-items: center;
   gap: 14px;
   padding: 6px 4px 18px;
+}
+.entryhead > .grow {
+  min-width: 0;
+}
+.entryhead h3 {
+  overflow-wrap: anywhere;
 }
 .entrytext {
   padding: 0 16px 16px;

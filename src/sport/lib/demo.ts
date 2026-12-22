@@ -21,7 +21,9 @@ export const seasonYear = (now: Day): number => {
   return d.getMonth() >= 10 ? d.getFullYear() + 1 : d.getFullYear();
 };
 
-const STAMP = 1;
+/** every invented entry carries this time: anything newer was made by the person */
+export const DEMO_STAMP = 1;
+const STAMP = DEMO_STAMP;
 const saturday = (day: Day): Day => addDays(weekStart(day), 5);
 
 export function demoDoc(now: Day): SportDoc {
@@ -179,6 +181,10 @@ export function demoExt(now: Day): ExtData {
     const score = Math.round(52 + rand() * 38 - (hard ? 14 : 0));
     recovery.push({ day, recovery: score, hrvMs: Math.round(58 + score * 0.42 + rand() * 6), restingHr: Math.round(52 - score * 0.07), sleepMin: Math.round(405 + rand() * 105), strain: Math.round((8 + rand() * 9) * 10) / 10 });
   }
+
+  // one competition that stands in the training plan but not yet on the line: the app offers to take it over
+  const clubDay = addDays(weekStart(now), 5 * 7 + 5);
+  planned.push({ id: "p-demo-clubrennen", kind: "competition", day: clubDay, time: null, moment: "morgen", title: "Clubrennen", minutes: null, distanceKm: null, description: "Zwei Läufe, danach gemeinsames Mittagessen.", location: null });
 
   return { done, planned, recovery, fetchedAt: Date.now(), lastSyncAt: null };
 }

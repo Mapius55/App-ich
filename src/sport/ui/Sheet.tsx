@@ -22,6 +22,20 @@ interface SheetProps {
 
 /** when the last sheet left: one that opens right after it takes its place instead of sliding in again */
 let lastGone = -1e9;
+// A second tap meant for a sheet that has just gone must not land on what lay under it.
+if (typeof document !== "undefined") {
+  document.addEventListener(
+    "click",
+    (e) => {
+      // only the blink after it went: a double tap's second half, not the next thing the person does
+      if (performance.now() - lastGone < 110 && !(e.target instanceof Element && e.target.closest(".sheet, .toast"))) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    },
+    true,
+  );
+}
 /** from this width a sheet is a panel in the middle and is not pulled down */
 const PANEL_WIDTH = 700;
 
@@ -35,13 +49,17 @@ export function Sheet({ title, onClose, action, cancelLabel, dirty, children }: 
   const live = useRef({ dirty: !!dirty, asking });
   live.current = { dirty: !!dirty, asking };
 
+  const going = useRef(false);
   const close = useCallback(() => {
+    if (going.current) return;
+    going.current = true;
     setClosing(true);
     window.setTimeout(onClose, 250);
   }, [onClose]);
 
   /** a way out that would lose what was typed asks first */
   const leave = useCallback(() => {
+    if (going.current) return;
     if (live.current.dirty) setAsking(true);
     else close();
   }, [close]);
@@ -155,6 +173,8 @@ export function Sheet({ title, onClose, action, cancelLabel, dirty, children }: 
                 className="gbtn gbtn--label gbtn--prominent"
                 disabled={action.disabled}
                 onClick={() => {
+                  // a second tap while the sheet is leaving must not save a second time
+                  if (going.current) return;
                   if (action.onAct() !== false) close();
                 }}
               >

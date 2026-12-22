@@ -68,7 +68,7 @@ function Stretch({ now }: { now: Day }) {
           <RiverArt geo={geo} until={geo.along(now)} />
           <PhaseCuts geo={geo} at={cuts} />
           {inView.map((r) => (
-            <Gate key={r.id} geo={geo} along={geo.along(r.day)} priority={r.priority} done={(r.endDay ?? r.day) < now} plate={r.id === next?.id ? String(Math.max(0, daysBetween(now, r.day))) : undefined} />
+            <Gate key={r.id} geo={geo} along={geo.along(r.day)} priority={r.priority} done={(r.endDay ?? r.day) < now} plate={r.id === next?.id && r.day > now ? String(daysBetween(now, r.day)) : undefined} />
           ))}
           <line className="river__today" x1={todayX} y1={6} x2={todayX} y2={H - 22} />
           <Boat geo={geo} along={todayX} />
@@ -91,12 +91,17 @@ function Stretch({ now }: { now: Day }) {
             </button>
           )}
         </div>
-        {next && (
-          <div className="stretch__count" aria-label={relativeDay(next.day, now)}>
-            <span className="num">{Math.max(0, daysBetween(now, next.day))}</span>
-            <span className="t-caption t-2">{daysBetween(now, next.day) === 1 ? "Tag" : "Tage"}</span>
-          </div>
-        )}
+        {next &&
+          (next.day <= now ? (
+            <div className="stretch__count stretch__count--now" aria-label={next.day === now && !next.endDay ? "Rennen heute" : "Rennen läuft"}>
+              <span className="t-headline">{next.day === now && !next.endDay ? "Heute" : "Läuft"}</span>
+            </div>
+          ) : (
+            <div className="stretch__count" aria-label={relativeDay(next.day, now)}>
+              <span className="num">{daysBetween(now, next.day)}</span>
+              <span className="t-caption t-2">{daysBetween(now, next.day) === 1 ? "Tag" : "Tage"}</span>
+            </div>
+          ))}
       </div>
     </section>
   );
@@ -173,7 +178,7 @@ function WeekTile({ now }: { now: Day }) {
             {hm(sum.doneMin)}
             <small>{goal ? `von ${hours1(goal)} h` : "h"}</small>
           </span>
-          <span className="stat__label">{sum.openMin > 0 ? `${hm(sum.openMin)} h noch geplant` : target ? "Wochenziel der Phase" : "trainiert"}</span>
+          <span className="stat__label">{sum.openMin > 0 ? `${hm(sum.openMin)} h noch geplant` : target ? (phaseAt(phases(doc), addDays(monday, 3)) ? "Wochenziel der Phase" : "Deine übliche Woche") : "trainiert"}</span>
         </div>
         <WeekBars monday={monday} now={now} map={map} />
       </div>

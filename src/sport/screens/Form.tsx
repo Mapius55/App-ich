@@ -234,8 +234,11 @@ function WeeksChart({ weeks, now }: { weeks: WeekBar[]; now: Day }) {
   const clip = useId();
   const { go, setWeek } = useUI();
   const n = weeks.length;
+  // a tap or the keyboard chooses a week and it stays chosen; the pointer only looks
   const [picked, setPicked] = useState<number | null>(null);
-  const shown = weeks[picked ?? n - 1];
+  const [hover, setHover] = useState<number | null>(null);
+  const at = hover ?? picked ?? n - 1;
+  const shown = weeks[Math.min(at, n - 1)];
   const thisWeek = weekStart(now);
 
   const PAD_R = 34;
@@ -300,7 +303,7 @@ function WeeksChart({ weeks, now }: { weeks: WeekBar[]; now: Day }) {
               });
               const openTop = w.openMin > 0 ? y(acc + w.openMin) : null;
               const stackTop = Math.min(openTop ?? y(acc), y(acc));
-              const on = picked === i;
+              const on = at === i && (hover !== null || picked !== null);
               return (
                 <g key={w.monday} className="chart__week" data-on={on || undefined} data-now={w.monday === thisWeek || undefined}>
                   <clipPath id={`${clip}-${i}`}>
@@ -333,10 +336,13 @@ function WeeksChart({ weeks, now }: { weeks: WeekBar[]; now: Day }) {
                     tabIndex={0}
                     role="button"
                     aria-label={`${label(w)}: ${total(w)}`}
-                    aria-pressed={on}
-                    onPointerEnter={(e) => e.pointerType === "mouse" && setPicked(i)}
-                    onPointerLeave={(e) => e.pointerType === "mouse" && setPicked(null)}
-                    onClick={() => setPicked(on ? null : i)}
+                    aria-pressed={picked === i}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && setHover(i)}
+                    onPointerLeave={(e) => e.pointerType === "mouse" && setHover(null)}
+                    onClick={() => {
+                      setPicked(i);
+                      setHover(null);
+                    }}
                     onFocus={() => setPicked(i)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {

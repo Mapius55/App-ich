@@ -122,12 +122,13 @@ export function DayField({ label, value, onChange, min }: { label: string; value
   );
 }
 
-export function Stepper({ label, value, onChange, step, min, max, format }: { label: string; value: number; onChange: (v: number) => void; step: number; min: number; max: number; format: (v: number) => string }) {
+/** `stepDown`: the step back, where it differs from the step on (so that minus undoes plus across a change of step) */
+export function Stepper({ label, value, onChange, step, stepDown = step, min, max, format }: { label: string; value: number; onChange: (v: number) => void; step: number; stepDown?: number; min: number; max: number; format: (v: number) => string }) {
   const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v * 100) / 100));
   return (
     <Field label={label}>
       <div className="stepper" role="group" aria-label={label}>
-        <button type="button" className="stepper__btn" aria-label={`${label} verringern`} onClick={() => onChange(clamp(value - step))}>
+        <button type="button" className="stepper__btn" aria-label={`${label} verringern`} onClick={() => onChange(clamp(value - stepDown))}>
           −
         </button>
         <span className="stepper__value" aria-live="polite">
@@ -142,7 +143,8 @@ export function Stepper({ label, value, onChange, step, min, max, format }: { la
 }
 
 export const MinutesStepper = ({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) => (
-  <Stepper label={label} value={value} onChange={onChange} step={value >= 120 ? 15 : 5} min={0} max={600} format={(v) => (v ? duration(v) : "–")} />
+  // five minutes up to two hours, a quarter of an hour above: 2 h minus is 1 h 55, and plus brings 2 h back
+  <Stepper label={label} value={value} onChange={onChange} step={value >= 120 ? 15 : 5} stepDown={value > 120 ? 15 : 5} min={0} max={600} format={(v) => (v ? duration(v) : "–")} />
 );
 
 /** 1…n steps; tapping the chosen one again clears it */

@@ -99,7 +99,19 @@ export default function App() {
       firstYear.current = false;
       return;
     }
-    window.scrollTo(0, tab === "woche" ? 0 : (scrolls.current[tab] ?? 0));
+    const target = tab === "woche" ? 0 : (scrolls.current[tab] ?? 0);
+    window.scrollTo(0, target);
+    if (!target) return;
+    // charts and the river take their height a moment after they mount: go on until the place can be reached
+    let tries = 0;
+    let frame = 0;
+    const again = () => {
+      if (Math.abs(window.scrollY - target) < 2 || ++tries > 20) return;
+      window.scrollTo(0, target);
+      frame = requestAnimationFrame(again);
+    };
+    frame = requestAnimationFrame(again);
+    return () => cancelAnimationFrame(frame);
   }, [tab]);
 
   // first visit: say what this is
@@ -133,7 +145,7 @@ export default function App() {
 
       {sheet?.kind === "entry" && <EntrySheet key={sheet.key} entryKey={sheet.key} onClose={onClose} />}
       {sheet?.kind === "session" && <SessionSheet key={sheet.id ?? "neu"} id={sheet.id} day={sheet.day} onClose={onClose} />}
-      {sheet?.kind === "race" && <RaceSheet key={sheet.id ?? "neu"} id={sheet.id} day={sheet.day} onClose={onClose} />}
+      {sheet?.kind === "race" && <RaceSheet key={sheet.id ?? `neu-${sheet.day ?? ""}`} id={sheet.id} day={sheet.day} title={sheet.title} onClose={onClose} />}
       {sheet?.kind === "phase" && <PhaseSheet key={sheet.id ?? "neu"} id={sheet.id} onClose={onClose} />}
       {sheet?.kind === "camp" && <CampSheet key={sheet.id ?? "neu"} id={sheet.id} onClose={onClose} />}
       {sheet?.kind === "season" && <SeasonSheet onClose={onClose} />}

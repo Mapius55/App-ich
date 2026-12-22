@@ -7,6 +7,22 @@ import type { Camp, Category, Day, Entry, ExtData, Mark, Phase, Race, SportDoc }
 const alive = <T extends { deleted?: boolean }>(list: T[]): T[] => list.filter((x) => !x.deleted);
 
 export const races = (doc: SportDoc): Race[] => alive(doc.races).sort((a, b) => a.day.localeCompare(b.day));
+
+/**
+ * Competitions the training platform knows, from `from` on, that are not yet a race on the line: no own
+ * race covers their day. One per day, in the order of the days.
+ */
+export function looseRaces(entries: Entry[], raceList: Race[], from: Day): Entry[] {
+  const days = new Set<Day>();
+  return entries
+    .filter((e) => e.isRace && e.origin === "nolio" && e.day >= from && e.status !== "ausgefallen")
+    .sort((a, b) => a.day.localeCompare(b.day))
+    .filter((e) => {
+      if (days.has(e.day) || raceList.some((r) => r.day <= e.day && e.day <= (r.endDay ?? r.day))) return false;
+      days.add(e.day);
+      return true;
+    });
+}
 export const phases = (doc: SportDoc): Phase[] => alive(doc.phases).sort((a, b) => a.start.localeCompare(b.start));
 export const camps = (doc: SportDoc): Camp[] => alive(doc.camps).sort((a, b) => a.start.localeCompare(b.start));
 
@@ -178,7 +194,12 @@ export function sumWeek(monday: Day, map: Map<Day, Entry[]>, now: Day): WeekSum 
 }
 
 /** the phase a day falls into */
-export const phaseAt = (list: Phase[], day: Day): Phase | null => list.find((p) => p.start <= day && day <= p.end) ?? null;
+/** the phase a day falls into; where phases overlap, the one that started last (a short block inside a long one decides its days) */
+export function phaseAt(list: Phase[], day: Day): Phase | null {
+  let found: Phase | null = null;
+  for (const p of list) if (p.start <= day && day <= p.end && (!found || p.start > found.start || (p.start === found.start && p.end < found.end))) found = p;
+  return found;
+}
 
 /** target minutes for a week: its phase (by Thursday), else the usual week from the profile */
 export function weekTarget(doc: SportDoc, monday: Day, list = phases(doc)): number | null {

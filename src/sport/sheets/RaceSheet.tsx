@@ -61,12 +61,13 @@ function DeleteButton({ id }: { id: string }) {
   );
 }
 
-export function RaceSheet({ id, day, onClose }: { id?: string; day?: Day; onClose: () => void }) {
+/** `day` and `title` start a new race, for one taken over from the training plan */
+export function RaceSheet({ id, day, title, onClose }: { id?: string; day?: Day; title?: string; onClose: () => void }) {
   const now = useToday();
   const [old] = useState(() => (id ? getState().doc.races.find((r) => r.id === id && !r.deleted) : undefined));
   const draftKey = `race:${id ?? "neu"}`;
   const [f, setF, dirty] = useDraft(draftKey, () => ({
-      title: old?.title ?? "",
+      title: old?.title ?? title ?? "",
       day: old?.day ?? day ?? addDays(now, 28),
       multi: !!old?.endDay && old.endDay !== old.day,
       endDay: old?.endDay ?? addDays(old?.day ?? day ?? addDays(now, 28), 1),
@@ -85,7 +86,13 @@ export function RaceSheet({ id, day, onClose }: { id?: string; day?: Day; onClos
   const totals = f.runs.map(runTotal).filter((t): t is number => t !== null);
   const best = totals.length ? Math.min(...totals) : null;
 
+  const unread = (r: RunDraft) => r.time.trim() !== "" && parseTime(r.time) === undefined;
+  const [checked, setChecked] = useState(false);
   const save = () => {
+    if (started && f.runs.some(unread)) {
+      setChecked(true);
+      return false;
+    }
     const runs: RaceRun[] = f.runs.map((r) => ({ time: parseTime(r.time), penalties: Number(r.penalties) > 0 ? Math.min(999, Math.round(Number(r.penalties))) : undefined })).filter((r) => r.time !== undefined);
     const rank = Number(f.rank);
     const result = { rank: Number.isInteger(rank) && rank > 0 && rank < 1000 ? rank : undefined, runs: runs.length ? runs : undefined, note: f.resultNote.trim() || undefined };
@@ -111,7 +118,7 @@ export function RaceSheet({ id, day, onClose }: { id?: string; day?: Day; onClos
       </Group>
 
       <Group title="Wann" note={f.day > now ? `Das Tor steht ${relativeDay(f.day, now)} auf deiner Linie.` : undefined}>
-        <DayField label={f.multi ? "Erster Tag" : "Tag"} value={f.day} onChange={(v) => setF((x) => ({ ...x, day: v, endDay: x.endDay > v ? x.endDay : addDays(v, 1) }))} />
+        <DayField label={f.multi ? "Erster Tag" : "Tag"} value={f.day} onChange={(v) => setF((x) => ({ ...x, day: v, endDay: x.multi && x.endDay > v ? x.endDay : addDays(v, 1) }))} />
         <Toggle label="Mehrere Tage" value={f.multi} onChange={(v) => set("multi", v)} />
         {f.multi && <DayField label="Letzter Tag" value={f.endDay} min={addDays(f.day, 1)} onChange={(v) => set("endDay", v)} />}
       </Group>
@@ -143,7 +150,16 @@ export function RaceSheet({ id, day, onClose }: { id?: string; day?: Day; onClos
           {f.runs.map((r, i) => (
             <Field key={i} label={`Lauf ${i + 1}`}>
               <span className="runfield">
-                <input className="input" inputMode="decimal" aria-label={`Lauf ${i + 1}: Zeit in Sekunden`} placeholder="92.41" maxLength={8} value={r.time} onChange={(e) => setRun(i, { time: e.target.value })} />
+                <input
+                  className="input"
+                  inputMode="decimal"
+                  aria-label={`Lauf ${i + 1}: Zeit in Sekunden`}
+                  aria-invalid={(checked && unread(r)) || undefined}
+                  placeholder="92.41"
+                  maxLength={8}
+                  value={r.time}
+                  onChange={(e) => setRun(i, { time: e.target.value })}
+                />
                 <span className="t-footnote t-2">+</span>
                 <input
                   className="input runfield__pen"
@@ -158,6 +174,11 @@ export function RaceSheet({ id, day, onClose }: { id?: string; day?: Day; onClos
               </span>
             </Field>
           ))}
+          {checked && f.runs.some(unread) && (
+            <p className="form-error" role="alert">
+              Diese Zeit lässt sich nicht lesen. Schreib sie als 92.41 oder 1:32.41.
+            </p>
+          )}
           {f.runs.length < 4 && (
             <button type="button" className="link" onClick={() => set("runs", [...f.runs, { time: "", penalties: "" }])}>
               <Icon name="plus" />

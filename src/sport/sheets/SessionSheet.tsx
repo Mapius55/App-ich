@@ -1,5 +1,5 @@
 // Plan a training or log one that is done.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { addDays } from "../lib/dates";
 import { CATEGORIES, CATEGORY_LABEL, FEELING_LABEL, MOMENTS, MOMENT_LABEL, RPE_LABEL, SPORTS, sportByKey } from "../lib/sports";
 import { actions, getState, useToday } from "../lib/store";
@@ -66,6 +66,7 @@ export function SessionSheet({ id, day, onClose }: { id?: string; day?: Day; onC
       };
   });
   const [category, setCategory] = useState<Category>(() => sportByKey(f.sport).category);
+  const statusSet = useRef(false);
   const set = <K extends keyof typeof f>(key: K, value: (typeof f)[K]) => setF((x) => ({ ...x, [key]: value }));
   const done = f.status === "erledigt";
 
@@ -110,7 +111,12 @@ export function SessionSheet({ id, day, onClose }: { id?: string; day?: Day; onC
       </Group>
 
       <Group title="Wann">
-        <DayField label="Tag" value={f.day} onChange={(v) => set("day", v)} />
+        <DayField
+          label="Tag"
+          value={f.day}
+          // a new training follows its day until the status is chosen by hand: past days were done, coming ones are planned
+          onChange={(v) => setF((x) => ({ ...x, day: v, status: old || statusSet.current ? x.status : v < now ? "erledigt" : "geplant" }))}
+        />
         <div className="chips" role="group" aria-label="Tageszeit">
           {MOMENTS.map((m) => (
             <button key={m} type="button" aria-pressed={f.moment === m} className="chip" onClick={() => set("moment", f.moment === m ? null : m)}>
@@ -132,7 +138,10 @@ export function SessionSheet({ id, day, onClose }: { id?: string; day?: Day; onC
             { value: "erledigt", label: "Erledigt" },
             { value: "ausgefallen", label: "Ausgefallen" },
           ]}
-          onChange={(v) => set("status", v)}
+          onChange={(v) => {
+            statusSet.current = true;
+            set("status", v);
+          }}
         />
         <MinutesStepper label={done ? "Dauer" : "Geplante Dauer"} value={f.minutes} onChange={(v) => set("minutes", v)} />
         <div className="chips" role="group" aria-label="Dauer schnell wählen">

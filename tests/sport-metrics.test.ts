@@ -374,6 +374,21 @@ describe("phaseAt", () => {
     expect(phaseAt(list, "2027-01-31")?.id).toBe("b");
   });
 
+  it("where phases overlap, takes the one that started last: a short block inside a long one decides its days", () => {
+    const long = phase({ id: "lang", start: "2026-11-01", end: "2027-02-28" });
+    const short = phase({ id: "kurz", start: "2026-12-14", end: "2026-12-27" });
+    for (const both of [[long, short], [short, long]]) {
+      expect(phaseAt(both, "2026-12-13")?.id).toBe("lang");
+      expect(phaseAt(both, "2026-12-14")?.id).toBe("kurz");
+      expect(phaseAt(both, "2026-12-27")?.id).toBe("kurz");
+      expect(phaseAt(both, "2026-12-28")?.id).toBe("lang");
+    }
+    // the same first day: the shorter one
+    const same = [phase({ id: "lang", start: "2026-12-01", end: "2027-01-31" }), phase({ id: "kurz", start: "2026-12-01", end: "2026-12-07" })];
+    expect(phaseAt(same, "2026-12-03")?.id).toBe("kurz");
+    expect(phaseAt(same, "2026-12-08")?.id).toBe("lang");
+  });
+
   it("is nothing outside every phase", () => {
     expect(phaseAt(list, "2026-11-30")).toBeNull();
     expect(phaseAt(list, "2027-02-01")).toBeNull();

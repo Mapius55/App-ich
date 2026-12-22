@@ -2,6 +2,7 @@
 // (done or not, how hard, how it felt, a note). Recorded trainings are facts and cannot be changed here.
 import { useEffect, useRef, useState } from "react";
 import { dayLong, duration } from "../lib/dates";
+import { looseRaces, races } from "../lib/metrics";
 import { FEELING_LABEL, RPE_LABEL } from "../lib/sports";
 import { actions, getState, useEntries, useStore, useToday } from "../lib/store";
 import type { Entry, SessionStatus } from "../lib/types";
@@ -53,6 +54,8 @@ function Body({ entry }: { entry: Entry }) {
   const { open, toast } = useUI();
   const close = useCloseSheet();
   const recorded = useStore((s) => (entry.doneId ? s.ext.done.find((d) => d.id === entry.doneId) : undefined));
+  // a competition from the training plan that is not yet a gate on the line
+  const loose = useStore((s) => looseRaces([entry], races(s.doc), entry.day).length > 0);
   const [note, setNote] = useState(entry.notes ?? "");
   const noteRef = useRef(note);
   noteRef.current = note;
@@ -88,6 +91,13 @@ function Body({ entry }: { entry: Entry }) {
         </div>
         <StatusDot status={entry.status} />
       </div>
+
+      {loose && (
+        <button type="button" className="btn btn--block btn--prominent entry__take" onClick={() => open({ kind: "race", day: entry.day, title: entry.title })}>
+          <Icon name="gate" />
+          Als Rennen auf die Linie setzen
+        </button>
+      )}
 
       {entry.description && (
         <Group title={entry.origin === "nolio" ? "Vom Trainer" : "Plan"}>
