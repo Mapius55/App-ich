@@ -181,6 +181,10 @@ svg {
     transform: translate3d(-410px, 820px, 0);
   }
 }
+/* under an open sheet nobody sees the water move */
+html:has(.sheet) .water__caustics {
+  animation-play-state: paused;
+}
 /* the year view looks at the river from above: the ground becomes the bank */
 .water--bank {
   background: linear-gradient(180deg, var(--bank) 0%, var(--bank-2) 100%);
@@ -198,14 +202,14 @@ svg {
   max-width: 720px;
   margin: 0 auto;
 }
-/* the content rises in; the toolbar is fixed to the window and must not sit inside a transform */
+/* switching areas happens all day, so the content only fades in. No transform here: the toolbar is
+   fixed to the window and must not end up inside one. */
 .screen > :not(.toolbar) {
-  animation: screen-in 0.42s var(--spring) backwards;
+  animation: screen-in 0.2s ease backwards;
 }
 @keyframes screen-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.992);
   }
 }
 .screen__head {
@@ -247,13 +251,22 @@ svg {
   gap: 12px;
   padding: 0 6px 8px;
 }
+.section-head > :last-child {
+  flex: none;
+  white-space: nowrap;
+}
 
 /* ---- wide layout: a floating sidebar, the content beside it ---- */
 @media (min-width: 900px) {
+  /* the content sits in the middle of the space beside the sidebar, at most 1040px wide */
+  :root {
+    --side: 264px;
+    --pad: max(36px, calc((100vw - var(--side) - 1040px) / 2));
+  }
   .screen {
-    max-width: 1180px;
+    max-width: none;
     margin: 0;
-    padding: 18px 36px 60px calc(264px + 36px);
+    padding: 18px var(--pad) 60px calc(var(--side) + var(--pad));
   }
   .screen__head {
     padding-top: 26px;

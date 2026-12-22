@@ -1,9 +1,27 @@
 // Small controls shared by the sheets and screens.
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { duration } from "../lib/dates";
 import { CATEGORY_ICON } from "../lib/sports";
 import type { Category, EntryStatus } from "../lib/types";
 import { Icon } from "./Icon";
+
+/**
+ * A group of radios behaves like a native one: Tab reaches the chosen option (the first, if none is
+ * chosen), the arrow keys move on and choose.
+ */
+export const radioKeys = (e: React.KeyboardEvent<HTMLElement>) => {
+  const dir = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+  if (!dir) return;
+  const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]:not([disabled])')];
+  const at = items.indexOf(document.activeElement as HTMLElement);
+  if (at < 0) return;
+  e.preventDefault();
+  const next = items[(at + dir + items.length) % items.length];
+  next.focus();
+  if (next.getAttribute("aria-checked") !== "true") next.click();
+};
+/** tabindex of one radio: the chosen one is in the tab order, or the first while none is chosen */
+export const radioTab = (checked: boolean, first: boolean, anyChecked: boolean) => (checked || (first && !anyChecked) ? 0 : -1);
 
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
   const index = Math.max(
@@ -11,10 +29,10 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     options.findIndex((o) => o.value === value),
   );
   return (
-    <div className="seg" role="radiogroup" aria-label={label} style={{ "--n": options.length, "--i": index } as React.CSSProperties}>
+    <div className="seg" role="radiogroup" aria-label={label} style={{ "--n": options.length, "--i": index } as React.CSSProperties} onKeyDown={radioKeys}>
       <span className="seg__lens" />
-      {options.map((o) => (
-        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} className="seg__opt" onClick={() => onChange(o.value)}>
+      {options.map((o, i) => (
+        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={radioTab(o.value === value, i === 0, options.some((x) => x.value === value))} className="seg__opt" onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}
@@ -135,9 +153,19 @@ export function Scale({ label, value, onChange, max, words }: { label: string; v
         <span className="field__label">{label}</span>
         <span className="t-footnote t-2">{value ? words[value] : "noch offen"}</span>
       </div>
-      <div className="scale" role="radiogroup" aria-label={label}>
+      <div className="scale" data-steps={max} role="radiogroup" aria-label={label} onKeyDown={radioKeys}>
         {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
-          <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n}: ${words[n]}`} data-on={value !== null && n < value} className="scale__step" onClick={() => onChange(value === n ? null : n)}>
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={value === n}
+            aria-label={`${n}: ${words[n]}`}
+            tabIndex={radioTab(value === n, n === 1, value !== null)}
+            data-on={value !== null && n < value}
+            className="scale__step"
+            onClick={() => onChange(value === n ? null : n)}
+          >
             {n}
           </button>
         ))}
@@ -170,6 +198,8 @@ export function StatusDot({ status, onToggle, title }: { status: EntryStatus; on
       {status === "ausgefallen" && <Icon name="close" />}
     </span>
   );
+  // set by the tap itself, so the little celebration plays for the tick and not when a list is drawn
+  const [just, setJust] = useState(false);
   if (!onToggle) {
     return (
       <span className="status" data-status={status} role="img" aria-label={STATUS_WORD[status]}>
@@ -182,10 +212,13 @@ export function StatusDot({ status, onToggle, title }: { status: EntryStatus; on
       type="button"
       className="status"
       data-status={status}
+      data-just={just || undefined}
       aria-pressed={status === "erledigt"}
       aria-label={status === "erledigt" ? `${title ?? "Training"}: als offen markieren` : `${title ?? "Training"}: als erledigt markieren`}
       onClick={(e) => {
         e.stopPropagation();
+        setJust(status !== "erledigt");
+        if (status !== "erledigt") navigator.vibrate?.(8);
         onToggle();
       }}
     >

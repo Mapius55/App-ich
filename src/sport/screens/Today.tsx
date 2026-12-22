@@ -8,11 +8,11 @@ import { actions, useDayMap, useStore, useToday } from "../lib/store";
 import type { Day, Entry } from "../lib/types";
 import { EntryRow } from "../ui/EntryRow";
 import { Icon } from "../ui/Icon";
-import { Boat, Gate, RiverArt } from "../ui/River";
+import { Boat, Gate, PhaseCuts, RiverArt } from "../ui/River";
 import { Toolbar, useUI } from "../ui/Shell";
 import { useWidth } from "../ui/useWidth";
 
-/** The current stretch of the season: three weeks back, nine ahead, flowing left to right. */
+/** The current stretch of the season: the last weeks in colour, the bed ahead up to the next gate, flowing left to right. */
 function Stretch({ now }: { now: Day }) {
   const doc = useStore((s) => s.doc);
   const map = useDayMap(now);
@@ -21,13 +21,13 @@ function Stretch({ now }: { now: Day }) {
   // drawn at the size it is shown, so the boat, the poles and the month names keep their size on a wide window
   const W = measured || 358;
   const H = wide ? 172 : 132;
-  const BACK = 3;
+  const BACK = wide ? 8 : 5;
   const list = races(doc);
   const upcoming = nextRaces(list, now);
   const next = upcoming[0] ?? null;
   // far enough ahead to show the next gate, if it is within reach
   const untilNext = next ? Math.ceil(daysBetween(weekStart(now), next.day) / 7) + 2 : 0;
-  const AHEAD = Math.min(18, Math.max(9, untilNext));
+  const AHEAD = Math.min(wide ? 16 : 14, Math.max(7, untilNext));
   const { geo, from, to } = useMemo(() => {
     const from = addDays(weekStart(now), -BACK * 7);
     const to = addDays(weekStart(now), AHEAD * 7 + 6);
@@ -37,7 +37,9 @@ function Stretch({ now }: { now: Day }) {
   }, [doc, map, now, AHEAD, W, H, wide]);
 
   const inView = list.filter((r) => r.day >= from && r.day <= to);
-  const phase = phaseAt(phases(doc), now);
+  const phaseList = phases(doc);
+  const phase = phaseAt(phaseList, now);
+  const cuts = phaseList.filter((p) => p.start > from && p.start <= to).map((p) => geo.along(p.start));
   const months: { x: number; label: string }[] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) if (toDate(d).getDate() === 1) months.push({ x: geo.along(d), label: MONTHS_SHORT[toDate(d).getMonth()] });
   const todayX = geo.along(now);
@@ -56,14 +58,17 @@ function Stretch({ now }: { now: Day }) {
           {months.map((m) => (
             <g key={m.x}>
               <line className="river__tick" x1={m.x} y1={8} x2={m.x} y2={H - 22} />
-              <text className="river__month" x={m.x + 5} y={H - 8}>
-                {m.label}
-              </text>
+              {m.x + 30 <= W && (
+                <text className="river__month" x={m.x + 5} y={H - 8}>
+                  {m.label}
+                </text>
+              )}
             </g>
           ))}
           <RiverArt geo={geo} until={geo.along(now)} />
+          <PhaseCuts geo={geo} at={cuts} />
           {inView.map((r) => (
-            <Gate key={r.id} geo={geo} along={geo.along(r.day)} priority={r.priority} done={(r.endDay ?? r.day) < now} />
+            <Gate key={r.id} geo={geo} along={geo.along(r.day)} priority={r.priority} done={(r.endDay ?? r.day) < now} plate={r.id === next?.id ? String(Math.max(0, daysBetween(now, r.day))) : undefined} />
           ))}
           <line className="river__today" x1={todayX} y1={6} x2={todayX} y2={H - 22} />
           <Boat geo={geo} along={todayX} />
@@ -159,13 +164,13 @@ function WeekTile({ now }: { now: Day }) {
       <div className="tile__head">
         <h2 className="eyebrow">Diese Woche</h2>
         <span className="t-footnote t-2">
-          {sum.sessions} {sum.sessions === 1 ? "Einheit" : "Einheiten"}
+          {sum.sessions} {sum.sessions === 1 ? "Training" : "Trainings"}
         </span>
       </div>
       <div className="weektile">
         <div className="stat">
           <span className="stat__value">
-            {hours1(sum.doneMin)}
+            {hm(sum.doneMin)}
             <small>{goal ? `von ${hours1(goal)} h` : "h"}</small>
           </span>
           <span className="stat__label">{sum.openMin > 0 ? `${hm(sum.openMin)} h noch geplant` : target ? "Wochenziel der Phase" : "trainiert"}</span>
@@ -277,7 +282,7 @@ export function Today() {
             <div className="banner" role="note">
               <span className="grow">Das ist eine erfundene Saison zum Ausprobieren.</span>
               <button type="button" className="btn" onClick={() => actions.endDemo()}>
-                Leeren
+                Entfernen
               </button>
             </div>
           )}

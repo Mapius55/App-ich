@@ -43,10 +43,9 @@ export const describeFrame = (read: typeof frame) => {
 };
 export const restoredFrame = (): { tab?: string; sheet?: unknown } => ({ tab: restored.tab, sheet: restored.sheet });
 
-/** a form's values as they were before the reload, once; else what `fresh` makes */
+/** a form's values as they were before the reload; else what `fresh` makes */
 export function draftFor<T extends object>(key: string, fresh: () => T): T {
   const kept = restored.drafts?.[key];
-  if (restored.drafts) delete restored.drafts[key];
   const base = fresh();
   return isRecord(kept) ? { ...base, ...(kept as Partial<T>) } : base;
 }
@@ -55,4 +54,5 @@ export const keepDraft = (key: string, value: unknown) => {
 };
 export const dropDraft = (key: string) => {
   delete drafts[key];
+  if (restored.drafts) delete restored.drafts[key];
 };

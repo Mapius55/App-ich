@@ -177,12 +177,20 @@ function LoadChart({ points, raceList, now }: { points: LoadPoint[]; raceList: R
               </g>
             ))}
 
-            {gates.map(({ race, i }) => (
-              <g key={race.id} className="chart__gate" data-prio={race.priority}>
-                <line x1={x(i)} x2={x(i)} y1={TOP} y2={TOP + H1 + GAP + H2} />
-                <rect x={x(i) - 2.5} y={TOP + H1 + 5} width={5} height={13} rx={2.5} />
-              </g>
-            ))}
+            {gates.map(({ race, i }) => {
+              // the race is named on its line; near the right edge the name stands to the left of it
+              const flip = x(i) > PAD_L + innerW - 110;
+              const name = race.title.length > 18 ? `${race.title.slice(0, 17)}…` : race.title;
+              return (
+                <g key={race.id} className="chart__gate" data-prio={race.priority}>
+                  <line x1={x(i)} x2={x(i)} y1={TOP} y2={TOP + H1 + GAP + H2} />
+                  <rect x={x(i) - 2.5} y={TOP + H1 + 5} width={5} height={13} rx={2.5} />
+                  <text className="chart__gatename" x={x(i) + (flip ? -5 : 5)} y={TOP + 9} textAnchor={flip ? "end" : "start"}>
+                    {name}
+                  </text>
+                </g>
+              );
+            })}
 
             <path className="chart__area" d={`${fitness} L${last} ${y1(0)} L${first} ${y1(0)} Z`} fill={`url(#${clip}-fade)`} />
             <path className="chart__line chart__line--fatigue" d={fatigue} />
@@ -243,7 +251,7 @@ function WeeksChart({ weeks, now }: { weeks: WeekBar[]; now: Day }) {
   const y = (min: number) => TOP + H - (Math.min(min, topH * 60) / (topH * 60)) * H;
 
   const label = (w: WeekBar) => `KW ${isoWeek(w.monday).week} · ${dayRange(w.monday, addDays(w.monday, 6))}`;
-  const total = (w: WeekBar) => `${hours1(w.doneMin)} h${w.target ? ` von ${hours1(w.target)} h` : ""}`;
+  const total = (w: WeekBar) => `${hm(w.doneMin)} h${w.target ? ` von ${hours1(w.target)} h` : ""}`;
 
   return (
     <div className="chart">
@@ -262,10 +270,10 @@ function WeeksChart({ weeks, now }: { weeks: WeekBar[]; now: Day }) {
           </button>
         </div>
         <div className="chart__total">
-          <span className="num">{hours1(shown.doneMin)}</span>
+          <span className="num">{hm(shown.doneMin)}</span>
           <span className="t-footnote t-2">
             {shown.target ? `von ${hours1(shown.target)} h Ziel` : "Stunden"}
-            {shown.sessions ? ` · ${shown.sessions} ${shown.sessions === 1 ? "Einheit" : "Einheiten"}` : ""}
+            {shown.sessions ? ` · ${shown.sessions} ${shown.sessions === 1 ? "Training" : "Trainings"}` : ""}
           </span>
         </div>
       </div>
@@ -314,7 +322,7 @@ function WeeksChart({ weeks, now }: { weeks: WeekBar[]; now: Day }) {
                   </g>
                   {w.target !== null && <line className="chart__target" x1={x0 - 4} x2={x0 + barW + 4} y1={y(w.target)} y2={y(w.target)} />}
                   <text className="chart__tick chart__tick--x" x={cx} y={height - 6} textAnchor="middle">
-                    {n > 14 && i % 2 === 1 ? "" : isoWeek(w.monday).week}
+                    {n > 14 && i % 2 === 1 ? "" : `${i === 0 ? "KW " : ""}${isoWeek(w.monday).week}`}
                   </text>
                   <rect
                     className="chart__hit"
@@ -471,15 +479,16 @@ export function Form() {
           <div className="empty">
             <p className="t-headline">Noch nichts zu zeigen</p>
             <p className="t-subhead">Sobald Trainings erledigt sind, wachsen hier Fitness, Ermüdung und Form.</p>
-            {cloudAvailable && !account ? (
-              <button type="button" className="btn btn--prominent" onClick={() => open({ kind: "profile", login: true })}>
-                Anmelden und Trainings laden
-              </button>
-            ) : (
+            <div className="btnrow btnrow--center">
               <button type="button" className="btn btn--prominent" onClick={() => open({ kind: "session", day: now })}>
                 Training eintragen
               </button>
-            )}
+              {cloudAvailable && !account && (
+                <button type="button" className="btn" onClick={() => open({ kind: "profile", login: true })}>
+                  Anmelden
+                </button>
+              )}
+            </div>
           </div>
         </div>
       ) : (
@@ -499,7 +508,7 @@ export function Form() {
             <details className="explain">
               <summary>Wie das gerechnet wird</summary>
               <p>
-                Jede Einheit bekommt eine Belastung: Minuten mal Anstrengung (RPE). Fitness ist der Schnitt der letzten 42 Tage, Ermüdung der letzten 7 Tage. Form ist Fitness minus Ermüdung von gestern: über null bist du frisch, darunter im
+                Jedes Training bekommt eine Belastung: Minuten mal Anstrengung (RPE). Fitness ist der Schnitt der letzten 42 Tage, Ermüdung der letzten 7 Tage. Form ist Fitness minus Ermüdung von gestern: über null bist du frisch, darunter im
                 Aufbau. Fitness {trend >= 0.5 ? `ist in einer Woche um ${round(trend)} gestiegen` : trend <= -0.5 ? `ist in einer Woche um ${round(-trend)} gesunken` : "hält sich seit einer Woche"}.
               </p>
             </details>
@@ -515,7 +524,9 @@ export function Form() {
           <section className="tile" aria-label="Die letzten vier Wochen">
             <div className="tile__head">
               <h2 className="eyebrow">Letzte 4 Wochen</h2>
-              <span className="t-footnote t-2">{month.sessions} Einheiten</span>
+              <span className="t-footnote t-2">
+                {month.sessions} {month.sessions === 1 ? "Training" : "Trainings"}
+              </span>
             </div>
             <div
               className="mix"
@@ -550,11 +561,11 @@ export function Form() {
                   {streak}
                   <small>{streak === 1 ? "Woche" : "Wochen"}</small>
                 </span>
-                <span className="stat__label">in Folge mit 3 oder mehr Einheiten</span>
+                <span className="stat__label">in Folge mit 3 oder mehr Trainings</span>
               </div>
               <div className="stat">
                 <span className="stat__value">
-                  {hours1(month.minutes / 4)}
+                  {hm(month.minutes / 4)}
                   <small>h</small>
                 </span>
                 <span className="stat__label">pro Woche im Schnitt</span>

@@ -177,11 +177,16 @@ button.weekbars__item:active .weekbars__col {
   background: var(--fill-2);
   overflow: hidden;
 }
+/* filled in the colours of what was trained, like every other bar in the app */
+.week__progress {
+  display: flex;
+  gap: 2px;
+}
 .week__progress > span {
   display: block;
   height: 100%;
-  border-radius: 4px;
-  background: var(--accent-fill);
+  min-width: 2px;
+  background: var(--c);
   transition: width 0.5s var(--spring);
 }
 .week__days {
@@ -247,7 +252,7 @@ button.weekbars__item:active .weekbars__col {
 }
 .swatch--plan {
   background: var(--river-bed);
-  box-shadow: inset 0 0 0 1px var(--river-bed-line);
+  box-shadow: inset 0 0 0 1px var(--label-3);
 }
 .year__empty {
   margin-bottom: 18px;
@@ -291,6 +296,21 @@ button.weekbars__item:active .weekbars__col {
   stroke-width: 1.2;
   stroke-linecap: round;
   stroke-dasharray: 1 7;
+}
+/* in the hero the line of the water drifts downstream */
+.stretch .river__shine {
+  animation: river-flow 5s linear infinite;
+}
+@keyframes river-flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+.river__cut {
+  stroke: var(--label);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.32;
 }
 .river__tick {
   stroke: var(--bank-line);
@@ -421,12 +441,102 @@ button.weekbars__item:active .weekbars__col {
   -webkit-line-clamp: 1;
   line-clamp: 1;
   overflow: hidden;
-  overflow-wrap: anywhere;
+  /* long German compounds break at a syllable, with a hyphen, not in the middle of a word */
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
 }
 .rlabel--race .rlabel__title {
   font-size: 1rem;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+}
+@media (max-width: 359px) {
+  .rlabel--race .rlabel__title {
+    font-size: 0.9375rem;
+  }
+  .river__month-label {
+    font-size: 0.6875rem;
+  }
+  .river__month-label strong {
+    font-size: 0.6875rem;
+  }
+}
+/* wide windows: the phases stand in their own column, hard against their line left of the river */
+.river__labels--phases .rlabel {
+  margin-left: auto;
+  margin-right: -4px;
+  padding: 4px 4px 4px 8px;
+  align-items: flex-end;
+  text-align: right;
+}
+/* the lens over one week of the river */
+.lens {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 20px;
+  text-align: left;
+  pointer-events: none;
+  animation: lens-in 0.28s var(--bounce) both;
+}
+@keyframes lens-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+/* a finger has no hover: there the lens is what opens the week */
+@media (hover: none) {
+  .lens {
+    pointer-events: auto;
+  }
+}
+.lens svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: var(--glass-label-2);
+}
+.lens__title,
+.lens__meta {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lens__title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.lens__meta {
+  font-size: 0.75rem;
+  color: var(--glass-label-2);
+}
+.river__week[data-picked="true"] {
+  fill: color-mix(in srgb, var(--label) 7%, transparent);
+}
+/* legend: how the poles and the width are to be read */
+.pole--key {
+  width: 24px;
+  height: 6px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, var(--pc) 0 4.8px, var(--gate-white) 4.8px 9.6px);
+}
+.pole--key.pole--short {
+  width: 14.4px;
+}
+.widthkey {
+  height: 8px;
+  border-radius: 2px;
+  background: var(--river-bed);
+  box-shadow:
+    inset 1px 0 0 var(--label-2),
+    inset -1px 0 0 var(--label-2);
 }
 .rlabel__meta {
   display: flex;
@@ -519,6 +629,17 @@ button.weekbars__item:active .weekbars__col {
 .gate[data-done="true"] {
   opacity: 0.55;
 }
+.gate__plate rect {
+  fill: var(--plate);
+  stroke: rgba(0, 0, 0, 0.18);
+  stroke-width: 0.5;
+}
+.gate__plate text {
+  fill: var(--plate-ink);
+  font-family: var(--font-round);
+  font-size: 10.5px;
+  font-weight: 700;
+}
 .boat__ring {
   fill: var(--plate);
   opacity: 0.3;
@@ -532,6 +653,20 @@ button.weekbars__item:active .weekbars__col {
     opacity: 0.12;
   }
 }
+.boat__body {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: boat-bob 4.4s ease-in-out infinite;
+}
+@keyframes boat-bob {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
 .boat__hull {
   fill: var(--plate);
   stroke: var(--plate-ink);
@@ -539,6 +674,16 @@ button.weekbars__item:active .weekbars__col {
   stroke-linejoin: round;
 }
 .boat__pit {
+  fill: color-mix(in srgb, var(--plate) 55%, var(--plate-ink));
+  stroke: var(--plate-ink);
+  stroke-width: 1.1;
+}
+.boat__paddle {
+  stroke: var(--plate-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.boat__blade {
   fill: var(--plate-ink);
 }
 
@@ -593,6 +738,8 @@ button.weekbars__item:active .weekbars__col {
   display: flex;
   flex-direction: column;
   gap: 1px;
+  /* the numbers change while a finger moves over the chart: the columns must not */
+  min-width: 68px;
 }
 .chart__keys dt {
   display: flex;
@@ -705,6 +852,15 @@ button.weekbars__item:active .weekbars__col {
   fill: var(--pc);
   stroke: var(--cell-solid);
   stroke-width: 1.5;
+}
+.chart__gatename {
+  font-size: 10.5px;
+  font-weight: 600;
+  fill: var(--label-2);
+  paint-order: stroke;
+  stroke: var(--cell-solid);
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 .chart__cross {
   stroke: var(--label);
@@ -965,10 +1121,22 @@ button.weekbars__item:active .weekbars__col {
   gap: 10px;
   margin-top: 18px;
 }
+/* buttons side by side; they go below each other before a label would break in two */
 .btnrow {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
+}
+.btnrow > .btn {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+.btnrow--center {
+  justify-content: center;
+  margin-top: 14px;
+}
+.btnrow--center > .btn {
+  flex: 0 1 auto;
 }
 .form-error {
   margin: 0 16px 12px;
@@ -1041,7 +1209,9 @@ button.weekbars__item:active .weekbars__col {
 .srow__title {
   font-size: 1.0625rem;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
 }
 .srow__meta {
   font-size: 0.8125rem;

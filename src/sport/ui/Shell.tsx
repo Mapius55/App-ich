@@ -15,9 +15,9 @@ export const TABS: { id: Tab; label: string; icon: IconName }[] = [
 export type SheetState =
   | { kind: "entry"; key: string }
   | { kind: "session"; id?: string; day?: Day }
-  | { kind: "race"; id?: string; day?: Day }
-  | { kind: "phase"; id?: string }
-  | { kind: "camp"; id?: string }
+  | { kind: "race"; id?: string; day?: Day; back?: "season" }
+  | { kind: "phase"; id?: string; back?: "season" }
+  | { kind: "camp"; id?: string; back?: "season" }
   | { kind: "season" }
   | { kind: "profile"; login?: boolean }
   | { kind: "welcome" }
@@ -54,8 +54,8 @@ export function Toolbar({ title, left, children }: { title: string; left?: React
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   return (
-    <div className="toolbar" data-scrolled={scrolled}>
-      <div className="toolbar__group">{left}</div>
+    <div className="toolbar" data-scrolled={scrolled} data-lead={left ? undefined : "title"}>
+      {left && <div className="toolbar__group">{left}</div>}
       <div className="toolbar__title" aria-hidden="true">
         {wide ? "" : title}
       </div>
@@ -93,14 +93,30 @@ function AddMenu({ anchor, onClose }: { anchor: DOMRect; onClose: () => void }) 
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     ref.current?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" || e.key === "Tab") {
+        if (e.key === "Tab") e.preventDefault();
+        return onClose();
+      }
+      // a menu is walked with the arrow keys
+      const items = [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      const to = e.key === "ArrowDown" ? (at + 1) % items.length : e.key === "ArrowUp" ? (at - 1 + items.length) % items.length : e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : -1;
+      if (to < 0) return;
+      e.preventDefault();
+      items[to]?.focus();
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
+  // grows out of its button, towards the side of the window that has room
   const below = anchor.top < window.innerHeight / 2;
-  const style: React.CSSProperties = below
-    ? { top: anchor.bottom + 8, left: anchor.left, ["--origin" as string]: "top left" }
-    : { bottom: window.innerHeight - anchor.top + 10, right: Math.max(12, window.innerWidth - anchor.right), ["--origin" as string]: "bottom right" };
+  const leftHalf = anchor.left + anchor.width / 2 < window.innerWidth / 2;
+  const style: React.CSSProperties = {
+    ...(below ? { top: anchor.bottom + 8 } : { bottom: window.innerHeight - anchor.top + 10 }),
+    ...(leftHalf ? { left: Math.max(12, anchor.left) } : { right: Math.max(12, window.innerWidth - anchor.right) }),
+    ["--origin" as string]: `${below ? "top" : "bottom"} ${leftHalf ? "left" : "right"}`,
+  };
   return (
     <>
       <div className="menu-scrim" onClick={onClose} />

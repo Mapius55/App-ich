@@ -58,7 +58,7 @@ export function Week() {
           <div className="weektile">
             <div className="stat">
               <span className="stat__value">
-                {hours1(sum.doneMin)}
+                {hm(sum.doneMin)}
                 <small>{goal ? `von ${hours1(goal)} h` : "h"}</small>
               </span>
               <span className="stat__label">{target ? `Wochenziel${phase ? ` ${phase.title || PHASE_LABEL[phase.kind]}` : ""}` : sum.openMin > 0 ? `${hm(sum.openMin)} h noch geplant` : "trainiert"}</span>
@@ -67,7 +67,9 @@ export function Week() {
           </div>
           {goal ? (
             <div className="week__progress" role="img" aria-label={`${pct} Prozent des Wochenziels`}>
-              <span style={{ width: `${pct}%` }} />
+              {CATEGORIES.filter((c) => sum.done[c] > 0).map((c) => (
+                <span key={c} data-cat={c} style={{ width: `${(sum.done[c] / Math.max(goal, sum.doneMin)) * 100}%` }} />
+              ))}
             </div>
           ) : null}
           <div className="legend">
@@ -79,7 +81,7 @@ export function Week() {
             ))}
             {sum.sessions > 0 && (
               <span className="legend__item">
-                {sum.sessions} {sum.sessions === 1 ? "Einheit" : "Einheiten"}
+                {sum.sessions} {sum.sessions === 1 ? "Training" : "Trainings"}
                 {sum.load > 0 ? ` · Belastung ${Math.round(sum.load)}` : ""}
               </span>
             )}

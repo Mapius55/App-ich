@@ -42,7 +42,8 @@ export function buildEntries(doc: SportDoc, ext: ExtData, now: Day): Entry[] {
       plannedMin: p.minutes,
       doneMin,
       status,
-      load: d ? (d.load ?? estimateLoad(d.minutes, d.rpe)) : status === "erledigt" ? estimateLoad(doneMin, rpe) : null,
+      // estimated with the effort the entry shows: the recording's, else the one marked by hand
+      load: d ? (d.load ?? estimateLoad(d.minutes, rpe)) : status === "erledigt" ? estimateLoad(doneMin, rpe) : null,
       rpe,
       feeling: d?.feeling ?? mark?.feeling ?? null,
       distanceKm: d?.distanceKm ?? p.distanceKm,
@@ -74,7 +75,7 @@ export function buildEntries(doc: SportDoc, ext: ExtData, now: Day): Entry[] {
       plannedMin: null,
       doneMin: d.minutes,
       status: "erledigt",
-      load: d.load ?? estimateLoad(d.minutes, d.rpe),
+      load: d.load ?? estimateLoad(d.minutes, d.rpe ?? mark?.rpe ?? null),
       rpe: d.rpe ?? mark?.rpe ?? null,
       feeling: d.feeling ?? mark?.feeling ?? null,
       distanceKm: d.distanceKm,
@@ -197,16 +198,20 @@ export interface LoadPoint {
 }
 
 /**
- * The load curve from `from` to `to` (inclusive). The averages start `warmup` days earlier so the
- * first shown day already carries the weeks before it.
+ * The load curve from `from` to `to` (inclusive). The averages start at the first training there is,
+ * so the first shown day carries all that came before it and a day reads the same whatever range is
+ * shown. With `warmup` they start that many days before `from` instead.
  */
-export function loadCurve(entries: Entry[], from: Day, to: Day, warmup = 84): LoadPoint[] {
+export function loadCurve(entries: Entry[], from: Day, to: Day, warmup?: number): LoadPoint[] {
   const perDay = new Map<Day, number>();
   for (const e of entries) if (e.status === "erledigt" && e.load) perDay.set(e.day, (perDay.get(e.day) ?? 0) + e.load);
   const out: LoadPoint[] = [];
   let fitness = 0;
   let fatigue = 0;
-  const start = addDays(from, -warmup);
+  let start = from;
+  if (warmup === undefined) {
+    for (const day of perDay.keys()) if (day < start) start = day;
+  } else start = addDays(from, -warmup);
   const n = daysBetween(start, to);
   for (let i = 0; i <= n; i++) {
     const day = addDays(start, i);

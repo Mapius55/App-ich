@@ -1,14 +1,14 @@
 // Jahr: the season as a river seen from above. One week is one step downstream, the water is as wide
 // as the hours trained, races are gates, today is where the boat is.
-import { useEffect, useMemo, useRef } from "react";
-import { addDays, dayMonth, dayRange, daysBetween, MONTHS_SHORT, relativeDay, toDate, weekStart } from "../lib/dates";
-import { camps, phases, races } from "../lib/metrics";
-import { riverGeometry, riverWeeks, spreadLabels } from "../lib/river";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { addDays, dayMonth, dayRange, daysBetween, hm, hours1, isoWeek, MONTHS_SHORT, relativeDay, toDate, weekStart } from "../lib/dates";
+import { camps, phaseAt, phases, races } from "../lib/metrics";
+import { riverGeometry, riverWeeks, spreadLabels, type RiverWeek } from "../lib/river";
 import { CATEGORIES, CATEGORY_LABEL, PHASE_LABEL } from "../lib/sports";
 import { useDayMap, useEntries, useStore, useToday } from "../lib/store";
 import type { Camp, Day, Phase, Race } from "../lib/types";
 import { Icon } from "../ui/Icon";
-import { Boat, Gate, RiverArt } from "../ui/River";
+import { Boat, Gate, PhaseCuts, poleLength, RiverArt } from "../ui/River";
 import { ToolButton, Toolbar, useUI } from "../ui/Shell";
 import { useWidth } from "../ui/useWidth";
 
@@ -44,23 +44,41 @@ export function Year() {
     return { from: weekStart(from), to: last > addDays(now, 90 * 7) ? addDays(now, 90 * 7) : last };
   }, [now, entries, phaseList, raceList]);
 
-  // layout across: dates | river | labels
+  // layout across: dates | (phases, on a wide window) | river | labels
+  const narrow = width > 0 && width < 330;
   const STEP = wide ? 44 : 40;
-  const GUTTER = wide ? 64 : 54;
-  const riverZone = Math.round(Math.min(300, Math.max(96, width * 0.35)));
-  const meander = wide ? 16 : 9;
+  const phaseCol = wide ? 150 : 0;
+  const dateW = wide ? 46 : narrow ? 28 : 36;
+  const GUTTER = dateW + 18 + phaseCol;
+  const riverZone = narrow ? 84 : Math.round(Math.min(300, Math.max(96, width * 0.35)));
+  const meander = wide ? 16 : narrow ? 7 : 9;
   const axis = GUTTER + riverZone / 2;
-  const labelX = GUTTER + riverZone + (wide ? 30 : 24);
+  const labelX = GUTTER + riverZone + (wide ? 30 : narrow ? 14 : 24);
   const labelW = Math.max(60, width - labelX);
-  // the date column: month names, then the line of the phases
-  const tickX = GUTTER - 18;
+  // the line of the phases runs along the river's left side
+  const tickX = dateW;
   const phaseX = GUTTER - 14;
+  const maxWidth = riverZone - 2 * meander;
+  const pxPerHour = maxWidth / 18;
 
-  const geo = useMemo(() => {
-    const weeks = riverWeeks(doc, map, from, to, now);
-    const maxWidth = riverZone - 2 * meander;
-    return riverGeometry(weeks, { step: STEP, pxPerHour: maxWidth / 18, minWidth: 5, maxWidth, meander, orient: "down", axis });
-  }, [doc, map, from, to, now, riverZone, meander, axis, STEP]);
+  const { geo, weekList } = useMemo(() => {
+    const weekList = riverWeeks(doc, map, from, to, now);
+    return { weekList, geo: riverGeometry(weekList, { step: STEP, pxPerHour, minWidth: 5, maxWidth, meander, orient: "down", axis }) };
+  }, [doc, map, from, to, now, maxWidth, pxPerHour, meander, axis, STEP]);
+
+  // the week under the finger or the pointer: a small lens says what it holds
+  const [pick, setPick] = useState<number | null>(null);
+  const hovered = useRef<number | null>(null);
+  useEffect(() => {
+    if (pick === null) return;
+    const clear = () => setPick(null);
+    window.addEventListener("scroll", clear, { passive: true, once: true });
+    return () => window.removeEventListener("scroll", clear);
+  }, [pick]);
+  const openWeek = (i: number) => {
+    setWeek(addDays(from, i * 7));
+    go("woche");
+  };
 
   const height = geo.length;
   const todayY = geo.along(now);
@@ -86,11 +104,18 @@ export function Year() {
       const perLine = Math.max(6, Math.floor((labelW - 46) / 8.6));
       if (inRange(race.day)) items.push({ kind: "race", id: race.id, at: geo.along(race.day), height: race.title.length > perLine ? 80 : 62, race, n });
     }
-    for (const phase of phaseList) if (inRange(phase.start)) items.push({ kind: "phase", id: phase.id, at: geo.along(phase.start) - STEP / 14 + 18, height: 40, phase });
+    // beside a sidebar the phases have their own column; on a phone they share the one to the right
+    if (!wide) for (const phase of phaseList) if (inRange(phase.start)) items.push({ kind: "phase", id: phase.id, at: geo.along(phase.start) - STEP / 14 + 18, height: 40, phase });
     for (const camp of campList) if (inRange(camp.start)) items.push({ kind: "camp", id: camp.id, at: geo.along(camp.start) + 14, height: 40, camp });
     return spreadLabels(items, 4);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [raceList, phaseList, campList, geo, from, to, labelW]);
+  }, [raceList, phaseList, campList, geo, from, to, labelW, wide]);
+  const phaseLabels = useMemo(
+    () => (wide ? spreadLabels(phaseList.filter((p) => inRange(p.start)).map((phase) => ({ id: phase.id, at: geo.along(phase.start) - STEP / 14 + 20, height: 40, phase })), 4) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [wide, phaseList, geo, from, to],
+  );
+  const cuts = phaseList.filter((p) => p.start > from && p.start <= to).map((p) => geo.along(p.start) - STEP / 14);
 
   // open at today: the boat sits a third down the screen
   const jumpToToday = (smooth: boolean) => {
@@ -134,6 +159,19 @@ export function Year() {
           <span className="swatch swatch--plan" />
           Plan
         </span>
+        <span className="legend__item">
+          <span className="pole pole--key" data-prio="A" />
+          A-Rennen
+        </span>
+        <span className="legend__item">
+          <span className="pole pole--key pole--short" data-prio="B" />B und C
+        </span>
+        {width > 0 && (
+          <span className="legend__item">
+            <span className="widthkey" style={{ width: Math.round(10 * pxPerHour) }} />
+            10 h pro Woche
+          </span>
+        )}
       </div>
 
       {empty && (
@@ -142,7 +180,7 @@ export function Year() {
           <p className="t-subhead t-2">Phasen geben dem Fluss seine Breite, Rennen setzen die Tore.</p>
           <div className="row" style={{ marginTop: 12, flexWrap: "wrap" }}>
             <button type="button" className="btn btn--prominent" onClick={() => open({ kind: "phase" })}>
-              Phase anlegen
+              Phase eintragen
             </button>
             <button type="button" className="btn" onClick={() => open({ kind: "race" })}>
               Rennen eintragen
@@ -175,18 +213,28 @@ export function Year() {
                   return <line key={c.id} className="river__camp" data-kind={c.kind} x1={x} y1={a1 + 3} x2={x} y2={a2 - 3} />;
                 })}
               <RiverArt geo={geo} until={inRange(now) ? todayY : undefined} />
+              <PhaseCuts geo={geo} at={cuts} />
               {Array.from({ length: weeks }, (_, i) => (
                 <rect
                   key={i}
                   className="river__week"
+                  data-picked={pick === i || undefined}
                   x={GUTTER - 8}
                   y={i * STEP}
                   width={riverZone + 16}
                   height={STEP}
-                  onClick={() => {
-                    setWeek(addDays(from, i * 7));
-                    go("woche");
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== "mouse") return;
+                    hovered.current = i;
+                    setPick(i);
                   }}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType !== "mouse") return;
+                    hovered.current = null;
+                    setPick((p) => (p === i ? null : p));
+                  }}
+                  // with a mouse the lens is already there, so a click opens the week; a finger first calls the lens
+                  onClick={() => (hovered.current === i || pick === i ? openWeek(i) : setPick(i))}
                 />
               ))}
               {labels.map((l) => {
@@ -194,7 +242,7 @@ export function Year() {
                 const mid = l.top + l.height / 2;
                 if (l.kind !== "race") return Math.abs(mid - l.at) > 14 ? <path key={l.id} className="river__lead" d={`M ${labelX - 12} ${l.at} L ${labelX - 4} ${mid}`} /> : null;
                 const c = geo.centerAt(l.at);
-                const x0 = c + Math.max(geo.halfWidthAt(l.at), 5) + 4 + 22 + 3;
+                const x0 = c + Math.max(geo.halfWidthAt(l.at), 5) + 4 + poleLength(l.race.priority) + 3;
                 return <path key={l.id} className="river__lead" d={`M ${x0} ${l.at} L ${Math.max(x0, labelX - 14)} ${l.at} L ${labelX - 4} ${mid}`} />;
               })}
               {raceList
@@ -220,6 +268,23 @@ export function Year() {
               <div className="river__today-label" style={{ top: todayY - 11 }}>
                 Heute
               </div>
+            )}
+
+            {pick !== null && weekList[pick] && <WeekLens week={weekList[pick]} phase={phaseAt(phaseList, addDays(weekList[pick].monday, 3))} top={pick * STEP + STEP / 2} center={axis} width={width} onOpen={() => openWeek(pick)} />}
+
+            {phaseLabels.length > 0 && (
+              <ol className="river__labels river__labels--phases" style={{ left: dateW + 6, width: phaseX - dateW - 16 }}>
+                {phaseLabels.map((l) => (
+                  <li key={l.id} style={{ top: l.top, height: l.height }}>
+                    <button type="button" className="rlabel rlabel--phase" data-current={(l.phase.start <= now && now <= l.phase.end) || undefined} onClick={() => open({ kind: "phase", id: l.id })}>
+                      <span className="rlabel__title">{l.phase.title || PHASE_LABEL[l.phase.kind]}</span>
+                      <span className="rlabel__meta">
+                        {l.phase.weeklyHours ? `${l.phase.weeklyHours} h` : PHASE_LABEL[l.phase.kind]} · bis {dayMonth(l.phase.end)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
             )}
 
             <ol className="river__labels" style={{ left: labelX, width: labelW }}>
@@ -250,6 +315,29 @@ export function Year() {
         )}
       </div>
     </main>
+  );
+}
+
+/** What one week of the river holds, in a small pane of glass over it. */
+function WeekLens({ week, phase, top, center, width, onOpen }: { week: RiverWeek; phase: Phase | null; top: number; center: number; width: number; onOpen: () => void }) {
+  const W = 216;
+  const left = Math.min(Math.max(8, center - W / 2), Math.max(8, width - W - 8));
+  const done = hm(week.doneMin);
+  const plan = hours1(week.planMin);
+  const what = week.when === "future" ? (week.planMin ? `${plan} h geplant` : "nichts geplant") : week.planMin ? `${done} von ${plan} h` : `${done} h`;
+  return (
+    <button type="button" className="lens glass" style={{ top: top - 26, left, width: W }} tabIndex={-1} onClick={onOpen}>
+      <span className="grow">
+        <span className="lens__title">
+          KW {isoWeek(week.monday).week} · {dayRange(week.monday, addDays(week.monday, 6))}
+        </span>
+        <span className="lens__meta">
+          {what}
+          {phase ? ` · ${phase.title || PHASE_LABEL[phase.kind]}` : ""}
+        </span>
+      </span>
+      <Icon name="chevron-right" />
+    </button>
   );
 }
 

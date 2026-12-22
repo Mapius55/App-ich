@@ -1,11 +1,11 @@
 // A sheet: one short task above the app. A pane of thick glass that floats above the bottom edge on a
-// phone and in the middle of a wide window. Closes with the button, the backdrop, Escape, or by
-// pulling the grabber down.
+// phone and in the middle of a wider window. It closes with its button, the backdrop, Escape, or by
+// pulling its head down. If something was typed, those ways out ask first.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./Icon";
 
 const CloseContext = createContext<() => void>(() => {});
-/** inside a sheet: closes it with its animation */
+/** inside a sheet: closes it with its animation, without asking (for "Sichern", "Löschen" and the like) */
 export const useCloseSheet = () => useContext(CloseContext);
 
 interface SheetProps {
@@ -15,18 +15,43 @@ interface SheetProps {
   action?: { label: string; onAct: () => void | boolean; disabled?: boolean };
   /** a plain button on the left instead of the close cross (e.g. "Abbrechen") */
   cancelLabel?: string;
+  /** something was changed that closing would lose */
+  dirty?: boolean;
   children: ReactNode;
 }
 
-export function Sheet({ title, onClose, action, cancelLabel, children }: SheetProps) {
+/** when the last sheet left: one that opens right after it takes its place instead of sliding in again */
+let lastGone = -1e9;
+/** from this width a sheet is a panel in the middle and is not pulled down */
+const PANEL_WIDTH = 700;
+
+export function Sheet({ title, onClose, action, cancelLabel, dirty, children }: SheetProps) {
   const [closing, setClosing] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [swap] = useState(() => performance.now() - lastGone < 400);
   const ref = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ y: number; dy: number } | null>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+  const drag = useRef<{ y: number; dy: number; t: number; v: number; held: boolean } | null>(null);
+  const live = useRef({ dirty: !!dirty, asking });
+  live.current = { dirty: !!dirty, asking };
 
   const close = useCallback(() => {
     setClosing(true);
     window.setTimeout(onClose, 250);
   }, [onClose]);
+
+  /** a way out that would lose what was typed asks first */
+  const leave = useCallback(() => {
+    if (live.current.dirty) setAsking(true);
+    else close();
+  }, [close]);
+
+  useEffect(
+    () => () => {
+      lastGone = performance.now();
+    },
+    [],
+  );
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -34,88 +59,130 @@ export function Sheet({ title, onClose, action, cancelLabel, children }: SheetPr
     const overflow = root.style.overflow;
     root.style.overflow = "hidden";
     ref.current?.focus({ preventScroll: true });
+    return () => {
+      root.style.overflow = overflow;
+      previous?.focus?.({ preventScroll: true });
+    };
+  }, []);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
-        close();
+        if (live.current.asking) setAsking(false);
+        else leave();
       }
       if (e.key !== "Tab" || !ref.current) return;
-      // keep the focus inside the sheet
-      const items = [...ref.current.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
+      // keep the focus inside the sheet (inside the question while it is asked)
+      const scope = ref.current.querySelector<HTMLElement>(".sheet__ask") ?? ref.current;
+      const items = [...scope.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
       if (!items.length) return;
       const first = items[0];
       const last = items[items.length - 1];
-      if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) {
+      const at = document.activeElement;
+      if (e.shiftKey && (at === first || !scope.contains(at) || at === ref.current)) {
         e.preventDefault();
         last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
+      } else if (!e.shiftKey && (at === last || !scope.contains(at))) {
         e.preventDefault();
         first.focus();
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      root.style.overflow = overflow;
-      previous?.focus?.({ preventScroll: true });
-    };
-  }, [close]);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [leave]);
 
-  // pull down on the grabber to dismiss
+  useEffect(() => {
+    if (asking) keep.current?.focus();
+  }, [asking]);
+
+  // pull the head down to dismiss (phone layout): far enough, or with a flick
   const onPointerDown = (e: React.PointerEvent) => {
-    drag.current = { y: e.clientY, dy: 0 };
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    if (window.innerWidth >= PANEL_WIDTH || e.button !== 0 || (e.target as HTMLElement).closest("button, input, a")) return;
+    drag.current = { y: e.clientY, dy: 0, t: e.timeStamp, v: 0, held: false };
   };
   const onPointerMove = (e: React.PointerEvent) => {
-    if (!drag.current || !ref.current) return;
-    const dy = Math.max(0, e.clientY - drag.current.y);
-    drag.current.dy = dy;
+    const d = drag.current;
+    if (!d || !ref.current) return;
+    const dy = Math.max(0, e.clientY - d.y);
+    const dt = Math.max(1, e.timeStamp - d.t);
+    d.v = 0.6 * d.v + 0.4 * ((dy - d.dy) / dt);
+    d.dy = dy;
+    d.t = e.timeStamp;
+    if (!d.held && dy > 4) {
+      d.held = true;
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    }
+    if (!d.held) return;
     ref.current.style.transition = "none";
     ref.current.style.transform = `translateY(${dy}px)`;
   };
   const onPointerUp = () => {
-    if (!drag.current || !ref.current) return;
-    const { dy } = drag.current;
+    const d = drag.current;
     drag.current = null;
+    if (!d?.held || !ref.current) return;
+    const gone = d.dy > 110 || (d.dy > 24 && d.v > 0.6);
     ref.current.style.transition = "transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)";
-    if (dy > 110) {
+    if (gone && !live.current.dirty) {
       ref.current.style.transform = "translateY(110%)";
       window.setTimeout(onClose, 220);
-    } else ref.current.style.transform = "";
+      return;
+    }
+    ref.current.style.transform = "";
+    if (gone) setAsking(true);
   };
 
   return (
     <CloseContext.Provider value={close}>
-      <div className="sheet-scrim" data-closing={closing} onClick={close} />
-      <div ref={ref} className="sheet glass glass--thick" data-closing={closing} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
-        <div className="sheet__grab" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} />
-        <div className="sheet__bar">
-          {cancelLabel ? (
-            <button type="button" className="gbtn gbtn--label" onClick={close}>
-              {cancelLabel}
-            </button>
-          ) : (
-            <button type="button" className="gbtn" onClick={close} aria-label="Schliessen">
-              <Icon name="close" />
-            </button>
-          )}
-          <h2 className="sheet__title">{title}</h2>
-          {action ? (
-            <button
-              type="button"
-              className="gbtn gbtn--label gbtn--prominent"
-              disabled={action.disabled}
-              onClick={() => {
-                if (action.onAct() !== false) close();
-              }}
-            >
-              {action.label}
-            </button>
-          ) : (
-            <span />
-          )}
+      <div className="sheet-scrim" data-closing={closing} onClick={leave} />
+      <div ref={ref} className="sheet glass glass--thick" data-closing={closing} data-enter={swap ? "swap" : undefined} data-asking={asking || undefined} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
+        <div className="sheet__head" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+          <div className="sheet__grab" />
+          <div className="sheet__bar">
+            {cancelLabel ? (
+              <button type="button" className="gbtn gbtn--label" onClick={leave}>
+                {cancelLabel}
+              </button>
+            ) : (
+              <button type="button" className="gbtn" onClick={leave} aria-label="Schliessen">
+                <Icon name="close" />
+              </button>
+            )}
+            <h2 className="sheet__title">{title}</h2>
+            {action ? (
+              <button
+                type="button"
+                className="gbtn gbtn--label gbtn--prominent"
+                disabled={action.disabled}
+                onClick={() => {
+                  if (action.onAct() !== false) close();
+                }}
+              >
+                {action.label}
+              </button>
+            ) : (
+              <span />
+            )}
+          </div>
         </div>
-        <div className="sheet__body">{children}</div>
+        <div className="sheet__body" inert={asking || undefined}>
+          {children}
+        </div>
+        {asking && (
+          <div className="sheet__ask" role="alertdialog" aria-labelledby="sheet-ask-title">
+            <p id="sheet-ask-title" className="sheet__ask-title">
+              Änderungen verwerfen?
+            </p>
+            <div className="sheet__ask-row">
+              <button ref={keep} type="button" className="btn" onClick={() => setAsking(false)}>
+                Weiter bearbeiten
+              </button>
+              <button type="button" className="btn btn--danger" onClick={close}>
+                Verwerfen
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </CloseContext.Provider>
   );

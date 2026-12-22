@@ -49,8 +49,8 @@ function Login() {
   return (
     <form onSubmit={submit}>
       <Group title="Konto" note="Dasselbe Konto wie in Bucket List. Angemeldet holt Linie deine Trainings aus Nolio und die Erholung von WHOOP und hält deine Planung auf allen Geräten gleich.">
-        <TextField label="Benutzername" value={username} onChange={setUsername} autoComplete="username" maxLength={64} />
-        <TextField label="Passwort" value={password} onChange={setPassword} type="password" autoComplete="current-password" maxLength={128} />
+        <TextField label="Benutzername" value={username} onChange={setUsername} placeholder="wie in Bucket List" autoComplete="username" maxLength={64} />
+        <TextField label="Passwort" value={password} onChange={setPassword} placeholder="eingeben" type="password" autoComplete="current-password" maxLength={128} />
         {error && (
           <p className="form-error" role="alert">
             {error}
@@ -266,7 +266,7 @@ export function WelcomeSheet({ onClose, icon }: { onClose: () => void; icon: str
                 open({ kind: "profile", login: true });
               }}
             >
-              Anmelden und Trainings laden
+              Anmelden
             </button>
           )}
           <button

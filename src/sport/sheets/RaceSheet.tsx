@@ -1,13 +1,13 @@
 // A race: a gate on the line. Before it: where, when, how important, what for. After it: rank and runs.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { addDays, dayMonth, relativeDay } from "../lib/dates";
-import { draftFor, dropDraft, keepDraft } from "../lib/hot";
 import { DISCIPLINES, PRIORITY_HINT } from "../lib/sports";
 import { actions, getState, useToday } from "../lib/store";
 import type { Day, Priority, RaceRun } from "../lib/types";
 import { DayField, Field, Group, Segmented, TextArea, TextField, Toggle } from "../ui/controls";
 import { Icon } from "../ui/Icon";
 import { Sheet, useCloseSheet } from "../ui/Sheet";
+import { useDraft } from "../ui/useDraft";
 import { useUI } from "../ui/Shell";
 
 /** "92.41", "92,41" or "1:32.41" → seconds */
@@ -57,8 +57,7 @@ export function RaceSheet({ id, day, onClose }: { id?: string; day?: Day; onClos
   const now = useToday();
   const [old] = useState(() => (id ? getState().doc.races.find((r) => r.id === id && !r.deleted) : undefined));
   const draftKey = `race:${id ?? "neu"}`;
-  const [f, setF] = useState(() =>
-    draftFor(draftKey, () => ({
+  const [f, setF, dirty] = useDraft(draftKey, () => ({
       title: old?.title ?? "",
       day: old?.day ?? day ?? addDays(now, 28),
       multi: !!old?.endDay && old.endDay !== old.day,
@@ -71,12 +70,7 @@ export function RaceSheet({ id, day, onClose }: { id?: string; day?: Day; onClos
       rank: old?.result?.rank ? String(old.result.rank) : "",
       runs: (old?.result?.runs?.length ? old.result.runs : [{}]).map((r: RaceRun): RunDraft => ({ time: r.time ? formatTime(r.time) : "", penalties: r.penalties ? String(r.penalties) : "" })),
       resultNote: old?.result?.note ?? "",
-    })),
-  );
-  useEffect(() => {
-    keepDraft(draftKey, f);
-    return () => dropDraft(draftKey);
-  }, [draftKey, f]);
+  }));
   const set = <K extends keyof typeof f>(key: K, value: (typeof f)[K]) => setF((x) => ({ ...x, [key]: value }));
   const setRun = (i: number, patch: Partial<RunDraft>) => setF((x) => ({ ...x, runs: x.runs.map((r, k) => (k === i ? { ...r, ...patch } : r)) }));
   const started = f.day <= now;
@@ -102,7 +96,7 @@ export function RaceSheet({ id, day, onClose }: { id?: string; day?: Day; onClos
   };
 
   return (
-    <Sheet title="Rennen" onClose={onClose} cancelLabel="Abbrechen" action={{ label: "Sichern", onAct: save, disabled: !f.title.trim() }}>
+    <Sheet title="Rennen" onClose={onClose} cancelLabel="Abbrechen" dirty={dirty} action={{ label: "Sichern", onAct: save, disabled: !f.title.trim() }}>
       <Group>
         <input className="input input--title" aria-label="Name des Rennens" placeholder="Name des Rennens" maxLength={80} value={f.title} onChange={(e) => set("title", e.target.value)} />
         <TextField label="Ort" value={f.location} onChange={(v) => set("location", v)} placeholder="Strecke oder Ort" maxLength={80} />

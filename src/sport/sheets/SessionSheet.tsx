@@ -1,13 +1,13 @@
 // Plan a training or log one that is done.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { addDays } from "../lib/dates";
-import { draftFor, dropDraft, keepDraft } from "../lib/hot";
 import { CATEGORIES, CATEGORY_LABEL, FEELING_LABEL, MOMENTS, MOMENT_LABEL, RPE_LABEL, SPORTS, sportByKey } from "../lib/sports";
 import { actions, getState, useToday } from "../lib/store";
 import type { Category, Day, Moment, SessionStatus } from "../lib/types";
-import { DayField, Field, Group, MinutesStepper, Scale, Segmented, TextArea, TextField } from "../ui/controls";
+import { DayField, Field, Group, MinutesStepper, radioKeys, radioTab, Scale, Segmented, TextArea, TextField } from "../ui/controls";
 import { Icon } from "../ui/Icon";
 import { Sheet, useCloseSheet } from "../ui/Sheet";
+import { useDraft } from "../ui/useDraft";
 import { useUI } from "../ui/Shell";
 
 const LAST_SPORT = "linie.lastSport";
@@ -41,8 +41,7 @@ export function SessionSheet({ id, day, onClose }: { id?: string; day?: Day; onC
   const now = useToday();
   const [old] = useState(() => (id ? getState().doc.sessions.find((s) => s.id === id && !s.deleted) : undefined));
   const draftKey = `session:${id ?? "neu"}`;
-  const [f, setF] = useState(() =>
-    draftFor(draftKey, () => {
+  const [f, setF, dirty] = useDraft(draftKey, () => {
       const startDay = old?.day ?? day ?? now;
       let sport = old?.sport ?? "slalom-ww";
       if (!old) {
@@ -65,12 +64,7 @@ export function SessionSheet({ id, day, onClose }: { id?: string; day?: Day; onC
         km: old?.distanceKm ? String(old.distanceKm) : "",
         notes: old?.notes ?? "",
       };
-    }),
-  );
-  useEffect(() => {
-    keepDraft(draftKey, f);
-    return () => dropDraft(draftKey);
-  }, [draftKey, f]);
+  });
   const [category, setCategory] = useState<Category>(() => sportByKey(f.sport).category);
   const set = <K extends keyof typeof f>(key: K, value: (typeof f)[K]) => setF((x) => ({ ...x, [key]: value }));
   const done = f.status === "erledigt";
@@ -100,13 +94,14 @@ export function SessionSheet({ id, day, onClose }: { id?: string; day?: Day; onC
     }
   };
 
+  const inCategory = SPORTS.filter((s) => s.category === category);
   return (
-    <Sheet title="Training" onClose={onClose} cancelLabel="Abbrechen" action={{ label: "Sichern", onAct: save }}>
+    <Sheet title="Training" onClose={onClose} cancelLabel="Abbrechen" dirty={dirty} action={{ label: "Sichern", onAct: save }}>
       <Group title="Sportart">
         <Segmented label="Bereich" value={category} options={CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))} onChange={setCategory} />
-        <div className="chips" role="radiogroup" aria-label="Sportart">
-          {SPORTS.filter((s) => s.category === category).map((s) => (
-            <button key={s.key} type="button" role="radio" aria-checked={f.sport === s.key} className="chip" onClick={() => set("sport", s.key)}>
+        <div className="chips" role="radiogroup" aria-label="Sportart" onKeyDown={radioKeys}>
+          {inCategory.map((s, i) => (
+            <button key={s.key} type="button" role="radio" aria-checked={f.sport === s.key} tabIndex={radioTab(f.sport === s.key, i === 0, inCategory.some((x) => x.key === f.sport))} className="chip" onClick={() => set("sport", s.key)}>
               {s.label}
             </button>
           ))}

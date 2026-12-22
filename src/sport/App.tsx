@@ -112,8 +112,9 @@ export default function App() {
 
   const ui = useMemo<UI>(() => ({ tab, go, sheet, open: setSheet, week, setWeek, toast: showToast, wide }), [tab, go, sheet, week, showToast, wide]);
 
-  // a sheet may only close itself: by the time its closing animation ends, another one can be open
-  const closer = useCallback((mine: SheetState) => () => setSheet((cur) => (cur === mine ? null : cur)), []);
+  // a sheet may only close itself: by the time its closing animation ends, another one can be open.
+  // One that was opened from the season list leads back to it.
+  const closer = useCallback((mine: SheetState) => () => setSheet((cur) => (cur !== mine ? cur : mine && "back" in mine && mine.back === "season" ? { kind: "season" } : null)), []);
   const onClose = useMemo(() => closer(sheet), [closer, sheet]);
 
   return (

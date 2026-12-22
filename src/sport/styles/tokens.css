@@ -21,7 +21,7 @@
   /* ---- text ---- */
   --label: #0a1f1d;
   --label-2: rgba(10, 31, 29, 0.7);
-  --label-3: rgba(10, 31, 29, 0.56);
+  --label-3: rgba(10, 31, 29, 0.62);
   --label-on-accent: #ffffff;
 
   /* ---- content-layer materials (no glass here) ---- */
@@ -62,12 +62,14 @@
   --bad: #c62f26;
 
   /* ---- Liquid Glass (functional layer only) ---- */
-  --glass-fill: rgba(255, 255, 255, 0.46);
-  --glass-fill-thick: rgba(246, 251, 250, 0.78);
-  --glass-rim: rgba(255, 255, 255, 0.85);
-  --glass-rim-low: rgba(255, 255, 255, 0.28);
+  /* thin enough that what lies behind keeps its colour; a dark hairline holds the edge on white ground */
+  --glass-fill: rgba(255, 255, 255, 0.3);
+  --glass-fill-thick: rgba(246, 251, 250, 0.8);
+  --glass-rim: rgba(255, 255, 255, 0.95);
+  --glass-rim-low: rgba(255, 255, 255, 0.3);
   --glass-shade: rgba(4, 50, 44, 0.12);
-  --glass-shadow: 0 12px 34px -10px rgba(4, 50, 44, 0.32), 0 2px 8px rgba(4, 50, 44, 0.1);
+  --glass-edge: rgba(4, 50, 44, 0.18);
+  --glass-shadow: 0 10px 26px -10px rgba(8, 60, 54, 0.34), 0 2px 8px rgba(4, 50, 44, 0.08);
   --glass-label: #0a1f1d;
   --glass-label-2: rgba(10, 31, 29, 0.66);
   --lens-fill: rgba(255, 255, 255, 0.62);
@@ -112,7 +114,7 @@
     --label-3: rgba(232, 248, 244, 0.56);
     --label-on-accent: #03201c;
 
-    --cell: rgba(214, 245, 238, 0.075);
+    --cell: rgba(214, 245, 238, 0.11);
     --cell-solid: #11221f;
     --cell-2: rgba(214, 245, 238, 0.045);
     --fill: rgba(214, 245, 238, 0.09);
@@ -146,6 +148,7 @@
     --glass-rim: rgba(255, 255, 255, 0.32);
     --glass-rim-low: rgba(255, 255, 255, 0.08);
     --glass-shade: rgba(0, 0, 0, 0.3);
+    --glass-edge: rgba(0, 0, 0, 0.45);
     --glass-shadow: 0 14px 38px -10px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.35);
     --glass-label: #f1faf8;
     --glass-label-2: rgba(232, 248, 244, 0.68);
@@ -166,6 +169,7 @@
     --glass-fill-thick: var(--cell-solid);
     --lens-fill: var(--fill-2);
     --glass-rim-low: color-mix(in srgb, var(--label) 50%, transparent);
+    --glass-edge: var(--label);
   }
 }
 @media (prefers-reduced-transparency: reduce) {

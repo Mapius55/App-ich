@@ -192,6 +192,41 @@ button.tile:active {
 button.status:active .status__dot {
   transform: scale(0.82);
 }
+/* the moment a training is ticked off: the dot springs and a ring leaves it, once */
+.status[data-just="true"][data-status="erledigt"] .status__dot {
+  position: relative;
+  animation: tick 0.5s var(--bounce);
+}
+.status[data-just="true"][data-status="erledigt"] .status__dot::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid var(--accent-fill);
+  animation: tick-ring 0.6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes tick {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes tick-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
 
 /* ---------- small things ---------- */
 .pill {
@@ -462,6 +497,7 @@ button.status:active .status__dot {
   color: var(--label);
   border-radius: 10px;
   padding: 4px 0;
+  text-overflow: ellipsis;
 }
 .field--stack .input {
   text-align: left;
@@ -578,10 +614,12 @@ select.input {
 .chip:active {
   transform: scale(0.95);
 }
+/* chosen: tinted and ringed. The solid accent stays with the one action of the sheet. */
 .chip[aria-pressed="true"],
 .chip[aria-checked="true"] {
-  background: var(--accent-fill);
-  color: var(--label-on-accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
   font-weight: 600;
 }
 
@@ -593,8 +631,8 @@ select.input {
 .stepper__btn {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   background: var(--fill-2);
   font-size: 1.25rem;
@@ -620,6 +658,14 @@ select.input {
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   gap: 4px;
+}
+/* ten steps in one row are too narrow for a thumb on a phone: two rows of five */
+@media (max-width: 520px) {
+  .scale[data-steps="10"] {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
 }
 .scale__step {
   min-height: 44px;
@@ -679,13 +725,15 @@ select.input {
 .toast {
   position: fixed;
   z-index: 70;
-  left: 50%;
+  left: 16px;
+  right: 16px;
+  width: fit-content;
+  margin-inline: auto;
   bottom: calc(var(--tabbar-h) + var(--safe-b) + 24px);
-  translate: -50% 0;
   display: flex;
   align-items: center;
   gap: 6px;
-  max-width: calc(100vw - 32px);
+  white-space: nowrap;
   min-height: 48px;
   padding: 6px 8px 6px 18px;
   border-radius: 999px;

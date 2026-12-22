@@ -105,7 +105,7 @@ function Body({ entry }: { entry: Entry }) {
               </div>
             ))}
           </dl>
-          {entry.restricted && <p className="form-note">Die Messwerte dieser Einheit bleiben in Nolio.</p>}
+          {entry.restricted && <p className="form-note">Die Messwerte dieses Trainings bleiben in Nolio.</p>}
         </Group>
       )}
 
@@ -187,7 +187,7 @@ export function EntrySheet({ entryKey, onClose }: { entryKey: string; onClose: (
   }, [entry, onClose]);
   if (!entry) return null;
   return (
-    <Sheet title={entry.sportLabel} onClose={onClose}>
+    <Sheet title="Training" onClose={onClose}>
       <Body entry={entry} />
     </Sheet>
   );

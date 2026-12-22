@@ -1,16 +1,16 @@
 // The parts of the season plan that are not races: phases (a stretch with a weekly target), camps and
 // breaks, and the season as a list.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { addDays, dayMonth, dayRange, daysBetween, weekStart } from "../lib/dates";
-import { draftFor, dropDraft, keepDraft } from "../lib/hot";
 import { camps, phases, races } from "../lib/metrics";
 import { PHASE_HOURS, PHASE_KINDS, PHASE_LABEL } from "../lib/sports";
 import { actions, getState, useStore, useToday } from "../lib/store";
 import type { Camp, PhaseKind } from "../lib/types";
 import { resultLine } from "../screens/Year";
-import { DayField, Group, Segmented, Stepper, TextArea, TextField } from "../ui/controls";
+import { DayField, Group, radioKeys, Segmented, Stepper, TextArea, TextField } from "../ui/controls";
 import { Icon } from "../ui/Icon";
 import { Sheet, useCloseSheet } from "../ui/Sheet";
+import { useDraft } from "../ui/useDraft";
 import { useUI } from "../ui/Shell";
 
 function DeleteButton({ label, undo, onDelete }: { label: string; undo: () => void; onDelete: () => void }) {
@@ -44,19 +44,13 @@ export function PhaseSheet({ id, onClose }: { id?: string; onClose: () => void }
   const now = useToday();
   const [old] = useState(() => (id ? getState().doc.phases.find((p) => p.id === id && !p.deleted) : undefined));
   const draftKey = `phase:${id ?? "neu"}`;
-  const [f, setF] = useState(() =>
-    draftFor(draftKey, () => {
+  const [f, setF, dirty] = useDraft(draftKey, () => {
       // a new phase starts where the last one ends
       const last = phases(getState().doc).at(-1);
       const start = old?.start ?? (last && last.end >= addDays(now, -14) ? addDays(last.end, 1) : weekStart(now));
       const kind: PhaseKind = old?.kind ?? "grundlage";
       return { kind, title: old?.title ?? "", start, end: old?.end ?? addDays(start, 27), hours: old?.weeklyHours ?? PHASE_HOURS[kind], focus: old?.focus ?? "", touched: !!old };
-    }),
-  );
-  useEffect(() => {
-    keepDraft(draftKey, f);
-    return () => dropDraft(draftKey);
-  }, [draftKey, f]);
+  });
   const set = <K extends keyof typeof f>(key: K, value: (typeof f)[K]) => setF((x) => ({ ...x, [key]: value }));
 
   const save = () => {
@@ -64,11 +58,11 @@ export function PhaseSheet({ id, onClose }: { id?: string; onClose: () => void }
   };
 
   return (
-    <Sheet title="Phase" onClose={onClose} cancelLabel="Abbrechen" action={{ label: "Sichern", onAct: save }}>
+    <Sheet title="Phase" onClose={onClose} cancelLabel="Abbrechen" dirty={dirty} action={{ label: "Sichern", onAct: save }}>
       <Group title="Art">
-        <div className="chips" role="radiogroup" aria-label="Art der Phase">
+        <div className="chips" role="radiogroup" aria-label="Art der Phase" onKeyDown={radioKeys}>
           {PHASE_KINDS.map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={f.kind === k} className="chip" onClick={() => setF((x) => ({ ...x, kind: k, hours: x.touched ? x.hours : PHASE_HOURS[k] }))}>
+            <button key={k} type="button" role="radio" aria-checked={f.kind === k} tabIndex={f.kind === k ? 0 : -1} className="chip" onClick={() => setF((x) => ({ ...x, kind: k, hours: x.touched ? x.hours : PHASE_HOURS[k] }))}>
               {PHASE_LABEL[k]}
             </button>
           ))}
@@ -95,16 +89,10 @@ export function CampSheet({ id, onClose }: { id?: string; onClose: () => void })
   const now = useToday();
   const [old] = useState(() => (id ? getState().doc.camps.find((c) => c.id === id && !c.deleted) : undefined));
   const draftKey = `camp:${id ?? "neu"}`;
-  const [f, setF] = useState(() =>
-    draftFor(draftKey, () => {
+  const [f, setF, dirty] = useDraft(draftKey, () => {
       const start = old?.start ?? addDays(weekStart(now), 14);
       return { kind: (old?.kind ?? "lager") as Camp["kind"], title: old?.title ?? "", start, end: old?.end ?? addDays(start, 6), location: old?.location ?? "", notes: old?.notes ?? "" };
-    }),
-  );
-  useEffect(() => {
-    keepDraft(draftKey, f);
-    return () => dropDraft(draftKey);
-  }, [draftKey, f]);
+  });
   const set = <K extends keyof typeof f>(key: K, value: (typeof f)[K]) => setF((x) => ({ ...x, [key]: value }));
   const fallback = f.kind === "lager" ? "Trainingslager" : "Pause";
 
@@ -113,7 +101,7 @@ export function CampSheet({ id, onClose }: { id?: string; onClose: () => void })
   };
 
   return (
-    <Sheet title={f.kind === "lager" ? "Lager" : "Pause"} onClose={onClose} cancelLabel="Abbrechen" action={{ label: "Sichern", onAct: save }}>
+    <Sheet title={f.kind === "lager" ? "Lager" : "Pause"} onClose={onClose} cancelLabel="Abbrechen" dirty={dirty} action={{ label: "Sichern", onAct: save }}>
       <Group>
         <Segmented<Camp["kind"]>
           label="Art"
@@ -160,7 +148,7 @@ export function SeasonSheet({ onClose }: { onClose: () => void }) {
               const past = (r.endDay ?? r.day) < now;
               return (
                 <li key={r.id}>
-                  <button type="button" className="srow" data-past={past || undefined} onClick={() => open({ kind: "race", id: r.id })}>
+                  <button type="button" className="srow" data-past={past || undefined} onClick={() => open({ kind: "race", id: r.id, back: "season" })}>
                     <span className="pole" data-prio={r.priority} aria-hidden="true" />
                     <span className="grow">
                       <span className="srow__title">{r.title}</span>
@@ -178,7 +166,7 @@ export function SeasonSheet({ onClose }: { onClose: () => void }) {
         ) : (
           <p className="t-subhead t-2">Noch kein Rennen. Jedes Rennen wird ein Tor auf deiner Linie.</p>
         )}
-        <button type="button" className="link" onClick={() => open({ kind: "race" })}>
+        <button type="button" className="link" onClick={() => open({ kind: "race", back: "season" })}>
           <Icon name="plus" />
           Rennen eintragen
         </button>
@@ -189,7 +177,7 @@ export function SeasonSheet({ onClose }: { onClose: () => void }) {
           <ul className="rows">
             {phaseList.map((p) => (
               <li key={p.id}>
-                <button type="button" className="srow" data-past={p.end < now || undefined} data-current={(p.start <= now && now <= p.end) || undefined} onClick={() => open({ kind: "phase", id: p.id })}>
+                <button type="button" className="srow" data-past={p.end < now || undefined} data-current={(p.start <= now && now <= p.end) || undefined} onClick={() => open({ kind: "phase", id: p.id, back: "season" })}>
                   <span className="srow__mark" aria-hidden="true" />
                   <span className="grow">
                     <span className="srow__title">{p.title || PHASE_LABEL[p.kind]}</span>
@@ -206,9 +194,9 @@ export function SeasonSheet({ onClose }: { onClose: () => void }) {
         ) : (
           <p className="t-subhead t-2">Phasen teilen das Jahr ein und geben jeder Woche ein Ziel in Stunden.</p>
         )}
-        <button type="button" className="link" onClick={() => open({ kind: "phase" })}>
+        <button type="button" className="link" onClick={() => open({ kind: "phase", back: "season" })}>
           <Icon name="plus" />
-          Phase anlegen
+          Phase eintragen
         </button>
       </Group>
 
@@ -217,7 +205,7 @@ export function SeasonSheet({ onClose }: { onClose: () => void }) {
           <ul className="rows">
             {campList.map((c) => (
               <li key={c.id}>
-                <button type="button" className="srow" data-past={c.end < now || undefined} onClick={() => open({ kind: "camp", id: c.id })}>
+                <button type="button" className="srow" data-past={c.end < now || undefined} onClick={() => open({ kind: "camp", id: c.id, back: "season" })}>
                   <span className="srow__icon" aria-hidden="true">
                     <Icon name={c.kind === "lager" ? "tent" : "moon"} />
                   </span>
@@ -235,7 +223,7 @@ export function SeasonSheet({ onClose }: { onClose: () => void }) {
             ))}
           </ul>
         )}
-        <button type="button" className="link" onClick={() => open({ kind: "camp" })}>
+        <button type="button" className="link" onClick={() => open({ kind: "camp", back: "season" })}>
           <Icon name="plus" />
           Lager oder Pause eintragen
         </button>
