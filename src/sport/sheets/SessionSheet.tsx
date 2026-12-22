@@ -124,8 +124,8 @@ export function SessionSheet({ id, day, onClose }: { id?: string; day?: Day; onC
             </button>
           ))}
         </div>
-        <Field label="Uhrzeit">
-          <input className="input" type="time" aria-label="Uhrzeit" value={f.time} onChange={(e) => set("time", e.target.value)} />
+        <Field label="Uhrzeit" htmlFor="training-uhrzeit">
+          <input id="training-uhrzeit" className="input" type="time" value={f.time} onChange={(e) => set("time", e.target.value)} />
         </Field>
       </Group>
 

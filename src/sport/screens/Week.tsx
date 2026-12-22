@@ -28,7 +28,7 @@ export function Week() {
   const scrollTo = (day: string) => document.getElementById(`tag-${day}`)?.scrollIntoView({ behavior: glide(), block: "start" });
 
   return (
-    <main className="screen" data-screen="woche">
+    <main className="screen" tabIndex={-1} data-screen="woche">
       <Toolbar
         title={rel}
         left={
@@ -60,6 +60,7 @@ export function Week() {
             <div className="stat">
               <span className="stat__value">
                 {hm(sum.doneMin)}
+                {" "}
                 <small>{goal ? `von ${hours1(goal)} h` : "h"}</small>
               </span>
               <span className="stat__label">{target ? `Wochenziel${phase ? ` ${phase.title || PHASE_LABEL[phase.kind]}` : ""}` : sum.openMin > 0 ? `${hm(sum.openMin)} h noch geplant` : "trainiert"}</span>

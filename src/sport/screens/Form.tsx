@@ -130,11 +130,16 @@ function LoadChart({ points, raceList, now }: { points: LoadPoint[]; raceList: R
             width={width}
             height={height}
             viewBox={`0 0 ${width} ${height}`}
-            role="img"
+            role="slider"
             tabIndex={0}
             onKeyDown={scrub.onKey}
             onBlur={() => scrub.setAt(null)}
-            aria-label={`Belastungskurve. ${shown.day === now ? "Heute" : dayMonthLong(shown.day)}: Fitness ${round(shown.fitness)}, Ermüdung ${round(shown.fatigue)}, Form ${signed(shown.form)}, ${word.word}. Mit den Pfeiltasten Tag für Tag.`}
+            aria-label="Belastungskurve, mit den Pfeiltasten Tag für Tag"
+            aria-orientation="horizontal"
+            aria-valuemin={0}
+            aria-valuemax={n - 1}
+            aria-valuenow={scrub.at ?? n - 1}
+            aria-valuetext={`${shown.day === now ? "Heute" : dayMonthLong(shown.day)}: Fitness ${round(shown.fitness)}, Ermüdung ${round(shown.fatigue)}, Form ${signed(shown.form)}, ${word.word}`}
           >
             <defs>
               <clipPath id={`${clip}-up`}>
@@ -333,7 +338,7 @@ function WeeksChart({ weeks, now }: { weeks: WeekBar[]; now: Day }) {
                     y={0}
                     width={slot}
                     height={height}
-                    tabIndex={0}
+                    tabIndex={i === (picked ?? n - 1) ? 0 : -1}
                     role="button"
                     aria-label={`${label(w)}: ${total(w)}`}
                     aria-pressed={picked === i}
@@ -349,7 +354,12 @@ function WeeksChart({ weeks, now }: { weeks: WeekBar[]; now: Day }) {
                         e.preventDefault();
                         setWeek(w.monday);
                         go("woche");
+                        return;
                       }
+                      const to = e.key === "ArrowLeft" ? i - 1 : e.key === "ArrowRight" ? i + 1 : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+                      if (to < 0 || to >= n) return;
+                      e.preventDefault();
+                      (e.currentTarget.ownerSVGElement?.querySelectorAll<SVGRectElement>(".chart__hit")[to] as SVGRectElement | undefined)?.focus();
                     }}
                   />
                 </g>
@@ -378,18 +388,20 @@ function WeeksChart({ weeks, now }: { weeks: WeekBar[]; now: Day }) {
           <caption>Stunden pro Woche</caption>
           <thead>
             <tr>
-              <th>Woche</th>
+              <th scope="col">Woche</th>
               {CATEGORIES.map((c) => (
-                <th key={c}>{CATEGORY_LABEL[c]}</th>
+                <th key={c} scope="col">
+                  {CATEGORY_LABEL[c]}
+                </th>
               ))}
-              <th>Total</th>
-              <th>Ziel</th>
+              <th scope="col">Total</th>
+              <th scope="col">Ziel</th>
             </tr>
           </thead>
           <tbody>
             {weeks.map((w) => (
               <tr key={w.monday}>
-                <th>{label(w)}</th>
+                <th scope="row">{label(w)}</th>
                 {CATEGORIES.map((c) => (
                   <td key={c}>{hm(w.done[c])}</td>
                 ))}
@@ -471,7 +483,7 @@ export function Form() {
   const avgRecovery = days.length ? Math.round(days.reduce((n, r) => n + (r.recovery ?? 0), 0) / days.length) : null;
 
   return (
-    <main className="screen" data-screen="form">
+    <main className="screen" tabIndex={-1} data-screen="form">
       <Toolbar title="Form" />
       <header className="screen__head">
         <div>
@@ -565,6 +577,7 @@ export function Form() {
               <div className="stat">
                 <span className="stat__value">
                   {streak}
+                  {" "}
                   <small>{streak === 1 ? "Woche" : "Wochen"}</small>
                 </span>
                 <span className="stat__label">in Folge mit 3 oder mehr Trainings</span>
@@ -572,6 +585,7 @@ export function Form() {
               <div className="stat">
                 <span className="stat__value">
                   {hm(month.minutes / 4)}
+                  {" "}
                   <small>h</small>
                 </span>
                 <span className="stat__label">pro Woche im Schnitt</span>
@@ -579,6 +593,7 @@ export function Form() {
               <div className="stat">
                 <span className="stat__value">
                   {Math.round(year.minutes / 60)}
+                  {" "}
                   <small>h</small>
                 </span>
                 <span className="stat__label">trainiert im Jahr {year.y}</span>
@@ -587,6 +602,7 @@ export function Form() {
                 <div className="stat">
                   <span className="stat__value">
                     {Math.round(year.km)}
+                    {" "}
                     <small>km</small>
                   </span>
                   <span className="stat__label">auf dem Wasser</span>
@@ -604,6 +620,7 @@ export function Form() {
               <div className="stat">
                 <span className="stat__value">
                   {avgRecovery}
+                  {" "}
                   <small>% im Schnitt</small>
                 </span>
               </div>
@@ -635,7 +652,7 @@ export function Form() {
                         <span className="grow">
                           <span className="t-headline">{r.title}</span>
                           <span className="t-footnote t-2">
-                            {dayMonth(r.day)} · {line ?? "Resultat eintragen"}
+                            {dayMonth(r.day)} · {r.priority}-Rennen · {line ?? "Resultat eintragen"}
                           </span>
                         </span>
                       </button>

@@ -77,8 +77,13 @@ export function Year() {
   useEffect(() => {
     if (pick === null) return;
     const clear = () => setPick(null);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && clear();
     window.addEventListener("scroll", clear, { passive: true, once: true });
-    return () => window.removeEventListener("scroll", clear);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("scroll", clear);
+      window.removeEventListener("keydown", onKey);
+    };
   }, [pick]);
   const openWeek = (i: number) => {
     setWeek(addDays(from, i * 7));
@@ -110,13 +115,13 @@ export function Year() {
       if (inRange(race.day)) items.push({ kind: "race", id: race.id, at: geo.along(race.day), height: race.title.length > perLine ? 80 : 62, race, n });
     }
     // beside a sidebar the phases have their own column; on a phone they share the one to the right
-    if (!wide) for (const phase of phaseList) if (inRange(phase.start)) items.push({ kind: "phase", id: phase.id, at: geo.along(phase.start) - STEP / 14 + 18, height: 40, phase });
-    for (const camp of campList) if (inRange(camp.start)) items.push({ kind: "camp", id: camp.id, at: geo.along(camp.start) + 14, height: 40, camp });
+    if (!wide) for (const phase of phaseList) if (inRange(phase.start)) items.push({ kind: "phase", id: phase.id, at: geo.along(phase.start) - STEP / 14 + 18, height: 44, phase });
+    for (const camp of campList) if (inRange(camp.start)) items.push({ kind: "camp", id: camp.id, at: geo.along(camp.start) + 14, height: 44, camp });
     return spreadLabels(items, 4);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [raceList, phaseList, campList, geo, from, to, labelW, wide]);
   const phaseLabels = useMemo(
-    () => (wide ? spreadLabels(phaseList.filter((p) => inRange(p.start)).map((phase) => ({ id: phase.id, at: geo.along(phase.start) - STEP / 14 + 20, height: 40, phase })), 4) : []),
+    () => (wide ? spreadLabels(phaseList.filter((p) => inRange(p.start)).map((phase) => ({ id: phase.id, at: geo.along(phase.start) - STEP / 14 + 20, height: 44, phase })), 4) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [wide, phaseList, geo, from, to],
   );
@@ -145,7 +150,7 @@ export function Year() {
   const weeks = Math.round(height / STEP);
 
   return (
-    <main className="screen" data-screen="jahr">
+    <main className="screen" tabIndex={-1} data-screen="jahr">
       <Toolbar title="Jahr">
         <ToolButton icon="locate" label="Zu heute springen" onClick={() => jumpToToday(true)} />
         {!wide && <ToolButton icon="list" label="Saison als Liste" onClick={() => open({ kind: "season" })} />}
@@ -300,7 +305,7 @@ export function Year() {
               <ol className="river__labels river__labels--phases" style={{ left: dateW + 6, width: phaseX - dateW - 16 }}>
                 {phaseLabels.map((l) => (
                   <li key={l.id} style={{ top: l.top, height: l.height }}>
-                    <button type="button" className="rlabel rlabel--phase" data-current={(l.phase.start <= now && now <= l.phase.end) || undefined} onClick={() => open({ kind: "phase", id: l.id })}>
+                    <button type="button" className="rlabel rlabel--phase" data-current={(l.phase.start <= now && now <= l.phase.end) || undefined} aria-current={(l.phase.start <= now && now <= l.phase.end) || undefined} onClick={() => open({ kind: "phase", id: l.id })}>
                       <span className="rlabel__title">{l.phase.title || PHASE_LABEL[l.phase.kind]}</span>
                       <span className="rlabel__meta">
                         {l.phase.weeklyHours ? `${l.phase.weeklyHours} h` : PHASE_LABEL[l.phase.kind]} · bis {dayMonth(l.phase.end)}
@@ -316,7 +321,7 @@ export function Year() {
                 <li key={l.id} style={{ top: l.top, height: l.height }}>
                   {l.kind === "race" && <RaceLabel race={l.race} n={l.n} now={now} onOpen={() => open({ kind: "race", id: l.id })} />}
                   {l.kind === "phase" && (
-                    <button type="button" className="rlabel rlabel--phase" data-current={(l.phase.start <= now && now <= l.phase.end) || undefined} onClick={() => open({ kind: "phase", id: l.id })}>
+                    <button type="button" className="rlabel rlabel--phase" data-current={(l.phase.start <= now && now <= l.phase.end) || undefined} aria-current={(l.phase.start <= now && now <= l.phase.end) || undefined} onClick={() => open({ kind: "phase", id: l.id })}>
                       <span className="rlabel__title">{l.phase.title || PHASE_LABEL[l.phase.kind]}</span>
                       <span className="rlabel__meta">
                         {l.phase.weeklyHours ? `${l.phase.weeklyHours} h` : PHASE_LABEL[l.phase.kind]} · bis {dayMonth(l.phase.end)}
@@ -350,7 +355,7 @@ function WeekLens({ week, phase, top, center, width, onOpen }: { week: RiverWeek
   const plan = hours1(week.planMin);
   const what = week.when === "future" ? (week.planMin ? `${plan} h geplant` : "nichts geplant") : week.planMin ? `${done} von ${plan} h` : `${done} h`;
   return (
-    <button type="button" className="lens glass" style={{ top: top - 26, left, width: W }} tabIndex={-1} onClick={onOpen}>
+    <button type="button" className="lens glass glass--thick" style={{ top: top - 26, left, width: W }} tabIndex={-1} onClick={onOpen}>
       <span className="grow">
         <span className="lens__title">
           KW {isoWeek(week.monday).week} · {dayRange(week.monday, addDays(week.monday, 6))}

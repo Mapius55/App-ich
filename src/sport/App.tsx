@@ -95,7 +95,10 @@ export default function App() {
 
   // each area comes back where it was left; the year view places itself at today the first time
   const firstYear = useRef(true);
+  const firstTab = useRef(true);
   useLayoutEffect(() => {
+    if (firstTab.current) firstTab.current = false;
+    else if (document.activeElement === document.body && !document.querySelector(".sheet")) document.querySelector<HTMLElement>("main.screen")?.focus({ preventScroll: true });
     if (tab === "jahr" && firstYear.current) {
       firstYear.current = false;
       return;
@@ -132,9 +135,13 @@ export default function App() {
 
   return (
     <UIContext.Provider value={ui}>
+      <button type="button" className="skip" onClick={() => document.querySelector<HTMLElement>("main.screen")?.focus()}>
+        Zum Inhalt
+      </button>
       <Water ground={tab === "jahr" ? "bank" : "water"} />
       <TopEdge />
-      <div className="app" data-wide={wide || undefined}>
+      {/* with a sheet open, the page behind it is out of reach for keyboard and screen reader too */}
+      <div className="app" data-wide={wide || undefined} inert={!!sheet || undefined}>
         {wide && <Sidebar account={account?.username ?? null} icon={ICON} />}
         {tab === "heute" && <Today />}
         {tab === "woche" && <Week />}
@@ -142,7 +149,7 @@ export default function App() {
         {tab === "form" && <Form />}
       </div>
       {!wide && <div className="edge edge--bottom" aria-hidden="true" />}
-      {!wide && <TabBar />}
+      {!wide && <TabBar inert={!!sheet} />}
 
       {sheet?.kind === "entry" && <EntrySheet key={sheet.key} entryKey={sheet.key} onClose={onClose} />}
       {sheet?.kind === "session" && <SessionSheet key={sheet.id ?? "neu"} id={sheet.id} day={sheet.day} onClose={onClose} />}
@@ -162,6 +169,10 @@ export default function App() {
       )}
 
       {toast && <Toast key={toast.n} message={toast.message} undo={toast.undo} onDone={clearToast} />}
+      {/* always there, so a screen reader hears what changes in it */}
+      <div className="vh" role="status">
+        {toast?.message}
+      </div>
     </UIContext.Provider>
   );
 }

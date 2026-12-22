@@ -117,6 +117,8 @@ function AddMenu({ anchor, onClose }: { anchor: DOMRect; onClose: () => void }) 
   const style: React.CSSProperties = {
     ...(below ? { top: anchor.bottom + 8 } : { bottom: window.innerHeight - anchor.top + 10 }),
     ...(leftHalf ? { left: Math.max(12, anchor.left) } : { right: Math.max(12, window.innerWidth - anchor.right) }),
+    // what fits between the button and the window's edge; the list scrolls if that is less than it needs
+    maxHeight: Math.max(120, below ? window.innerHeight - anchor.bottom - 20 : anchor.top - 22),
     ["--origin" as string]: `${below ? "top" : "bottom"} ${leftHalf ? "left" : "right"}`,
   };
   return (
@@ -167,7 +169,7 @@ function useAddMenu() {
 
 // ---------- tab bar (phone) ----------
 
-export function TabBar() {
+export function TabBar({ inert }: { inert?: boolean }) {
   const { tab, go } = useUI();
   const index = TABS.findIndex((t) => t.id === tab);
   const [moving, setMoving] = useState(false);
@@ -185,7 +187,7 @@ export function TabBar() {
   return (
     <>
       {add.menu}
-      <div className="tabbar-wrap">
+      <div inert={inert || undefined} className="tabbar-wrap">
         <nav className="tabbar glass" aria-label="Bereiche" data-moving={moving} style={{ "--tabs": TABS.length, "--index": index } as React.CSSProperties}>
           <span className="tabbar__lens" />
           {TABS.map((t) => (
@@ -243,12 +245,15 @@ export function Sidebar({ account, icon }: { account: string | null; icon: strin
 // ---------- toast ----------
 
 export function Toast({ message, undo, onDone }: { message: string; undo?: () => void; onDone: () => void }) {
+  // it waits while a finger, the pointer or the keyboard is on it: nobody loses "Widerrufen" to the clock
+  const [held, setHeld] = useState(false);
   useEffect(() => {
-    const t = window.setTimeout(onDone, undo ? 6000 : 3200);
+    if (held) return;
+    const t = window.setTimeout(onDone, undo ? 10000 : 3200);
     return () => window.clearTimeout(t);
-  }, [message, undo, onDone]);
+  }, [message, undo, onDone, held]);
   return (
-    <div className="toast glass glass--thick" role="status">
+    <div className="toast glass glass--thick" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
       <span>{message}</span>
       {undo ? (
         <button

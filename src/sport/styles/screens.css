@@ -44,6 +44,15 @@
 .stretch__next .t-headline {
   overflow-wrap: anywhere;
 }
+/* the race's name, and under it when it is and what it counts for */
+.stretch__title {
+  display: block;
+}
+.stretch__when {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .stretch__count {
   flex: 0 0 auto;
   display: flex;
@@ -171,6 +180,17 @@ button.weekbars__item:active .weekbars__col {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+/* on the week view the days are buttons: they take the whole width, so each one is a finger wide */
+.week__sum .weektile {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.week__sum .weekbars {
+  height: 86px;
+}
+.week__sum .weekbars__col {
+  max-width: 30px;
 }
 .week__progress {
   height: 8px;
@@ -421,7 +441,7 @@ button.weekbars__item:active .weekbars__col {
   align-items: center;
   gap: 9px;
   max-width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   text-align: left;
   border-radius: 14px;
   padding: 4px 8px 4px 4px;
@@ -572,6 +592,11 @@ button.weekbars__item:active .weekbars__col {
   color: #fff;
   box-shadow: none;
 }
+@media (prefers-color-scheme: dark) {
+  .rlabel__prio[data-prio="A"] {
+    color: var(--label-on-accent);
+  }
+}
 /* a small link in a tile's head: the words stay small, the place to touch is a full 44 high */
 .tile__head .link,
 .chart__when .link {
@@ -608,6 +633,17 @@ button.weekbars__item:active .weekbars__col {
 }
 .rlabel--phase[data-current="true"] .rlabel__title {
   color: var(--accent);
+}
+/* the phase that is running carries a mark, not only a colour */
+.rlabel--phase[data-current="true"] .rlabel__title::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 0.1em;
 }
 .rlabel--camp .rlabel__title > span {
   overflow: hidden;

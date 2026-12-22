@@ -54,7 +54,7 @@
   --cat-ausdauer: #5a62d8;
   --cat-anderes: #72807d;
   --cat-wasser-ink: #0b7a6e;
-  --cat-kraft-ink: #9a5f06;
+  --cat-kraft-ink: #8a5505;
   --cat-ausdauer-ink: #434bc4;
   --cat-anderes-ink: #55625f;
 
@@ -62,6 +62,10 @@
   --good: #178a4c;
   --warn: #b26a00;
   --bad: #c62f26;
+  /* the same warning as words: a step stronger, so it reads on fills and glass too */
+  --bad-ink: #a82820;
+  /* the edge of a chosen or switched-off control, 3:1 against what is beside it */
+  --control-edge: color-mix(in srgb, var(--label) 50%, transparent);
 
   /* ---- Liquid Glass (functional layer only) ---- */
   /* thin enough that what lies behind keeps its colour; a dark hairline holds the edge on white ground */
@@ -144,6 +148,7 @@
     --good: #37c878;
     --warn: #f0b24a;
     --bad: #ff6b5f;
+    --bad-ink: #ffa39b;
 
     --glass-fill: rgba(40, 62, 58, 0.42);
     --glass-fill-thick: rgba(16, 32, 30, 0.8);

@@ -53,8 +53,8 @@ function Stretch({ now }: { now: Day }) {
 
   return (
     <section className="tile tile--flush stretch" aria-label="Dein Abschnitt der Saison">
-      <button ref={ref} type="button" className="stretch__art" style={{ minHeight: H + 6 }} onClick={() => go("jahr")} aria-label="Zur Jahresansicht">
-        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={next ? `Nächstes Rennen: ${next.title}, ${relativeDay(next.day, now)}` : "Kein Rennen geplant"}>
+      <button ref={ref} type="button" className="stretch__art" style={{ minHeight: H + 6 }} onClick={() => go("jahr")} aria-label={`${next ? `Nächstes Rennen: ${next.title}, ${next.day <= now ? "läuft" : relativeDay(next.day, now)}` : "Kein Rennen geplant"}. Zur Jahresansicht`}>
+        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
           {months.map((m) => (
             <g key={m.x}>
               <line className="river__tick" x1={m.x} y1={8} x2={m.x} y2={H - 22} />
@@ -81,8 +81,14 @@ function Stretch({ now }: { now: Day }) {
             <button type="button" className="stretch__next" onClick={() => open({ kind: "race", id: next.id })}>
               <span className="pole" data-prio={next.priority} aria-hidden="true" />
               <span className="grow">
-                <span className="t-headline">{next.title}</span>
-                <span className="t-footnote t-2"> · {dayRange(next.day, next.endDay)}</span>
+                <span className="t-headline stretch__title">{next.title}</span>
+                <span className="t-footnote t-2 stretch__when">
+                  {dayRange(next.day, next.endDay)}
+                  <span className="rlabel__prio" data-prio={next.priority}>
+                    {next.priority}
+                    <span className="vh">-Rennen</span>
+                  </span>
+                </span>
               </span>
             </button>
           ) : (
@@ -93,12 +99,12 @@ function Stretch({ now }: { now: Day }) {
         </div>
         {next &&
           (next.day <= now ? (
-            <div className="stretch__count stretch__count--now" aria-label={next.day === now && !next.endDay ? "Rennen heute" : "Rennen läuft"}>
+            <div className="stretch__count stretch__count--now">
               <span className="t-headline">{next.day === now && !next.endDay ? "Heute" : "Läuft"}</span>
             </div>
           ) : (
-            <div className="stretch__count" aria-label={relativeDay(next.day, now)}>
-              <span className="num">{daysBetween(now, next.day)}</span>
+            <div className="stretch__count">
+              <span className="num">{daysBetween(now, next.day)}</span>{" "}
               <span className="t-caption t-2">{daysBetween(now, next.day) === 1 ? "Tag" : "Tage"}</span>
             </div>
           ))}
@@ -121,7 +127,7 @@ export function WeekBars({ monday, now, map, onPick, picked }: { monday: Day; no
   });
   const max = Math.max(150, ...days.map((d) => d.total + d.open));
   return (
-    <div className="weekbars" role="list">
+    <div className="weekbars" role={onPick ? "group" : "list"} aria-label="Tage der Woche">
       {days.map((d) => {
         const label = `${weekdayShort(d.day)}: ${d.total ? `${hm(d.total)} Stunden trainiert` : "nichts trainiert"}${d.open ? `, ${hm(d.open)} geplant` : ""}`;
         const inner = (
@@ -133,13 +139,13 @@ export function WeekBars({ monday, now, map, onPick, picked }: { monday: Day; no
             <span className="weekbars__day">{weekdayShort(d.day)}</span>
           </>
         );
-        const props = { className: "weekbars__item", "data-today": d.day === now || undefined, "data-picked": d.day === picked || undefined, role: "listitem", "aria-label": label };
+        const props = { className: "weekbars__item", "data-today": d.day === now || undefined, "data-picked": d.day === picked || undefined, "aria-label": label };
         return onPick ? (
           <button key={d.day} type="button" {...props} onClick={() => onPick(d.day)}>
             {inner}
           </button>
         ) : (
-          <div key={d.day} {...props}>
+          <div key={d.day} role="listitem" {...props}>
             {inner}
           </div>
         );
@@ -164,7 +170,7 @@ function WeekTile({ now }: { now: Day }) {
         setWeek(monday);
         go("woche");
       }}
-      aria-label="Diese Woche öffnen"
+      aria-label={`Diese Woche: ${hm(sum.doneMin)} Stunden${goal ? ` von ${hours1(goal)}` : ""} trainiert, ${sum.sessions} ${sum.sessions === 1 ? "Training" : "Trainings"}. Woche öffnen`}
     >
       <div className="tile__head">
         <h2 className="eyebrow">Diese Woche</h2>
@@ -176,6 +182,7 @@ function WeekTile({ now }: { now: Day }) {
         <div className="stat">
           <span className="stat__value">
             {hm(sum.doneMin)}
+            {" "}
             <small>{goal ? `von ${hours1(goal)} h` : "h"}</small>
           </span>
           <span className="stat__label">{sum.openMin > 0 ? `${hm(sum.openMin)} h noch geplant` : target ? (phaseAt(phases(doc), addDays(monday, 3)) ? "Wochenziel der Phase" : "Deine übliche Woche") : "trainiert"}</span>
@@ -202,6 +209,7 @@ function RecoveryTile({ now }: { now: Day }) {
         <div className="stat">
           <span className="stat__value" data-tone={tone}>
             {latest.recovery}
+            {" "}
             <small>%</small>
           </span>
           <span className="stat__label">{word}</span>
@@ -216,6 +224,7 @@ function RecoveryTile({ now }: { now: Day }) {
           <div className="stat">
             <span className="stat__value">
               {Math.round(latest.hrvMs)}
+              {" "}
               <small>ms</small>
             </span>
             <span className="stat__label">HRV</span>
@@ -269,7 +278,7 @@ export function Today() {
   const usage = CATEGORIES.filter((c) => todays.some((e) => e.category === c)).map((c) => CATEGORY_LABEL[c]);
 
   return (
-    <main className="screen" data-screen="heute">
+    <main className="screen" tabIndex={-1} data-screen="heute">
       <Toolbar title="Heute" />
       <header className="screen__head">
         <div>

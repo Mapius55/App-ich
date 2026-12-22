@@ -71,15 +71,21 @@ export function Sheet({ title, onClose, action, cancelLabel, dirty, children }: 
     [],
   );
 
+  // where the keyboard was when the sheet was asked for: read while rendering, because the page behind
+  // goes inert as the sheet appears and would already have let go of it
+  const opener = useRef<Element | null | undefined>(undefined);
+  if (opener.current === undefined) opener.current = document.activeElement;
   useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
+    const previous = opener.current as HTMLElement | null;
     const root = document.documentElement;
     const overflow = root.style.overflow;
     root.style.overflow = "hidden";
     ref.current?.focus({ preventScroll: true });
     return () => {
       root.style.overflow = overflow;
-      previous?.focus?.({ preventScroll: true });
+      // back to where it came from; if that is gone (a sheet that followed another), to the page
+      const back = previous?.isConnected && previous !== document.body ? previous : document.querySelector<HTMLElement>("main.screen");
+      back?.focus?.({ preventScroll: true });
     };
   }, []);
 
@@ -165,7 +171,7 @@ export function Sheet({ title, onClose, action, cancelLabel, dirty, children }: 
       <div ref={ref} className="sheet glass glass--thick" data-closing={closing} data-enter={swap ? "swap" : undefined} data-asking={asking || undefined} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
         <div className="sheet__head" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
           <div className="sheet__grab" />
-          <div className="sheet__bar">
+          <div className="sheet__bar" inert={asking || undefined}>
             {cancelLabel ? (
               <button type="button" className="gbtn gbtn--label" onClick={leave}>
                 {cancelLabel}
@@ -198,7 +204,7 @@ export function Sheet({ title, onClose, action, cancelLabel, dirty, children }: 
           {children}
         </div>
         {asking && (
-          <div className="sheet__ask" role="alertdialog" aria-labelledby="sheet-ask-title">
+          <div className="sheet__ask" role="alertdialog" aria-modal="true" aria-labelledby="sheet-ask-title">
             <p id="sheet-ask-title" className="sheet__ask-title">
               Änderungen verwerfen?
             </p>

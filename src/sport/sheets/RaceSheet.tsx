@@ -89,8 +89,10 @@ export function RaceSheet({ id, day, title, onClose }: { id?: string; day?: Day;
   const unread = (r: RunDraft) => r.time.trim() !== "" && parseTime(r.time) === undefined;
   const [checked, setChecked] = useState(false);
   const save = () => {
-    if (started && f.runs.some(unread)) {
+    if (!f.title.trim() || (started && f.runs.some(unread))) {
+      // say what is missing, and put the keyboard on it
       setChecked(true);
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('.sheet [aria-invalid="true"]')?.focus());
       return false;
     }
     const runs: RaceRun[] = f.runs.map((r) => ({ time: parseTime(r.time), penalties: Number(r.penalties) > 0 ? Math.min(999, Math.round(Number(r.penalties))) : undefined })).filter((r) => r.time !== undefined);
@@ -111,9 +113,24 @@ export function RaceSheet({ id, day, title, onClose }: { id?: string; day?: Day;
   };
 
   return (
-    <Sheet title="Rennen" onClose={onClose} cancelLabel="Abbrechen" dirty={dirty} action={{ label: "Sichern", onAct: save, disabled: !f.title.trim() }}>
+    <Sheet title="Rennen" onClose={onClose} cancelLabel="Abbrechen" dirty={dirty} action={{ label: "Sichern", onAct: save }}>
       <Group>
-        <input className="input input--title" aria-label="Name des Rennens" placeholder="Name des Rennens" maxLength={80} value={f.title} onChange={(e) => set("title", e.target.value)} />
+        <input
+          className="input input--title"
+          aria-label="Name des Rennens"
+          aria-required="true"
+          aria-invalid={(checked && !f.title.trim()) || undefined}
+          aria-describedby={checked && !f.title.trim() ? "rennen-name-fehlt" : undefined}
+          placeholder="Name des Rennens"
+          maxLength={80}
+          value={f.title}
+          onChange={(e) => set("title", e.target.value)}
+        />
+        {checked && !f.title.trim() && (
+          <p id="rennen-name-fehlt" className="form-error" role="alert">
+            Gib dem Rennen einen Namen.
+          </p>
+        )}
         <TextField label="Ort" value={f.location} onChange={(v) => set("location", v)} placeholder="Strecke oder Ort" maxLength={80} />
       </Group>
 
@@ -155,6 +172,7 @@ export function RaceSheet({ id, day, title, onClose }: { id?: string; day?: Day;
                   inputMode="decimal"
                   aria-label={`Lauf ${i + 1}: Zeit in Sekunden`}
                   aria-invalid={(checked && unread(r)) || undefined}
+                  aria-describedby={checked && unread(r) ? "rennen-zeit-fehler" : undefined}
                   placeholder="92.41"
                   maxLength={8}
                   value={r.time}
@@ -175,7 +193,7 @@ export function RaceSheet({ id, day, title, onClose }: { id?: string; day?: Day;
             </Field>
           ))}
           {checked && f.runs.some(unread) && (
-            <p className="form-error" role="alert">
+            <p id="rennen-zeit-fehler" className="form-error" role="alert">
               Diese Zeit lässt sich nicht lesen. Schreib sie als 92.41 oder 1:32.41.
             </p>
           )}

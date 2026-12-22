@@ -55,9 +55,14 @@ export function Group({ title, children, note }: { title?: string; children: Rea
 export function Field({ label, children, stack, htmlFor }: { label: string; children: ReactNode; stack?: boolean; htmlFor?: string }) {
   return (
     <div className={`field${stack ? " field--stack" : ""}`}>
-      <label className="field__label" htmlFor={htmlFor}>
-        {label}
-      </label>
+      {/* a label only where there is one input to point at; a group of buttons names itself */}
+      {htmlFor ? (
+        <label className="field__label" htmlFor={htmlFor}>
+          {label}
+        </label>
+      ) : (
+        <span className="field__label">{label}</span>
+      )}
       <div className="field__control">{children}</div>
     </div>
   );

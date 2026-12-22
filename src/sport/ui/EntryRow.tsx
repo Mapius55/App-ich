@@ -52,32 +52,21 @@ export function toggleDone(e: Entry) {
 export function EntryRow({ entry, compact }: { entry: Entry; compact?: boolean }) {
   const { open } = useUI();
   const meta = entryMeta(entry);
+  // two controls side by side, not one inside the other: the row opens the training, the ring ticks it off
   return (
-    <li>
-      <div
-        className={`entry${compact ? " entry--compact" : ""}`}
-        data-status={entry.status}
-        role="button"
-        tabIndex={0}
-        onClick={() => open({ kind: "entry", key: entry.key })}
-        onKeyDown={(e) => {
-          if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
-            e.preventDefault();
-            open({ kind: "entry", key: entry.key });
-          }
-        }}
-      >
+    <li className={`entry${compact ? " entry--compact" : ""}`} data-status={entry.status}>
+      <button type="button" className="entry__open" onClick={() => open({ kind: "entry", key: entry.key })}>
         <Glyph category={entry.category} small={compact} />
-        <div className="entry__body">
-          <div className="entry__title">
+        <span className="entry__body">
+          <span className="entry__title">
             <span>{entry.title}</span>
             {entry.isRace && <span className="pill">Rennen</span>}
-          </div>
-          {meta && <div className="entry__meta">{meta}</div>}
-        </div>
-        <div className="entry__side">
-          <StatusDot status={entry.status} title={entry.title} onToggle={canToggle(entry) ? () => toggleDone(entry) : undefined} />
-        </div>
+          </span>{" "}
+          {meta && <span className="entry__meta">{meta}</span>}
+        </span>
+      </button>
+      <div className="entry__side">
+        <StatusDot status={entry.status} title={entry.title} onToggle={canToggle(entry) ? () => toggleDone(entry) : undefined} />
       </div>
     </li>
   );
