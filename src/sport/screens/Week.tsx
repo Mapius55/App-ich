@@ -4,6 +4,7 @@ import { phaseAt, phases, sumWeek, weekTarget } from "../lib/metrics";
 import { CATEGORIES, CATEGORY_LABEL, PHASE_LABEL } from "../lib/sports";
 import { useDayMap, useStore, useToday } from "../lib/store";
 import { EntryRow } from "../ui/EntryRow";
+import { glide } from "../ui/glide";
 import { Icon } from "../ui/Icon";
 import { ToolButton, Toolbar, useUI } from "../ui/Shell";
 import { WeekBars } from "./Today";
@@ -24,7 +25,7 @@ export function Week() {
   const goal = target ?? (total || null);
   const pct = goal ? Math.min(100, Math.round((sum.doneMin / goal) * 100)) : 0;
 
-  const scrollTo = (day: string) => document.getElementById(`tag-${day}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const scrollTo = (day: string) => document.getElementById(`tag-${day}`)?.scrollIntoView({ behavior: glide(), block: "start" });
 
   return (
     <main className="screen" data-screen="woche">

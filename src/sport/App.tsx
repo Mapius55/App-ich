@@ -13,6 +13,7 @@ import { ProfileSheet, WelcomeSheet } from "./sheets/ProfileSheet";
 import { RaceSheet } from "./sheets/RaceSheet";
 import { SessionSheet } from "./sheets/SessionSheet";
 import { Sidebar, TABS, TabBar, Toast, UIContext, type SheetState, type Tab, type UI } from "./ui/Shell";
+import { glide } from "./ui/glide";
 import { Water } from "./ui/Water";
 
 const ICON = `${import.meta.env.BASE_URL}sport/icon.svg`;
@@ -82,7 +83,7 @@ export default function App() {
   const go = useCallback(
     (next: Tab) => {
       if (next === tab) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: glide() });
         return;
       }
       scrolls.current[tab] = window.scrollY;

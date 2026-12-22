@@ -176,6 +176,7 @@
 }
 @media (prefers-reduced-transparency: reduce) {
   :root {
+    --edge-fade: var(--water-1);
     --cell: var(--cell-solid);
     --glass-fill: var(--cell-solid);
     --glass-fill-thick: var(--cell-solid);

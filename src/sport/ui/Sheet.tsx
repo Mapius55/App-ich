@@ -110,8 +110,17 @@ export function Sheet({ title, onClose, action, cancelLabel, dirty, children }: 
     return () => document.removeEventListener("keydown", onKey);
   }, [leave]);
 
+  // the question takes the keyboard; when it is put away, the keyboard is back where it was in the sheet
+  const before = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    if (asking) keep.current?.focus();
+    if (asking) {
+      before.current = document.activeElement as HTMLElement | null;
+      keep.current?.focus();
+    } else if (before.current) {
+      const back = before.current.isConnected && ref.current?.contains(before.current) ? before.current : ref.current;
+      before.current = null;
+      back?.focus({ preventScroll: true });
+    }
   }, [asking]);
 
   // pull the head down to dismiss (phone layout): far enough, or with a flick

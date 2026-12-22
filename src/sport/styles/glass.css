@@ -652,3 +652,20 @@
     height: 18px;
   }
 }
+
+/* less transparency asked for: nothing shows through, and nothing behind is blurred */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass--thick,
+  .edge {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .tabbar-add {
+    background: var(--accent-fill);
+  }
+  .water--bank ~ .edge,
+  .app[data-ground="bank"] .edge {
+    --edge-fade: var(--bank);
+  }
+}

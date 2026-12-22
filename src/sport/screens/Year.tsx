@@ -8,6 +8,7 @@ import { timeLabel } from "../sheets/RaceSheet";
 import { CATEGORIES, CATEGORY_LABEL, PHASE_LABEL } from "../lib/sports";
 import { useDayMap, useEntries, useStore, useToday } from "../lib/store";
 import type { Camp, Day, Phase, Race } from "../lib/types";
+import { glide } from "../ui/glide";
 import { Icon } from "../ui/Icon";
 import { Boat, Gate, PhaseCuts, poleLength, RiverArt } from "../ui/River";
 import { ToolButton, Toolbar, useUI } from "../ui/Shell";
@@ -128,7 +129,7 @@ export function Year() {
     const el = ref.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: Math.max(0, top + todayY - window.innerHeight * 0.36), behavior: smooth ? "smooth" : "auto" });
+    window.scrollTo({ top: Math.max(0, top + todayY - window.innerHeight * 0.36), behavior: smooth ? glide() : "auto" });
   };
   // only the first visit opens at today: after that the view comes back where it was left
   useEffect(() => {
