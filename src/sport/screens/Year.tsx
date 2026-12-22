@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { addDays, dayMonth, dayRange, daysBetween, hm, hours1, isoWeek, MONTHS_SHORT, relativeDay, toDate, weekStart } from "../lib/dates";
 import { camps, phaseAt, phases, races } from "../lib/metrics";
-import { riverGeometry, riverWeeks, spreadLabels, type RiverWeek } from "../lib/river";
+import { labelsEnd, riverGeometry, riverWeeks, spreadLabels, type RiverWeek } from "../lib/river";
+import { timeLabel } from "../sheets/RaceSheet";
 import { CATEGORIES, CATEGORY_LABEL, PHASE_LABEL } from "../lib/sports";
 import { useDayMap, useEntries, useStore, useToday } from "../lib/store";
 import type { Camp, Day, Phase, Race } from "../lib/types";
@@ -17,10 +18,11 @@ type Label = { kind: "race"; id: string; at: number; height: number; race: Race;
 export function resultLine(race: Race): string | null {
   const r = race.result;
   if (!r) return null;
-  const best = (r.runs ?? []).map((run) => (run.time ?? 0) + (run.penalties ?? 0)).filter((t) => t > 0);
+  // only a run with a time counts: penalties alone are not a result
+  const best = (r.runs ?? []).filter((run) => (run.time ?? 0) > 0).map((run) => (run.time ?? 0) + (run.penalties ?? 0));
   const parts: string[] = [];
   if (r.rank) parts.push(`Rang ${r.rank}`);
-  if (best.length) parts.push(`${Math.min(...best).toFixed(2)} s`);
+  if (best.length) parts.push(timeLabel(Math.min(...best)));
   return parts.length ? parts.join(" · ") : null;
 }
 
@@ -116,6 +118,8 @@ export function Year() {
     [wide, phaseList, geo, from, to],
   );
   const cuts = phaseList.filter((p) => p.start > from && p.start <= to).map((p) => geo.along(p.start) - STEP / 14);
+  // crowded labels are pushed downstream, in the worst case past the river's end: the view grows with them
+  const full = Math.max(height, labelsEnd(labels) + 8, labelsEnd(phaseLabels) + 8);
 
   // open at today: the boat sits a third down the screen
   const jumpToToday = (smooth: boolean) => {
@@ -189,10 +193,10 @@ export function Year() {
         </div>
       )}
 
-      <div ref={ref} className="river" style={{ height }}>
+      <div ref={ref} className="river" style={{ height: full }}>
         {width > 0 && (
           <>
-            <svg className="river__svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+            <svg className="river__svg" width={width} height={full} viewBox={`0 0 ${width} ${full}`} aria-hidden="true">
               {months.map((m) => (
                 <line key={m.y} className="river__tick" x1={tickX} y1={m.y} x2={GUTTER + riverZone + 4} y2={m.y} />
               ))}

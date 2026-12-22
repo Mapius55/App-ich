@@ -71,9 +71,10 @@ export function Toolbar({ title, left, children }: { title: string; left?: React
   );
 }
 
-export function ToolButton({ icon, label, onClick, disabled }: { icon: IconName; label: string; onClick: () => void; disabled?: boolean }) {
+/** `bare`: no glass of its own, for a button that sits inside a shared capsule */
+export function ToolButton({ icon, label, onClick, disabled, bare }: { icon: IconName; label: string; onClick: () => void; disabled?: boolean; bare?: boolean }) {
   return (
-    <button type="button" className="gbtn glass" aria-label={label} title={label} onClick={onClick} disabled={disabled}>
+    <button type="button" className={bare ? "gbtn" : "gbtn glass"} aria-label={label} title={label} onClick={onClick} disabled={disabled}>
       <Icon name={icon} />
     </button>
   );

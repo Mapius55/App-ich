@@ -31,10 +31,10 @@ export function Week() {
       <Toolbar
         title={rel}
         left={
-          <>
-            <ToolButton icon="chevron-left" label="Vorherige Woche" onClick={() => setWeek(addDays(monday, -7))} />
-            <ToolButton icon="chevron-right" label="Nächste Woche" onClick={() => setWeek(addDays(monday, 7))} />
-          </>
+          <div className="gpair glass" role="group" aria-label="Woche wechseln">
+            <ToolButton icon="chevron-left" label="Vorherige Woche" bare onClick={() => setWeek(addDays(monday, -7))} />
+            <ToolButton icon="chevron-right" label="Nächste Woche" bare onClick={() => setWeek(addDays(monday, 7))} />
+          </div>
         }
       >
         {monday !== thisWeek && (

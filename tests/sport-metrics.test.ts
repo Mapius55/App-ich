@@ -205,7 +205,7 @@ describe("buildEntries: a recorded training fulfils a plan", () => {
 
   it("is done whatever the person had marked before", () => {
     expect(one(doc({ marks: [mark({ status: "ausgefallen" })] }), pair).status).toBe("erledigt");
-    expect(one(doc({ marks: [mark({ status: "geplant", note: "Notiz bleibt" })] }), pair)).toMatchObject({ status: "erledigt", notes: "Notiz bleibt" });
+    expect(one(doc({ marks: [mark({ note: "Notiz bleibt" })] }), pair)).toMatchObject({ status: "erledigt", notes: "Notiz bleibt" });
   });
 
   it("stands on the day it was done, not on the day it was planned", () => {

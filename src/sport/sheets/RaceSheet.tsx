@@ -19,7 +19,15 @@ export function parseTime(v: string): number | undefined {
   const s = (m[1] ? Number(m[1]) * 60 : 0) + Number(m[2]);
   return s > 0 && s < 3600 ? Math.round(s * 100) / 100 : undefined;
 }
-export const formatTime = (s: number): string => s.toFixed(2);
+/** seconds as the field shows them and reads them back: "92.41", from 1000 s on "18:30.00" */
+export const formatTime = (s: number): string => {
+  const c = Math.round(s * 100);
+  if (c < 100000) return (c / 100).toFixed(2);
+  const rest = (c % 6000) / 100;
+  return `${Math.floor(c / 6000)}:${rest < 10 ? "0" : ""}${rest.toFixed(2)}`;
+};
+/** a time for reading: "92.41 s", "18:30.00" */
+export const timeLabel = (s: number): string => (Math.round(s * 100) < 100000 ? `${formatTime(s)} s` : formatTime(s));
 
 interface RunDraft {
   time: string;
@@ -130,7 +138,7 @@ export function RaceSheet({ id, day, onClose }: { id?: string; day?: Day; onClos
       </Group>
 
       {started && (
-        <Group title="Resultat" note={best !== null ? `Bester Lauf: ${formatTime(best)} s` : "Zeit in Sekunden, Strafsekunden dazu (2 pro Berührung, 50 pro Tor)."}>
+        <Group title="Resultat" note={best !== null ? `Bester Lauf: ${timeLabel(best)}` : "Zeit in Sekunden, Strafsekunden dazu (2 pro Berührung, 50 pro Tor)."}>
           <TextField label="Rang" value={f.rank} onChange={(v) => set("rank", v.replace(/\D/g, ""))} inputMode="numeric" placeholder="–" maxLength={3} />
           {f.runs.map((r, i) => (
             <Field key={i} label={`Lauf ${i + 1}`}>

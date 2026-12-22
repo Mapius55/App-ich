@@ -323,6 +323,7 @@ button.status:active .status__dot {
 .btn--plain {
   background: none;
   color: var(--accent);
+  padding-inline: 8px;
 }
 .btn--danger {
   color: var(--bad);
@@ -543,7 +544,8 @@ select.input {
   position: relative;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  /* equal shares of the width there is: a long word never pushes the control out of its tile */
+  grid-auto-columns: minmax(0, 1fr);
   padding: 3px;
   border-radius: 999px;
   background: var(--fill-2);
@@ -586,6 +588,13 @@ select.input {
 .seg__opt[aria-checked="true"] {
   color: var(--label);
   font-weight: 600;
+}
+@media (max-width: 359px) {
+  .seg__opt {
+    padding: 0 2px;
+    font-size: 0.875rem;
+    letter-spacing: -0.01em;
+  }
 }
 
 .chips {

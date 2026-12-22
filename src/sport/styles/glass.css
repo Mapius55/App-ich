@@ -135,6 +135,23 @@
   transform: scale(1.12);
   background: var(--lens-fill);
 }
+/* two steps of one thing (back, forward) share one capsule */
+.gpair {
+  display: inline-flex;
+  border-radius: 999px;
+}
+.gpair .gbtn {
+  position: relative;
+}
+.gpair .gbtn + .gbtn::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 13px;
+  bottom: 13px;
+  width: 1px;
+  background: var(--separator);
+}
 .gbtn--label {
   width: auto;
   padding: 0 16px;

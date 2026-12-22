@@ -162,6 +162,9 @@ export function riverGeometry(weeks: RiverWeek[], o: RiverOptions): RiverGeometr
   };
 }
 
+/** How far down a set of spread labels reaches. The view must be at least this tall, or the last label could not be scrolled into sight. */
+export const labelsEnd = (labels: { top: number; height: number }[]): number => labels.reduce((end, l) => Math.max(end, l.top + l.height), 0);
+
 /** Labels beside the river must not overlap: each keeps its place if it can, else moves downstream. */
 export function spreadLabels<T extends { at: number; height: number }>(items: T[], gap = 6): (T & { top: number })[] {
   const sorted = [...items].sort((a, b) => a.at - b.at);
