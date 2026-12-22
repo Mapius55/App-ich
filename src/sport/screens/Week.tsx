@@ -25,7 +25,12 @@ export function Week() {
   const goal = target ?? (total || null);
   const pct = goal ? Math.min(100, Math.round((sum.doneMin / goal) * 100)) : 0;
 
-  const scrollTo = (day: string) => document.getElementById(`tag-${day}`)?.scrollIntoView({ behavior: glide(), block: "start" });
+  // the day comes into view and takes the keyboard, so the next Tab goes on from there
+  const scrollTo = (day: string) => {
+    const el = document.getElementById(`tag-${day}`);
+    el?.scrollIntoView({ behavior: glide(), block: "start" });
+    el?.focus({ preventScroll: true });
+  };
 
   return (
     <main className="screen" tabIndex={-1} data-screen="woche">
@@ -39,7 +44,15 @@ export function Week() {
         }
       >
         {monday !== thisWeek && (
-          <button type="button" className="gbtn gbtn--label glass" onClick={() => setWeek(thisWeek)}>
+          <button
+            type="button"
+            className="gbtn gbtn--label glass"
+            onClick={() => {
+              // the button goes away with the week it leaves: the keyboard moves to the page
+              document.querySelector<HTMLElement>("main.screen")?.focus({ preventScroll: true });
+              setWeek(thisWeek);
+            }}
+          >
             Heute
           </button>
         )}
@@ -96,7 +109,7 @@ export function Week() {
             const list = map.get(day) ?? [];
             const mins = list.reduce((n, e) => n + (e.status === "ausgefallen" ? 0 : (e.doneMin ?? e.plannedMin ?? 0)), 0);
             return (
-              <section key={day} id={`tag-${day}`} className="week__day" data-today={day === now || undefined} data-past={day < now || undefined}>
+              <section key={day} id={`tag-${day}`} tabIndex={-1} className="week__day" data-today={day === now || undefined} data-past={day < now || undefined}>
                 <div className="section-head">
                   <h2 className="t-headline">
                     {weekdayLong(day)} <span className="t-2 week__date">{dayMonth(day)}</span>

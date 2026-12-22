@@ -29,13 +29,15 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
     options.findIndex((o) => o.value === value),
   );
   return (
-    <div className="seg" role="radiogroup" aria-label={label} style={{ "--n": options.length, "--i": index } as React.CSSProperties} onKeyDown={radioKeys}>
-      <span className="seg__lens" />
-      {options.map((o, i) => (
-        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={radioTab(o.value === value, i === 0, options.some((x) => x.value === value))} className="seg__opt" onClick={() => onChange(o.value)}>
-          {o.label}
-        </button>
-      ))}
+    <div className="segbox">
+      <div className="seg" role="radiogroup" aria-label={label} data-n={options.length} style={{ "--n": options.length, "--i": index } as React.CSSProperties} onKeyDown={radioKeys}>
+        <span className="seg__lens" />
+        {options.map((o, i) => (
+          <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={radioTab(o.value === value, i === 0, options.some((x) => x.value === value))} className="seg__opt" onClick={() => onChange(o.value)}>
+            {o.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

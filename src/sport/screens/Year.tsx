@@ -9,6 +9,7 @@ import { CATEGORIES, CATEGORY_LABEL, PHASE_LABEL } from "../lib/sports";
 import { useDayMap, useEntries, useStore, useToday } from "../lib/store";
 import type { Camp, Day, Phase, Race } from "../lib/types";
 import { glide } from "../ui/glide";
+import { typeScale } from "../ui/typeScale";
 import { Icon } from "../ui/Icon";
 import { Boat, Gate, PhaseCuts, poleLength, RiverArt } from "../ui/River";
 import { ToolButton, Toolbar, useUI } from "../ui/Shell";
@@ -103,6 +104,8 @@ export function Year() {
     return out;
   }, [from, to, geo, STEP]);
 
+  // larger type needs taller labels, or their second lines print over each other
+  const type = typeScale();
   const labels = useMemo(() => {
     const perYear = new Map<number, number>();
     const items: Label[] = [];
@@ -111,19 +114,19 @@ export function Year() {
       const n = (perYear.get(year) ?? 0) + 1;
       perYear.set(year, n);
       // a long name takes a second line
-      const perLine = Math.max(6, Math.floor((labelW - 46) / 8.6));
-      if (inRange(race.day)) items.push({ kind: "race", id: race.id, at: geo.along(race.day), height: race.title.length > perLine ? 80 : 62, race, n });
+      const perLine = Math.max(6, Math.floor((labelW - 46) / (8.6 * type)));
+      if (inRange(race.day)) items.push({ kind: "race", id: race.id, at: geo.along(race.day), height: Math.round((race.title.length > perLine ? 80 : 62) * type), race, n });
     }
     // beside a sidebar the phases have their own column; on a phone they share the one to the right
-    if (!wide) for (const phase of phaseList) if (inRange(phase.start)) items.push({ kind: "phase", id: phase.id, at: geo.along(phase.start) - STEP / 14 + 18, height: 44, phase });
-    for (const camp of campList) if (inRange(camp.start)) items.push({ kind: "camp", id: camp.id, at: geo.along(camp.start) + 14, height: 44, camp });
+    if (!wide) for (const phase of phaseList) if (inRange(phase.start)) items.push({ kind: "phase", id: phase.id, at: geo.along(phase.start) - STEP / 14 + 18, height: Math.round(44 * type), phase });
+    for (const camp of campList) if (inRange(camp.start)) items.push({ kind: "camp", id: camp.id, at: geo.along(camp.start) + 14, height: Math.round(44 * type), camp });
     return spreadLabels(items, 4);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [raceList, phaseList, campList, geo, from, to, labelW, wide]);
+  }, [raceList, phaseList, campList, geo, from, to, labelW, wide, type]);
   const phaseLabels = useMemo(
-    () => (wide ? spreadLabels(phaseList.filter((p) => inRange(p.start)).map((phase) => ({ id: phase.id, at: geo.along(phase.start) - STEP / 14 + 20, height: 44, phase })), 4) : []),
+    () => (wide ? spreadLabels(phaseList.filter((p) => inRange(p.start)).map((phase) => ({ id: phase.id, at: geo.along(phase.start) - STEP / 14 + 20, height: Math.round(44 * type), phase })), 4) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [wide, phaseList, geo, from, to],
+    [wide, phaseList, geo, from, to, type],
   );
   const cuts = phaseList.filter((p) => p.start > from && p.start <= to).map((p) => geo.along(p.start) - STEP / 14);
   // crowded labels are pushed downstream, in the worst case past the river's end: the view grows with them

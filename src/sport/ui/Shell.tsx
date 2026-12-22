@@ -261,6 +261,8 @@ export function Toast({ message, undo, onDone }: { message: string; undo?: () =>
           onClick={() => {
             undo();
             onDone();
+            // the button goes with the toast: the keyboard moves to the page, not to nowhere
+            if (!document.querySelector(".sheet")) document.querySelector<HTMLElement>("main.screen")?.focus({ preventScroll: true });
           }}
         >
           Widerrufen

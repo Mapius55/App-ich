@@ -128,6 +128,17 @@ export default function App() {
 
   const ui = useMemo<UI>(() => ({ tab, go, sheet, open: setSheet, week, setWeek, toast: showToast, wide }), [tab, go, sheet, week, showToast, wide]);
 
+  // when the last sheet is gone and what it was opened from went with it (a training deleted from its own
+  // sheet), the keyboard is nowhere: it goes to the page
+  const hadSheet = useRef(false);
+  useEffect(() => {
+    if (hadSheet.current && !sheet) {
+      const at = document.activeElement;
+      if (!at || at === document.body) document.querySelector<HTMLElement>("main.screen")?.focus({ preventScroll: true });
+    }
+    hadSheet.current = !!sheet;
+  }, [sheet]);
+
   // a sheet may only close itself: by the time its closing animation ends, another one can be open.
   // One that was opened from the season list leads back to it.
   const closer = useCallback((mine: SheetState) => () => setSheet((cur) => (cur !== mine ? cur : mine && "back" in mine && mine.back === "season" ? { kind: "season" } : null)), []);

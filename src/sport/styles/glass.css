@@ -220,6 +220,19 @@
   padding: 4px;
   border-radius: 999px;
 }
+.tabbar {
+  container-type: inline-size;
+}
+@container (max-width: 13rem) {
+  .tab > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .tabbar__lens {
   position: absolute;
   top: 4px;

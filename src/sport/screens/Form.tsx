@@ -33,9 +33,11 @@ function useScrub(count: number) {
     setAt(Math.min(count - 1, Math.max(0, Math.round(t * (count - 1)))));
   };
   const onKey = (e: React.KeyboardEvent) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Escape") return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Escape" && e.key !== "Home" && e.key !== "End") return;
     e.preventDefault();
     if (e.key === "Escape") return setAt(null);
+    if (e.key === "Home") return setAt(0);
+    if (e.key === "End") return setAt(count - 1);
     setAt((i) => Math.min(count - 1, Math.max(0, (i ?? count - 1) + (e.key === "ArrowLeft" ? -1 : 1))));
   };
   return { at, setAt, pick, onKey };

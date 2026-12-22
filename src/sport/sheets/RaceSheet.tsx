@@ -92,7 +92,10 @@ export function RaceSheet({ id, day, title, onClose }: { id?: string; day?: Day;
     if (!f.title.trim() || (started && f.runs.some(unread))) {
       // say what is missing, and put the keyboard on it
       setChecked(true);
-      requestAnimationFrame(() => document.querySelector<HTMLElement>('.sheet [aria-invalid="true"]')?.focus());
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>('.sheet [aria-invalid="true"]')?.focus();
+        document.querySelector<HTMLElement>(".sheet .form-error")?.scrollIntoView({ block: "nearest" });
+      });
       return false;
     }
     const runs: RaceRun[] = f.runs.map((r) => ({ time: parseTime(r.time), penalties: Number(r.penalties) > 0 ? Math.min(999, Math.round(Number(r.penalties))) : undefined })).filter((r) => r.time !== undefined);

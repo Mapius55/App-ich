@@ -22,6 +22,8 @@ interface SheetProps {
 
 /** when the last sheet left: one that opens right after it takes its place instead of sliding in again */
 let lastGone = -1e9;
+/** where the keyboard was when the first sheet of a row of sheets was asked for */
+let firstOpener: Element | null = null;
 // A second tap meant for a sheet that has just gone must not land on what lay under it.
 if (typeof document !== "undefined") {
   document.addEventListener(
@@ -74,7 +76,13 @@ export function Sheet({ title, onClose, action, cancelLabel, dirty, children }: 
   // where the keyboard was when the sheet was asked for: read while rendering, because the page behind
   // goes inert as the sheet appears and would already have let go of it
   const opener = useRef<Element | null | undefined>(undefined);
-  if (opener.current === undefined) opener.current = document.activeElement;
+  if (opener.current === undefined) {
+    const at = document.activeElement;
+    // asked for from inside another sheet (edit from the detail, a race from the season list): that sheet
+    // is gone by the time this one closes, so it returns to where the first one came from
+    if (at?.closest(".sheet")) opener.current = firstOpener;
+    else opener.current = firstOpener = at;
+  }
   useEffect(() => {
     const previous = opener.current as HTMLElement | null;
     const root = document.documentElement;
